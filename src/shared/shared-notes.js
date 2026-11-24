@@ -23,7 +23,7 @@ function uniquePath(app, folder, name, ext = 'md') {
 }
 async function createUnique(app, folder, name, content = '') {
   await ensureFolder(app, folder);
-  return app.vault.create(uniquePath(app, folder, name), content);
+  return runTemplater(app, await app.vault.create(uniquePath(app, folder, name), content));
 }
 /**
  * The main pane: the most recently used tab in the main area, Neon views included, so the
@@ -212,7 +212,7 @@ async function ensureToday(app) {
   }
   content = applyTemplate(content, moment(), path.split('/').pop().replace(/\.md$/, ''));
   await ensureFolder(app, o.folder);
-  return app.vault.create(path, content);
+  return runTemplater(app, await app.vault.create(path, content));
 }
 
 /* ---- note writes ------------------------------------------------------ */

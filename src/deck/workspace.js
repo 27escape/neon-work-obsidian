@@ -104,7 +104,7 @@ Object.assign(NeonDeck.prototype, {
       .replace(/{{\s*weekNotes\s*}}/g, notesMd)
       .replace(/{{\s*weekEnd(?::([^}]+))?\s*}}/g, (_, f) => end.clone().subtract(1, 'day').format(f ? f.trim() : 'YYYY-MM-DD'));
     await ensureFolder(this.app, folder);
-    const f = await this.app.vault.create(path, content);
+    const f = await runTemplater(this.app, await this.app.vault.create(path, content));
     openFile(this.app, f);
   },
 
