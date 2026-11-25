@@ -100,3 +100,20 @@ test('a click on a bar (no drag) opens the task editor; a drag does not', () => 
   fire('pointerup', { x: x + lay.dayW * 2 });
   assert.equal(opened[1], 'moved');
 });
+
+// bug: a done task with only a ✅ date (no 🛫) was drawn at the project's start, before the task it waited for
+test('done tasks are drawn where they happened: ✅ alone ends the bar that day', () => {
+  const tasks = [
+    T('- [x] Org 🆔 su2 🛫 2026-11-24 ✅ 2026-11-24'),
+    T('- [x] Repo 🆔 su3 ⛔ su2 ✅ 2026-11-24'),
+    T('- [x] Long [duration:: 3d] 🆔 l ✅ 2026-11-24'),
+    T('- [x] Started [duration:: 2d] 🆔 s 🛫 2026-11-16 ✅ 2026-11-20'),
+    T('- [x] No dates 🆔 n'),
+  ];
+  const g = P.planGanttText(tasks, { base: '2026-11-13', today: '2026-11-25' });
+  const bar = (id) => g.bars.find((b) => b.task.id === id);
+  assert.deepEqual([bar('su3').start, bar('su3').end], ['2026-11-24', '2026-11-24']); // the same day as su2: fine
+  assert.deepEqual([bar('l').start, bar('l').end], ['2026-11-20', '2026-11-24']); // 3 working days ending Tue (over the weekend)
+  assert.deepEqual([bar('s').start, bar('s').end], ['2026-11-16', '2026-11-20']); // 🛫 to ✅
+  assert.equal(bar('n').start, '2026-11-13'); // no dates: the schedule, as before
+});

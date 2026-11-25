@@ -185,7 +185,8 @@ Object.assign(PlanView.prototype, {
   dropMove(bar, days, bars) {
     const t = bar.task;
     const start = planDropDay(ymdAdd(bar.start, days));
-    const earliest = planEarliest(t, bars, this.today);
+    // a done task is moved to when it really happened: what it waited for doesn't hold it back (both may be the same day)
+    const earliest = planClosed(t) ? null : planEarliest(t, bars, this.today);
     if (earliest && start < earliest) {
       const why = (t.deps || []).map((id) => bars.find((b) => b.task && b.task.id === id)).filter(Boolean).sort((a, b) => (a.end < b.end ? 1 : -1))[0];
       new Notice(why && planWorkdays(why.end, 1) === earliest ? `It can’t start before ${planShortDate(earliest)}: it waits for ${why.task.id}, which ends ${planShortDate(why.end)}` : `It can’t start before ${planShortDate(earliest)} (not started yet, so not before today)`);

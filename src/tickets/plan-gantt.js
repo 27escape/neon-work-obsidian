@@ -33,6 +33,15 @@ const PLAN_WORST = ['overdue', 'blocked', 'soon', 'doing', 'waiting', 'ready', '
  * With real dates, working days follow the settings' calendar and a task stretches over its owners' time off (leave:
  * the time off planCollect gathered); counted in weeks, plain Monday to Friday.
  */
+/** The working day n working days before a date (pure). */
+function planWorkdaysBefore(ymd, n, cal = planCal()) {
+  let d = ymd;
+  for (let k = n, guard = 0; k > 0 && guard < 5000; guard++) {
+    d = ymdAdd(d, -1);
+    if (cal.isWorkday(d)) k--;
+  }
+  return d;
+}
 function planGanttText(tasks, { base = null, weeks = false, today = null, maxName = 45, show = null, phases = false, due = null, leave = tasks.leave } = {}) {
   const relative = weeks || !base;
   const cal = relative ? PLAN_PLAIN_CAL : tasks.calendar || planCal();
@@ -70,11 +79,17 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
       if (t.milestone) start = last = !relative && (t.due || t.start) ? t.due || t.start : W(from, r.es);
       else if (!relative && t.start && t.due && t.due >= t.start) [start, last] = [t.start, t.due];
       else {
-        // done: where it really started; open: the schedule, which keeps a 🛫 date as "not before"
-        // the bar's end: from the schedule, so it takes in the owners' time off
-        const done = !relative && t.start && planClosed(t);
-        start = done ? t.start : W(from, r.es);
-        last = done ? W(start, Math.max(0, days - 1)) : W(from, Math.max(r.es, r.ef - 1));
+        // done: where it really was, from its 🛫 start and ✅ done dates (only a ✅: it ends that day, its length
+        // before it; only a 🛫: its length from there); open: the schedule, which keeps a 🛫 date as "not before",
+        // and whose end takes in the owners' time off
+        const real = !relative && planClosed(t) && (t.start || t.done);
+        if (real) {
+          start = t.start || planWorkdaysBefore(t.done, Math.max(0, days - 1), cal);
+          last = t.done && t.done >= start ? t.done : W(start, Math.max(0, days - 1));
+        } else {
+          start = W(from, r.es);
+          last = W(from, Math.max(r.es, r.ef - 1));
+        }
       }
       const mark = planMark(t);
       const bar = { id: `np${bars.length + 1}`, task: t, kind: planBarKind(t, state, today, relative ? null : last), crit, mark: mark ? mark[0] : null, start, end: last };
