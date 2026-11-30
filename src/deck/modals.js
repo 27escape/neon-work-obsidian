@@ -76,7 +76,8 @@ class ActivityDayModal extends Modal {
 
 /**
  * Quick capture box (Ctrl+Shift+Space). Type, pick a target with Tab /
- * Shift+Tab or Alt+1…9, Enter saves.
+ * Shift+Tab, Alt+1…9 or /todo at the start, Enter saves. due:, start: and @name
+ * become task fields (src/shared/capture.js).
  */
 class QuickCaptureModal extends Modal {
   constructor(plugin, initial = '') {
@@ -108,10 +109,40 @@ class QuickCaptureModal extends Modal {
       });
       return b;
     });
+    const preview = this.contentEl.createDiv('nd-qc-preview');
     const hint = this.contentEl.createDiv({ cls: 'nd-qc-hint', text: 'Tab picks the target · Alt+1…' + targets.length + ' jumps · Enter saves · Shift+Enter new line' });
+    this.contentEl.createDiv({ cls: 'nd-qc-hint', text: '/todo /inbox /project /time /pin · due:fri · start:tomorrow · @name' });
+    const people = capturePeople(this.app);
     const sync = () => btns.forEach((b, i) => b.toggleClass('is-on', i === idx));
+    // fork 1.7: /target at the start picks the target; the preview shows what the shortcuts will do
+    const show = () => {
+      const cut = captureTarget(input.value, targets);
+      if (cut.id) {
+        const i = targets.findIndex((t) => t.id === cut.id);
+        if (i >= 0 && i !== idx) {
+          idx = i;
+          sync();
+        }
+      }
+      preview.empty();
+      const t = targets[idx];
+      const p = captureParse(cut.id ? cut.rest : input.value, { today: moment().format('YYYY-MM-DD'), people });
+      const bits = [];
+      if (cut.id) bits.push(['nd-qc-to', `→ ${t.label}`]);
+      else if (cut.word) bits.push(['nd-qc-bad', `/${cut.word}: no such target`]);
+      const forTask = t && t.id === 'task';
+      if (p.start) bits.push(['', `start ${captureShowDate(p.start)}`]);
+      if (p.due) bits.push(['', `due ${captureShowDate(p.due)}`]);
+      for (const o of p.owners) bits.push([o.base ? '' : 'nd-qc-soft', o.base ? o.name : `${o.name} (no note)`]);
+      for (const b of p.bad) bits.push(['nd-qc-bad', `not a date: ${b}`]);
+      if ((p.start || p.due || p.owners.length) && !forTask) bits.push(['nd-qc-soft', 'dates and @names apply to Todo tasks']);
+      for (const [cls, text] of bits) preview.createSpan({ cls: `nd-qc-chip ${cls}`.trim(), text });
+      preview.toggle(bits.length > 0);
+    };
+    input.addEventListener('input', show);
     const go = async () => {
-      const v = input.value.trim();
+      const cut = captureTarget(input.value, targets);
+      const v = (cut.id ? cut.rest : input.value).trim();
       const t = targets[idx];
       if (!t) return;
       if (!v && !t.allowEmpty) {
@@ -142,6 +173,7 @@ class QuickCaptureModal extends Modal {
       }
     });
     sync();
+    show();
     hint.toggle(targets.length > 1);
     window.setTimeout(() => input.focus(), 10);
   }

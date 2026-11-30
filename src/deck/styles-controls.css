@@ -242,6 +242,32 @@ textarea.nd-input {
   font: 12px var(--nd-mono);
   color: var(--nd-faint);
 }
+.nd-qc-hint + .nd-qc-hint {
+  margin-top: 2px;
+}
+/* capture shortcuts (1.7): what /todo, due: and @name will do */
+.nd-qc-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.nd-qc-chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.nd-qc-chip.nd-qc-to {
+  background: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+}
+.nd-qc-chip.nd-qc-soft {
+  color: var(--text-muted);
+}
+.nd-qc-chip.nd-qc-bad {
+  color: var(--text-error);
+}
 
 /* Folder colour… dialog */
 .nd-swatches {
