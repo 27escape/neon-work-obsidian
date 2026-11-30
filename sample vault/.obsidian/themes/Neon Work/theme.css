@@ -51,11 +51,13 @@ settings:
   -
     id: nwt-layout
     title: Layout
-    description: "Cosy: a readable column with comfortable spacing. Compact: a wider column, tighter spacing. Minimal: the full width of the pane, narrow margins."
+    description: "Loose: a narrow column with wide margins and airy spacing. Cosy: a readable column with comfortable spacing. Compact: a wider column, tighter spacing. Minimal: the full width of the pane, narrow margins."
     type: class-select
     allowEmpty: false
     default: nwt-layout-cosy
     options:
+      - label: Loose
+        value: nwt-layout-loose
       - label: Cosy
         value: nwt-layout-cosy
       - label: Compact
@@ -316,7 +318,7 @@ body.theme-dark {
   box-shadow: inset 0 -2px 0 var(--nd-accent);
 }
 
-/* ---- Layout: Cosy (default), Compact, Minimal ----
+/* ---- Layout: Loose, Cosy (default), Compact, Minimal ----
  * --file-line-width is the readable column (when "Readable line length" is on in Settings → Editor);
  * --file-margins the space round the note. Minimal also uses the full width with readable line length on.
  * The Neon Work plugin's lifted writing window (a card round the note) reads --nwt-line-width (its own growing
@@ -326,6 +328,15 @@ body {
   --file-margins: var(--size-4-8) var(--size-4-12);
   --line-height-normal: 1.6;
   --p-spacing: 1rem;
+}
+body.nwt-layout-loose {
+  --file-line-width: 38rem;
+  --file-margins: var(--size-4-12) var(--size-4-16);
+  --line-height-normal: 1.7;
+  --p-spacing: 1.25rem;
+  --nwt-line-width: 38rem;
+  --nwt-card-pad: 64px;
+  --nwt-pane-pad: 48px;
 }
 body.nwt-layout-compact {
   --file-line-width: 62rem;

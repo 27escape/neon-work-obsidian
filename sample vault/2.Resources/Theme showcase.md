@@ -43,4 +43,4 @@ A note that shows what the **Neon Work theme** adds: alternative checkboxes and 
 | Training | Marcus Hale | Not started |
 
 > [!tip] Layouts
-> *Style Settings → Neon Work → Layout* switches between Cosy, Compact and Minimal.
+> *Style Settings → Neon Work → Layout* switches between Loose, Cosy, Compact and Minimal.
