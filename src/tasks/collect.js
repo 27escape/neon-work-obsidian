@@ -97,7 +97,6 @@ Object.assign(NeonTasks.prototype, {
   },
   /** A new task line in Tasks-plugin form: “#task text ➕ YYYY-MM-DD” (tag and date only when missing). */
   taskLine(text) {
-    text = captureTaskFrom(this.app, text); // fork 1.7: due:fri, start:, @name → 📅, 🛫, [owner:: …]
     const tag = (this.settings.taskTag || '').trim();
     const first = taskTags(tag)[0]; // fork: new tasks get the first task tag
     const withTag = first && !hasTaskTag(text, tag) ? `${first} ${text}` : text;

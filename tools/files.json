@@ -7,7 +7,6 @@
     "src/shared/templater.js",
     "src/shared/shared-ui.js",
     "src/shared/date-picker.js",
-    "src/shared/capture.js",
     "src/shared/help.js",
     "src/shared/guard.js",
     "src/shared/note-index.js",
