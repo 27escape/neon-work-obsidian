@@ -2,8 +2,8 @@
  * One still layer behind a view: the pattern's tile (pattern-tiles.js) repeated by CSS as a mask over the palette's
  * pattern colour (styles-dashboard.css). The cards are solid in the middle, so the pattern shows round them and,
  * faintly, at their edges. Nothing moves and nothing is drawn per frame: the layer only changes with the look.
- * Same interface as before (new PatternLayer(plugin, host, scroller, cardSel), destroy()), so the views that mount it
- * (dashboard, card explorer, Tasks, Research, notes) are unchanged. */
+ * Same interface as before (new PatternLayer(plugin, host, scroller, cardSel), kick(), destroy()), so the views that
+ * mount it (dashboard, card explorer, Projects, Tasks, Research, Time) are unchanged. */
 
 class PatternLayer {
   /** host: the element that does not scroll (position: relative); scroller and cardSel are kept for the callers. */
@@ -25,6 +25,9 @@ class PatternLayer {
     this.canvas.style.setProperty('--nd-pattern-img', `url("${tile.url}")`);
     this.canvas.style.setProperty('--nd-pattern-size', `${tile.w}px ${tile.h}px`);
   }
+  /** The views call this when they redraw (it used to restart the motion). Still tiles need nothing: kept so the
+   *  calls don't fail. Bug in 1.6.0: without it the Projects tab and the card explorer drew nothing. */
+  kick() {}
   destroy() {
     if (this.unsub) this.unsub();
     this.unsub = null;
