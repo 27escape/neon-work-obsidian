@@ -1,0 +1,124 @@
+/* ---- fork 1.6: the settings page: search, levels, folding groups, Do this first, Detect ---- */
+.nd-settings-page .nd-hide {
+  display: none;
+}
+.nd-set-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 8px;
+}
+.nd-set-search {
+  flex: 1;
+  min-width: 180px;
+}
+.nd-set-hint {
+  margin: 0 0 12px;
+}
+.nd-set-first {
+  margin: 0 0 14px;
+  padding: 4px 14px 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  background: var(--background-secondary);
+}
+.nd-set-first-head {
+  padding: 10px 0 2px;
+  font-weight: 600;
+}
+.nd-sg {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.nd-sgh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+.nd-sgh .nd-sg-chev {
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+.nd-sg.is-open .nd-sgh .nd-sg-chev {
+  transform: rotate(90deg);
+}
+.nd-sgh .nd-sg-icon {
+  color: var(--interactive-accent);
+}
+.nd-sg-title {
+  font-weight: 600;
+}
+.nd-sg-sum {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  text-align: right;
+}
+.nd-sgb {
+  display: none;
+  padding: 4px 14px 8px;
+}
+.nd-sg.is-open .nd-sgb {
+  display: block;
+}
+.nd-settings-page .nd-flash {
+  animation: nd-set-flash 2s ease;
+}
+@keyframes nd-set-flash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nd-settings-page .nd-flash {
+    animation: none;
+    outline: 2px solid var(--interactive-accent);
+  }
+}
+/* Detect settings from my vault */
+.nd-detect-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.nd-detect-row.is-same {
+  opacity: 0.65;
+  cursor: default;
+}
+.nd-detect-row input {
+  margin-top: 3px;
+}
+.nd-detect-name {
+  font-weight: 600;
+}
+.nd-detect-value {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  word-break: break-all;
+}
+.nd-detect-why {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}

@@ -152,10 +152,13 @@ Dashboard, Tasks, Projects and Research also run on mobile: one column on a phon
 
 ## Settings
 
-Everything is on one page, *Settings → Neon Work*, with a section per part:
+Everything is on one page, *Settings → Neon Work*, on three levels:
 
-- **Overview:** read-only, the base folder, the switches for each part, and safe mode.
-- **Dashboard, Tasks, Projects, Research, Time, Write:** that part's options. Folder and file fields suggest matching vault paths as you type.
+- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.
+- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).
+- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.
+
+Each part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.
 
 The **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.
 

@@ -17,6 +17,7 @@ class NeonProjectsSettingTab extends PluginSettingTab {
       .setName('Project tag')
       .setDesc('Notes with this tag in their tags property are projects, wherever they are.')
       .addText((t) => t.setPlaceholder('project').setValue(s.projectTag).onChange((v) => ((s.projectTag = v.trim().replace(/^#/, '')), proj())));
+    new Setting(containerEl).setName('Groups').setHeading();
     new Setting(containerEl)
       .setName('Group name')
       .setDesc('What the groups that projects and notes belong to are called: Customer by default, Area for a PARA vault, or Client, Team…')
@@ -33,6 +34,7 @@ class NeonProjectsSettingTab extends PluginSettingTab {
       .setName('Not groups')
       .setDesc('Comma-separated folders inside the groups folder that are not groups, e.g. Dailynotes, Tasks.')
       .addText((t) => t.setPlaceholder('Dailynotes, Tasks').setValue(s.groupSkip).onChange((v) => ((s.groupSkip = v), proj())));
+    new Setting(containerEl).setName('Project folders and template').setHeading();
     new Setting(containerEl)
       .setName('Project folders')
       .setDesc('Optional. Each folder directly inside this one is a project too, unless it already holds a tagged project note (PARA: 1.Projects). Its status and dates come from a note named like the folder, else one with a status, else its index note.')
@@ -50,6 +52,7 @@ class NeonProjectsSettingTab extends PluginSettingTab {
       .setDesc('Note that new projects start from; {{title}}, {{date}}, <% tp.file.title %> and <% tp.date.now() %> are filled in. Empty: title, tags, started, due, completed and status.')
       .addText((t) => suggestPaths(p.app, t.setPlaceholder('templates/project_template.md').setValue(s.projectTemplate).onChange((v) => ((s.projectTemplate = v.trim()), save())), 'file'));
 
+    new Setting(containerEl).setName('Planning').setHeading();
     new Setting(containerEl)
       .setName('Save Planning reports')
       .setDesc('Where Report (in the Planning view) saves a plan’s report note and its chart: all in one reports folder, or next to each project, so a customer’s reports stay in its folder (beside a project note, or inside a project folder).')

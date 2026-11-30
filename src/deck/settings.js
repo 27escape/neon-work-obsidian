@@ -46,6 +46,7 @@ class NeonSettingTab extends PluginSettingTab {
     loc('Pin board note', 'One pin per line. Made the first time you pin something.', 'pinBoardPath', 'Pin board.md', 'file');
     loc('Pinned files folder', 'Where files dropped onto the pin board from outside Obsidian are saved.', 'pinnedFolder', 'Pinned', 'folder');
     loc('Bridge note folder', 'Where the graph saves bridge notes.', 'bridgeFolder', 'Bridges', 'folder');
+    new Setting(containerEl).setName('Inbox').setHeading();
     new Setting(containerEl)
       .setName('Inbox folder')
       .setDesc(`Inbox notes go here: from New note’s Inbox button, and from Quick capture (“Inbox note”, named after the first line). Empty: ${basePath('Inbox')}.`)
@@ -64,6 +65,7 @@ class NeonSettingTab extends PluginSettingTab {
       .setName('Inbox template')
       .setDesc('Optional template for inbox notes; the captured text goes below it.')
       .addText((t) => suggestPaths(p.app, t.setPlaceholder('e.g. templates/inbox_template.md').setValue(s.inboxTemplate).onChange((v) => ((s.inboxTemplate = v.trim()), save())), 'file'));
+    new Setting(containerEl).setName('Left out').setHeading();
     new Setting(containerEl)
       .setName('Excluded folders')
       .setDesc('Comma-separated, e.g. an archive folder. Left out of stats, Recently touched, the Activity calendar, the graph, tasks and projects.')

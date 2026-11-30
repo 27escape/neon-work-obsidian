@@ -6,7 +6,7 @@
 const KERNEL_FILE = 'modules.json'; // { off: { 'neon-time': true }, readOnly: bool, baseFolder } — synced with the vault
 // fork: start-up checks and safe mode are per device (this vault's local storage on this device), never synced:
 // a phone and a laptop sharing .obsidian must not put each other into safe mode.
-const LOCAL_KEYS = { unfinished: 'neon-work-unfinished-starts', safe: 'neon-work-safe-mode', error: 'neon-work-last-error', section: 'neon-work-settings-section', stoppedAt: 'neon-work-stopped-at', timing: 'neon-work-start-timing', step: 'neon-work-start-step' };
+const LOCAL_KEYS = { unfinished: 'neon-work-unfinished-starts', safe: 'neon-work-safe-mode', error: 'neon-work-last-error', section: 'neon-work-settings-section', setLevel: 'neon-work-settings-level', setOpen: 'neon-work-settings-open', stoppedAt: 'neon-work-stopped-at', timing: 'neon-work-start-timing', step: 'neon-work-start-step' };
 const UNFINISHED_LIMIT = 2; // two starts in a row that never finished (closing the app once is not a crash)
 
 class NeonMother extends Plugin {
@@ -103,6 +103,18 @@ class NeonMother extends Plugin {
     this.setLocal('unfinished', 0);
     this.setLocal('step', null);
     if (this.timing) this.setLocal('timing', `${this.timing.join(' · ')}${this.timing.length ? ' · ' : ''}ready after ${((Date.now() - this.t0) / 1000).toFixed(1)} s (${moment().format('D MMM HH:mm')})`);
+  }
+  /**
+   * fork 1.6: open this plugin's settings at a setting: key is its group ("neon-tickets:Planning", see
+   * settings-groups.js), name a word from the setting's name. The page switches level, opens the group and flashes it.
+   */
+  openSettingsAt(key, name = '') {
+    this.pendingSetting = { key, name };
+    const s = this.app.setting; // Obsidian's settings window (not in the published API, so checked first)
+    if (s && s.open && s.openTabById) {
+      s.open();
+      s.openTabById(this.manifest.id);
+    }
   }
   /* fork: per-device values (Obsidian keeps them per vault on this device; not in .obsidian, so not synced) */
   local(key) {

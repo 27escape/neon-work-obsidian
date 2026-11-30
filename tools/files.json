@@ -22,6 +22,8 @@
     "src/kernel/mother.js",
     "src/kernel/views.js",
     "src/kernel/links.js",
+    "src/kernel/settings-groups.js",
+    "src/kernel/detect.js",
     "src/kernel/settings-page.js"
   ],
   "modules": [
@@ -215,6 +217,7 @@
   ],
   "css": [
     "src/shared/help.css",
-    "src/shared/mobile.css"
+    "src/shared/mobile.css",
+    "src/shared/settings.css"
   ]
 }
