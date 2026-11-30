@@ -15,6 +15,7 @@ const PLAN_SOON_DAYS = 7; // due within this many days: "due soon"
 function planBarKind(t, state, today, finish = null) {
   if (t.external) return 'outside';
   if (state === 'done') return 'done';
+  if (state === 'paused') return 'paused'; // never overdue or due soon
   if (today && ((t.due && t.due < today) || (state === 'doing' && finish && finish < today))) return 'overdue';
   if (today && t.due && t.due <= ymdAdd(today, PLAN_SOON_DAYS)) return 'soon';
   return state === 'doing' || state === 'blocked' || state === 'waiting' ? state : 'ready';
@@ -23,7 +24,7 @@ function planBarKind(t, state, today, finish = null) {
 /** The marker of a task (#risk, #issue, #decision; the first one if several), or null. */
 const planMark = (t) => PLAN_MARKS.find(([k]) => (t.marks || []).includes(k)) || null;
 // how bad a state is, for a phase's colour (its worst task)
-const PLAN_WORST = ['overdue', 'blocked', 'soon', 'doing', 'waiting', 'ready', 'outside', 'done'];
+const PLAN_WORST = ['overdue', 'blocked', 'soon', 'doing', 'waiting', 'ready', 'paused', 'outside', 'done'];
 
 /**
  * { text, sched, bars: [{ id, task, kind, crit, mark, start, end }], end, late }: Mermaid gantt text. base: the

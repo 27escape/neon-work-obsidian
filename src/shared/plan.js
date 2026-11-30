@@ -42,7 +42,8 @@ function planOwners(raw) {
   return out;
 }
 // checkbox character → plan status; note-style boxes ([n], [i], [*], …) are not tasks
-const PLAN_STATES = { ' ': 'todo', '/': 'doing', '!': 'todo', '?': 'todo', '>': 'todo', '<': 'todo', x: 'done', X: 'done', '-': 'cancelled' };
+// [~]: paused (maybe never): in the plan, off the schedule (no days), never overdue; what waits for it waits
+const PLAN_STATES = { ' ': 'todo', '/': 'doing', '!': 'todo', '?': 'todo', '>': 'todo', '<': 'todo', '~': 'paused', x: 'done', X: 'done', '-': 'cancelled' };
 
 /** A task from one line (the text after the checkbox is `raw`), or null. `at` adds file, line, phase… */
 function planTask(line, at = {}) {
@@ -105,7 +106,7 @@ function planIndex(tasks) {
 
 const planClosed = (t) => t.status === 'done' || t.status === 'cancelled';
 
-const planOverdue = (t, today) => !!(today && t.due && t.due < today && !planClosed(t));
+const planOverdue = (t, today) => !!(today && t.due && t.due < today && !planClosed(t) && t.status !== 'paused');
 
 /**
  * What blocks a task: the open tasks upstream that are overdue or tagged #blocked, found through tasks that are
@@ -130,6 +131,7 @@ function planBlockers(t, byId, today, seen = new Set()) {
  */
 function planState(t, byId, today = null) {
   if (planClosed(t)) return 'done';
+  if (t.status === 'paused') return 'paused';
   if (t.status === 'doing') return 'doing';
   if (t.flagged || planBlockers(t, byId, today).length) return 'blocked';
   // waiting: something it follows (⛔) is still open, or something it starts with hasn't started
@@ -138,8 +140,8 @@ function planState(t, byId, today = null) {
   return t.deps.some(open) || (t.links || []).some(unstarted) ? 'waiting' : 'ready';
 }
 
-/** Working days a task takes: its duration, else 1 (as Project Planner draws undated tasks); milestones and cancelled: 0. */
-const planDays = (t) => (t.status === 'cancelled' || t.milestone ? 0 : t.days == null ? 1 : t.days);
+/** Working days a task takes: its duration, else 1 (as Project Planner draws undated tasks); milestones, cancelled and paused: 0. */
+const planDays = (t) => (t.status === 'cancelled' || t.status === 'paused' || t.milestone ? 0 : t.days == null ? 1 : t.days);
 
 /**
  * Schedule in working days from the start (day 0): each task starts when the last task it depends on ends. With
@@ -247,13 +249,13 @@ function planWorkdaysBetween(a, b, cal = planCal()) {
 function planCounts(tasks, today) {
   const { byId } = planIndex(tasks);
   const week = ymdAdd(today, 7);
-  const c = { total: 0, ready: 0, waiting: 0, doing: 0, blocked: 0, done: 0, overdue: 0, week: 0 };
+  const c = { total: 0, ready: 0, waiting: 0, doing: 0, blocked: 0, paused: 0, done: 0, overdue: 0, week: 0 };
   for (const t of tasks) {
     if (t.external) continue;
     c.total++;
     const s = planState(t, byId, today);
     c[s]++;
-    if (s === 'done') continue;
+    if (s === 'done' || s === 'paused') continue;
     // overdue: only a 📅 that has passed (⏳ is when it is planned, which Planning may keep in step); due this week: 📅 or ⏳
     if (t.due && t.due < today) c.overdue++;
     else if ((t.due || t.scheduled) && (t.due || t.scheduled) >= today && (t.due || t.scheduled) <= week) c.week++;
@@ -272,6 +274,7 @@ function planSummaryText(c, short = false) {
   if (c.ready) parts.push(`${c.ready} ready`);
   if (c.doing) parts.push(`${c.doing} in progress`);
   if (c.waiting) parts.push(`${c.waiting} waiting`);
+  if (c.paused) parts.push(`${c.paused} paused`);
   parts.push(`${c.done}/${c.total} done`);
   return parts.join(' · ');
 }

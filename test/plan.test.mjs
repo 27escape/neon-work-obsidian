@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const P = load('neon-tickets', ['planTask', 'planHasTag', 'planIndex', 'planState', 'planSchedule', 'planWorkdays', 'planCounts', 'planSummaryText', 'planFolderOf', 'planScopeOf', 'NEON_PLAN', 'NEON_PROJECTS', 'planWorkdaysBetween', 'planBlockers']);
+const P = load('neon-tickets', ['planTask', 'planHasTag', 'planIndex', 'planState', 'planSchedule', 'planWorkdays', 'planCounts', 'planSummaryText', 'planFolderOf', 'planScopeOf', 'NEON_PLAN', 'NEON_PROJECTS', 'planWorkdaysBetween', 'planBlockers', 'planDays', 'planOverdue']);
 const T = (line, at) => P.planTask(line, at);
 
 test('plan task: status, id, dependencies, duration and dates', () => {
@@ -102,7 +102,7 @@ test('counts and summary text leave outside tasks out', () => {
     Object.assign(T('- [ ] outside 📅 2026-11-01'), { external: true }),
   ];
   const c = P.planCounts(tasks, '2026-11-16');
-  assert.deepEqual({ ...c }, { total: 4, ready: 1, waiting: 0, doing: 1, blocked: 1, done: 1, overdue: 1, week: 1 });
+  assert.deepEqual({ ...c }, { total: 4, ready: 1, waiting: 0, doing: 1, blocked: 1, paused: 0, done: 1, overdue: 1, week: 1 });
   assert.equal(P.planSummaryText(c), '1 overdue · 1 due this week · 1 blocked · 1 ready · 1 in progress · 1/4 done');
   assert.equal(P.planSummaryText(c, true), '1 overdue · 1 due this week · 1 blocked');
   assert.equal(P.planSummaryText({ total: 0 }), '');
@@ -126,4 +126,20 @@ test('forecast: tasks not started yet start no earlier than today', () => {
   const tasks = [T('- [x] a [duration:: 2d] 🆔 a'), T('- [/] b [duration:: 3d] 🆔 b ⛔ a'), T('- [ ] c [duration:: 1d] 🆔 c ⛔ a'), T('- [ ] d [duration:: 1d] 🆔 d ⛔ c')];
   const r = P.planSchedule(tasks, { notBefore: 10 }).rows.map((x) => x.es);
   assert.deepEqual([...r], [0, 2, 10, 11]);
+});
+
+test('[~] is paused: in the plan, no days, never overdue, shown as paused; what waits for it waits', () => {
+  const p = T('- [~] Maybe later [duration:: 5d] 📅 2026-11-10 🆔 p');
+  const after = T('- [ ] After [duration:: 1d] 🆔 a ⛔ p');
+  const tasks = [p, after, T('- [ ] Other')];
+  const byId = new Map(tasks.filter((t) => t.id).map((t) => [t.id, t]));
+  assert.equal(p.status, 'paused');
+  assert.equal(P.planDays(p), 0); // off the schedule (its duration stays in the note for later)
+  assert.equal(P.planState(p, byId, '2026-11-16'), 'paused');
+  assert.equal(P.planOverdue(p, '2026-11-16'), false);
+  assert.equal(P.planState(after, byId, '2026-11-16'), 'waiting');
+  const c = P.planCounts(tasks, '2026-11-16');
+  assert.equal(c.paused, 1);
+  assert.equal(c.overdue, 0);
+  assert.match(P.planSummaryText(c), /1 paused/);
 });

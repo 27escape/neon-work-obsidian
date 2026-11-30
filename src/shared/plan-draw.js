@@ -16,6 +16,7 @@ const PLAN_KINDS = [
   ['doing', 'In progress', '--color-cyan', '#1fa8b8'],
   ['soon', 'Due within a week', '--color-orange', '#e8871e'],
   ['overdue', 'Overdue', '--color-red', '#d93b3b'],
+  ['paused', 'Paused', '--text-muted', '#8a8a8a'],
   ['done', 'Done', '--color-green', '#2e9e5b'],
   ['outside', 'Outside this project', '--text-faint', '#999999'],
 ];
@@ -59,7 +60,7 @@ function planCssHex(name, fallback) {
 }
 
 /** Text colour on a filled kind colour: dark on orange and grey, white on the rest. */
-const planInk = (kind) => (kind === 'soon' || kind === 'outside' || kind === 'waiting' ? '#000000' : '#ffffff');
+const planInk = (kind) => (kind === 'soon' || kind === 'outside' || kind === 'waiting' || kind === 'paused' ? '#000000' : '#ffffff');
 
 /** Fill an element with a kind's colour, as the Gantt bars and graph boxes are. */
 function planFill(el, kind) {

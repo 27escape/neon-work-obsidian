@@ -7,6 +7,7 @@
 const PLAN_STATUS_CHOICES = [
   [' ', 'To do'],
   ['/', 'In progress'],
+  ['~', 'Paused'],
   ['x', 'Done'],
   ['-', 'Cancelled'],
 ];

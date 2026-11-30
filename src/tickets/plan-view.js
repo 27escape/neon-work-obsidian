@@ -8,7 +8,7 @@ const PLAN_MODES = [
   ['graph', 'Graph'],
   ['list', 'List'],
 ];
-const PLAN_STATE_LABEL = { ready: 'Ready', waiting: 'Waiting', blocked: 'Blocked', doing: 'In progress', done: 'Done' };
+const PLAN_STATE_LABEL = { ready: 'Ready', waiting: 'Waiting', blocked: 'Blocked', doing: 'In progress', paused: 'Paused', done: 'Done' };
 
 /** The plan's title: the project note's name, or the project folder's. */
 function planScopeTitle(scope) {

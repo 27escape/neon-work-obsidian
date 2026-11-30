@@ -5039,6 +5039,7 @@ body:not(.nd-themed) .nd-empty {
   color: var(--nd-accent);
 }
 .np-plan .np-state.is-blocked,
+.np-plan .np-state.is-paused,
 .np-plan .np-state.is-done {
   color: var(--nd-faint);
 }

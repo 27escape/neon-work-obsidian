@@ -43,7 +43,7 @@ Object.assign(PlanView.prototype, {
     const today = this.today;
     const column = (t) => {
       const s = planState(t, byId, today);
-      return s === 'blocked' ? 'waiting' : s;
+      return s === 'blocked' || s === 'paused' ? 'waiting' : s; // paused cards wait too, marked paused
     };
     for (const [key, label] of PLAN_COLUMNS) {
       const head = board.createDiv({ cls: `np-col-head is-${key}` });
@@ -73,7 +73,7 @@ Object.assign(PlanView.prototype, {
     if (planPrioritySign(t.priority ?? 2)) tip(meta.createSpan({ cls: 'np-pri', text: planPrioritySign(t.priority) }), `${PLAN_PRIORITIES.find((p) => p[0] === t.priority)[2]} priority`);
     if (t.id) meta.createSpan({ cls: 'np-id', text: t.id });
     if (t.steps) tip(meta.createSpan({ cls: planStepsDone(t) ? 'np-steps is-all' : 'np-steps', text: `☑ ${t.steps.done}/${t.steps.total}` }), planStepsDone(t) ? 'Every step is done: move the card to Done' : 'Steps done (the checkboxes under the task)');
-    meta.createSpan({ text: t.milestone ? '◆ milestone' : `${planDays(t)}d` });
+    meta.createSpan({ text: t.milestone ? '◆ milestone' : t.status === 'paused' ? 'paused' : `${planDays(t)}d` });
     if (this.ownerText(t)) meta.createSpan({ text: this.ownerText(t) });
     for (const [k, sign, label] of PLAN_MARKS) if ((t.marks || []).includes(k)) c.createDiv({ cls: `np-mark is-${k}`, text: `${sign} ${label}` });
     if (t.due) meta.createSpan({ cls: kind === 'overdue' || kind === 'soon' ? `is-${kind}` : '', text: `📅 ${moment(t.due, 'YYYY-MM-DD').format('D MMM')}` });
