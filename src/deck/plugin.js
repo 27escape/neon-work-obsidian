@@ -127,7 +127,7 @@ class NeonDeck extends Plugin {
     if (!s.seen || typeof s.seen !== 'object') s.seen = {};
     if ((raw.settingsVersion || 0) < 3) {
       // 1.2 -> 1.3: style "intensity" becomes a theme; glass/random are gone
-      s.theme = raw.intensity === 'calm' ? 'calm' : 'marathon';
+      s.theme = raw.intensity === 'calm' ? 'moss' : 'ember';
       this.legacy = Object.assign({}, raw);
       for (const k of OLD_KEYS) delete s[k];
       s.settingsVersion = 3;
@@ -138,7 +138,11 @@ class NeonDeck extends Plugin {
       if (s.cardSort === 'modified') s.cardSort = 'created-prop';
       s.sortRule = 1;
     }
-    if (!THEMES.includes(s.theme)) s.theme = 'marathon';
+    if (OLD_THEMES[s.theme]) {
+      s.theme = OLD_THEMES[s.theme]; // fork 1.6: the Neon Deck themes became Neon Work's own palettes
+      await this.saveData(s);
+    }
+    if (!THEMES.includes(s.theme)) s.theme = 'harbour';
     if (s.pattern === 'circuit' || s.pattern === 'shard') s.pattern = 'prism'; // 2.0.4: Circuit (and the short-lived Shard) became Prism
     if (s.pattern !== 'auto' && !PATTERNS.includes(s.pattern)) s.pattern = 'auto';
     if (!STRENGTHS.includes(s.patternStrength)) s.patternStrength = 'subtle';

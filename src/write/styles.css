@@ -153,8 +153,8 @@ body.nw-fonts.nd-themed .workspace-leaf-content[data-type='markdown'] {
   --h5-color: var(--nd-accent);
   --h6-color: var(--nd-go);
 }
-/* Phosphor is a terminal look: monospace body text too */
-body.nw-fonts.nd-theme-phosphor {
+/* Terminal: monospace body text too */
+body.nw-fonts.nd-theme-terminal {
   --nw-text-font: var(--nd-mono);
 }
 /* wide display faces read better a little tighter */

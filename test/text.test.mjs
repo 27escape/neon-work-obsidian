@@ -137,7 +137,7 @@ test('Radar and Blackwall are removed, Black ICE is available, saved settings fa
   assert.equal(PATTERNS.includes('radar'), false);
   assert.equal(PATTERNS.includes('blackwall'), false);
   assert.equal(PATTERNS.includes('blackice'), true);
-  assert.equal(THEME_PATTERN.blueprint, 'hex');
+  assert.equal(THEME_PATTERN.harbour, 'hex');
   // fork: loadSettings also reads the daily-notes settings and checks old default paths
   const app = { vault: { configDir: '.obsidian', adapter: { read: async () => { throw new Error('none'); } }, getAbstractFileByPath: () => null } };
   const p = Object.assign(Object.create(NeonDeck.prototype), {
@@ -151,6 +151,9 @@ test('Radar and Blackwall are removed, Black ICE is available, saved settings fa
   const q = Object.assign(Object.create(NeonDeck.prototype), { app, saveData: async () => {}, loadData: async () => ({ settingsVersion: 3, theme: 'cyberpunk', pattern: 'blackwall' }) });
   await q.loadSettings();
   assert.equal(q.settings.pattern, 'auto');
+  // 1.6: the old theme names move to the new palettes
+  assert.equal(p.settings.theme, 'harbour');
+  assert.equal(q.settings.theme, 'neon');
 });
 
 test('dashboard redraws when the day changes while it stays open (issue 31)', () => {

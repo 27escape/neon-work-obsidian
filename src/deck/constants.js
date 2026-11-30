@@ -14,13 +14,16 @@ const IMG_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avi
 /** Folder icon colours: theme colours first (they follow the theme), then fixed ones; a picker allows any #rrggbb. */
 const FOLDER_COLORS = ['var(--nd-accent)', 'var(--nd-go)', 'var(--nd-info)', 'var(--nd-warn)', '#e5506a', '#f59e0b', '#84cc16', '#14b8a6', '#3b82f6', '#a855f7', '#ec4899', '#94a3b8'];
 const FOLDER_COLOR_RE = /^(#[0-9a-f]{6}|var\(--nd-[a-z0-9-]+\))$/i;
-const THEMES = ['marathon', 'cyberpunk', 'calm', 'paper', 'night', 'phosphor', 'blueprint', 'strawberry', 'blackice'];
+// fork: Neon Work's own palettes (tools/palettes.mjs makes their colours; a test checks these lists match it)
+const THEMES = ['harbour', 'ember', 'moss', 'sandstone', 'dusk', 'terminal', 'glacier', 'orchard', 'neon'];
 const THEME_LABEL = {
-  marathon: 'Marathon', cyberpunk: 'Cyberpunk', calm: 'Calm', paper: 'Paper', night: 'Night shift', phosphor: 'Phosphor', blueprint: 'Blueprint', strawberry: 'Strawberry kitten', blackice: 'Black ICE',
+  harbour: 'Harbour', ember: 'Ember', moss: 'Moss', sandstone: 'Sandstone', dusk: 'Dusk', terminal: 'Terminal', glacier: 'Glacier', orchard: 'Orchard', neon: 'Neon',
 };
 const THEME_PATTERN = {
-  marathon: 'damascus', cyberpunk: 'prism', calm: 'none', paper: 'topo', night: 'prism', phosphor: 'datastream', blueprint: 'hex', strawberry: 'none', blackice: 'blackice',
+  harbour: 'hex', ember: 'damascus', moss: 'none', sandstone: 'topo', dusk: 'prism', terminal: 'datastream', glacier: 'blackice', orchard: 'none', neon: 'prism',
 };
+// the themes before 1.6 (from Neon Deck), and the palette a saved choice moves to
+const OLD_THEMES = { marathon: 'ember', cyberpunk: 'neon', calm: 'moss', paper: 'sandstone', night: 'dusk', phosphor: 'terminal', blueprint: 'harbour', strawberry: 'orchard', blackice: 'glacier' };
 
 /** Short lines Claude wrote for the ticker; roughly one in ten items. */
 const SIGNOFFS = [
@@ -41,7 +44,7 @@ const SIGNOFFS = [
 const DEFAULT_SETTINGS = {
   name: '',
   openDashboardOnStartup: true,
-  theme: 'marathon',
+  theme: 'harbour',
   pattern: 'auto',
   patternStrength: 'subtle',
   patternMotion: true,
