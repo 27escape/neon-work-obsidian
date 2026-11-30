@@ -167,7 +167,7 @@ The **base folder** (asked on first start) is where the plugin keeps what it mak
 
 ## Try it first
 
-The repo includes a **sample vault** (`sample vault/`) with made-up customers, projects, meetings, people, research and tasks (open *Service Desk Rollout* and press **Planning** to try the planner), and the plugin already installed and set up (read-only off). In Obsidian choose **Open folder as vault**, pick the `sample vault` folder, and trust its plugins when asked. Your own vaults are not touched. It uses the **Neon Work theme**; *2.Resources/Theme showcase* shows its checkboxes and speech bubbles.
+The repo includes a **sample vault** (`sample vault/`) with made-up customers, projects, meetings, people, research and tasks (open *Service Desk Rollout* and press **Planning** to try the planner), and the plugin already installed and set up (read-only off). In Obsidian choose **Open folder as vault**, pick the `sample vault` folder, and trust its plugins when asked. Your own vaults are not touched. It uses the **Neon Work theme** (Sandstone, Compact layout); *2.Resources/Theme showcase* shows its checkboxes and speech bubbles. The theme's options come from the **Style Settings** plugin by mgmeyers, included unchanged in the sample vault under its own licence (GPL-3.0, `sample vault/.obsidian/plugins/obsidian-style-settings/LICENSE.md`).
 
 ## Install
 
