@@ -4,6 +4,8 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
+> **1.5.8:** Templater commands in templates are run; done tasks are drawn on the Gantt where they really happened. See [the release notes](docs/release-notes/1.5.8.md).
+>
 > **1.5.7:** Planning reports can be saved next to the project and keep its customer; shorter inbox note titles. See [the release notes](docs/release-notes/1.5.7.md).
 >
 > **1.5.6:** a tidier report: Project details starts straight with your project note, without repeating its title, and its headings sit under *Project details*. See [the release notes](docs/release-notes/1.5.6.md).
