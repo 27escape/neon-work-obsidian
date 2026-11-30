@@ -93,6 +93,7 @@ const DEFAULT_SETTINGS = {
   graphMaxNodes: 120,
   graphWindow: 4,
   extraStopwords: '',
+  weaveIgnore: [], // 1.7: Weave pairs set aside, 'path → path'
 };
 /** Upstream 1.2 keys that moved to the Tickets module (now Projects) or were removed; dropped after migration. */
 const OLD_KEYS = ['glass', 'intensity', 'styleVersion', 'stampDone'];

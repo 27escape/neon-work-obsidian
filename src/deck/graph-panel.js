@@ -161,6 +161,12 @@ Object.assign(GraphView.prototype, {
       button(row, { icon: 'git-merge', text: 'Bridge note', cls: 'mod-cta nd-small', onClick: () => this.createBridge(g) });
     });
 
+    // 1.7: notes that name each other without a link (src/deck/weave.js)
+    this.weaveEl = this.section('Weave', 'spline');
+    tip(this.weaveEl.querySelector('.nd-panel-head'), 'Notes in this scope that name another note, by its name or an alias, without linking to it');
+    this.weaveAll = false;
+    this.renderWeave();
+
     this.selEl = this.section('Selection', 'mouse-pointer-click');
     this.renderSelection();
   },
