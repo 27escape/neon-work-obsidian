@@ -162,6 +162,7 @@ Object.assign(GraphView.prototype, {
       return;
     }
     if (token !== this.buildToken || !box.isConnected) return;
+    this.setCount(sec, list.length);
     box.empty();
     if (!list.length) {
       box.createDiv({ cls: 'nd-muted', text: 'No unlinked mentions here: where notes name each other, they’re linked.' });

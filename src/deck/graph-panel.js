@@ -1,6 +1,7 @@
 Object.assign(GraphView.prototype, {
   select(i) {
     this.selected = i;
+    if (i >= 0 && this.selEl && this.selEl.secEl) this.selEl.secEl.open = true; // clicking a dot shows its details
     this.renderSelection();
     this.requestDraw();
   },
@@ -51,12 +52,40 @@ Object.assign(GraphView.prototype, {
     this.requestDraw();
   },
 
-  section(title, ic) {
-    const s = this.panel.createDiv('nd-panel-sec');
-    const h = s.createDiv('nd-panel-head');
+  /** A section of the panel that folds (1.7): its heading opens and closes it, with a count when there is one.
+   *  Open or closed is remembered per device; key: a fixed name for that. Returns the body to fill. */
+  section(title, ic, key, open = false) {
+    const saved = this.panelOpen();
+    const sec = this.panel.createEl('details', { cls: 'nd-panel-sec' });
+    sec.open = key in saved ? !!saved[key] : open;
+    const h = sec.createEl('summary', { cls: 'nd-panel-head' });
     icon(h, ic);
     h.createSpan({ text: title });
-    return s;
+    const count = h.createSpan('nd-panel-count');
+    icon(h.createSpan('nd-panel-chev'), 'chevron-right');
+    sec.addEventListener('toggle', () => this.savePanelOpen(key, sec.open));
+    const body = sec.createDiv('nd-panel-body');
+    body.secEl = sec;
+    body.countEl = count;
+    return body;
+  },
+  setCount(body, n) {
+    if (body && body.countEl) body.countEl.setText(n ? String(n) : '');
+  },
+  panelOpen() {
+    try {
+      const v = this.app.loadLocalStorage && this.app.loadLocalStorage('neon-work-graph-open');
+      return v && typeof v === 'object' ? v : {};
+    } catch (e) {
+      return {};
+    }
+  },
+  savePanelOpen(key, open) {
+    try {
+      if (this.app.saveLocalStorage) this.app.saveLocalStorage('neon-work-graph-open', { ...this.panelOpen(), [key]: open });
+    } catch (e) {
+      /* not remembered: fine */
+    }
   },
   topicWords(k, n = 3) {
     return this.an.topics[k].members.slice(0, n).map((i) => this.net.labels[i]);
@@ -69,7 +98,7 @@ Object.assign(GraphView.prototype, {
     const pal = this.colors().pal;
     const unit = this.mode === 'concepts' ? 'concepts' : 'notes';
 
-    const st = this.section('Structure', 'gauge');
+    const st = this.section('Structure', 'gauge', 'structure', true);
     const badge = st.createDiv(`nd-diversity is-${an.diversity.toLowerCase()}`);
     badge.createDiv({ cls: 'nd-div-label', text: an.diversity });
     const q = badge.createDiv({ cls: 'nd-div-q', text: `modularity ${an.Q.toFixed(2)} · top topic ${Math.round(an.topics[0].share * 100)}%` });
@@ -85,7 +114,8 @@ Object.assign(GraphView.prototype, {
     for (const lvl of levels) tip(names.createDiv({ cls: 'nd-div-name' + (lvl === an.diversity ? ' is-on' : ''), text: lvl }), DIVERSITY_MEANING[lvl]);
     st.createDiv({ cls: 'nd-muted', text: DIVERSITY_HINT[an.diversity] });
 
-    const tp = this.section('Main topics', 'shapes');
+    const tp = this.section('Main topics', 'shapes', 'topics');
+    this.setCount(tp, Math.min(8, an.topics.length));
     an.topics.slice(0, 8).forEach((t, k) => {
       const row = tp.createDiv('nd-topic');
       row.style.setProperty('--topic', pal[k % pal.length]);
@@ -106,7 +136,8 @@ Object.assign(GraphView.prototype, {
       row.addEventListener('click', () => this.toggleTopic(k));
     });
 
-    const inf = this.section('Most influential', 'zap');
+    const inf = this.section('Most influential', 'zap', 'influential');
+    this.setCount(inf, Math.min(14, this.bcRank.length));
     const chips = inf.createDiv('nd-chip-row');
     this.bcRank.slice(0, 14).forEach((i) => {
       const n = this.nodes[i];
@@ -126,7 +157,8 @@ Object.assign(GraphView.prototype, {
       });
     });
 
-    const gp = this.section('Structural gaps', 'unlink');
+    const gp = this.section('Structural gaps', 'unlink', 'gaps');
+    this.setCount(gp, an.gaps.length);
     if (!an.gaps.length) gp.createDiv({ cls: 'nd-muted', text: 'Not enough distinct topics to detect gaps yet.' });
     an.gaps.forEach((g) => {
       const card = gp.createDiv('nd-gap');
@@ -162,12 +194,12 @@ Object.assign(GraphView.prototype, {
     });
 
     // 1.7: notes that name each other without a link (src/deck/weave.js)
-    this.weaveEl = this.section('Weave', 'spline');
-    tip(this.weaveEl.querySelector('.nd-panel-head'), 'Notes in this scope that name another note, by its name or an alias, without linking to it');
+    this.weaveEl = this.section('Weave', 'spline', 'weave');
+    tip(this.weaveEl.secEl.querySelector('summary'), 'Notes in this scope that name another note, by its name or an alias, without linking to it');
     this.weaveAll = false;
     this.renderWeave();
 
-    this.selEl = this.section('Selection', 'mouse-pointer-click');
+    this.selEl = this.section('Selection', 'mouse-pointer-click', 'selection', true);
     this.renderSelection();
   },
 
