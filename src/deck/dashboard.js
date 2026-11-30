@@ -238,11 +238,10 @@ class DashboardView extends ItemView {
     const s = this.plugin.settings;
     if (this.themeSel) this.themeSel.value = s.theme;
     if (this.patSel) this.patSel.value = s.pattern;
-    if (this.strSel) this.strSel.value = s.patternStrength;
     if (this.footEl) {
       this.footEl.empty();
       const pat = this.plugin.activePattern();
-      this.footEl.createSpan({ text: `${appName()} ${ND_VERSION} · ${THEME_LABEL[s.theme]}${pat !== 'none' && s.patternStrength !== 'off' ? ' · ' + PATTERN_LABEL[pat] : ''}` });
+      this.footEl.createSpan({ text: `${appName()} ${ND_VERSION} · ${THEME_LABEL[s.theme]}${pat !== 'none' ? ' · ' + PATTERN_LABEL[pat] : ''}` });
       this.footEl.createSpan({ cls: 'nd-madewith', text: 'Made with Claude' });
     }
   }

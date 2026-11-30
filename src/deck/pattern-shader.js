@@ -6,11 +6,8 @@ const PATTERN_LABEL = {
   datastream: 'Datastream', blackice: 'Black ICE', none: 'None',
 };
 const PATTERN_MODE = { damascus: 0, meteorite: 1, topo: 2, prism: 3, hex: 4, datastream: 5, blackice: 6 };
-const STRENGTHS = ['off', 'subtle', 'bold'];
-const STRENGTH_LABEL = { off: 'Off', subtle: 'Subtle', bold: 'Bold' };
-// 10% softer than the first 1.3.0 build (Yobz, 2 Nov)
-const STRENGTH_ALPHA = { subtle: [0.063, 0.45], bold: [0.117, 0.765] };
-const LOOP_MS = 40000;
+// fork 1.6: one strength (outside the cards, at their edges) and a still pattern: no motion, it distracts from work
+const PATTERN_ALPHA = [0.063, 0.45];
 const MAX_RECTS = 24;
 
 const PAT_VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';

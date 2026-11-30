@@ -151,6 +151,11 @@ test('Radar and Blackwall are removed, Black ICE is available, saved settings fa
   const q = Object.assign(Object.create(NeonDeck.prototype), { app, saveData: async () => {}, loadData: async () => ({ settingsVersion: 3, theme: 'cyberpunk', pattern: 'blackwall' }) });
   await q.loadSettings();
   assert.equal(q.settings.pattern, 'auto');
+  // 1.6: no pattern strength or motion settings; a pattern switched off becomes None
+  const r = Object.assign(Object.create(NeonDeck.prototype), { app, saveData: async () => {}, loadData: async () => ({ settingsVersion: 3, theme: 'paper', pattern: 'hex', patternStrength: 'off', patternMotion: true }) });
+  await r.loadSettings();
+  assert.equal(r.settings.pattern, 'none');
+  assert.equal('patternStrength' in r.settings || 'patternMotion' in r.settings, false);
   // 1.6: the old theme names move to the new palettes
   assert.equal(p.settings.theme, 'harbour');
   assert.equal(q.settings.theme, 'neon');

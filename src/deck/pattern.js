@@ -14,8 +14,6 @@ class PatternLayer {
     this.host = host;
     this.scroller = scroller;
     this.cardSel = cardSel;
-    this.t = 0;
-    this.last = 0;
     this.raf = 0;
     this.dirty = true;
     // fork: no WebGL pattern on phones and tablets (a full-pane shader can freeze a phone); plain background
@@ -33,6 +31,7 @@ class PatternLayer {
       return;
     }
     this.seedMeteorite();
+    // fork 1.6: a still pattern: drawn when something changes (size, scroll, cards, the look), never animated
     this.onResize = () => {
       this.dirty = true;
       this.kick();
@@ -52,26 +51,6 @@ class PatternLayer {
       if (recs.some((r) => [...r.addedNodes].some(isCard) || [...r.removedNodes].some(isCard))) this.kick();
     });
     this.mo.observe(scroller, { childList: true, subtree: true });
-    // mouse light (Meteorite): position in host pixels, strength fades in and out
-    this.mouse = { x: -9999, y: -9999, s: 0, at: 0 };
-    this.onMove = (e) => {
-      if (this.plugin.activePattern() !== 'meteorite' || prefersReducedMotion()) return;
-      const r = host.getBoundingClientRect();
-      this.mouse.x = e.clientX - r.left;
-      this.mouse.y = e.clientY - r.top;
-      this.mouse.at = performance.now();
-      this.kick();
-    };
-    this.onLeave = () => {
-      this.mouse.at = 0;
-      this.kick();
-    };
-    host.addEventListener('mousemove', this.onMove, { passive: true });
-    host.addEventListener('mouseleave', this.onLeave);
-    this.onWake = () => this.kick();
-    window.addEventListener('focus', this.onWake);
-    window.addEventListener('blur', this.onWake);
-    document.addEventListener('visibilitychange', this.onWake);
     this.unsub = plugin.onLook(() => {
       this.dirty = true;
       this.kick();
@@ -124,50 +103,17 @@ class PatternLayer {
     this.gl.uniform4fv(this.u.uSeeds2, new Float32Array(b));
   }
   look() {
-    const s = this.plugin.settings;
     const pattern = this.plugin.activePattern();
-    const strength = s.patternStrength;
-    return { pattern, strength, on: pattern !== 'none' && strength !== 'off' };
-  }
-  animating() {
-    const s = this.plugin.settings;
-    return (
-      s.patternMotion &&
-      !NEON_MOBILE.on && // fork: a still pattern on phones and tablets (battery)
-      !prefersReducedMotion() &&
-      document.visibilityState === 'visible' &&
-      document.hasFocus() &&
-      this.host.isConnected &&
-      this.host.offsetParent !== null
-    );
+    return { pattern, on: pattern !== 'none' };
   }
   kick() {
     if (!this.canvas || this.raf) return;
-    this.raf = window.requestAnimationFrame((now) => this.frame(now));
+    this.raf = window.requestAnimationFrame(() => this.frame());
   }
-  frame(now) {
+  frame() {
     this.raf = 0;
     if (!this.canvas || !this.host.isConnected) return;
-    const anim = this.animating();
-    if (anim) {
-      if (this.last) this.t = (this.t + (now - this.last) / LOOP_MS) % 1;
-      this.last = now;
-    } else this.last = 0;
-    // ease the mouse light toward on (moved in the last 0.7 s) or off
-    const m = this.mouse;
-    const target = m && m.at && now - m.at < 700 ? 1 : 0;
-    if (m) m.s += (target - m.s) * 0.2;
-    const fading = m && Math.abs(target - m.s) > 0.01;
-    if (m && !fading) m.s = target;
     this.draw();
-    // ~20 fps is plenty for a 40 s loop; idle views draw only on change.
-    // Only one timer at a time: extra kicks (scroll, mouse) must not start extra loops.
-    if ((anim || fading) && !this.timer) {
-      this.timer = window.setTimeout(() => {
-        this.timer = 0;
-        this.kick();
-      }, anim ? 50 : 33);
-    }
   }
   draw() {
     const lk = this.look();
@@ -204,16 +150,16 @@ class PatternLayer {
     const n = rects.length / 4;
     this.lastRects = rects.slice(); // what the cut-outs were drawn from (handy when checking alignment)
     while (rects.length < MAX_RECTS * 4) rects.push(0, 0, 0, 0);
-    const [aOut, aIn] = STRENGTH_ALPHA[lk.strength] || STRENGTH_ALPHA.subtle;
+    const [aOut, aIn] = PATTERN_ALPHA;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(this.u.uRes, this.canvas.width, this.canvas.height);
     gl.uniform1f(this.u.uDpr, dpr);
     gl.uniform1f(this.u.uOff, this.scroller.scrollTop);
-    gl.uniform1f(this.u.uT, this.t);
+    gl.uniform1f(this.u.uT, 0); // still: the first frame of each pattern
     gl.uniform3f(this.u.uCol, ...this.col);
-    gl.uniform3f(this.u.uMouse, this.mouse ? this.mouse.x : -9999, this.mouse ? this.mouse.y : -9999, this.mouse ? this.mouse.s : 0);
+    gl.uniform3f(this.u.uMouse, -9999, -9999, 0); // no mouse light
     gl.uniform1f(this.u.uAOut, aOut);
     gl.uniform1f(this.u.uAIn, aIn);
     gl.uniform1f(this.u.uMode, PATTERN_MODE[lk.pattern] || 0);
@@ -225,8 +171,6 @@ class PatternLayer {
   destroy() {
     if (this.raf) window.cancelAnimationFrame(this.raf);
     this.raf = 0;
-    window.clearTimeout(this.timer);
-    this.timer = 0;
     if (this.ro) this.ro.disconnect();
     if (this.scroller && this.onScroll) this.scroller.removeEventListener('scroll', this.onScroll);
     if (this.scroller && this.onSettle) {
@@ -234,11 +178,6 @@ class PatternLayer {
       this.scroller.removeEventListener('transitionend', this.onSettle, true);
     }
     if (this.mo) this.mo.disconnect();
-    if (this.onMove) this.host.removeEventListener('mousemove', this.onMove);
-    if (this.onLeave) this.host.removeEventListener('mouseleave', this.onLeave);
-    window.removeEventListener('focus', this.onWake);
-    window.removeEventListener('blur', this.onWake);
-    document.removeEventListener('visibilitychange', this.onWake);
     if (this.unsub) this.unsub();
     if (this.gl) {
       const ext = this.gl.getExtension('WEBGL_lose_context');

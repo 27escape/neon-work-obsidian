@@ -145,7 +145,13 @@ class NeonDeck extends Plugin {
     if (!THEMES.includes(s.theme)) s.theme = 'harbour';
     if (s.pattern === 'circuit' || s.pattern === 'shard') s.pattern = 'prism'; // 2.0.4: Circuit (and the short-lived Shard) became Prism
     if (s.pattern !== 'auto' && !PATTERNS.includes(s.pattern)) s.pattern = 'auto';
-    if (!STRENGTHS.includes(s.patternStrength)) s.patternStrength = 'subtle';
+    // fork 1.6: no strength (always subtle) and no motion; a pattern switched off becomes the pattern None
+    if ('patternStrength' in s || 'patternMotion' in s) {
+      if (s.patternStrength === 'off') s.pattern = 'none';
+      delete s.patternStrength;
+      delete s.patternMotion;
+      await this.saveData(s);
+    }
     // fork: Neon's own daily-note settings start as the core Daily notes plugin's (used only while it is off)
     if (!s.dailySeeded) {
       await readDailyOpts(this.app);

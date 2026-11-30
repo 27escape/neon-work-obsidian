@@ -23,15 +23,8 @@ class NeonSettingTab extends PluginSettingTab {
       .addDropdown((d) => d.addOptions(THEME_LABEL).setValue(s.theme).onChange((v) => p.setLook({ theme: v })));
     new Setting(containerEl)
       .setName('Pattern')
-      .setDesc('The live background behind the dashboard and the card explorer. “Theme default” follows the theme.')
+      .setDesc('The faint background behind the dashboard and the card explorer (it stays still). “Theme default” follows the theme.')
       .addDropdown((d) => d.addOptions({ auto: 'Theme default', ...PATTERN_LABEL }).setValue(s.pattern).onChange((v) => p.setLook({ pattern: v })));
-    new Setting(containerEl)
-      .setName('Pattern strength')
-      .addDropdown((d) => d.addOptions(STRENGTH_LABEL).setValue(s.patternStrength).onChange((v) => p.setLook({ patternStrength: v })));
-    new Setting(containerEl)
-      .setName('Pattern motion')
-      .setDesc('The pattern drifts very slowly. It always pauses when Obsidian is in the background and when your system asks for reduced motion.')
-      .addToggle((t) => t.setValue(s.patternMotion).onChange((v) => p.setLook({ patternMotion: v })));
     new Setting(containerEl)
       .setName('Your name')
       .setDesc('Used in the dashboard greeting.')

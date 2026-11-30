@@ -46,8 +46,6 @@ const DEFAULT_SETTINGS = {
   openDashboardOnStartup: true,
   theme: 'harbour',
   pattern: 'auto',
-  patternStrength: 'subtle',
-  patternMotion: true,
   settingsVersion: 3,
   pinnedFolders: [],
   folderColors: {}, // folder path -> icon colour chosen by hand (beats the category colour)
