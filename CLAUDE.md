@@ -31,4 +31,4 @@ Obsidian plugin: a kernel and six modules (Dashboard, Tasks, Projects, Research,
 - Keep file formats, settings keys, command ids and view types; migrate saved settings on load when a default changes.
 - UI text: name the plugin with `appName()` and the parts by their section names; no "Neon Tasks", "tickets" or "Jira".
 - Files: one job each, target under 400 lines (soft cap 500). New feature = new file + entry in `tools/files.json` + `node tools/map.mjs`.
-- Every bug fixed gets a unit test or a check. Commits end with the attribution lines; the author is Kevin Mulholland <kevin@27escape.com>.
+- Every bug fixed gets a unit test or a check. Commits have no Claude attribution lines (no "Co-Authored-By: Claude", no "Claude-Session"); the author is Kevin Mulholland <kevin@27escape.com>.
