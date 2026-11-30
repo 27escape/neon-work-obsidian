@@ -254,3 +254,14 @@ Object.assign(GraphView.prototype, {
   },
 
 });
+
+/** CSS colour -> [r,g,b] in 0..1 (moved here from pattern.js, which no longer draws) */
+function parseColor(str) {
+  const c = document.createElement('canvas').getContext('2d');
+  c.fillStyle = '#000';
+  c.fillStyle = str;
+  const v = c.fillStyle;
+  if (v.startsWith('#')) return [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16) / 255);
+  const m = v.match(/[\d.]+/g) || [0, 0, 0];
+  return m.slice(0, 3).map((x) => Number(x) / 255);
+}

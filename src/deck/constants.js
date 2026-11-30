@@ -20,7 +20,7 @@ const THEME_LABEL = {
   harbour: 'Harbour', ember: 'Ember', moss: 'Moss', sandstone: 'Sandstone', dusk: 'Dusk', terminal: 'Terminal', glacier: 'Glacier', orchard: 'Orchard', neon: 'Neon',
 };
 const THEME_PATTERN = {
-  harbour: 'hex', ember: 'damascus', moss: 'none', sandstone: 'topo', dusk: 'prism', terminal: 'datastream', glacier: 'blackice', orchard: 'none', neon: 'prism',
+  harbour: 'hex', ember: 'graph', moss: 'contours', sandstone: 'contours', dusk: 'waves', terminal: 'dots', glacier: 'iso', orchard: 'dots', neon: 'stripes',
 };
 // the themes before 1.6 (from Neon Deck), and the palette a saved choice moves to
 const OLD_THEMES = { marathon: 'ember', cyberpunk: 'neon', calm: 'moss', paper: 'sandstone', night: 'dusk', phosphor: 'terminal', blueprint: 'harbour', strawberry: 'orchard', blackice: 'glacier' };

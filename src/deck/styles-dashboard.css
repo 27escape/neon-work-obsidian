@@ -12,6 +12,16 @@
   z-index: 0;
   pointer-events: none;
 }
+/* fork 1.6: the still pattern, a repeated SVG tile used as a mask over the palette's pattern colour (pattern.js) */
+.nd-pattern-tile {
+  background-color: color-mix(in srgb, var(--nd-pattern) 16%, transparent);
+  -webkit-mask-image: var(--nd-pattern-img);
+  mask-image: var(--nd-pattern-img);
+  -webkit-mask-size: var(--nd-pattern-size);
+  mask-size: var(--nd-pattern-size);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
 .nd-pattern-canvas.is-hidden {
   display: none;
 }

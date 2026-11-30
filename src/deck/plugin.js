@@ -143,8 +143,8 @@ class NeonDeck extends Plugin {
       await this.saveData(s);
     }
     if (!THEMES.includes(s.theme)) s.theme = 'harbour';
-    if (s.pattern === 'circuit' || s.pattern === 'shard') s.pattern = 'prism'; // 2.0.4: Circuit (and the short-lived Shard) became Prism
-    if (s.pattern !== 'auto' && !PATTERNS.includes(s.pattern)) s.pattern = 'auto';
+    if (OLD_PATTERNS[s.pattern]) s.pattern = OLD_PATTERNS[s.pattern]; // fork 1.6: Topo became Contours
+    if (s.pattern !== 'auto' && !PATTERNS.includes(s.pattern)) s.pattern = 'auto'; // the other Neon Deck patterns: the palette's again
     // fork 1.6: no strength (always subtle) and no motion; a pattern switched off becomes the pattern None
     if ('patternStrength' in s || 'patternMotion' in s) {
       if (s.patternStrength === 'off') s.pattern = 'none';

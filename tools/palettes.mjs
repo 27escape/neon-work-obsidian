@@ -13,14 +13,14 @@ import fs from 'node:fs';
 // n: neutral hue / chroma; a: accent; go: done and ready; info, warn: hues. cats: hue offsets for the categories
 export const PALETTES = [
   { id: 'harbour', name: 'Harbour', note: 'deep sea blue, teal accent', n: [235, 0.018], a: [195, 0.12], go: 150, info: 245, warn: 75, pattern: 'hex' },
-  { id: 'ember', name: 'Ember', note: 'charcoal, glowing orange, lime for done', n: [50, 0.01], a: [42, 0.16], go: 128, info: 225, warn: 88, pattern: 'damascus' },
-  { id: 'moss', name: 'Moss', note: 'soft green-grey, sage', n: [150, 0.014], a: [150, 0.09], go: 125, info: 205, warn: 82, pattern: 'none' },
-  { id: 'sandstone', name: 'Sandstone', note: 'warm paper, terracotta', n: [70, 0.022], a: [42, 0.12], go: 140, info: 240, warn: 85, pattern: 'topo' },
-  { id: 'dusk', name: 'Dusk', note: 'violet night, magenta', n: [285, 0.022], a: [335, 0.15], go: 172, info: 262, warn: 78, pattern: 'prism' },
-  { id: 'terminal', name: 'Terminal', note: 'near black, phosphor green, monospaced headings', n: [150, 0.008], a: [145, 0.17], go: 112, info: 190, warn: 95, pattern: 'datastream', mono: true },
-  { id: 'glacier', name: 'Glacier', note: 'icy white and blue', n: [230, 0.012], a: [222, 0.11], go: 180, info: 255, warn: 80, pattern: 'blackice' },
-  { id: 'orchard', name: 'Orchard', note: 'cream, apple red, leaf green', n: [25, 0.012], a: [18, 0.15], go: 138, info: 232, warn: 82, pattern: 'none' },
-  { id: 'neon', name: 'Neon', note: 'night city: hot pink and electric cyan', n: [270, 0.022], a: [350, 0.19], go: 200, info: 255, warn: 95, pattern: 'prism' },
+  { id: 'ember', name: 'Ember', note: 'charcoal, glowing orange, lime for done', n: [50, 0.01], a: [42, 0.16], go: 128, info: 225, warn: 88, pattern: 'graph' },
+  { id: 'moss', name: 'Moss', note: 'soft green-grey, sage', n: [150, 0.014], a: [150, 0.09], go: 125, info: 205, warn: 82, pattern: 'contours' },
+  { id: 'sandstone', name: 'Sandstone', note: 'warm paper, terracotta', n: [70, 0.022], a: [42, 0.12], go: 140, info: 240, warn: 85, pattern: 'contours' },
+  { id: 'dusk', name: 'Dusk', note: 'violet night, magenta', n: [285, 0.022], a: [335, 0.15], go: 172, info: 262, warn: 78, pattern: 'waves' },
+  { id: 'terminal', name: 'Terminal', note: 'near black, phosphor green, monospaced headings', n: [150, 0.008], a: [145, 0.17], go: 112, info: 190, warn: 95, pattern: 'dots', mono: true },
+  { id: 'glacier', name: 'Glacier', note: 'icy white and blue', n: [230, 0.012], a: [222, 0.11], go: 180, info: 255, warn: 80, pattern: 'iso' },
+  { id: 'orchard', name: 'Orchard', note: 'cream, apple red, leaf green', n: [25, 0.012], a: [18, 0.15], go: 138, info: 232, warn: 82, pattern: 'dots' },
+  { id: 'neon', name: 'Neon', note: 'night city: hot pink and electric cyan', n: [270, 0.022], a: [350, 0.19], go: 200, info: 255, warn: 95, pattern: 'stripes' },
 ];
 // the old Neon Deck themes, and the palette each moves to
 export const OLD_THEMES = { marathon: 'ember', cyberpunk: 'neon', calm: 'moss', paper: 'sandstone', night: 'dusk', phosphor: 'terminal', blueprint: 'harbour', strawberry: 'orchard', blackice: 'glacier' };

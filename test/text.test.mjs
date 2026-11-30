@@ -132,11 +132,10 @@ test('recently done log has no height cap or trailing separator (issue 27)', () 
   assert.match(source, /\.nd-w-recent \.nd-done-log \{[^}]*max-height: none;[^}]*margin-bottom: 0;[^}]*padding-bottom: 0;[^}]*border-bottom: 0;[^}]*\}/);
 });
 
-test('Radar and Blackwall are removed, Black ICE is available, saved settings fall back', async () => {
+test('1.6 patterns: the Neon Deck ones are gone (Topo became Contours), saved settings fall back', async () => {
   const { NeonDeck, PATTERNS, THEME_PATTERN } = load('neon-deck', ['NeonDeck', 'PATTERNS', 'THEME_PATTERN']);
-  assert.equal(PATTERNS.includes('radar'), false);
-  assert.equal(PATTERNS.includes('blackwall'), false);
-  assert.equal(PATTERNS.includes('blackice'), true);
+  for (const old of ['radar', 'blackwall', 'blackice', 'damascus', 'prism', 'meteorite', 'datastream', 'topo']) assert.equal(PATTERNS.includes(old), false, old);
+  for (const now of ['hex', 'contours', 'dots', 'graph', 'iso', 'stripes', 'waves', 'none']) assert.equal(PATTERNS.includes(now), true, now);
   assert.equal(THEME_PATTERN.harbour, 'hex');
   // fork: loadSettings also reads the daily-notes settings and checks old default paths
   const app = { vault: { configDir: '.obsidian', adapter: { read: async () => { throw new Error('none'); } }, getAbstractFileByPath: () => null } };
@@ -151,6 +150,9 @@ test('Radar and Blackwall are removed, Black ICE is available, saved settings fa
   const q = Object.assign(Object.create(NeonDeck.prototype), { app, saveData: async () => {}, loadData: async () => ({ settingsVersion: 3, theme: 'cyberpunk', pattern: 'blackwall' }) });
   await q.loadSettings();
   assert.equal(q.settings.pattern, 'auto');
+  const t = Object.assign(Object.create(NeonDeck.prototype), { app, saveData: async () => {}, loadData: async () => ({ settingsVersion: 3, theme: 'calm', pattern: 'topo' }) });
+  await t.loadSettings();
+  assert.equal(t.settings.pattern, 'contours');
   // 1.6: no pattern strength or motion settings; a pattern switched off becomes None
   const r = Object.assign(Object.create(NeonDeck.prototype), { app, saveData: async () => {}, loadData: async () => ({ settingsVersion: 3, theme: 'paper', pattern: 'hex', patternStrength: 'off', patternMotion: true }) });
   await r.loadSettings();
