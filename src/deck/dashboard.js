@@ -2,35 +2,9 @@
 /* Dashboard                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Default 4×4 layout; satellite slots fall back to their neighbours. */
-// fork: Inbox, Tasks and Todo on top; status cards (Vault pulse, Totals) on the bottom row
-const DASH_LAYOUT = [
-  ['inbox', 'tasks', 'global', 'tickets'],
-  ['inbox', 'tasks', 'global', 'tickets'],
-  ['recent', 'activity', 'activity', 'time'],
-  ['claude', 'pulse', 'pulse', 'time'], // fork: one Stats card (Vault pulse and Totals merged); Time today full height // fork: the Claude (or Areas) card
-];
+// fork 1.6: the layout (DASH_LAYOUT, dashAreas) is in dash-layout.js, editing it in dash-edit.js
 /** Smallest grid height: the row minimums in styles-dashboard.css (150 + 150 + 290 + 140) plus 3 gaps of 14. */
 const DASH_GRID_MIN = 772; // Activity needs 290 for six full weeks
-const SLOT_FALLBACK = { inbox: 'tasks', tasks: 'global', global: 'tasks', tickets: 'time', time: 'tickets', claude: 'recent' }; // claude falls back to Recently done above it // fork: + inbox; the Quick capture card is gone (the quick capture panel does it)
-
-function dashAreas(present) {
-  const resolve = (name) => {
-    const seen = new Set();
-    let n = name;
-    while (n && !present.has(n) && !seen.has(n)) {
-      seen.add(n);
-      n = SLOT_FALLBACK[n] || null;
-    }
-    if (n && present.has(n)) return n;
-    // fork: last resorts that keep every card a rectangle: the top middle falls back to Activity, the right column to Totals
-    return { tasks: 'activity', global: 'activity' }[name] || null; // a right column with neither Projects nor Time is dropped
-  };
-  let rows = DASH_LAYOUT.map((r) => r.map(resolve));
-  const cols = rows[0].map((_, c) => rows.some((r) => r[c] !== null));
-  rows = rows.map((r) => r.filter((_, c) => cols[c]));
-  return { areas: rows.map((r) => `"${r.join(' ')}"`).join(' '), cols: rows[0].length };
-}
 
 class DashboardView extends ItemView {
   constructor(leaf, plugin) {
@@ -195,11 +169,7 @@ class DashboardView extends ItemView {
       }
       this.slotCards.set(def.id, { def, card, handle });
     }
-    const present = new Set(['pulse', 'recent', 'activity', ...[...defs.values()].map((d) => d.slot)]);
-    const { areas, cols } = dashAreas(present);
-    // as variables (styles-dashboard.css), so the narrow layouts can replace them
-    this.grid.style.setProperty('--nd-areas', areas);
-    this.grid.style.setProperty('--nd-cols', `repeat(${cols}, minmax(0, 1fr))`);
+    this.applyLayout(); // fork 1.6: the saved layout, hidden cards and narrow order (dash-edit.js)
     this.renderHeroActions();
     this.renderTicker();
   }
@@ -231,6 +201,7 @@ class DashboardView extends ItemView {
             { icon: 'waypoints', label: 'Graph', run: () => p.activate(VIEW_GRAPH, 'tab') },
           ]),
       // fork: no Search button: it only opened Obsidian's own search, which is a key press away
+      { icon: 'layout-dashboard', label: 'Edit layout', run: () => this.toggleEdit() }, // fork 1.6
     ];
     for (const a of acts) button(el, { icon: a.icon, text: a.label, cls: 'nd-action', onClick: () => a.run() });
   }

@@ -71,6 +71,8 @@ const DEFAULT_SETTINGS = {
   excludeTemplates: true,
   // fork: the Claude card — notes by their claude property
   claudeCard: true,
+  dashLayout: null, // fork 1.6: the dashboard's grid of card areas (dash-layout.js); null = the standard one
+  dashHidden: [], // fork 1.6: cards hidden with Edit layout
   areasCard: false, // fork: an Areas card (groups) in the Claude card's place
   claudeProperty: 'claude',
   claudeWaiting: 'process, refine',

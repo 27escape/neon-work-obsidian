@@ -298,3 +298,68 @@
   color: var(--nd-faint);
   padding: 0 4px;
 }
+
+/* ---- fork 1.6: Edit layout (dash-edit.js) ---- */
+.nd-dash-grid > .nd-card-hidden {
+  display: none;
+}
+.nd-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 1px dashed var(--nd-accent);
+  border-radius: var(--nd-radius-s);
+  background: color-mix(in srgb, var(--nd-accent) 6%, var(--nd-surface));
+  font-size: 12.5px;
+  color: var(--nd-muted);
+}
+.nd-edit-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.nd-edit-label {
+  font-weight: 600;
+  color: var(--nd-text);
+}
+.nd-edit-end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.nd-dash-grid.is-editing > .nd-card {
+  outline: 1.5px dashed color-mix(in srgb, var(--nd-accent) 60%, transparent);
+  outline-offset: 2px;
+}
+.nd-edit-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--nd-surface) 82%, transparent);
+  backdrop-filter: blur(2px);
+  cursor: grab;
+}
+.nd-edit-panel.is-dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+.nd-edit-panel.is-target {
+  background: color-mix(in srgb, var(--nd-accent) 22%, var(--nd-surface));
+}
+.nd-edit-name {
+  font: 600 15px var(--nd-font-ui);
+  color: var(--nd-text);
+}
+.nd-edit-buttons {
+  display: flex;
+  gap: 8px;
+}
