@@ -2432,9 +2432,44 @@ body.is-phone .nd-inbox-view-inner {
   .nd-graph-panel { display: none; }
 }
 .nd-panel-sec {
+  display: block;
+}
+/* 1.7: each section folds; the heading opens and closes it */
+.nd-panel-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-top: 8px;
+}
+summary.nd-panel-head {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 6px;
+}
+summary.nd-panel-head::-webkit-details-marker {
+  display: none;
+}
+summary.nd-panel-head:hover {
+  color: var(--text-normal);
+}
+.nd-panel-count:not(:empty) {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  letter-spacing: 0;
+}
+.nd-panel-chev {
+  margin-left: auto;
+  display: flex;
+  transition: transform 0.15s ease;
+}
+.nd-panel-chev svg {
+  width: 14px;
+  height: 14px;
+}
+.nd-panel-sec[open] > summary .nd-panel-chev {
+  transform: rotate(90deg);
 }
 .nd-panel-head {
   display: flex;
@@ -2639,6 +2674,13 @@ body.is-phone .nd-inbox-view-inner {
   color: var(--nd-on-accent);
   background: var(--nd-accent);
 }
+
+/* Weave (1.7): notes that name each other without a link */
+.nd-weave { display: flex; flex-direction: column; gap: 8px; }
+.nd-weave-pair { border-style: solid; }
+.nd-weave-note { font-weight: 600; cursor: pointer; word-break: break-word; }
+.nd-weave-note:hover { color: var(--nd-accent); text-decoration: underline; }
+.nd-weave-more { align-self: flex-start; }
 /* @css src/deck/styles-motion.css */
 /* ---------- 8. motion ---------- */
 /* dashboard opens: hero drops in, cards rise and settle one after another */

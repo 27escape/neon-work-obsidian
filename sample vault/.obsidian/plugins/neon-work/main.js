@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '1.6.0'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '1.7.0'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -2582,7 +2582,7 @@ function planAddSteps(lines, tasks) {
 /** Every step ticked, the task itself still open. */
 const planStepsDone = (t) => !!t.steps && t.steps.total > 0 && t.steps.done === t.steps.total && !planClosed(t);
 /* @src README.md (tools/help.mjs) */
-const NEON_HELP = {"overview":{"title":"Overview","md":"A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with live background patterns, now with project planning: Gantt charts, a kanban board and reports.\nBy Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.\n\n\nNeon Work sits on top of a vault you already have:\n\n- **Read-only by default.** It reads your notes and changes nothing until you switch read-only off, and even then only when you act (tick a task, set a status, create a note).\n- **It never moves your files**, and creates nothing until a feature needs it.\n- **It reads your own conventions**: notes tagged `project`, `#task` lines, a `status` property, customer folders (`1.Customers/<customer>/…`), your templates and your daily (or weekly) note settings.\n\nEverything runs **100% locally**: no network calls, no telemetry, no remote fonts or code, no `eval`. [FORK.md](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/FORK.md) lists everything that differs from the original plugin; [docs/architecture.md](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/architecture.md) describes how it is built.\n\n[🖼 Picture: The Neon Work dashboard ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/dashboard.png)\n\nThe plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) switches what the main pane shows; notes open in the same pane, and Back / Forward move between them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md"},"dashboard":{"title":"Dashboard","md":"- **Cards** on one page: Totals, Vault pulse, Recently done, Activity (a month calendar, and this week with two weeks either side), **Inbox** (open inbox notes, by first line, with an Add box), Tasks, Todo, Projects, Time today and the **Claude card** (notes whose `claude` property asks for Claude's work, and notes Claude changed for you to review).\n- **Edit layout:** the button in the dashboard's header lets you swap cards (drag one onto another, or use Swap) and hide the ones you don't use; a neighbour grows into a hidden card's place. Reset goes back to the standard layout. The one-column layout on narrow panes and phones follows the same order.\n- **Recently done:** the last 14 days of finished work, read from your notes: tasks ticked with a ✅ date (in the editor, the Tasks plugin or these cards) and projects with a `completed` or `cancelled` date. Works in read-only mode.\n- **Ticker and pin board:** a live line of facts at the top that opens into a pin board. Drop a note, a file or some text on it to pin it; pins live in one note, one line each.\n- **Quick capture:** type a thought and send it to an **Inbox note** (a new note in your inbox folder named by the time, `20261119_093015`, holding what you typed, below your inbox template if you have one), the **Todo** note, a new **Project**, a **Time entry** or the pin board. Enter sends; Shift+Enter starts a new line (on the pin board, each line becomes a pin). The **Inbox card**'s Add box works the same way, and the card lists each inbox note by its first line (or its `title`), as much as fits.\n- **Card explorer** (sidebar or tab): your folders and notes as cards, coloured by customer, with filter chips per customer.\n- **Note graph** (desktop): your notes as clusters of linked topics. Its **Gaps** list shows topics that ought to connect but barely do (\"What connects [[A]] with [[B]]?\"); **Bridge note** makes a note in the *Bridges* folder with that question and links to both sides, to help you think it through. Its **Structure** scale rates how your notes cluster, from *Biased* (one topic dominates) through *Focused* and *Diversified* to *Dispersed* (many loosely linked islands), from how cleanly they split into topics (modularity) and the share of the largest topic; hover over a level for its meaning.\n- **Weekly review** (*Create / open this week's review*): a note from your review template with the week in numbers and the notes you created or edited.\n- **Palettes and patterns:** nine palettes (Harbour, Ember, Moss, Sandstone, Dusk, Terminal, Glacier, Orchard, Neon), each in light and dark and checked for contrast, with a quiet, still pattern behind the dashboard (Hex mesh, Contours, Dot grid, Graph paper, Isometric grid, Pinstripe or Gentle waves; hex cells, squares and triangles have a few shaded in with pencil hatching, and stripes and waves have the odd hand-drawn line); chosen in *Settings → Dashboard*. The companion **[Neon Work theme](https://github.com/27escape/neon-work-theme)** (in *Settings → Appearance → Themes*) uses the same palettes for the whole app and adds alternative checkboxes (`[!]`, `[?]`, `[*]`…), speech bubbles (`[0]`–`[9]`) and Cosy / Compact / Minimal layouts.\n\n[🖼 Picture: Quick capture and the pin board ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/quick-capture.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#dashboard"},"tasks":{"title":"Tasks","md":"- **Tasks tab and card:** every open `#task` line across the vault (`[ ]` and `[/]`), grouped Overdue · Today · Later by 📅 due or ⏳ scheduled date. Tasks in project notes belong to their project's plan and stay off this list (setting *Tasks in projects*). Tick, edit or open each one in place; the date and note sit on a small line under the task text. Notes tagged `tasks` and recent daily or weekly notes count every checkbox.\n- **Todo card:** the open tasks of your Todo note in file order. New tasks go at the head of that note as `- [ ] #task … ➕ date`; ticking writes `[x] … ✅ date`, as the Tasks plugin does.\n- **Timeline:** a card on the Tasks tab draws dated tasks as a Gantt chart, one section per note: a bar from 🛫 start to 📅 due, otherwise a diamond on the due date; overdue red, due within a week orange, in progress cyan, the rest blue. A click opens the task. Zoom (3 months, 12 months, all). Can be switched off in settings.\n- **New note:** pick a customer and a kind (note, meeting, person, project, research); the note goes in `<customer>/<Meetings | People | Research>/` from that kind's template. People notes are named `@Name` with an `aliases` property. Tick **Put it in this folder** to keep the note in the folder you opened New note from (the sidebar's folder, or the open note's) instead; the tick is remembered.\n\n[🖼 Picture: The Tasks tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/tasks-tab.png)\n\n[🖼 Picture: New note by customer and kind ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/new-note.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#tasks"},"projects":{"title":"Projects","md":"- **Projects tab and card:** notes with `project` in their tags, grouped by customer (or status, due date and more). The customer is the `customer` property, else the customer folder the note is in.\n- **Your status values** in four groups: not started (`init`), active (`inprogress`, `ongoing`), on hold (`paused`, `blocked`) and closed (`completed`, `cancelled`). Changing a status only updates properties: `status`, plus today's date in `completed` (or `cancelled`).\n- Each row shows the status, customer, `stage`, start date, `note`, a due-date bar and, for projects with a plan, how its tasks stand and the forecast finish. Postpone, set the due date or a reminder, or edit the note property from the row's menu.\n- **Timeline: all projects in one view** above the list on the Projects tab (the *Timeline* button or a setting hides it), one section per customer: a bar from `started` to the plan's forecast finish (else `due`, or `completed` once closed), a diamond on the due date, coloured late, needs attention, in progress, not started, on hold or closed, and a line for today. A click opens the project's Planning view. Zoom (3 months, 12 months, all).\n- **New project:** a name and a customer; the note goes in `<customer>/Projects/` from your project template.\n- **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.\n\n[🖼 Picture: The Projects tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/projects-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#projects"},"planning":{"title":"Planning","md":"A lightweight planner over the tasks already in a project note (or a project folder). Open it with the **Planning** button in the note's header, the project's menu, or *Project: open Planning*.\n\n[🖼 Picture: Planning: the Gantt chart with phases, milestones and the forecast ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/planning-gantt.png)\n\n- **In the task line**, next to what the Tasks plugin uses: an id `🆔 sdr-4`, what it waits for `⛔ sdr-2,sdr-3`, tasks it runs alongside `[starts-with:: sdr-2]` (starts no earlier than that one starts) and `[ends-with:: sdr-3+2d]` (finishes no earlier than that one finishes, here two working days after), an estimate in working days `[duration:: 3d]` (or `1w`), owners `[owner:: [[@Sam Taylor]]]`, and the tags `#milestone`, `#blocked`, `#risk`, `#issue`, `#decision`. The phase is the heading the task sits under.\n- **Gantt, Board, Graph and List** in one tab, in the same colours: ready, waiting (earlier tasks open but on time), blocked (something upstream is overdue or `#blocked`), in progress, due soon, overdue, done. The critical path is outlined; risks and issues are bold with a dashed outline.\n- **Editing on the Gantt** (desktop and tablet): arrows show what waits for what (faint, strong on the critical path or when the task waited for is late; hover a task to pick out its own). Drag a bar's right end to change its length, drag the bar to start it later (writes 🛫, \"not before\": what waits for it moves too; it can't go before what it waits for), and **Alt**-drag from one bar onto another to link them by the ends you use: right end to its left end, it waits; left end to left end, it starts with it; right end to right end, it ends with it (dashed arrows). Click an arrow to remove that link. **Undo** puts the last change back.\n- **Priority** (the Tasks plugin's 🔺 ⏫ 🔼 🔽 ⏬) shows on cards, Gantt rows and in the List, highest first on the board; it doesn't change the schedule.\n- **Board:** drag a card to change its checkbox; rows by phase or by person. **List:** − / + to change a duration, slip against the baseline (saved automatically when the project starts, provisional — following the plan — until every open task has a duration, then locked; lock it early or re-baseline from the tab's ⋯ menu), a filter for risks, issues and decisions.\n[🖼 Picture: Planning: the board, by phase ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/planning-board.png)\n\n[🖼 Picture: Planning: the list, with priority and slip ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/planning-list.png)\n\n- **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too), and an id given automatically; a preview shows exactly what will be written. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.\n\n  [🖼 Picture: The task editor's calendar: holidays greyed, time off underlined, the planned start and finish outlined ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/planning-editor-calendar.png)\n\n- **Report** saves a printable note of the plan (a summary first: forecast, the Gantt chart, phases, people, what needs attention, risks, workload; then the project note itself up to its last task, without the plan's ids and links, so research kept below the plan is left out) in the reports folder, or next to the project if you choose that in *Settings → Projects → Save Planning reports* (a `Reports` folder beside the project note, or inside a project folder, so a customer's reports stay with that customer). A report keeps the project's customer (or Area) as a property, and any properties listed in *Copy into reports* (`cssclasses` by default); never its tags, status or dates, so it never counts as a project. Its menu has **Report: concise** (that) and **Report: full**, which keeps the whole project note and is saved as `… (full)`; print it with *Export to PDF*. **Write dates…** records today's planned dates in the tasks you tick (🛫 start, 📅 due): a snapshot that then holds the plan. To have the current plan show in the Tasks plugin and calendars instead, turn on **Keep ⏳ scheduled dates in step with the plan** in the tab's ⋯ menu (per project, stored as `plan-scheduled: true` in the project note): Planning then updates each open task's ⏳ whenever the plan moves it, and never touches 🛫 or 📅. **Forecast finish** against the project's `due` date, a **baseline** to see slip, a person filter with a warning when someone has more than five days of work in a week, and weekend dates flagged.\n[🖼 Picture: A Planning report, ready to print ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/planning-report.png)\n\n- **Paused tasks:** `- [~]` marks a task as paused (maybe never). It stays in the plan, shown in grey and counted as paused, but takes no time on the schedule and is never overdue; tasks waiting on it wait. Set it in the task editor's Status, or type `[~]`.\n- **Steps:** the checkboxes directly under a task (`- [ ]` / `- [x]`, or `- ( )` / `- (x)`) are its steps, shown as 2/4 on its bar (with a progress line), in the List and on its card; cancelled ones (`[-]`, `(-)`) and notes such as `[?]` don't count. When every step is done but the task isn't, Planning offers to tick it (it never does so by itself). A task tagged `#task` (or with a 🆔) inside another task is flagged: make it a plain checkbox or its own task.\n- **Holidays and time off:** Planning reads working days, holidays and time off from a **Holidays** note (the name is a setting in *Settings → Projects*). It looks in the project's folder, then each folder above it, then the project's customer or Area folder (also when a property names it, as in a PARA vault: `area: [[Work]]`), then the base folder, so a customer or Area can have its own (say, another country, or Work but not Home) and the base folder holds the shared one:\n\n  ```\n  ## All\n  - public holidays: England and Wales\n  - working days: Mon-Fri\n  - 2026-12-29 to 2026-12-31 Office closed\n\n  ## People\n  - [[@Kevin Mulholland]]\n      - 2026-12-24 to 2027-01-02\n      - every Tuesday\n  ```\n\n  **All** is for everyone: public holidays built in for England and Wales, Scotland or Northern Ireland (worked out each year, substitute days included), the working week, and any dated day off with its name: closures, one-off bank holidays, or another country's public holidays, which you add each year (Planning warns when a plan runs past the last year listed). The calendar comes from the nearest Holidays note with an All section; people's time off is gathered from all of them and from a project note's own `## Holidays` section. Write a person as in `[owner:: …]` (or just their first name). Planning skips days off in every date it works out and shades them on the Gantt; a task takes longer when its owner is off (with several owners, a day counts when all of them work); the workload warning counts each person's own days available that week; the report lists the plan's holidays and each person's time off. Dates are always YYYY-MM-DD. Weeks view has no dates, so it keeps plain Monday to Friday.\n- **Plan problems:** a ⛔ id no task has (say, after folding tasks into a holding task), an id used twice or a dependency loop is listed at the top of the Planning view, naming the task (click to open the note at that line), in the report's *Needs attention*, as a pill on the project's card and row, and underlined in the note itself while you edit it (hover for the reason; nothing is written).\n- **Plan template:** `project_plan.md` (in the sample vault's templates) gives four phases of example tasks with ids filled in by New project.\n\nPlanning writes only when you act (a drag, a save, a menu choice), only the task lines involved, and never with read-only on. The Tasks plugin's `is blocked` means what Planning calls *waiting*.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#planning"},"research":{"title":"Research","md":"- **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.\n- **By status:** the section's notes grouped by their `status` property, with \"N to research · N researched\" in the header.\n- **Link suggestions:** the status bar offers to link words that match the titles of other research notes.\n- New research notes start from your research template.\n\n[🖼 Picture: The Research tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/research-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#research"},"time":{"title":"Time","md":"- **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.\n- **Time tab** and a **Time today** card; *Wrap up the day* at the end.\n- An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.\n\n[🖼 Picture: The Time tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/time-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#time"},"write":{"title":"Write","md":"- **Table picker** (`Insert table…`), merged table cells, styled tables, lime dividers, sub-titles and page breaks for PDF export.\n- **Locked callouts and maths blocks:** lock one so it can't be edited by accident.\n- **Lifted writing window:** the note sits on a raised card over the dashboard pattern (full width when Obsidian's *Readable line length* is off).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#write"},"layouts":{"title":"Other vault layouts","md":"Neon Work started with a vault organised by customer, but the customer is just a group: rename it (Area, Client, Team…), choose the property it's read from and the folder whose subfolders are the groups, in *Settings → Neon Work → Projects*. For a PARA vault, for example: group name `Area`, group properties `area, parent` (names or links such as `[[Photography]]`), groups folder `2.Areas`, project tag `projects`, project folders `1.Projects` (each folder there is a project too), New note types for area notes and resources, and the **Areas card** on the dashboard (projects, tasks and recent notes per area, quietest first). Several task tags (`#task, #todo`) and ignored tags (e.g. `vault_index` folder index notes) help with vaults that have many checklists or generated notes. Folders whose name starts with `_` (such as `_claude`, for tools and scripts) are left out of stats, Recently touched, the Activity calendar, tasks, projects and the graph, like excluded folders (*Settings → Dashboard → Leave out folders starting with _*).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#other-vault-layouts"},"mobile":{"title":"On phones and tablets","md":"Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#on-phones-and-tablets"},"settings":{"title":"Settings","md":"Everything is on one page, *Settings → Neon Work*, on three levels:\n\n- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.\n- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).\n- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.\n\nEach part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.\n\nThe **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.\n\n[🖼 Picture: Settings, one page with a section per part ↗](https://github.com/27escape/neon-work-obsidian/blob/1.6.0/docs/screenshots/settings.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#settings"},"install":{"title":"Install","md":"1. Build it (`node tools/build.mjs`) or take the three files from a release: `main.js`, `manifest.json`, `styles.css`.\n2. Put them in `<your vault>/.obsidian/plugins/neon-work/` (create the folder if needed).\n3. In Obsidian, open **Settings → Community plugins**, turn off Restricted mode if needed, and enable **Neon Work**.\n4. On first start it asks for a **base folder** (for example `2.Resources`). Read-only stays on until you switch it off in *Overview*; commit or back up your vault first, so you can see exactly what changes.\n\n**Updating:** copy the three files over the ones in `.obsidian/plugins/neon-work/` and switch the plugin off and on. Keep the folder: it also holds your settings.\n\n**Safe mode:** if the plugin fails while starting, the next start keeps every part off; switch them back on in *Overview*.\n\n**Hotkeys:** none by default (community plugin rule); set them in *Settings → Hotkeys*. *Project: open Planning* is a good one to give a key (for example Ctrl/Cmd+Shift+G), and so are the task editor's *Planning: edit this task*, *Planning: new task here* and *Planning: new task after this* (in a project note, on the line under the cursor). Commands are listed as \"Neon Work – Tasks: …\", \"… – Projects: …\" and so on.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.6.0/README.md#install"}};
+const NEON_HELP = {"overview":{"title":"Overview","md":"A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with background patterns, now with project planning: Gantt charts, a kanban board and reports.\nBy Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.\n\n\nNeon Work sits on top of a vault you already have:\n\n- **Read-only by default.** It reads your notes and changes nothing until you switch read-only off, and even then only when you act (tick a task, set a status, create a note).\n- **It never moves your files**, and creates nothing until a feature needs it.\n- **It reads your own conventions**: notes tagged `project`, `#task` lines, a `status` property, customer folders (`1.Customers/<customer>/…`), your templates and your daily (or weekly) note settings.\n\nEverything runs **100% locally**: no network calls, no telemetry, no remote fonts or code, no `eval`. [FORK.md](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/FORK.md) lists everything that differs from the original plugin; [docs/architecture.md](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/architecture.md) describes how it is built.\n\n[🖼 Picture: The Neon Work dashboard ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/dashboard.png)\n\nThe plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) switches what the main pane shows; notes open in the same pane, and Back / Forward move between them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md"},"dashboard":{"title":"Dashboard","md":"- **Cards** on one page: Totals, Vault pulse, Recently done, Activity (a month calendar, and this week with two weeks either side), **Inbox** (open inbox notes, by first line, with an Add box), Tasks, Todo, Projects, Time today and the **Claude card** (notes whose `claude` property asks for Claude's work, and notes Claude changed for you to review).\n- **Edit layout:** the button in the dashboard's header lets you swap cards (drag one onto another, or use Swap) and hide the ones you don't use; a neighbour grows into a hidden card's place. Reset goes back to the standard layout. The one-column layout on narrow panes and phones follows the same order.\n- **Recently done:** the last 14 days of finished work, read from your notes: tasks ticked with a ✅ date (in the editor, the Tasks plugin or these cards) and projects with a `completed` or `cancelled` date. Works in read-only mode.\n- **Ticker and pin board:** a live line of facts at the top that opens into a pin board. Drop a note, a file or some text on it to pin it; pins live in one note, one line each.\n- **Quick capture:** type a thought and send it to an **Inbox note** (a new note in your inbox folder named by the time, `20261119_093015`, holding what you typed, below your inbox template if you have one), the **Todo** note, a new **Project**, a **Time entry** or the pin board. Enter sends; Shift+Enter starts a new line (on the pin board, each line becomes a pin). The **Inbox card**'s Add box works the same way, and the card lists each inbox note by its first line (or its `title`), as much as fits.\n- **Card explorer** (sidebar or tab): your folders and notes as cards, coloured by customer, with filter chips per customer.\n- **Note graph** (desktop): your notes as clusters of linked topics. Its **Gaps** list shows topics that ought to connect but barely do (\"What connects [[A]] with [[B]]?\"); **Bridge note** makes a note in the *Bridges* folder with that question and links to both sides, to help you think it through. Its **Structure** scale rates how your notes cluster, from *Biased* (one topic dominates) through *Focused* and *Diversified* to *Dispersed* (many loosely linked islands), from how cleanly they split into topics (modularity) and the share of the largest topic; hover over a level for its meaning.\n- **Weave** (in the note graph's panel): notes that name another note, by its name or an alias, in plain text without linking to it, such as a meeting note that mentions *Sheffield City Council* when that note exists. Pairs that name each other come first, with the line where the mention is. **Link** turns the first mention into a link (`[[Ways of Working]]`, or `[[Ways of Working|ways of working]]` to keep how you wrote it); **Ignore** sets the pair aside. It reads the notes in the graph's scope and skips properties, code, comments, existing links and web addresses. It also skips names that would match too much: dates, short or common words, person notes (`@Name`), names more than one note shares, and a one-word name not written with its own capitals (so `CLAUDE.md` isn't named by every \"Claude\").\n- **Weekly review** (*Create / open this week's review*): a note from your review template with the week in numbers and the notes you created or edited.\n- **Palettes and patterns:** nine palettes (Harbour, Ember, Moss, Sandstone, Dusk, Terminal, Glacier, Orchard, Neon), each in light and dark and checked for contrast, with a quiet, still pattern behind the dashboard (Hex mesh, Contours, Dot grid, Graph paper, Isometric grid, Pinstripe or Gentle waves; hex cells, squares and triangles have a few shaded in with pencil hatching, and stripes and waves have the odd hand-drawn line); chosen in *Settings → Dashboard*. The companion **[Neon Work theme](https://github.com/27escape/neon-work-theme)** (in *Settings → Appearance → Themes*) uses the same palettes for the whole app and adds alternative checkboxes (`[!]`, `[?]`, `[*]`…), speech bubbles (`[0]`–`[9]`) and Cosy / Compact / Minimal layouts.\n\n[🖼 Picture: Quick capture and the pin board ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/quick-capture.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#dashboard"},"tasks":{"title":"Tasks","md":"- **Tasks tab and card:** every open `#task` line across the vault (`[ ]` and `[/]`), grouped Overdue · Today · Later by 📅 due or ⏳ scheduled date. Tasks in project notes belong to their project's plan and stay off this list (setting *Tasks in projects*). Tick, edit or open each one in place; the date and note sit on a small line under the task text. Notes tagged `tasks` and recent daily or weekly notes count every checkbox.\n- **Todo card:** the open tasks of your Todo note in file order. New tasks go at the head of that note as `- [ ] #task … ➕ date`; ticking writes `[x] … ✅ date`, as the Tasks plugin does.\n- **Timeline:** a card on the Tasks tab draws dated tasks as a Gantt chart, one section per note: a bar from 🛫 start to 📅 due, otherwise a diamond on the due date; overdue red, due within a week orange, in progress cyan, the rest blue. A click opens the task. Zoom (3 months, 12 months, all). Can be switched off in settings.\n- **New note:** pick a customer and a kind (note, meeting, person, project, research); the note goes in `<customer>/<Meetings | People | Research>/` from that kind's template. People notes are named `@Name` with an `aliases` property. Tick **Put it in this folder** to keep the note in the folder you opened New note from (the sidebar's folder, or the open note's) instead; the tick is remembered.\n\n[🖼 Picture: The Tasks tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/tasks-tab.png)\n\n[🖼 Picture: New note by customer and kind ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/new-note.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#tasks"},"projects":{"title":"Projects","md":"- **Projects tab and card:** notes with `project` in their tags, grouped by customer (or status, due date and more). The customer is the `customer` property, else the customer folder the note is in.\n- **Your status values** in four groups: not started (`init`), active (`inprogress`, `ongoing`), on hold (`paused`, `blocked`) and closed (`completed`, `cancelled`). Changing a status only updates properties: `status`, plus today's date in `completed` (or `cancelled`).\n- Each row shows the status, customer, `stage`, start date, `note`, a due-date bar and, for projects with a plan, how its tasks stand and the forecast finish. Postpone, set the due date or a reminder, or edit the note property from the row's menu.\n- **Timeline: all projects in one view** above the list on the Projects tab (the *Timeline* button or a setting hides it), one section per customer: a bar from `started` to the plan's forecast finish (else `due`, or `completed` once closed), a diamond on the due date, coloured late, needs attention, in progress, not started, on hold or closed, and a line for today. A click opens the project's Planning view. Zoom (3 months, 12 months, all).\n- **New project:** a name and a customer; the note goes in `<customer>/Projects/` from your project template.\n- **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.\n\n[🖼 Picture: The Projects tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/projects-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#projects"},"planning":{"title":"Planning","md":"A lightweight planner over the tasks already in a project note (or a project folder). Open it with the **Planning** button in the note's header, the project's menu, or *Project: open Planning*.\n\n[🖼 Picture: Planning: the Gantt chart with phases, milestones and the forecast ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/planning-gantt.png)\n\n- **In the task line**, next to what the Tasks plugin uses: an id `🆔 sdr-4`, what it waits for `⛔ sdr-2,sdr-3`, tasks it runs alongside `[starts-with:: sdr-2]` (starts no earlier than that one starts) and `[ends-with:: sdr-3+2d]` (finishes no earlier than that one finishes, here two working days after), an estimate in working days `[duration:: 3d]` (or `1w`), owners `[owner:: [[@Sam Taylor]]]`, and the tags `#milestone`, `#blocked`, `#risk`, `#issue`, `#decision`. The phase is the heading the task sits under.\n- **Gantt, Board, Graph and List** in one tab, in the same colours: ready, waiting (earlier tasks open but on time), blocked (something upstream is overdue or `#blocked`), in progress, due soon, overdue, done. The critical path is outlined; risks and issues are bold with a dashed outline.\n- **Editing on the Gantt** (desktop and tablet): arrows show what waits for what (faint, strong on the critical path or when the task waited for is late; hover a task to pick out its own). Drag a bar's right end to change its length, drag the bar to start it later (writes 🛫, \"not before\": what waits for it moves too; it can't go before what it waits for), and **Alt**-drag from one bar onto another to link them by the ends you use: right end to its left end, it waits; left end to left end, it starts with it; right end to right end, it ends with it (dashed arrows). Click an arrow to remove that link. **Undo** puts the last change back.\n- **Priority** (the Tasks plugin's 🔺 ⏫ 🔼 🔽 ⏬) shows on cards, Gantt rows and in the List, highest first on the board; it doesn't change the schedule.\n- **Board:** drag a card to change its checkbox; rows by phase or by person. **List:** − / + to change a duration, slip against the baseline (saved automatically when the project starts, provisional — following the plan — until every open task has a duration, then locked; lock it early or re-baseline from the tab's ⋯ menu), a filter for risks, issues and decisions.\n[🖼 Picture: Planning: the board, by phase ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/planning-board.png)\n\n[🖼 Picture: Planning: the list, with priority and slip ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/planning-list.png)\n\n- **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too), and an id given automatically; a preview shows exactly what will be written. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.\n\n  [🖼 Picture: The task editor's calendar: holidays greyed, time off underlined, the planned start and finish outlined ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/planning-editor-calendar.png)\n\n- **Report** saves a printable note of the plan (a summary first: forecast, the Gantt chart, phases, people, what needs attention, risks, workload; then the project note itself up to its last task, without the plan's ids and links, so research kept below the plan is left out) in the reports folder, or next to the project if you choose that in *Settings → Projects → Save Planning reports* (a `Reports` folder beside the project note, or inside a project folder, so a customer's reports stay with that customer). A report keeps the project's customer (or Area) as a property, and any properties listed in *Copy into reports* (`cssclasses` by default); never its tags, status or dates, so it never counts as a project. Its menu has **Report: concise** (that) and **Report: full**, which keeps the whole project note and is saved as `… (full)`; print it with *Export to PDF*. **Write dates…** records today's planned dates in the tasks you tick (🛫 start, 📅 due): a snapshot that then holds the plan. To have the current plan show in the Tasks plugin and calendars instead, turn on **Keep ⏳ scheduled dates in step with the plan** in the tab's ⋯ menu (per project, stored as `plan-scheduled: true` in the project note): Planning then updates each open task's ⏳ whenever the plan moves it, and never touches 🛫 or 📅. **Forecast finish** against the project's `due` date, a **baseline** to see slip, a person filter with a warning when someone has more than five days of work in a week, and weekend dates flagged.\n[🖼 Picture: A Planning report, ready to print ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/planning-report.png)\n\n- **Paused tasks:** `- [~]` marks a task as paused (maybe never). It stays in the plan, shown in grey and counted as paused, but takes no time on the schedule and is never overdue; tasks waiting on it wait. Set it in the task editor's Status, or type `[~]`.\n- **Steps:** the checkboxes directly under a task (`- [ ]` / `- [x]`, or `- ( )` / `- (x)`) are its steps, shown as 2/4 on its bar (with a progress line), in the List and on its card; cancelled ones (`[-]`, `(-)`) and notes such as `[?]` don't count. When every step is done but the task isn't, Planning offers to tick it (it never does so by itself). A task tagged `#task` (or with a 🆔) inside another task is flagged: make it a plain checkbox or its own task.\n- **Holidays and time off:** Planning reads working days, holidays and time off from a **Holidays** note (the name is a setting in *Settings → Projects*). It looks in the project's folder, then each folder above it, then the project's customer or Area folder (also when a property names it, as in a PARA vault: `area: [[Work]]`), then the base folder, so a customer or Area can have its own (say, another country, or Work but not Home) and the base folder holds the shared one:\n\n  ```\n  ## All\n  - public holidays: England and Wales\n  - working days: Mon-Fri\n  - 2026-12-29 to 2026-12-31 Office closed\n\n  ## People\n  - [[@Kevin Mulholland]]\n      - 2026-12-24 to 2027-01-02\n      - every Tuesday\n  ```\n\n  **All** is for everyone: public holidays built in for England and Wales, Scotland or Northern Ireland (worked out each year, substitute days included), the working week, and any dated day off with its name: closures, one-off bank holidays, or another country's public holidays, which you add each year (Planning warns when a plan runs past the last year listed). The calendar comes from the nearest Holidays note with an All section; people's time off is gathered from all of them and from a project note's own `## Holidays` section. Write a person as in `[owner:: …]` (or just their first name). Planning skips days off in every date it works out and shades them on the Gantt; a task takes longer when its owner is off (with several owners, a day counts when all of them work); the workload warning counts each person's own days available that week; the report lists the plan's holidays and each person's time off. Dates are always YYYY-MM-DD. Weeks view has no dates, so it keeps plain Monday to Friday.\n- **Plan problems:** a ⛔ id no task has (say, after folding tasks into a holding task), an id used twice or a dependency loop is listed at the top of the Planning view, naming the task (click to open the note at that line), in the report's *Needs attention*, as a pill on the project's card and row, and underlined in the note itself while you edit it (hover for the reason; nothing is written).\n- **Plan template:** `project_plan.md` (in the sample vault's templates) gives four phases of example tasks with ids filled in by New project.\n\nPlanning writes only when you act (a drag, a save, a menu choice), only the task lines involved, and never with read-only on. The Tasks plugin's `is blocked` means what Planning calls *waiting*.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#planning"},"research":{"title":"Research","md":"- **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.\n- **By status:** the section's notes grouped by their `status` property, with \"N to research · N researched\" in the header.\n- **Link suggestions:** the status bar offers to link words that match the titles of other research notes.\n- New research notes start from your research template.\n\n[🖼 Picture: The Research tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/research-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#research"},"time":{"title":"Time","md":"- **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.\n- **Time tab** and a **Time today** card; *Wrap up the day* at the end.\n- An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.\n\n[🖼 Picture: The Time tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/time-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#time"},"write":{"title":"Write","md":"- **Table picker** (`Insert table…`), merged table cells, styled tables, lime dividers, sub-titles and page breaks for PDF export.\n- **Locked callouts and maths blocks:** lock one so it can't be edited by accident.\n- **Lifted writing window:** the note sits on a raised card over the dashboard pattern (full width when Obsidian's *Readable line length* is off).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#write"},"layouts":{"title":"Other vault layouts","md":"Neon Work started with a vault organised by customer, but the customer is just a group: rename it (Area, Client, Team…), choose the property it's read from and the folder whose subfolders are the groups, in *Settings → Neon Work → Projects*. For a PARA vault, for example: group name `Area`, group properties `area, parent` (names or links such as `[[Photography]]`), groups folder `2.Areas`, project tag `projects`, project folders `1.Projects` (each folder there is a project too), New note types for area notes and resources, and the **Areas card** on the dashboard (projects, tasks and recent notes per area, quietest first). Several task tags (`#task, #todo`) and ignored tags (e.g. `vault_index` folder index notes) help with vaults that have many checklists or generated notes. Folders whose name starts with `_` (such as `_claude`, for tools and scripts) are left out of stats, Recently touched, the Activity calendar, tasks, projects and the graph, like excluded folders (*Settings → Dashboard → Leave out folders starting with _*).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#other-vault-layouts"},"mobile":{"title":"On phones and tablets","md":"Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#on-phones-and-tablets"},"settings":{"title":"Settings","md":"Everything is on one page, *Settings → Neon Work*, on three levels:\n\n- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.\n- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).\n- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.\n\nEach part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.\n\nThe **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.\n\n[🖼 Picture: Settings, one page with a section per part ↗](https://github.com/27escape/neon-work-obsidian/blob/1.7.0/docs/screenshots/settings.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#settings"},"install":{"title":"Install","md":"1. Build it (`node tools/build.mjs`) or take the three files from a release: `main.js`, `manifest.json`, `styles.css`.\n2. Put them in `<your vault>/.obsidian/plugins/neon-work/` (create the folder if needed).\n3. In Obsidian, open **Settings → Community plugins**, turn off Restricted mode if needed, and enable **Neon Work**.\n4. On first start it asks for a **base folder** (for example `2.Resources`). Read-only stays on until you switch it off in *Overview*; commit or back up your vault first, so you can see exactly what changes.\n\n**Updating:** copy the three files over the ones in `.obsidian/plugins/neon-work/` and switch the plugin off and on. Keep the folder: it also holds your settings.\n\n**Safe mode:** if the plugin fails while starting, the next start keeps every part off; switch them back on in *Overview*.\n\n**Hotkeys:** none by default (community plugin rule); set them in *Settings → Hotkeys*. *Project: open Planning* is a good one to give a key (for example Ctrl/Cmd+Shift+G), and so are the task editor's *Planning: edit this task*, *Planning: new task here* and *Planning: new task after this* (in a project note, on the line under the cursor). Commands are listed as \"Neon Work – Tasks: …\", \"… – Projects: …\" and so on.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.7.0/README.md#install"}};
 /* ==== module neon-deck ==== */
 const NeonDeckModule = (() => {
 /* @src src/deck/helpers.js */
@@ -2801,6 +2801,7 @@ const DEFAULT_SETTINGS = {
   graphMaxNodes: 120,
   graphWindow: 4,
   extraStopwords: '',
+  weaveIgnore: [], // 1.7: Weave pairs set aside, 'path → path'
 };
 /** Upstream 1.2 keys that moved to the Tickets module (now Projects) or were removed; dropped after migration. */
 const OLD_KEYS = ['glass', 'intensity', 'styleVersion', 'stampDone'];
@@ -3595,8 +3596,8 @@ function patternTile(name, seed = 7) {
  * One still layer behind a view: the pattern's tile (pattern-tiles.js) repeated by CSS as a mask over the palette's
  * pattern colour (styles-dashboard.css). The cards are solid in the middle, so the pattern shows round them and,
  * faintly, at their edges. Nothing moves and nothing is drawn per frame: the layer only changes with the look.
- * Same interface as before (new PatternLayer(plugin, host, scroller, cardSel), destroy()), so the views that mount it
- * (dashboard, card explorer, Tasks, Research, notes) are unchanged. */
+ * Same interface as before (new PatternLayer(plugin, host, scroller, cardSel), kick(), destroy()), so the views that
+ * mount it (dashboard, card explorer, Projects, Tasks, Research, Time) are unchanged. */
 
 class PatternLayer {
   /** host: the element that does not scroll (position: relative); scroller and cardSel are kept for the callers. */
@@ -3618,6 +3619,9 @@ class PatternLayer {
     this.canvas.style.setProperty('--nd-pattern-img', `url("${tile.url}")`);
     this.canvas.style.setProperty('--nd-pattern-size', `${tile.w}px ${tile.h}px`);
   }
+  /** The views call this when they redraw (it used to restart the motion). Still tiles need nothing: kept so the
+   *  calls don't fail. Bug in 1.6.0: without it the Projects tab and the card explorer drew nothing. */
+  kick() {}
   destroy() {
     if (this.unsub) this.unsub();
     this.unsub = null;
@@ -5469,7 +5473,9 @@ class GraphView extends ItemView {
     this.plugin = plugin;
     // notes only: the concept graph was taken out of the UI in 1.6 (its code is still below, unused)
     this.mode = 'notes';
-    this.scope = 'vault';
+    // not this.scope: that is Obsidian's keyboard scope for the view, and a string there stopped every hotkey
+    // (Ctrl+, did nothing) while the graph was active
+    this.noteScope = 'vault';
     this.showLabels = true;
     this.cam = { x: 0, y: 0, k: 1 };
     this.hover = -1;
@@ -5494,13 +5500,13 @@ class GraphView extends ItemView {
     return 'waypoints';
   }
   getState() {
-    return { mode: this.mode, scope: this.scope };
+    return { mode: this.mode, scope: this.noteScope }; // saved as 'scope', as before
   }
   async setState(state, result) {
     if (state) {
       // older layouts may still ask for 'concepts'; always show notes
       this.mode = 'notes';
-      if (state.scope) this.scope = state.scope;
+      if (state.scope) this.noteScope = state.scope;
     }
     await super.setState(state, result);
     if (this.ready) {
@@ -5520,7 +5526,7 @@ class GraphView extends ItemView {
     this.scopeSel = bar.createEl('select', { cls: 'dropdown nd-select' });
     this.scopeSel.addEventListener('focus', () => this.fillScopes());
     this.scopeSel.addEventListener('change', () => {
-      this.scope = this.scopeSel.value;
+      this.noteScope = this.scopeSel.value;
       this.rebuild();
       this.app.workspace.requestSaveLayout();
     });
@@ -5579,12 +5585,12 @@ class GraphView extends ItemView {
     const soon = debounce(() => this.rebuild(), 1500, true);
     this.registerEvent(
       this.app.workspace.on('file-open', (f) => {
-        if (f && this.scope === 'note' && (!this.builtFor || this.builtFor !== f.path)) soon();
+        if (f && this.noteScope === 'note' && (!this.builtFor || this.builtFor !== f.path)) soon();
       }),
     );
     this.registerEvent(
       this.app.vault.on('modify', (f) => {
-        if (this.scope === 'note' && this.builtFor === f.path) soon();
+        if (this.noteScope === 'note' && this.builtFor === f.path) soon();
       }),
     );
     this.registerEvent(this.app.workspace.on('css-change', () => this.themeChanged()));
@@ -5610,15 +5616,15 @@ class GraphView extends ItemView {
       .filter((f) => f instanceof TFolder && f.path !== '/' && !(this.plugin.settings.excludeUnderscore !== false && inUnderscoreFolder(f.path, true)))
       .sort((a, b) => a.path.localeCompare(b.path));
     for (const f of folders) sel.createEl('option', { value: `folder:${f.path}`, text: `▸ ${f.path}` });
-    if (![...sel.options].some((o) => o.value === this.scope)) this.scope = 'vault';
-    sel.value = this.scope;
+    if (![...sel.options].some((o) => o.value === this.noteScope)) this.noteScope = 'vault';
+    sel.value = this.noteScope;
   }
 
   scopeFiles() {
     const excl = (f) => this.plugin.isExcluded(f);
     let files = this.plugin.includedNotes(); // without excluded folders, nor "_" ones (setting)
     this.builtFor = null;
-    if (this.scope === 'note') {
+    if (this.noteScope === 'note') {
       const f = this.plugin.lastFile;
       if (!f || f.extension !== 'md') return [];
       this.builtFor = f.path;
@@ -5643,8 +5649,8 @@ class GraphView extends ItemView {
       }
       return files.filter((x) => seen.has(x.path));
     }
-    if (this.scope.startsWith('folder:')) {
-      const p = this.scope.slice(7);
+    if (this.noteScope.startsWith('folder:')) {
+      const p = this.noteScope.slice(7);
       files = files.filter((f) => f.path.startsWith(p + '/'));
     }
     return files.sort((a, b) => b.stat.mtime - a.stat.mtime);
@@ -5682,7 +5688,7 @@ class GraphView extends ItemView {
       this.emptyEl.createDiv({
         text:
           this.mode === 'concepts'
-            ? this.scope === 'note'
+            ? this.noteScope === 'note'
               ? 'Open a note with some text, then come back ✦'
               : 'Not enough text yet — write a few notes and rebuild ✦'
             : 'No linked notes in this scope yet — connect notes with [[links]] ✦',
@@ -5813,6 +5819,7 @@ class GraphView extends ItemView {
 Object.assign(GraphView.prototype, {
   select(i) {
     this.selected = i;
+    if (i >= 0 && this.selEl && this.selEl.secEl) this.selEl.secEl.open = true; // clicking a dot shows its details
     this.renderSelection();
     this.requestDraw();
   },
@@ -5863,12 +5870,40 @@ Object.assign(GraphView.prototype, {
     this.requestDraw();
   },
 
-  section(title, ic) {
-    const s = this.panel.createDiv('nd-panel-sec');
-    const h = s.createDiv('nd-panel-head');
+  /** A section of the panel that folds (1.7): its heading opens and closes it, with a count when there is one.
+   *  Open or closed is remembered per device; key: a fixed name for that. Returns the body to fill. */
+  section(title, ic, key, open = false) {
+    const saved = this.panelOpen();
+    const sec = this.panel.createEl('details', { cls: 'nd-panel-sec' });
+    sec.open = key in saved ? !!saved[key] : open;
+    const h = sec.createEl('summary', { cls: 'nd-panel-head' });
     icon(h, ic);
     h.createSpan({ text: title });
-    return s;
+    const count = h.createSpan('nd-panel-count');
+    icon(h.createSpan('nd-panel-chev'), 'chevron-right');
+    sec.addEventListener('toggle', () => this.savePanelOpen(key, sec.open));
+    const body = sec.createDiv('nd-panel-body');
+    body.secEl = sec;
+    body.countEl = count;
+    return body;
+  },
+  setCount(body, n) {
+    if (body && body.countEl) body.countEl.setText(n ? String(n) : '');
+  },
+  panelOpen() {
+    try {
+      const v = this.app.loadLocalStorage && this.app.loadLocalStorage('neon-work-graph-open');
+      return v && typeof v === 'object' ? v : {};
+    } catch (e) {
+      return {};
+    }
+  },
+  savePanelOpen(key, open) {
+    try {
+      if (this.app.saveLocalStorage) this.app.saveLocalStorage('neon-work-graph-open', { ...this.panelOpen(), [key]: open });
+    } catch (e) {
+      /* not remembered: fine */
+    }
   },
   topicWords(k, n = 3) {
     return this.an.topics[k].members.slice(0, n).map((i) => this.net.labels[i]);
@@ -5881,7 +5916,7 @@ Object.assign(GraphView.prototype, {
     const pal = this.colors().pal;
     const unit = this.mode === 'concepts' ? 'concepts' : 'notes';
 
-    const st = this.section('Structure', 'gauge');
+    const st = this.section('Structure', 'gauge', 'structure', true);
     const badge = st.createDiv(`nd-diversity is-${an.diversity.toLowerCase()}`);
     badge.createDiv({ cls: 'nd-div-label', text: an.diversity });
     const q = badge.createDiv({ cls: 'nd-div-q', text: `modularity ${an.Q.toFixed(2)} · top topic ${Math.round(an.topics[0].share * 100)}%` });
@@ -5897,7 +5932,8 @@ Object.assign(GraphView.prototype, {
     for (const lvl of levels) tip(names.createDiv({ cls: 'nd-div-name' + (lvl === an.diversity ? ' is-on' : ''), text: lvl }), DIVERSITY_MEANING[lvl]);
     st.createDiv({ cls: 'nd-muted', text: DIVERSITY_HINT[an.diversity] });
 
-    const tp = this.section('Main topics', 'shapes');
+    const tp = this.section('Main topics', 'shapes', 'topics');
+    this.setCount(tp, Math.min(8, an.topics.length));
     an.topics.slice(0, 8).forEach((t, k) => {
       const row = tp.createDiv('nd-topic');
       row.style.setProperty('--topic', pal[k % pal.length]);
@@ -5918,7 +5954,8 @@ Object.assign(GraphView.prototype, {
       row.addEventListener('click', () => this.toggleTopic(k));
     });
 
-    const inf = this.section('Most influential', 'zap');
+    const inf = this.section('Most influential', 'zap', 'influential');
+    this.setCount(inf, Math.min(14, this.bcRank.length));
     const chips = inf.createDiv('nd-chip-row');
     this.bcRank.slice(0, 14).forEach((i) => {
       const n = this.nodes[i];
@@ -5938,7 +5975,8 @@ Object.assign(GraphView.prototype, {
       });
     });
 
-    const gp = this.section('Structural gaps', 'unlink');
+    const gp = this.section('Structural gaps', 'unlink', 'gaps');
+    this.setCount(gp, an.gaps.length);
     if (!an.gaps.length) gp.createDiv({ cls: 'nd-muted', text: 'Not enough distinct topics to detect gaps yet.' });
     an.gaps.forEach((g) => {
       const card = gp.createDiv('nd-gap');
@@ -5973,7 +6011,13 @@ Object.assign(GraphView.prototype, {
       button(row, { icon: 'git-merge', text: 'Bridge note', cls: 'mod-cta nd-small', onClick: () => this.createBridge(g) });
     });
 
-    this.selEl = this.section('Selection', 'mouse-pointer-click');
+    // 1.7: notes that name each other without a link (src/deck/weave.js)
+    this.weaveEl = this.section('Weave', 'spline', 'weave');
+    tip(this.weaveEl.secEl.querySelector('summary'), 'Notes in this scope that name another note, by its name or an alias, without linking to it');
+    this.weaveAll = false;
+    this.renderWeave();
+
+    this.selEl = this.section('Selection', 'mouse-pointer-click', 'selection', true);
     this.renderSelection();
   },
 
@@ -6326,6 +6370,251 @@ function parseColor(str) {
   const m = v.match(/[\d.]+/g) || [0, 0, 0];
   return m.slice(0, 3).map((x) => Number(x) / 255);
 }
+/* @src src/deck/weave.js */
+/* ---- Weave (1.7): notes that mention each other without linking ----------------------------------------------------
+ * In the Graph tab's panel. For the notes in the graph's scope, finds where one note names another (its file name or
+ * an alias) in plain text but has no link to it. Link turns that first mention into a link (only when you click it);
+ * Ignore sets the pair aside (setting weaveIgnore). Frontmatter, code, comments, links and web addresses are skipped.
+ * Names that make poor matches are left out: shorter than 4 letters, dates and times, single common words, and
+ * person notes (@Name). A one-word name keeps its capitals: CLAUDE.md isn't named by every "Claude". */
+
+const WEAVE_STOP = new Set(STOPWORDS);
+const WEAVE_GAP = /^[ \t\-–—_.,&'’]*$/; // what may sit between the words of a name ("Q4 plan – draft")
+
+/** The text with everything that isn't plain prose blanked out (same length, so positions still match). */
+function weaveMask(text) {
+  const blank = (m) => m.replace(/[^\n]/g, ' ');
+  return String(text || '')
+    .replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/, blank)
+    .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, blank)
+    .replace(/%%[\s\S]*?%%/g, blank)
+    .replace(/`[^`\n]*`/g, blank)
+    .replace(/!?\[\[[^\]\n]*\]\]/g, blank)
+    .replace(/!?\[[^\]\n]*\]\([^)\n]*\)/g, blank)
+    .replace(/\b(?:https?|obsidian|file):\/\/\S+/g, blank)
+    .replace(/\S+@\S+\.\S+/g, blank)
+    .replace(/<[^>\n]+>/g, blank)
+    .replace(/(^|\s)#[^\s#]+/g, blank);
+}
+/** A one-word name keeps its own capitals: Kubernetes (or kubernetes) matches "Kubernetes"; CLAUDE doesn't match "Claude"; nothing matches "ideas". */
+const weaveOneWord = (tok, raw) => /^\p{Lu}/u.test(tok) && tok.slice(1) === raw.slice(1);
+const weaveWords = (s) => [...String(s).matchAll(/[\p{L}\p{N}]+/gu)].map((m) => ({ w: m[0], at: m.index }));
+
+/** Can this name be looked for? Returns its words, or null. */
+function weaveName(name) {
+  const n = String(name || '').trim();
+  if (n.replace(/[^\p{L}\p{N}]/gu, '').length < 4) return null;
+  if (/^[\d\s_.:\-–/]+$/.test(n)) return null; // 2026-11-30, 20261119_093015
+  const words = weaveWords(n).map((x) => x.w.toLowerCase());
+  if (!words.length) return null;
+  if (words.length === 1 && (WEAVE_STOP.has(words[0]) || words[0].length < 5 || /^\d+$/.test(words[0]))) return null;
+  if (words.every((w) => WEAVE_STOP.has(w) || /^\d+$/.test(w))) return null;
+  return words;
+}
+
+/**
+ * docs: [{ path, text }]; notes: [{ path, names: [file name, ...aliases] }]; linked(a, b): a already links to b.
+ * → [{ from, to, name, count, snippet, mutual }] by pair, mutual pairs first, then the most mentions.
+ */
+function weaveFind(docs, notes, linked = () => false, ignore = []) {
+  const skip = new Set(ignore);
+  // a name more than one note answers to (three README notes) says nothing about which one is meant
+  const owners = new Map();
+  for (const n of notes) for (const name of new Set(n.names.map((x) => String(x).trim().toLowerCase()))) owners.set(name, (owners.get(name) || 0) + 1);
+  const first = new Map(); // first word → [{ to, words, name }]
+  for (const n of notes)
+    for (const name of /^@/.test(n.names[0] || '') ? [] : n.names) { // person notes (@Name) are Planning's owners, not the Weave's
+      const words = weaveName(name);
+      if (!words || owners.get(String(name).trim().toLowerCase()) > 1) continue;
+      const list = first.get(words[0]) || first.set(words[0], []).get(words[0]);
+      if (!list.some((x) => x.to === n.path && x.words.join(' ') === words.join(' '))) list.push({ to: n.path, words, name, raw: weaveWords(name)[0].w });
+    }
+  const found = new Map(); // 'from\u0001to' → { from, to, name, count, at, text }
+  for (const d of docs) {
+    const masked = weaveMask(d.text);
+    const toks = weaveWords(masked);
+    for (let i = 0; i < toks.length; i++) {
+      const cands = first.get(toks[i].w.toLowerCase());
+      if (!cands) continue;
+      for (const c of cands) {
+        if (c.to === d.path) continue;
+        let ok = i + c.words.length <= toks.length;
+        for (let k = 1; ok && k < c.words.length; k++) {
+          const a = toks[i + k - 1];
+          ok = toks[i + k].w.toLowerCase() === c.words[k] && WEAVE_GAP.test(masked.slice(a.at + a.w.length, toks[i + k].at));
+        }
+        if (!ok) continue;
+        if (c.words.length === 1 && !weaveOneWord(toks[i].w, c.raw)) continue; // a one-word name: as written, capitalised
+        const last = toks[i + c.words.length - 1];
+        const end = last.at + last.w.length;
+        if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
+        const key = `${d.path}\u0001${c.to}`;
+        if (skip.has(`${d.path} → ${c.to}`) || linked(d.path, c.to)) continue;
+        const hit = found.get(key);
+        if (hit) hit.count++;
+        else found.set(key, { from: d.path, to: c.to, name: c.name, count: 1, at: toks[i].at, end, text: d.text });
+      }
+    }
+  }
+  const out = [];
+  const done = new Set();
+  for (const [key, h] of found) {
+    if (done.has(key)) continue;
+    const back = found.get(`${h.to}\u0001${h.from}`);
+    done.add(key);
+    if (back) done.add(`${h.to}\u0001${h.from}`);
+    out.push({ from: h.from, to: h.to, name: h.name, count: h.count + (back ? back.count : 0), snippet: weaveSnippet(h.text, h.at, h.end), mutual: !!back });
+  }
+  return out.sort((a, b) => b.mutual - a.mutual || b.count - a.count || a.from.localeCompare(b.from));
+}
+
+/** About 90 characters of the line around a mention, markdown marks taken out. */
+function weaveSnippet(text, at, end) {
+  const s = text.lastIndexOf('\n', at - 1) + 1;
+  let e = text.indexOf('\n', end);
+  if (e < 0) e = text.length;
+  const from = Math.max(s, at - 40);
+  const to = Math.min(e, end + 50);
+  const clean = (x) => x.replace(/^\s*(?:[-*+]\s+(?:\[.\]\s+)?|#+\s+|>\s*|\d+\.\s+)/, '').replace(/[*_]{1,3}|==/g, '');
+  return `${from > s ? '…' : ''}${clean(text.slice(from, to)).trim()}${to < e ? '…' : ''}`;
+}
+
+/** The note with its first plain mention of a name made into a link: [[link]] or [[link|as written]]. */
+function weaveLink(text, name, link) {
+  const words = weaveName(name);
+  if (!words) return text;
+  const masked = weaveMask(text);
+  const toks = weaveWords(masked);
+  for (let i = 0; i + words.length <= toks.length; i++) {
+    let ok = true;
+    for (let k = 0; ok && k < words.length; k++) ok = toks[i + k].w.toLowerCase() === words[k] && (k === 0 || WEAVE_GAP.test(masked.slice(toks[i + k - 1].at + toks[i + k - 1].w.length, toks[i + k].at)));
+    if (!ok || (words.length === 1 && !weaveOneWord(toks[i].w, weaveWords(name)[0].w))) continue;
+    const last = toks[i + words.length - 1];
+    const at = toks[i].at;
+    const end = last.at + last.w.length;
+    if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
+    const as = text.slice(at, end);
+    return `${text.slice(0, at)}[[${as === link ? link : `${link}|${as}`}]]${text.slice(end)}`;
+  }
+  return text;
+}
+
+Object.assign(GraphView.prototype, {
+  /** The Weave for this build of the graph: read once, then kept until the next rebuild. */
+  async weaveFor(token) {
+    if (this.weave && this.weave.token === token) return this.weave.list;
+    const files = this.scopeFiles().slice(0, 1500);
+    const texts = await Promise.all(files.map((f) => this.app.vault.cachedRead(f).catch(() => '')));
+    const mc = this.app.metadataCache;
+    const notes = files.map((f) => {
+      const fm = (mc.getFileCache(f) || {}).frontmatter || {};
+      const al = fm.aliases || fm.alias || [];
+      return { path: f.path, names: [f.basename, ...(Array.isArray(al) ? al : [al]).filter((x) => typeof x === 'string')] };
+    });
+    const rl = mc.resolvedLinks;
+    const list = weaveFind(
+      files.map((f, i) => ({ path: f.path, text: texts[i] })),
+      notes,
+      (a, b) => !!(rl[a] && rl[a][b]),
+      this.plugin.settings.weaveIgnore || [],
+    );
+    this.weave = { token, list };
+    return list;
+  },
+  async renderWeave() {
+    const sec = this.weaveEl;
+    if (!sec) return;
+    const token = this.buildToken;
+    const box = sec.createDiv({ cls: 'nd-weave', text: 'Looking for unlinked mentions…' });
+    let list;
+    try {
+      list = await this.weaveFor(token);
+    } catch (e) {
+      console.error(`${appName()} – Dashboard: weave`, e);
+      box.setText('Could not read the notes.');
+      return;
+    }
+    if (token !== this.buildToken || !box.isConnected) return;
+    this.setCount(sec, list.length);
+    box.empty();
+    if (!list.length) {
+      box.createDiv({ cls: 'nd-muted', text: 'No unlinked mentions here: where notes name each other, they’re linked.' });
+      return;
+    }
+    box.createDiv({ cls: 'nd-muted', text: `${list.length} pair${list.length === 1 ? '' : 's'} of notes name each other without a link.` });
+    const shown = this.weaveAll ? list : list.slice(0, 10);
+    for (const w of shown) this.weaveRow(box, w);
+    if (list.length > shown.length) {
+      const more = button(box, { text: `Show all ${list.length}`, cls: 'nd-small', onClick: () => ((this.weaveAll = true), this.redrawWeave()) });
+      more.addClass('nd-weave-more');
+    }
+  },
+  redrawWeave() {
+    if (!this.weaveEl) return;
+    this.weaveEl.querySelectorAll('.nd-weave').forEach((x) => x.remove());
+    this.renderWeave();
+  },
+  weaveRow(box, w) {
+    const file = (p) => this.app.vault.getAbstractFileByPath(p);
+    const a = file(w.from);
+    const b = file(w.to);
+    if (!(a instanceof TFile) || !(b instanceof TFile)) return;
+    const card = box.createDiv('nd-gap nd-weave-pair');
+    const line = card.createDiv('nd-gap-line');
+    const na = line.createSpan({ cls: 'nd-weave-note', text: a.basename });
+    line.createSpan({ cls: 'nd-gap-x', text: w.mutual ? '⟷' : '→' });
+    const nb = line.createSpan({ cls: 'nd-weave-note', text: b.basename });
+    this.plugin.bindFileMouse(na, a, this);
+    this.plugin.bindFileMouse(nb, b, this);
+    card.createDiv({ cls: 'nd-gap-q', text: w.snippet });
+    card.createDiv({ cls: 'nd-gap-meta', text: `${w.mutual ? 'they name each other' : `“${w.name}” named`} · ${w.count} mention${w.count === 1 ? '' : 's'}, no link` });
+    const row = card.createDiv('nd-gap-actions');
+    button(row, { icon: 'link', text: w.mutual ? 'Link both' : 'Link', cls: 'mod-cta nd-small', onClick: () => this.weaveApply(w, a, b) });
+    button(row, { icon: 'eye-off', text: 'Ignore', cls: 'nd-small', onClick: () => this.weaveIgnore(w) });
+  },
+  /** Link the first mention in each note that names the other (both ways for a mutual pair). */
+  async weaveApply(w, a, b) {
+    const one = async (src, dst) => {
+      const names = [dst.basename, ...(() => {
+        const fm = (this.app.metadataCache.getFileCache(dst) || {}).frontmatter || {};
+        const al = fm.aliases || fm.alias || [];
+        return (Array.isArray(al) ? al : [al]).filter((x) => typeof x === 'string');
+      })()];
+      const link = this.app.metadataCache.fileToLinktext(dst, src.path, true);
+      let done = false;
+      await writeNote(this.app, src, (text) => {
+        for (const n of names) {
+          const next = weaveLink(text, n, link);
+          if (next !== text) {
+            done = true;
+            return next;
+          }
+        }
+        return text;
+      });
+      return done;
+    };
+    try {
+      const n = (await one(a, b)) + (w.mutual ? await one(b, a) : 0);
+      new Notice(n ? `Linked ${n === 2 ? 'both notes' : `${a.basename} to ${b.basename}`}` : 'The mention has changed since: rebuild the graph');
+      this.weave = null;
+      this.redrawWeave();
+    } catch (e) {
+      if (!(e && e.neonReadOnly)) {
+        console.error(`${appName()} – Dashboard: weave link`, e);
+        new Notice('Could not add the link');
+      }
+    }
+  },
+  async weaveIgnore(w) {
+    const s = this.plugin.settings;
+    const keys = [`${w.from} → ${w.to}`, ...(w.mutual ? [`${w.to} → ${w.from}`] : [])];
+    s.weaveIgnore = [...new Set([...(s.weaveIgnore || []), ...keys])];
+    await this.plugin.saveSettings();
+    if (this.weave) this.weave.list = this.weave.list.filter((x) => x !== w);
+    this.redrawWeave();
+  },
+});
 /* @src src/deck/settings.js */
 /* ------------------------------------------------------------------ */
 /* Settings                                                            */
