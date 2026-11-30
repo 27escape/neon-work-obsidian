@@ -6202,12 +6202,13 @@ body.nw-lifted .workspace-leaf-content[data-type='markdown'] > .view-content {
   container-type: inline-size;
 }
 body.nw-lifted .workspace-leaf-content[data-type='markdown'] > .view-content > * {
-  --file-line-width: clamp(700px, 70cqw, 1020px);
+  /* fork: a theme can set the width (the Neon Work theme's Compact and Minimal layouts do) */
+  --file-line-width: var(--nwt-line-width, clamp(700px, 70cqw, 1020px));
 }
 /* only real note tabs, not embeds, hover previews or canvas cards */
 body.nw-lifted .workspace-leaf-content[data-type='markdown'] .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller,
 body.nw-lifted .workspace-leaf-content[data-type='markdown'] .markdown-reading-view > .markdown-preview-view {
-  padding: 22px 26px;
+  padding: 22px var(--nwt-pane-pad, 26px);
 }
 /* body.nw-lifted:not(#nw): an id's weight, so these win over Obsidian's own rules for the sizer */
 body.nw-lifted:not(#nw) .workspace-leaf-content[data-type='markdown'] .markdown-source-view.mod-cm6 .cm-sizer,
@@ -6215,7 +6216,7 @@ body.nw-lifted:not(#nw) .workspace-leaf-content[data-type='markdown'] .markdown-
   --nw-card: var(--nd-surface, var(--background-primary));
   margin-top: 6px;
   margin-bottom: 40px;
-  padding: 26px 40px 32px;
+  padding: 26px var(--nwt-card-pad, 40px) 32px; /* fork: narrower in the Neon Work theme's Minimal layout */
   border: 1px solid var(--nd-line, var(--background-modifier-border));
   border-radius: calc(var(--nd-radius, 14px) * 1.1);
   background: linear-gradient(180deg, color-mix(in srgb, var(--nd-text, var(--text-normal)) 3%, var(--nw-card)), var(--nw-card) 160px);
@@ -6229,7 +6230,7 @@ body.nw-lifted:not(#nw) .workspace-leaf-content[data-type='markdown'] .markdown-
 /* "Readable line length" on: the line width plus the card's own padding, never wider than the pane */
 body.nw-lifted:not(#nw) .workspace-leaf-content[data-type='markdown'] .markdown-source-view.mod-cm6.is-readable-line-width .cm-sizer,
 body.nw-lifted:not(#nw) .workspace-leaf-content[data-type='markdown'] .markdown-reading-view .markdown-preview-view.is-readable-line-width .markdown-preview-sizer {
-  max-width: min(calc(var(--file-line-width, 700px) + 80px), 100%);
+  max-width: min(calc(var(--file-line-width, 700px) + 2 * var(--nwt-card-pad, 40px)), 100%);
 }
 /* fork: "Readable line length" off: full width, the same small gap on both sides */
 body.nw-lifted:not(#nw) .workspace-leaf-content[data-type='markdown'] .markdown-source-view.mod-cm6:not(.is-readable-line-width) .cm-sizer,
