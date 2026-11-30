@@ -160,7 +160,7 @@ class TimeView extends ItemView {
       const t = this.card(root, 'tm-tomorrow', 'Note for tomorrow', 'sunrise').body;
       t.createDiv({ text: day.tomorrow });
     }
-    madeWith(root.createDiv('tm-foot'));
+    versionLine(root.createDiv('tm-foot'));
     sc.scrollTop = scroll;
     if (this.pattern && this.pattern.kick) this.pattern.kick();
   }

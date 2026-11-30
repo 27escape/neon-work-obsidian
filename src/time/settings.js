@@ -30,7 +30,6 @@ class NeonTimeSettingTab extends PluginSettingTab {
       .setDesc(`Empty: ${basePath('Time Log')} (in the base folder).`)
       .addText((t) => suggestPaths(p.app, t.setPlaceholder(basePath('Time Log')).setValue(s.logFolder).onChange((v) => ((s.logFolder = v.trim() ? normalizePath(v.trim()) : ''), save())), 'folder'))
       .addExtraButton((b) => b.setIcon('refresh-cw').setTooltip('Write today’s note now').onClick(() => p.writeDay(moment().format('YYYY-MM-DD'), true)));
-    madeWith(containerEl);
   }
 }
 

@@ -86,3 +86,11 @@ test('detect: an empty location that already means what was found counts as set'
   const t = plain(K.detectConventions({ folders: ['T'], notes: [{ path: 'T/project_plan.md' }, { path: 'T/project_template.md' }], templateFolder: 'T' }, { tickets: {}, tasks: {}, deck: {}, kernel: {} }));
   assert.equal(t.find((r) => r.id === 'tickets:projectTemplate').value, 'T/project_template.md');
 });
+
+// Kevin: the version line showed twice at the foot of the settings page, with "made with Claude"
+test('the settings page has one version line, and no "made with Claude" anywhere', () => {
+  for (const f of ['deck', 'research', 'tasks', 'time', 'write', 'tickets']) assert.doesNotMatch(src(`src/${f}/settings.js`), /madeWith|versionLine/, f);
+  assert.equal((src('src/kernel/settings-page.js').match(/versionLine\(/g) || []).length, 1);
+  const all = ['src/shared/shared-notes.js', 'src/deck/dashboard.js', 'src/kernel/settings-page.js'].map(src).join('\n');
+  assert.doesNotMatch(all, /[Mm]ade with Claude/);
+});

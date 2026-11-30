@@ -34,7 +34,6 @@ class NeonWriteSettingTab extends PluginSettingTab {
       .setName('Pattern strength behind notes')
       .setDesc('Percent of the dashboard pattern. Low values are barely visible.')
       .addSlider((sl) => sl.setLimits(5, 100, 5).setValue(s.patternOpacity).setDynamicTooltip().onChange((v) => ((s.patternOpacity = v), p.saveSettings(), p.applyPatternOpacity())));
-    madeWith(containerEl);
   }
 }
 

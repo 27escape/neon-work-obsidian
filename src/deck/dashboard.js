@@ -213,7 +213,6 @@ class DashboardView extends ItemView {
       this.footEl.empty();
       const pat = this.plugin.activePattern();
       this.footEl.createSpan({ text: `${appName()} ${ND_VERSION} · ${THEME_LABEL[s.theme]}${pat !== 'none' ? ' · ' + PATTERN_LABEL[pat] : ''}` });
-      this.footEl.createSpan({ cls: 'nd-madewith', text: 'Made with Claude' });
     }
   }
   updateClock() {

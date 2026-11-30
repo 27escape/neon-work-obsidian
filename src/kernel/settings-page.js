@@ -96,7 +96,7 @@ class NeonModulesTab extends PluginSettingTab {
       wraps.push(wrap);
     }
     const offNote = off.length ? el.createDiv({ cls: 'setting-item-description nd-set-off', text: `Off: ${off.join(', ')}. Switch ${off.length === 1 ? 'it' : 'them'} on under Basic → Modules to see ${off.length === 1 ? 'its' : 'their'} settings.` }) : null;
-    madeWith(el, p.manifest.name);
+    versionLine(el, p.manifest.name); // once, at the foot of the page
     // levels and search: a search shows matching settings from every level, in open groups
     const show = () => {
       const q = search.value.trim();

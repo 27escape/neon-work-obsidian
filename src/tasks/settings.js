@@ -77,7 +77,6 @@ class NeonTasksSettingTab extends PluginSettingTab {
       .setName('“No category yet” reminder')
       .setDesc('A small bar on new notes without a category. Only notes created since the plugin was installed, and never with customer folders (the folder is the customer).')
       .addToggle((t) => t.setValue(s.showNoCategoryBar).onChange((v) => ((s.showNoCategoryBar = v), save(), p.updateBar())));
-    madeWith(containerEl);
   }
 }
 

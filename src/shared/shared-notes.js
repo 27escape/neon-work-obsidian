@@ -260,13 +260,12 @@ function deckApi(app) {
 function neonPlugin(app, id) {
   return (neonMother && neonMother.modules.get(id)) || null;
 }
-/** A small "made with Claude" line for settings tabs. */
 /** fork: the plugin's display name (from its manifest, set by the kernel), used wherever the UI names it. */
 const NEON_APP = { name: 'Neon Work', app: null }; // fork: app is set by the kernel (link lookups in shared helpers)
 const appName = () => NEON_APP.name;
-function madeWith(el, name) {
-  const d = el.createDiv('nd-madewith');
-  d.setText(`${name || appName()} ${ND_VERSION} · made with Claude`);
+/** fork: a small line with the plugin's name and version, at the foot of the settings page and some tabs. */
+function versionLine(el, name) {
+  el.createDiv({ cls: 'nd-madewith', text: `${name || appName()} ${ND_VERSION}` });
 }
 /** Settings helper: numeric text field with range check. */
 function numSetting(setting, obj, key, min, max, save) {
