@@ -1,9 +1,11 @@
 # ✦ Neon Work
 
-A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with live background patterns, now with project planning: Gantt charts, a kanban board and reports.
+A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with background patterns, now with project planning: Gantt charts, a kanban board and reports.
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
+> **1.7.0:** the **Weave** in the note graph finds notes that name each other without a link and links them with one click; the graph's panel sections fold; fixes for an empty Projects tab and card explorer (1.6.0) and for hotkeys while the graph is open. See [the release notes](docs/release-notes/1.7.0.md).
+>
 > **1.6.0:** Neon Work's own palettes and the companion [Neon Work theme](https://github.com/27escape/neon-work-theme); still patterns with pencil shading; a settings page with levels, search and *Detect settings from my vault*; *Edit layout* on the dashboard; paused tasks (`[~]`) in Planning. See [the release notes](docs/release-notes/1.6.0.md).
 >
 > **1.5.8:** Templater commands in templates are run; done tasks are drawn on the Gantt where they really happened. See [the release notes](docs/release-notes/1.5.8.md).
