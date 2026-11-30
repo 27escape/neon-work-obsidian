@@ -99,8 +99,13 @@ if [ "$HAS_MAIN" = 1 ] && [ "$BRANCH" != main ]; then
 fi
 echo "   release notes: $NOTES"
 echo "   unit tests…"
-node --test test/*.test.mjs >/tmp/neon-release-tests.txt 2>&1 || { grep -E '^not ok|^# (pass|fail)' /tmp/neon-release-tests.txt; fail "unit tests failed (all output: /tmp/neon-release-tests.txt)"; }
-grep -E '^# (pass|fail)' /tmp/neon-release-tests.txt | sed 's/^/   /'
+# a fresh file for the output (a fixed name in the temp folder can belong to someone else: the script then stopped silently)
+TESTLOG="$(mktemp "${TMPDIR:-/tmp}/neon-release-tests.XXXXXX")" || fail "can't make a temporary file for the test output"
+if ! node --test test/*.test.mjs >"$TESTLOG" 2>&1; then
+  grep -E '^not ok|^# (pass|fail)' "$TESTLOG" || tail -20 "$TESTLOG"
+  fail "unit tests failed (all output: $TESTLOG)"
+fi
+grep -E '^# (pass|fail)' "$TESTLOG" | sed 's/^/   /' || true
 
 # ---- 2. the version
 if [ "$CURRENT" != "$VERSION" ]; then
@@ -122,8 +127,12 @@ fi
 
 say "Build"
 node tools/build.mjs | tail -1 | sed 's/^/   /'
-node tools/check.mjs dist >/tmp/neon-release-check.txt 2>&1 || { tail -20 /tmp/neon-release-check.txt; fail "tools/check.mjs found problems"; }
-grep -E '✓|failure' /tmp/neon-release-check.txt | tail -1 | sed 's/^/   /'
+CHECKLOG="$(mktemp "${TMPDIR:-/tmp}/neon-release-check.XXXXXX")" || fail "can't make a temporary file for the check output"
+if ! node tools/check.mjs dist >"$CHECKLOG" 2>&1; then
+  tail -20 "$CHECKLOG"
+  fail "tools/check.mjs found problems (all output: $CHECKLOG)"
+fi
+grep -E '✓|failure' "$CHECKLOG" | tail -1 | sed 's/^/   /' || true
 if [ "$DRY" = 0 ]; then
   BUILT=$(node -p "require('./$DIST/manifest.json').version")
   [ "$BUILT" = "$VERSION" ] || fail "the build says $BUILT, not $VERSION"
