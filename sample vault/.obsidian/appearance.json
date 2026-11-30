@@ -1,4 +1,5 @@
 {
-  "theme": "moonstone",
-  "showRibbon": true
+  "showRibbon": true,
+  "cssTheme": "Neon Work",
+  "theme": "moonstone"
 }
