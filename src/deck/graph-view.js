@@ -9,7 +9,9 @@ class GraphView extends ItemView {
     this.plugin = plugin;
     // notes only: the concept graph was taken out of the UI in 1.6 (its code is still below, unused)
     this.mode = 'notes';
-    this.scope = 'vault';
+    // not this.scope: that is Obsidian's keyboard scope for the view, and a string there stopped every hotkey
+    // (Ctrl+, did nothing) while the graph was active
+    this.noteScope = 'vault';
     this.showLabels = true;
     this.cam = { x: 0, y: 0, k: 1 };
     this.hover = -1;
@@ -34,13 +36,13 @@ class GraphView extends ItemView {
     return 'waypoints';
   }
   getState() {
-    return { mode: this.mode, scope: this.scope };
+    return { mode: this.mode, scope: this.noteScope }; // saved as 'scope', as before
   }
   async setState(state, result) {
     if (state) {
       // older layouts may still ask for 'concepts'; always show notes
       this.mode = 'notes';
-      if (state.scope) this.scope = state.scope;
+      if (state.scope) this.noteScope = state.scope;
     }
     await super.setState(state, result);
     if (this.ready) {
@@ -60,7 +62,7 @@ class GraphView extends ItemView {
     this.scopeSel = bar.createEl('select', { cls: 'dropdown nd-select' });
     this.scopeSel.addEventListener('focus', () => this.fillScopes());
     this.scopeSel.addEventListener('change', () => {
-      this.scope = this.scopeSel.value;
+      this.noteScope = this.scopeSel.value;
       this.rebuild();
       this.app.workspace.requestSaveLayout();
     });
@@ -119,12 +121,12 @@ class GraphView extends ItemView {
     const soon = debounce(() => this.rebuild(), 1500, true);
     this.registerEvent(
       this.app.workspace.on('file-open', (f) => {
-        if (f && this.scope === 'note' && (!this.builtFor || this.builtFor !== f.path)) soon();
+        if (f && this.noteScope === 'note' && (!this.builtFor || this.builtFor !== f.path)) soon();
       }),
     );
     this.registerEvent(
       this.app.vault.on('modify', (f) => {
-        if (this.scope === 'note' && this.builtFor === f.path) soon();
+        if (this.noteScope === 'note' && this.builtFor === f.path) soon();
       }),
     );
     this.registerEvent(this.app.workspace.on('css-change', () => this.themeChanged()));
@@ -150,15 +152,15 @@ class GraphView extends ItemView {
       .filter((f) => f instanceof TFolder && f.path !== '/' && !(this.plugin.settings.excludeUnderscore !== false && inUnderscoreFolder(f.path, true)))
       .sort((a, b) => a.path.localeCompare(b.path));
     for (const f of folders) sel.createEl('option', { value: `folder:${f.path}`, text: `▸ ${f.path}` });
-    if (![...sel.options].some((o) => o.value === this.scope)) this.scope = 'vault';
-    sel.value = this.scope;
+    if (![...sel.options].some((o) => o.value === this.noteScope)) this.noteScope = 'vault';
+    sel.value = this.noteScope;
   }
 
   scopeFiles() {
     const excl = (f) => this.plugin.isExcluded(f);
     let files = this.plugin.includedNotes(); // without excluded folders, nor "_" ones (setting)
     this.builtFor = null;
-    if (this.scope === 'note') {
+    if (this.noteScope === 'note') {
       const f = this.plugin.lastFile;
       if (!f || f.extension !== 'md') return [];
       this.builtFor = f.path;
@@ -183,8 +185,8 @@ class GraphView extends ItemView {
       }
       return files.filter((x) => seen.has(x.path));
     }
-    if (this.scope.startsWith('folder:')) {
-      const p = this.scope.slice(7);
+    if (this.noteScope.startsWith('folder:')) {
+      const p = this.noteScope.slice(7);
       files = files.filter((f) => f.path.startsWith(p + '/'));
     }
     return files.sort((a, b) => b.stat.mtime - a.stat.mtime);
@@ -222,7 +224,7 @@ class GraphView extends ItemView {
       this.emptyEl.createDiv({
         text:
           this.mode === 'concepts'
-            ? this.scope === 'note'
+            ? this.noteScope === 'note'
               ? 'Open a note with some text, then come back ✦'
               : 'Not enough text yet — write a few notes and rebuild ✦'
             : 'No linked notes in this scope yet — connect notes with [[links]] ✦',
