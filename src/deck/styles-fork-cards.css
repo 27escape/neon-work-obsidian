@@ -151,9 +151,10 @@ body.is-phone .nd-inbox-view-inner {
 .nd-week-view.view-content {
   background: var(--nd-bg);
   overflow: auto;
+  container-type: inline-size;
 }
 .nd-week-inner {
-  max-width: 1100px;
+  max-width: 1500px;
   margin: 0 auto;
   padding: 18px 20px 28px;
   box-sizing: border-box;
@@ -188,15 +189,50 @@ body.is-phone .nd-inbox-view-inner {
   font: 14px / 1.5 var(--nd-font-ui);
   color: var(--nd-muted, var(--text-muted));
 }
+.nd-week-view .nd-week-inner {
+  height: 100%; /* the columns fill the tab; their lists scroll */
+}
+/* 1.8: three columns, the same height: Done (with Time under it), Edited notes, New notes; they fill the tab and
+   their lists scroll. Narrow tabs: one column. */
 .nd-week-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(340px, 1fr) auto;
+  grid-template-areas:
+    'done edited new'
+    'time . .';
   gap: 14px;
-  align-items: start;
+}
+.nd-week-grid > .nd-week-done { grid-area: done; }
+.nd-week-grid > .nd-week-edited { grid-area: edited; }
+.nd-week-grid > .nd-week-new { grid-area: new; }
+.nd-week-grid > .nd-week-time { grid-area: time; }
+.nd-week-grid > .nd-week-done,
+.nd-week-grid > .nd-week-edited,
+.nd-week-grid > .nd-week-new {
+  min-height: 0;
 }
 .nd-week-grid > .nd-card .nd-card-body {
-  max-height: 420px;
+  min-height: 0;
   overflow: auto;
+}
+.nd-week-grid > .nd-week-time .nd-card-body {
+  overflow: visible;
+}
+@container (max-width: 900px) {
+  .nd-week-view .nd-week-inner {
+    height: auto;
+  }
+  .nd-week-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'done' 'time' 'edited' 'new';
+  }
+  .nd-week-grid > .nd-card .nd-card-body {
+    max-height: 420px;
+  }
 }
 .nd-week-bar-row {
   display: grid;
