@@ -2,9 +2,9 @@
 /* Dashboard                                                           */
 /* ------------------------------------------------------------------ */
 
-// fork 1.6: the layout (DASH_LAYOUT, dashAreas) is in dash-layout.js, editing it in dash-edit.js
+// the layout (rows, 1.8) is in dash-layout.js, editing it in dash-edit.js
 /** Smallest grid height: the row minimums in styles-dashboard.css (150 + 150 + 290 + 140) plus 3 gaps of 14. */
-const DASH_GRID_MIN = 772; // Activity needs 290 for six full weeks
+const DASH_GRID_MIN = 480; // 1.8: rows have their own minimums (dash-layout.js); below this the page scrolls
 
 class DashboardView extends ItemView {
   constructor(leaf, plugin) {
@@ -130,6 +130,7 @@ class DashboardView extends ItemView {
     if (h !== this.gridH) {
       this.gridH = h;
       this.grid.style.setProperty('--nd-grid-h', `${h}px`);
+      if (this.slotCards && this.slotCards.size) this.applyLayout(); // 1.8: the rows share the new height
     }
   }
 

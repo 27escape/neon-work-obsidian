@@ -57,23 +57,27 @@ test('inbox card: notes without a status, or with one not in the done list, are 
   assert.equal(J.inboxOpen('', done), true);
 });
 
-test('dashboard grid: every card is one rectangle, whichever cards are missing', () => {
-  const G = load('neon-deck', ['dashAreas']);
-  const all = ['inbox', 'tasks', 'global', 'tickets', 'claude', 'activity', 'time', 'recent', 'pulse'];
+test('dashboard rows: whichever cards are missing, each row is filled exactly, nothing overlaps', () => {
+  const G = load('neon-deck', ['dashPlan', 'DASH_ROWS', 'DASH_CARDS']);
+  const all = Object.keys(G.DASH_CARDS);
   const combos = [all, all.filter((x) => x !== 'time'), all.filter((x) => x !== 'inbox'), all.filter((x) => !['inbox', 'tasks'].includes(x)), all.filter((x) => !['claude', 'time', 'tickets'].includes(x))];
   for (const present of combos) {
-    const { areas } = G.dashAreas(new Set(present));
-    const rows = areas.match(/"([^"]+)"/g).map((r) => r.slice(1, -1).split(' '));
-    for (const name of new Set(rows.flat())) {
-      const cells = [];
-      rows.forEach((r, y) => r.forEach((n, x) => n === name && cells.push([x, y])));
-      const xs = cells.map((c) => c[0]);
-      const ys = cells.map((c) => c[1]);
-      const w = Math.max(...xs) - Math.min(...xs) + 1;
-      const h = Math.max(...ys) - Math.min(...ys) + 1;
-      assert.equal(cells.length, w * h, `${name} is not a rectangle in ${areas}`);
+    const p = G.dashPlan(G.DASH_ROWS, { present: new Set(present) });
+    const byRow = new Map();
+    for (const id of present) {
+      const c = p.cards[id];
+      assert.ok(c, `${id} placed`);
+      if (!byRow.has(c.row)) byRow.set(c.row, []);
+      byRow.get(c.row).push(c);
     }
-    assert.ok(rows.flat().every(Boolean), `empty cell in ${areas}`);
+    for (const [row, cs] of byRow) {
+      cs.sort((a, b) => a.start - b.start);
+      let at = 1;
+      for (const c of cs) {
+        assert.equal(c.start, at, `row ${row}: a gap or overlap`);
+        at += c.units;
+      }
+      assert.equal(at, 13, `row ${row} is not filled`);
+    }
   }
-  assert.match(G.dashAreas(new Set(all)).areas, /^"inbox tasks global tickets" "inbox tasks global tickets" "recent activity activity time" "claude pulse pulse time"$/);
 });

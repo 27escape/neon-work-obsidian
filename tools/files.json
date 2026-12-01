@@ -71,6 +71,7 @@
         "src/deck/styles-palettes.css",
         "src/deck/styles-controls.css",
         "src/deck/styles-dashboard.css",
+        "src/deck/styles-dash-edit.css",
         "src/deck/styles-dashboard-cards.css",
         "src/deck/styles-fork-cards.css",
         "src/deck/styles-cards.css",

@@ -1,67 +1,86 @@
-// fork 1.6: Edit layout: the grid of card areas stays rectangles whatever you swap or hide.
+// 1.8: the dashboard as rows — 2–4 columns and a height of its own per row, cards one or more columns wide.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const G = load('neon-deck', ['DASH_LAYOUT', 'DASH_CARDS', 'dashAreas', 'dashSwap', 'dashMerge', 'dashLayoutValid', 'dashUpgrade', 'dashAddCard']);
+const G = load('neon-deck', ['DASH_LAYOUT', 'DASH_CARDS', 'DASH_ROWS', 'DASH_MIN_ROW', 'dashUpgrade', 'dashRowsClean', 'dashFromGrid', 'dashFit', 'dashPlan', 'dashSwapCards', 'dashMoveCard', 'dashWiden', 'dashSetCols', 'dashSetHeight', 'dashAddRow', 'dashRemoveRow']);
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const all = () => new Set(Object.keys(G.DASH_CARDS));
-const rows = (areas) => areas.match(/"([^"]+)"/g).map((r) => r.slice(1, -1).split(' '));
-function rectangles(areas) {
-  const g = rows(areas);
-  for (const name of new Set(g.flat().filter((n) => n !== '.'))) {
-    const cells = [];
-    g.forEach((r, y) => r.forEach((n, x) => n === name && cells.push([x, y])));
-    const w = Math.max(...cells.map((c) => c[0])) - Math.min(...cells.map((c) => c[0])) + 1;
-    const h = Math.max(...cells.map((c) => c[1])) - Math.min(...cells.map((c) => c[1])) + 1;
-    assert.equal(cells.length, w * h, `${name} is not a rectangle in ${areas}`);
-  }
-}
+const ids = (rows) => plain(rows.map((r) => r.cards.map((c) => c.id)));
 
-test('the standard layout, and swapping two cards swaps their rectangles', () => {
-  assert.equal(G.dashAreas(all()).areas, '"inbox tasks global tickets" "inbox tasks global tickets" "recent activity activity time" "claude pulse research time"');
-  const s = G.dashSwap(plain(G.DASH_LAYOUT), 'inbox', 'activity');
-  assert.equal(G.dashLayoutValid(s), true);
-  assert.equal(G.dashAreas(all(), s).areas, '"activity tasks global tickets" "activity tasks global tickets" "recent inbox inbox time" "claude pulse research time"');
+test('the standard rows hold every card once', () => {
+  const flat = plain(G.DASH_ROWS.flatMap((r) => r.cards.map((c) => c.id)));
+  assert.deepEqual(flat.slice().sort(), Object.keys(G.DASH_CARDS).sort());
+  assert.deepEqual(plain(G.dashRowsClean(null)), plain(G.DASH_ROWS));
 });
 
-test('hiding any one or two cards leaves rectangles; the reading order lists the cards shown', () => {
-  const names = Object.keys(G.DASH_CARDS);
-  for (const a of names)
-    for (const b of names) {
-      const r = G.dashAreas(all(), G.DASH_LAYOUT, [a, b]);
-      rectangles(r.areas);
-      assert.ok(!r.order.includes(a) && !r.order.includes(b));
-    }
-  const r = G.dashAreas(all(), G.DASH_LAYOUT, ['claude']);
-  assert.equal(r.areas, '"inbox tasks global tickets" "inbox tasks global tickets" "recent activity activity time" "pulse pulse research time"');
-  assert.deepEqual(plain(r.order), ['inbox', 'tasks', 'global', 'tickets', 'recent', 'activity', 'time', 'pulse', 'research']);
+test('saved rows made safe; new cards go at the end', () => {
+  const r = plain(G.dashRowsClean([{ cols: 9, h: 50, cards: [{ id: 'tasks', span: 7 }, { id: 'nonsense' }, { id: 'tasks' }] }]));
+  assert.equal(r[0].cols, 4);
+  assert.equal(r[0].h, G.DASH_MIN_ROW, 'never below the minimum');
+  assert.deepEqual(r[0].cards[0], { id: 'tasks', span: 4 });
+  assert.equal(r.flatMap((x) => x.cards).length, Object.keys(G.DASH_CARDS).length, 'every card placed once');
+  assert.ok(r.every((x) => x.cards.length <= 4 && x.cols >= x.cards.length));
 });
 
-test('a broken saved layout falls back to the standard one', () => {
-  assert.equal(G.dashLayoutValid([['inbox']]), false);
-  assert.equal(G.dashLayoutValid(G.dashSwap(plain(G.DASH_LAYOUT), 'inbox', 'nothing')), false);
-  assert.equal(G.dashAreas(all(), [['x']]).areas, G.dashAreas(all()).areas);
-});
-
-test('a layout saved before Research (1.8) keeps its shape; Research takes half of the largest card', () => {
-  const old = [
-    ['inbox', 'tasks', 'global', 'tickets'],
-    ['inbox', 'tasks', 'global', 'tickets'],
+test('a 1.6–1.7 grid becomes rows', () => {
+  assert.deepEqual(ids(G.dashFromGrid(G.DASH_LAYOUT)), [['inbox', 'tasks', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research']]);
+  // Kevin's: Projects first, Research not there yet (it takes half of Stats)
+  const mine = [
+    ['tickets', 'tasks', 'global', 'inbox'],
+    ['tickets', 'tasks', 'global', 'inbox'],
     ['recent', 'activity', 'activity', 'time'],
     ['claude', 'pulse', 'pulse', 'time'],
   ];
-  assert.deepEqual(plain(G.dashUpgrade(old)), plain(G.DASH_LAYOUT), 'the old standard becomes the new standard');
-  const big = [
-    ['tickets', 'tickets', 'tickets', 'inbox'],
-    ['tickets', 'tickets', 'tickets', 'tasks'],
-    ['recent', 'activity', 'global', 'time'],
-    ['claude', 'pulse', 'global', 'time'],
-  ];
-  const up = plain(G.dashUpgrade(big));
-  assert.deepEqual(up[0], ['tickets', 'tickets', 'research', 'inbox']);
-  assert.deepEqual(up[1], ['tickets', 'tickets', 'research', 'tasks']);
-  assert.equal(G.dashLayoutValid(up), true);
-  assert.equal(G.dashUpgrade([['x']]), null);
-  assert.equal(G.dashUpgrade(old.map((r) => r.map((n) => (n === 'claude' ? 'nonsense' : n)))), null);
+  const rows = plain(G.dashFromGrid(mine));
+  assert.deepEqual(ids(rows), [['tickets', 'tasks', 'global', 'inbox'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research']]);
+  assert.deepEqual(rows.map((r) => r.w), [2, 1, 1], 'the tall top row keeps twice the share');
+  assert.equal(rows[1].cards[1].span, 2, 'Activity stays two columns wide');
+  assert.equal(G.dashFromGrid([['x']]), null);
+});
+
+test('fitting a row: the last card stretches, too wide is narrowed', () => {
+  const row = { cols: 3, cards: [] };
+  assert.deepEqual(plain(G.dashFit(row, [{ span: 1 }, { span: 1 }])), { cols: 3, spans: [1, 2] });
+  assert.deepEqual(plain(G.dashFit(row, [{ span: 2 }, { span: 2 }])), { cols: 3, spans: [2, 1] });
+  assert.deepEqual(plain(G.dashFit({ cols: 2 }, [{ span: 1 }, { span: 1 }, { span: 1 }])), { cols: 3, spans: [1, 1, 1] }, 'more cards than columns');
+});
+
+test('the plan: heights, places on the 12-column grid, reading order', () => {
+  const p = plain(G.dashPlan(G.DASH_ROWS, { present: all(), avail: 900, gap: 14 }));
+  assert.equal(p.tracks.length, 3);
+  assert.ok(p.tracks[1] >= 290, 'Activity’s row is tall enough for six weeks');
+  assert.ok(p.tracks[0] > p.tracks[2], 'the top row has the larger share');
+  assert.deepEqual(p.cards.activity, { row: 2, start: 4, units: 6 });
+  assert.deepEqual(p.cards.research, { row: 3, start: 9, units: 4 });
+  assert.equal(p.order[0], 'inbox');
+  // hidden cards: the row's others stretch; a row with nothing shown goes (unless editing)
+  const h = plain(G.dashPlan(G.DASH_ROWS, { present: all(), hidden: ['recent', 'activity', 'time'], avail: 900 }));
+  assert.equal(h.tracks.length, 2);
+  assert.equal(h.cards.claude.row, 2);
+  assert.equal(plain(G.dashPlan(G.DASH_ROWS, { present: all(), hidden: ['recent', 'activity', 'time'], editing: true })).tracks.length, 3);
+  // a dragged height is kept; the others share what is left
+  const d = plain(G.dashPlan(G.dashSetHeight(G.DASH_ROWS, 2, 400), { present: all(), avail: 900, gap: 14 }));
+  assert.equal(d.tracks[2], 400);
+  assert.deepEqual(plain(G.dashPlan(G.dashSetHeight(G.DASH_ROWS, 2, 10), { present: all() })).tracks[2], G.DASH_MIN_ROW);
+});
+
+test('changes: swap, move, widen, columns, rows', () => {
+  const s = G.dashSwapCards(G.DASH_ROWS, 'inbox', 'research');
+  assert.deepEqual(ids(s)[0][0], 'research');
+  assert.deepEqual(ids(s)[2][2], 'inbox');
+  const m = G.dashMoveCard(G.DASH_ROWS, 'research', 1);
+  assert.deepEqual(ids(m)[1], ['recent', 'activity', 'time', 'research']);
+  assert.equal(G.dashMoveCard(m, 'claude', 1), null, 'four is the most a row holds');
+  const n = G.dashMoveCard(G.DASH_ROWS, 'research', 3);
+  assert.deepEqual(ids(n)[3], ['research'], 'a new row');
+  assert.equal(G.dashWiden(G.DASH_ROWS, 'inbox', 1), null, 'no room in a full row');
+  const w = G.dashWiden(G.DASH_ROWS, 'research', -1);
+  assert.equal(w, null, 'already one column');
+  const two = G.dashSetCols(G.dashRemoveRow(G.dashAddRow(G.DASH_ROWS, 3), 3), 2, 4);
+  assert.equal(two[2].cols, 4);
+  assert.equal(G.dashWiden(two, 'research', 1)[2].cards[2].span, 2);
+  assert.equal(G.dashSetCols(G.DASH_ROWS, 0, 2)[0].cols, 4, 'not fewer columns than cards');
+  assert.equal(G.dashRemoveRow(G.DASH_ROWS, 0), null, 'only an empty row can go');
+  assert.equal(G.dashAddRow(G.DASH_ROWS, 1).length, 4);
 });

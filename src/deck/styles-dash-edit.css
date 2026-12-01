@@ -1,0 +1,143 @@
+/* ---- fork 1.6: Edit layout (dash-edit.js) ---- */
+.nd-dash-grid > .nd-card-hidden {
+  display: none;
+}
+.nd-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 1px dashed var(--nd-accent);
+  border-radius: var(--nd-radius-s);
+  background: color-mix(in srgb, var(--nd-accent) 6%, var(--nd-surface));
+  font-size: 12.5px;
+  color: var(--nd-muted);
+}
+.nd-edit-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.nd-edit-label {
+  font-weight: 600;
+  color: var(--nd-text);
+}
+.nd-edit-end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.nd-dash-grid.is-editing > .nd-card {
+  outline: 1.5px dashed color-mix(in srgb, var(--nd-accent) 60%, transparent);
+  outline-offset: 2px;
+}
+.nd-edit-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--nd-surface) 82%, transparent);
+  backdrop-filter: blur(2px);
+  cursor: grab;
+}
+.nd-edit-panel.is-dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+.nd-edit-panel.is-target {
+  background: color-mix(in srgb, var(--nd-accent) 22%, var(--nd-surface));
+}
+.nd-edit-name {
+  font: 600 15px var(--nd-font-ui);
+  color: var(--nd-text);
+}
+.nd-edit-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.nd-edit-size {
+  font: 12px var(--nd-mono);
+  color: var(--nd-faint);
+}
+/* 1.8: the bar under each row (height, columns), and empty rows to drop a card in */
+.nd-row-bar {
+  grid-row: var(--nd-row);
+  grid-column: 1 / -1;
+  align-self: end;
+  justify-self: center;
+  z-index: 7;
+  transform: translateY(calc(50% + 7px));
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--nd-accent);
+  background: var(--nd-surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  color: var(--nd-muted);
+}
+.nd-row-grip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+  color: var(--nd-text);
+}
+.nd-row-grip:hover {
+  background: color-mix(in srgb, var(--nd-accent) 14%, transparent);
+}
+.nd-row-size {
+  font: 11px var(--nd-mono);
+  color: var(--nd-faint);
+}
+.nd-row-cols {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nd-row-label {
+  margin-right: 2px;
+}
+.nd-row-bar button {
+  padding: 2px 8px;
+  height: auto;
+  font-size: 12px;
+}
+.nd-row-col.is-on {
+  background: var(--nd-accent);
+  color: var(--nd-on-accent, var(--text-on-accent));
+}
+.nd-row-empty {
+  grid-row: var(--nd-row);
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed color-mix(in srgb, var(--nd-accent) 60%, transparent);
+  border-radius: var(--nd-radius-s);
+  color: var(--nd-muted);
+  font-size: 13px;
+}
+.nd-row-empty.is-target {
+  background: color-mix(in srgb, var(--nd-accent) 14%, transparent);
+}
+.nd-dash-grid.is-narrow > .nd-row-bar,
+.nd-dash-grid.is-narrow > .nd-row-empty {
+  display: none;
+}

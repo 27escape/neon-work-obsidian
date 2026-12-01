@@ -1,11 +1,11 @@
-// 1.8: the dashboard's Research card, and every dashboard card having its place in the grid.
+// 1.8: the dashboard's Research card, and every dashboard card having its place in the rows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { load } from './load.mjs';
 
 const R = load('neon-research', ['researchRecent', 'statusGroups', 'statusLine']);
-const D = load('neon-deck', ['DASH_CARDS']);
+const D = load('neon-deck', ['DASH_CARDS', 'DASH_ROWS']);
 
 test('Research card: newest first, with each status kind', () => {
   const f = (name, mtime) => ({ basename: name, path: `${name}.md`, stat: { mtime } });
@@ -19,7 +19,9 @@ test('Research card: newest first, with each status kind', () => {
   assert.equal(R.statusLine(R.statusGroups(entries, ['done'])), '1 to research · 1 researched · 1 without status');
 });
 
-test('every dashboard card has a grid-area rule (Claude only fell into the free cell before 1.8)', () => {
+test('the dashboard grid places cards from the rows (1.8), not from named areas', () => {
   const css = fs.readFileSync(new URL('../src/deck/styles-dashboard.css', import.meta.url), 'utf8');
-  for (const n of Object.keys(D.DASH_CARDS)) assert.match(css, new RegExp(`\\.nd-area-${n}\\s*\\{\\s*grid-area:\\s*${n};`), n);
+  assert.match(css, /grid-column: var\(--nd-cs, auto\) \/ span var\(--nd-span, 12\)/);
+  assert.ok(!/\.nd-area-\w+ \{ grid-area:/.test(css), 'old grid-area rules would fight the rows');
+  for (const n of Object.keys(D.DASH_CARDS)) assert.ok(D.DASH_ROWS.some((r) => r.cards.some((c) => c.id === n)), n);
 });

@@ -173,31 +173,20 @@
   color: var(--nd-accent);
   margin: 0 14px;
 }
-/* grid */
+/* grid (1.8: rows) — 12 narrow columns (they divide by 2, 3 and 4); each row's height and each card's place come from
+   dash-layout.js as variables. Lists scroll inside their card; when the rows are taller than the window, the page
+   scrolls instead of squeezing them. */
 .nd-dash-grid {
   flex: none;
   display: grid;
-  /* rows share the visible height in these proportions (height set from main.js); lists scroll
-     inside their card. Below the minimums the page scrolls instead of squeezing the cards. */
-  height: var(--nd-grid-h, 977px);
-  grid-template-rows: minmax(150px, 250fr) minmax(150px, 250fr) minmax(290px, 230fr) minmax(140px, 205fr); /* fork: Tasks/Todo, Activity, then Vault pulse */
-  /* the areas and columns of the cards shown, set from dashboard.js */
-  grid-template-areas: var(--nd-areas, none);
-  grid-template-columns: var(--nd-cols, minmax(0, 1fr));
+  grid-template-rows: var(--nd-rows, none);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 14px;
 }
-.nd-area-totals { grid-area: totals; }
-.nd-area-pulse { grid-area: pulse; }
-.nd-area-capture { grid-area: capture; }
-.nd-area-recent { grid-area: recent; }
-.nd-area-activity { grid-area: activity; }
-.nd-area-tasks { grid-area: tasks; }
-.nd-area-tickets { grid-area: tickets; }
-.nd-area-global { grid-area: global; }
-.nd-area-time { grid-area: time; }
-.nd-area-inbox { grid-area: inbox; } /* fork */
-.nd-area-claude { grid-area: claude; } /* fork: Claude or Areas (before 1.8 it only fell into the free cell) */
-.nd-area-research { grid-area: research; } /* fork 1.8 */
+.nd-dash-grid:not(.is-narrow) > .nd-card {
+  grid-row: var(--nd-row, auto);
+  grid-column: var(--nd-cs, auto) / span var(--nd-span, 12);
+}
 .nd-dash-grid.is-narrow {
   grid-template-areas: none;
   grid-template-columns: minmax(0, 1fr);
@@ -300,68 +289,4 @@
   color: var(--nd-faint);
   padding: 0 4px;
 }
-
-/* ---- fork 1.6: Edit layout (dash-edit.js) ---- */
-.nd-dash-grid > .nd-card-hidden {
-  display: none;
-}
-.nd-edit-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 10px 14px;
-  border: 1px dashed var(--nd-accent);
-  border-radius: var(--nd-radius-s);
-  background: color-mix(in srgb, var(--nd-accent) 6%, var(--nd-surface));
-  font-size: 12.5px;
-  color: var(--nd-muted);
-}
-.nd-edit-hidden {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.nd-edit-label {
-  font-weight: 600;
-  color: var(--nd-text);
-}
-.nd-edit-end {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-.nd-dash-grid.is-editing > .nd-card {
-  outline: 1.5px dashed color-mix(in srgb, var(--nd-accent) 60%, transparent);
-  outline-offset: 2px;
-}
-.nd-edit-panel {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--nd-surface) 82%, transparent);
-  backdrop-filter: blur(2px);
-  cursor: grab;
-}
-.nd-edit-panel.is-dragging {
-  opacity: 0.5;
-  cursor: grabbing;
-}
-.nd-edit-panel.is-target {
-  background: color-mix(in srgb, var(--nd-accent) 22%, var(--nd-surface));
-}
-.nd-edit-name {
-  font: 600 15px var(--nd-font-ui);
-  color: var(--nd-text);
-}
-.nd-edit-buttons {
-  display: flex;
-  gap: 8px;
-}
+/* Edit layout and the row bars: styles-dash-edit.css */
