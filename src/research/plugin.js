@@ -64,7 +64,10 @@ class NeonResearch extends Plugin {
   onunload() {
     if (this._save) (this._save.cancel(), this.saveData(this.settings)); // don't lose the last 1.5 s of changes
     const api = deckApi(this.app);
-    if (api) api.unregisterAction('research');
+    if (api) {
+      api.unregisterAction('research');
+      api.unregisterWidget('research');
+    }
   }
   async saveSettings() {
     await this.saveData(this.settings);
@@ -83,7 +86,9 @@ class NeonResearch extends Plugin {
   }
   hookDeck() {
     const api = deckApi(this.app);
-    if (api) api.registerAction({ id: 'research', icon: 'library', label: 'Research', order: 45, view: VIEW_RESEARCH, run: () => this.openTab() });
+    if (!api) return;
+    api.registerAction({ id: 'research', icon: 'library', label: 'Research', order: 45, view: VIEW_RESEARCH, run: () => this.openTab() });
+    this.hookCard(api); // 1.8: the dashboard's Research card (widget.js)
   }
   openTab() {
     return activateView(this.app, VIEW_RESEARCH, 'tab');

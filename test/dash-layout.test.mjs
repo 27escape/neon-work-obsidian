@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const G = load('neon-deck', ['DASH_LAYOUT', 'DASH_CARDS', 'dashAreas', 'dashSwap', 'dashMerge', 'dashLayoutValid']);
+const G = load('neon-deck', ['DASH_LAYOUT', 'DASH_CARDS', 'dashAreas', 'dashSwap', 'dashMerge', 'dashLayoutValid', 'dashUpgrade', 'dashAddCard']);
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const all = () => new Set(Object.keys(G.DASH_CARDS));
 const rows = (areas) => areas.match(/"([^"]+)"/g).map((r) => r.slice(1, -1).split(' '));
@@ -19,10 +19,10 @@ function rectangles(areas) {
 }
 
 test('the standard layout, and swapping two cards swaps their rectangles', () => {
-  assert.equal(G.dashAreas(all()).areas, '"inbox tasks global tickets" "inbox tasks global tickets" "recent activity activity time" "claude pulse pulse time"');
+  assert.equal(G.dashAreas(all()).areas, '"inbox tasks global tickets" "inbox tasks global tickets" "recent activity activity time" "claude pulse research time"');
   const s = G.dashSwap(plain(G.DASH_LAYOUT), 'inbox', 'activity');
   assert.equal(G.dashLayoutValid(s), true);
-  assert.equal(G.dashAreas(all(), s).areas, '"activity tasks global tickets" "activity tasks global tickets" "recent inbox inbox time" "claude pulse pulse time"');
+  assert.equal(G.dashAreas(all(), s).areas, '"activity tasks global tickets" "activity tasks global tickets" "recent inbox inbox time" "claude pulse research time"');
 });
 
 test('hiding any one or two cards leaves rectangles; the reading order lists the cards shown', () => {
@@ -34,12 +34,34 @@ test('hiding any one or two cards leaves rectangles; the reading order lists the
       assert.ok(!r.order.includes(a) && !r.order.includes(b));
     }
   const r = G.dashAreas(all(), G.DASH_LAYOUT, ['claude']);
-  assert.equal(r.areas, '"inbox tasks global tickets" "inbox tasks global tickets" "recent activity activity time" "pulse pulse pulse time"');
-  assert.deepEqual(plain(r.order), ['inbox', 'tasks', 'global', 'tickets', 'recent', 'activity', 'time', 'pulse']);
+  assert.equal(r.areas, '"inbox tasks global tickets" "inbox tasks global tickets" "recent activity activity time" "pulse pulse research time"');
+  assert.deepEqual(plain(r.order), ['inbox', 'tasks', 'global', 'tickets', 'recent', 'activity', 'time', 'pulse', 'research']);
 });
 
 test('a broken saved layout falls back to the standard one', () => {
   assert.equal(G.dashLayoutValid([['inbox']]), false);
   assert.equal(G.dashLayoutValid(G.dashSwap(plain(G.DASH_LAYOUT), 'inbox', 'nothing')), false);
   assert.equal(G.dashAreas(all(), [['x']]).areas, G.dashAreas(all()).areas);
+});
+
+test('a layout saved before Research (1.8) keeps its shape; Research takes half of the largest card', () => {
+  const old = [
+    ['inbox', 'tasks', 'global', 'tickets'],
+    ['inbox', 'tasks', 'global', 'tickets'],
+    ['recent', 'activity', 'activity', 'time'],
+    ['claude', 'pulse', 'pulse', 'time'],
+  ];
+  assert.deepEqual(plain(G.dashUpgrade(old)), plain(G.DASH_LAYOUT), 'the old standard becomes the new standard');
+  const big = [
+    ['tickets', 'tickets', 'tickets', 'inbox'],
+    ['tickets', 'tickets', 'tickets', 'tasks'],
+    ['recent', 'activity', 'global', 'time'],
+    ['claude', 'pulse', 'global', 'time'],
+  ];
+  const up = plain(G.dashUpgrade(big));
+  assert.deepEqual(up[0], ['tickets', 'tickets', 'research', 'inbox']);
+  assert.deepEqual(up[1], ['tickets', 'tickets', 'research', 'tasks']);
+  assert.equal(G.dashLayoutValid(up), true);
+  assert.equal(G.dashUpgrade([['x']]), null);
+  assert.equal(G.dashUpgrade(old.map((r) => r.map((n) => (n === 'claude' ? 'nonsense' : n)))), null);
 });

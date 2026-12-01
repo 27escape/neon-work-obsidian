@@ -5,14 +5,14 @@
  * so every card stays a rectangle; with none, its cells stay empty, and empty columns are dropped. Saved in the
  * Dashboard's settings as dashLayout (the grid) and dashHidden (the cards hidden). All pure (tested). */
 
-/** Default 4×4 layout: Inbox, Tasks, Todo and Projects on top; the status cards (Stats, Activity) at the bottom. */
+/** Default 4×4 layout: Inbox, Tasks, Todo and Projects on top; the status cards (Stats, Activity) and Research at the bottom. */
 const DASH_LAYOUT = [
   ['inbox', 'tasks', 'global', 'tickets'],
   ['inbox', 'tasks', 'global', 'tickets'],
   ['recent', 'activity', 'activity', 'time'],
-  ['claude', 'pulse', 'pulse', 'time'],
+  ['claude', 'pulse', 'research', 'time'],
 ];
-const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats' };
+const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research' };
 
 /** The cells of a name in a grid: { top, left, bottom, right } (inclusive), or null (pure). */
 function dashRect(grid, name) {
@@ -40,6 +40,30 @@ function dashLayoutValid(grid) {
     if (cells !== (r.bottom - r.top + 1) * (r.right - r.left + 1)) return false;
   }
   return true;
+}
+/** Make room for a card a saved layout doesn't have yet (Research, 1.8): it takes the right column (or bottom row)
+ *  of the largest card, the last one in reading order when several are as large (pure). */
+function dashAddCard(grid, name) {
+  let best = null;
+  for (const n of new Set(grid.flat())) {
+    if (n === '.' || n === name) continue;
+    const r = dashRect(grid, n);
+    const w = r.right - r.left + 1;
+    const h = r.bottom - r.top + 1;
+    if (w * h < 2) continue;
+    if (!best || w * h >= best.size) best = { n, r, w, size: w * h };
+  }
+  if (!best) return grid;
+  const { r, w } = best;
+  return grid.map((row, y) => row.map((x, c) => (x === best.n && (w > 1 ? c === r.right : y === r.bottom) ? name : x)));
+}
+/** A saved layout brought up to date: cards added since it was saved get a place; null when it can't be used (pure). */
+function dashUpgrade(grid) {
+  if (!Array.isArray(grid) || grid.length !== 4 || grid.some((r) => !Array.isArray(r) || r.length !== 4)) return null;
+  if (grid.flat().some((n) => !DASH_CARDS[n])) return null;
+  let g = grid.map((r) => r.slice());
+  for (const n of Object.keys(DASH_CARDS)) if (!g.flat().includes(n)) g = dashAddCard(g, n);
+  return dashLayoutValid(g) ? g : null;
 }
 /** Swap two cards: each takes the other's rectangle (pure). */
 const dashSwap = (grid, a, b) => grid.map((row) => row.map((n) => (n === a ? b : n === b ? a : n)));
@@ -70,7 +94,7 @@ function dashMerge(grid, name) {
  * grid-template-areas value), cols, order (the cards shown, in reading order: for the one-column layouts) }.
  */
 function dashAreas(present, layout = DASH_LAYOUT, hidden = []) {
-  let grid = dashLayoutValid(layout) ? layout.map((r) => r.slice()) : DASH_LAYOUT.map((r) => r.slice());
+  let grid = dashUpgrade(layout) || DASH_LAYOUT.map((r) => r.slice());
   for (const n of Object.keys(DASH_CARDS)) if (!present.has(n) || hidden.includes(n)) grid = dashMerge(grid, n);
   const keep = grid[0].map((_, c) => grid.some((r) => r[c] !== '.'));
   grid = grid.map((r) => r.filter((_, c) => keep[c])).filter((r) => r.some((x) => x !== '.'));

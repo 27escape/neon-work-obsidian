@@ -42,7 +42,7 @@ Object.assign(DashboardView.prototype, {
   },
   currentLayout() {
     const l = this.plugin.settings.dashLayout;
-    return (dashLayoutValid(l) ? l : DASH_LAYOUT).map((r) => r.slice());
+    return (dashUpgrade(l) || DASH_LAYOUT).map((r) => r.slice()); // 1.8: a saved layout gets the Research card
   },
   swapCards(a, b) {
     if (a === b) return;

@@ -303,3 +303,24 @@
   color: var(--nd-muted, var(--text-muted));
   font-size: var(--font-ui-smaller);
 }
+
+/* the dashboard's Research card (1.8) */
+.nr-card-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 6px;
+}
+.nr-card-line {
+  font: 12px var(--nd-mono);
+  color: var(--nd-faint, var(--text-muted));
+}
+.nr-card-line:empty {
+  display: none;
+}
+.nd-inbox-status.nr-card-status.is-done {
+  color: var(--nd-go, var(--text-success));
+}
+.nd-inbox-status.nr-card-status.is-none {
+  color: var(--text-muted);
+}

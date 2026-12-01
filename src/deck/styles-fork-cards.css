@@ -123,6 +123,7 @@
 .nd-dash-grid.is-narrow > .nd-area-activity { order: 8; }
 .nd-dash-grid.is-narrow > .nd-area-time { order: 9; }
 .nd-dash-grid.is-narrow > .nd-area-pulse { order: 10; }
+.nd-dash-grid.is-narrow > .nd-area-research { order: 11; }
 
 /* the Inbox tab: the Inbox card full size */
 .nd-inbox-view.view-content {

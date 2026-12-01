@@ -196,6 +196,8 @@
 .nd-area-global { grid-area: global; }
 .nd-area-time { grid-area: time; }
 .nd-area-inbox { grid-area: inbox; } /* fork */
+.nd-area-claude { grid-area: claude; } /* fork: Claude or Areas (before 1.8 it only fell into the free cell) */
+.nd-area-research { grid-area: research; } /* fork 1.8 */
 .nd-dash-grid.is-narrow {
   grid-template-areas: none;
   grid-template-columns: minmax(0, 1fr);

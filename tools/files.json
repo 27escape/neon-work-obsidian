@@ -191,6 +191,7 @@
         "src/research/sections.js",
         "src/research/topics.js",
         "src/research/status.js",
+        "src/research/widget.js",
         "src/research/links.js"
       ],
       "css": [
