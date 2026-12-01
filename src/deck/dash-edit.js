@@ -205,9 +205,11 @@ Object.assign(DashboardView.prototype, {
     });
     const cols = bar.createDiv('nd-row-cols');
     cols.createSpan({ cls: 'nd-row-label', text: `Row ${r + 1} · columns` });
+    // only the cards shown count (bug in 1.8.0-beta.4: hidden ones kept a row from going down to 2 columns)
+    const shownHere = row.cards.filter((c) => this.plan.cards[c.id]).length;
     for (const n of [2, 3, 4]) {
-      const b = button(cols, { text: String(n), cls: 'nd-row-col' + (row.cols === n ? ' is-on' : ''), title: n < row.cards.length ? `This row has ${row.cards.length} cards` : `${n} columns`, onClick: () => this.change((x) => dashSetCols(x, r, n)) });
-      b.disabled = n < row.cards.length;
+      const b = button(cols, { text: String(n), cls: 'nd-row-col' + (row.cols === n ? ' is-on' : ''), title: n < shownHere ? `${shownHere} cards are shown in this row: hide or move one first` : `${n} columns`, onClick: () => this.change((x) => dashSetCols(x, r, n)) });
+      b.disabled = n < shownHere;
     }
     button(bar, { icon: 'plus', text: 'Row below', cls: 'nd-row-btn', onClick: () => this.change((x) => dashAddRow(x, r + 1)) });
     if (!row.cards.length) button(bar, { icon: 'trash-2', text: 'Remove row', cls: 'nd-row-btn', onClick: () => this.change((x) => dashRemoveRow(x, r)) });

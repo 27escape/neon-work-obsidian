@@ -20,7 +20,7 @@ test('saved rows made safe; new cards go at the end', () => {
   assert.equal(r[0].h, G.DASH_MIN_ROW, 'never below the minimum');
   assert.deepEqual(r[0].cards[0], { id: 'tasks', span: 4 });
   assert.equal(r.flatMap((x) => x.cards).length, Object.keys(G.DASH_CARDS).length, 'every card placed once');
-  assert.ok(r.every((x) => x.cards.length <= 4 && x.cols >= x.cards.length));
+  assert.ok(r.every((x) => x.cards.length <= 4 && x.cols >= 2 && x.cols <= 4));
 });
 
 test('a 1.6–1.7 grid becomes rows', () => {
@@ -80,7 +80,13 @@ test('changes: swap, move, widen, columns, rows', () => {
   const two = G.dashSetCols(G.dashRemoveRow(G.dashAddRow(G.DASH_ROWS, 3), 3), 2, 4);
   assert.equal(two[2].cols, 4);
   assert.equal(G.dashWiden(two, 'research', 1)[2].cards[2].span, 2);
-  assert.equal(G.dashSetCols(G.DASH_ROWS, 0, 2)[0].cols, 4, 'not fewer columns than cards');
+  // bug in 1.8.0-beta.4: hidden cards counted, so a row of four (two hidden) couldn't have two columns
+  const mixed = G.dashSetCols(G.DASH_ROWS, 0, 2);
+  assert.equal(mixed[0].cols, 2);
+  const shown = plain(G.dashPlan(mixed, { present: all(), hidden: ['inbox', 'tasks'] }));
+  assert.deepEqual([shown.cards.global.units, shown.cards.tickets.units], [6, 6], 'two shown: half each');
+  const allShown = plain(G.dashPlan(mixed, { present: all() }));
+  assert.equal(allShown.cards.tickets.units, 3, 'four shown in a 2-column row: four columns after all');
   assert.equal(G.dashRemoveRow(G.DASH_ROWS, 0), null, 'only an empty row can go');
   assert.equal(G.dashAddRow(G.DASH_ROWS, 1).length, 4);
 });

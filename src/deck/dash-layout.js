@@ -110,7 +110,6 @@ function dashRowsClean(rows) {
     const last = out[out.length - 1];
     if (last && last.cards.length < DASH_MAX_PER_ROW) {
       last.cards.push({ id, span: 1 });
-      last.cols = Math.max(last.cols, last.cards.length);
     } else out.push({ cols: 2, h: null, w: 1, cards: [{ id, span: 1 }] });
   }
   return out;
@@ -216,7 +215,6 @@ function dashMoveCard(rows, id, to) {
   const [c] = out[p.r].cards.splice(p.c, 1);
   c.span = 1;
   dest.cards.push(c);
-  if (dest.cards.length > dest.cols) dest.cols = dest.cards.length;
   return out;
 }
 /** A card one column wider (+1) or narrower (-1): within its row's columns, and only into room nobody else uses. */
@@ -236,7 +234,9 @@ function dashSetCols(rows, r, cols) {
   if (!rows[r]) return null;
   const out = dashCopy(rows);
   const row = out[r];
-  row.cols = Math.max(dashClamp(cols, 2, 4, 4), row.cards.length);
+  // hidden cards don't count: a row with four cards, two of them hidden, can have two columns (dashFit widens a row
+  // only when more cards are shown than it has columns)
+  row.cols = dashClamp(cols, 2, 4, 4);
   for (const c of row.cards) c.span = Math.min(c.span, row.cols);
   return out;
 }
