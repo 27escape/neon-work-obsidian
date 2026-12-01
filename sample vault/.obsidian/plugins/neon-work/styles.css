@@ -812,29 +812,20 @@ button.nd-swatch.is-on {
   color: var(--nd-accent);
   margin: 0 14px;
 }
-/* grid */
+/* grid (1.8: rows) — 12 narrow columns (they divide by 2, 3 and 4); each row's height and each card's place come from
+   dash-layout.js as variables. Lists scroll inside their card; when the rows are taller than the window, the page
+   scrolls instead of squeezing them. */
 .nd-dash-grid {
   flex: none;
   display: grid;
-  /* rows share the visible height in these proportions (height set from main.js); lists scroll
-     inside their card. Below the minimums the page scrolls instead of squeezing the cards. */
-  height: var(--nd-grid-h, 977px);
-  grid-template-rows: minmax(150px, 250fr) minmax(150px, 250fr) minmax(290px, 230fr) minmax(140px, 205fr); /* fork: Tasks/Todo, Activity, then Vault pulse */
-  /* the areas and columns of the cards shown, set from dashboard.js */
-  grid-template-areas: var(--nd-areas, none);
-  grid-template-columns: var(--nd-cols, minmax(0, 1fr));
+  grid-template-rows: var(--nd-rows, none);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 14px;
 }
-.nd-area-totals { grid-area: totals; }
-.nd-area-pulse { grid-area: pulse; }
-.nd-area-capture { grid-area: capture; }
-.nd-area-recent { grid-area: recent; }
-.nd-area-activity { grid-area: activity; }
-.nd-area-tasks { grid-area: tasks; }
-.nd-area-tickets { grid-area: tickets; }
-.nd-area-global { grid-area: global; }
-.nd-area-time { grid-area: time; }
-.nd-area-inbox { grid-area: inbox; } /* fork */
+.nd-dash-grid:not(.is-narrow) > .nd-card {
+  grid-row: var(--nd-row, auto);
+  grid-column: var(--nd-cs, auto) / span var(--nd-span, 12);
+}
 .nd-dash-grid.is-narrow {
   grid-template-areas: none;
   grid-template-columns: minmax(0, 1fr);
@@ -937,7 +928,8 @@ button.nd-swatch.is-on {
   color: var(--nd-faint);
   padding: 0 4px;
 }
-
+/* Edit layout and the row bars: styles-dash-edit.css */
+/* @css src/deck/styles-dash-edit.css */
 /* ---- fork 1.6: Edit layout (dash-edit.js) ---- */
 .nd-dash-grid > .nd-card-hidden {
   display: none;
@@ -1000,7 +992,97 @@ button.nd-swatch.is-on {
 }
 .nd-edit-buttons {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
+}
+.nd-edit-size {
+  font: 12px var(--nd-mono);
+  color: var(--nd-faint);
+}
+/* 1.8: the bar under each row (height, columns), and empty rows to drop a card in */
+.nd-row-bar {
+  grid-row: var(--nd-row);
+  grid-column: 1 / -1;
+  align-self: end;
+  justify-self: center;
+  z-index: 7;
+  transform: translateY(calc(50% + 7px));
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--nd-accent);
+  background: var(--nd-surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  color: var(--nd-muted);
+}
+.nd-row-grip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+  color: var(--nd-text);
+}
+.nd-row-grip:hover {
+  background: color-mix(in srgb, var(--nd-accent) 14%, transparent);
+}
+.nd-row-size {
+  font: 11px var(--nd-mono);
+  color: var(--nd-faint);
+}
+.nd-row-cols {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nd-row-label {
+  margin-right: 2px;
+}
+.nd-row-bar button {
+  padding: 2px 8px;
+  height: auto;
+  font-size: 12px;
+}
+.nd-row-col.is-on {
+  background: var(--nd-accent);
+  color: var(--nd-on-accent, var(--text-on-accent));
+}
+.nd-row-empty {
+  grid-row: var(--nd-row);
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed color-mix(in srgb, var(--nd-accent) 60%, transparent);
+  border-radius: var(--nd-radius-s);
+  color: var(--nd-muted);
+  font-size: 13px;
+}
+.nd-row-empty.is-target {
+  background: color-mix(in srgb, var(--nd-accent) 14%, transparent);
+}
+.nd-dash-grid.is-narrow > .nd-row-bar,
+.nd-dash-grid.is-narrow > .nd-row-empty {
+  display: none;
+}
+/* 1.8: hidden cards wait faded in the rows at the bottom while editing */
+.nd-dash-grid.is-editing > .nd-card.nd-card-ghost {
+  opacity: 0.55;
+  outline-style: dotted;
+}
+.nd-edit-panel.is-ghost {
+  background: color-mix(in srgb, var(--nd-surface) 92%, transparent);
+}
+.nd-row-bar.is-hidden-row {
+  color: var(--nd-faint);
 }
 /* @css src/deck/styles-dashboard-cards.css */
 /* ---------- 4b. dashboard cards: vault pulse, stats, capture, recent, activity, Claude ---------- */
@@ -1508,6 +1590,7 @@ button.nd-swatch.is-on {
 .nd-dash-grid.is-narrow > .nd-area-activity { order: 8; }
 .nd-dash-grid.is-narrow > .nd-area-time { order: 9; }
 .nd-dash-grid.is-narrow > .nd-area-pulse { order: 10; }
+.nd-dash-grid.is-narrow > .nd-area-research { order: 11; }
 
 /* the Inbox tab: the Inbox card full size */
 .nd-inbox-view.view-content {
@@ -1529,6 +1612,146 @@ button.nd-swatch.is-on {
 }
 body.is-phone .nd-inbox-view-inner {
   padding: 10px;
+}
+
+/* This week (1.8) */
+.nd-week-view.view-content {
+  background: var(--nd-bg);
+  overflow: auto;
+  container-type: inline-size;
+}
+.nd-week-inner {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 18px 20px 28px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nd-week-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nd-week-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 4px;
+}
+.nd-week-title {
+  font: 700 22px var(--nd-font-display);
+  color: var(--nd-text);
+}
+.nd-week-dates {
+  font: 13px var(--nd-mono);
+  color: var(--nd-faint);
+}
+.nd-week-gap {
+  flex: 1;
+}
+.nd-week-line {
+  font: 14px / 1.5 var(--nd-font-ui);
+  color: var(--nd-muted, var(--text-muted));
+}
+.nd-week-view .nd-week-inner {
+  height: 100%; /* the columns fill the tab; their lists scroll */
+}
+/* 1.8: three columns, the same height: Done (with Time under it), Edited notes, New notes; they fill the tab and
+   their lists scroll. Narrow tabs: one column. */
+.nd-week-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(340px, 1fr) auto;
+  grid-template-areas:
+    'done edited new'
+    'time . .';
+  gap: 14px;
+}
+.nd-week-grid > .nd-week-done { grid-area: done; }
+.nd-week-grid > .nd-week-edited { grid-area: edited; }
+.nd-week-grid > .nd-week-new { grid-area: new; }
+.nd-week-grid > .nd-week-time { grid-area: time; }
+.nd-week-grid > .nd-week-done,
+.nd-week-grid > .nd-week-edited,
+.nd-week-grid > .nd-week-new {
+  min-height: 0;
+}
+.nd-week-grid > .nd-card .nd-card-body {
+  min-height: 0;
+  overflow: auto;
+}
+.nd-week-grid > .nd-week-time .nd-card-body {
+  overflow: visible;
+}
+@container (max-width: 900px) {
+  .nd-week-view .nd-week-inner {
+    height: auto;
+  }
+  .nd-week-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'done' 'time' 'edited' 'new';
+  }
+  .nd-week-grid > .nd-card .nd-card-body {
+    max-height: 420px;
+  }
+}
+.nd-week-bar-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 34%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  font: 13px var(--nd-font-ui);
+}
+.nd-week-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nd-week-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nd-text) 7%, transparent);
+  overflow: hidden;
+}
+.nd-week-bar-fill {
+  width: var(--w, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nd-accent);
+}
+.nd-week-bar-min {
+  font: 12px var(--nd-mono);
+  color: var(--nd-faint);
+}
+body.is-phone .nd-week-inner {
+  padding: 10px;
+}
+.nd-week-note {
+  align-items: flex-start;
+}
+.nd-week-note-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.nd-week-note-txt .nd-inbox-name {
+  white-space: normal;
+}
+.nd-week-note-folder {
+  font: 11px var(--nd-mono);
+  color: var(--nd-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* @css src/deck/styles-cards.css */
 /* ---------- 5. card explorer ---------- */
@@ -6230,6 +6453,27 @@ svg.np-gantt .np-g-link.is-hot {
 .nr-status-count {
   color: var(--nd-muted, var(--text-muted));
   font-size: var(--font-ui-smaller);
+}
+
+/* the dashboard's Research card (1.8) */
+.nr-card-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 6px;
+}
+.nr-card-line {
+  font: 12px var(--nd-mono);
+  color: var(--nd-faint, var(--text-muted));
+}
+.nr-card-line:empty {
+  display: none;
+}
+.nd-inbox-status.nr-card-status.is-done {
+  color: var(--nd-go, var(--text-success));
+}
+.nd-inbox-status.nr-card-status.is-none {
+  color: var(--text-muted);
 }
 /* @src neon-write/styles.css */
 /* @css src/write/styles.css */
