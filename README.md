@@ -4,6 +4,8 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
+> **1.8.0:** the dashboard is laid out in **rows**, each with 2–4 columns and a height you drag, hidden cards waiting underneath; a **Research** card; **This week** shows the week without making a note (Save as note keeps a copy without links). See [the release notes](docs/release-notes/1.8.0.md).
+>
 > **1.7.0:** the **Weave** in the note graph finds notes that name each other without a link and links them with one click; the graph's panel sections fold; fixes for an empty Projects tab and card explorer (1.6.0) and for hotkeys while the graph is open. See [the release notes](docs/release-notes/1.7.0.md).
 >
 > **1.6.0:** Neon Work's own palettes and the companion [Neon Work theme](https://github.com/27escape/neon-work-theme); still patterns with pencil shading; a settings page with levels, search and *Detect settings from my vault*; *Edit layout* on the dashboard; paused tasks (`[~]`) in Planning. See [the release notes](docs/release-notes/1.6.0.md).
