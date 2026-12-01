@@ -96,9 +96,11 @@ class WeekView extends ItemView {
       if (!list.length) return void emptyState(c.body, 'None');
       const box = c.body.createDiv('nd-inbox');
       for (const nt of list.slice(0, 100)) {
-        const r = box.createDiv('nd-inbox-row');
-        r.createSpan({ cls: 'nd-inbox-name', text: nt.name });
-        if (nt.folder) r.createSpan({ cls: 'nd-inbox-when', text: nt.folder });
+        // the name, and its folder underneath
+        const r = box.createDiv('nd-inbox-row nd-week-note');
+        const txt = r.createDiv('nd-week-note-txt');
+        txt.createDiv({ cls: 'nd-inbox-name', text: nt.name });
+        txt.createDiv({ cls: 'nd-week-note-folder', text: nt.folder || '/' });
         tip(r, nt.file.path);
         r.addEventListener('click', (e) => openFile(this.app, nt.file, e));
         hoverPreview(this.app, r, nt.file);

@@ -230,3 +230,23 @@ body.is-phone .nd-inbox-view-inner {
 body.is-phone .nd-week-inner {
   padding: 10px;
 }
+.nd-week-note {
+  align-items: flex-start;
+}
+.nd-week-note-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.nd-week-note-txt .nd-inbox-name {
+  white-space: normal;
+}
+.nd-week-note-folder {
+  font: 11px var(--nd-mono);
+  color: var(--nd-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
