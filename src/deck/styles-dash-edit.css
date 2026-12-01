@@ -141,3 +141,14 @@
 .nd-dash-grid.is-narrow > .nd-row-empty {
   display: none;
 }
+/* 1.8: hidden cards wait faded in the rows at the bottom while editing */
+.nd-dash-grid.is-editing > .nd-card.nd-card-ghost {
+  opacity: 0.55;
+  outline-style: dotted;
+}
+.nd-edit-panel.is-ghost {
+  background: color-mix(in srgb, var(--nd-surface) 92%, transparent);
+}
+.nd-row-bar.is-hidden-row {
+  color: var(--nd-faint);
+}

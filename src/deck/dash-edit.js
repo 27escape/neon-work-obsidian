@@ -1,11 +1,11 @@
 /* ---- Edit layout on the dashboard (1.6; rows since 1.8) ------------------------------------------------------------
  * The layout is rows (dash-layout.js). Edit layout (a button in the dashboard's header) puts a panel over each card:
  * drag it onto another card to swap them, or use Swap; Move puts it in another row or a new one; − and + make it a
- * column narrower or wider; Hide takes it off. Under each row, a bar: drag it to set the row's height (double-click:
- * back to a share of the window), 2 / 3 / 4 columns, a new row below, and Remove for an empty row; an empty row is a
- * place to drop a card. A bar above the cards lists the hidden ones (click to show), with Reset and Done. Saved in the
- * Dashboard's settings (dashRows, dashHidden) and used by every dashboard; narrow panes and phones show one column in
- * the same reading order. */
+ * column narrower or wider; Hide moves it to the hidden rows under the others (drawn faded while editing, with Show).
+ * Under each row, a bar: drag it to set the row's height (double-click: back to a share of the window), 2 / 3 / 4
+ * columns, a new row below, and Remove for an empty row; an empty row is a place to drop a card. A bar above the cards
+ * has Reset and Done. Saved in the Dashboard's settings (dashRows, dashHidden) and used by every dashboard; narrow
+ * panes and phones show one column in the same reading order. */
 
 Object.assign(DashboardView.prototype, {
   /** The cards on the grid: { id: element }. */
@@ -14,31 +14,32 @@ Object.assign(DashboardView.prototype, {
     for (const el of this.grid.children) if (el.dataset && el.dataset.area) out[el.dataset.area] = el;
     return out;
   },
-  /** The saved rows; a layout saved before 1.8 (dashLayout, a grid) is read as rows. */
+  /** The saved rows; a layout saved before 1.8 (dashLayout, a grid) is read as rows; cards hidden before the hidden
+   *  rows (dashHidden only) are moved to them. */
   currentRows() {
     const s = this.plugin.settings;
-    if (s.dashRows) return dashRowsClean(s.dashRows);
-    return (s.dashLayout && dashFromGrid(s.dashLayout)) || dashRowsClean(null);
+    const rows = s.dashRows ? dashRowsClean(s.dashRows) : (s.dashLayout && dashFromGrid(s.dashLayout)) || dashRowsClean(null);
+    return dashArrange(rows, Array.isArray(s.dashHidden) ? s.dashHidden : []);
   },
   /** Draw the grid from the rows: each card's place on the 12 columns, each row's height, the narrow order. */
   applyLayout() {
     const s = this.plugin.settings;
     const cards = this.dashCards();
     const rows = this.currentRows();
-    const hidden = Array.isArray(s.dashHidden) ? s.dashHidden : [];
     const gap = parseFloat(getComputedStyle(this.grid).rowGap) || 14;
-    const plan = dashPlan(rows, { present: new Set(Object.keys(cards)), hidden, avail: this.gridH || 900, gap, editing: !!this.editing });
+    const plan = dashPlan(rows, { present: new Set(Object.keys(cards)), avail: this.gridH || 900, gap, editing: !!this.editing });
     this.rows = rows;
     this.plan = plan;
     this.grid.style.setProperty('--nd-rows', plan.tracks.map((t) => `${t}px`).join(' ') || 'none');
     for (const [id, el] of Object.entries(cards)) {
       const at = plan.cards[id];
       el.toggleClass('nd-card-hidden', !at);
+      el.toggleClass('nd-card-ghost', plan.ghosts.includes(id));
       if (!at) continue;
       el.style.setProperty('--nd-row', String(at.row));
       el.style.setProperty('--nd-cs', String(at.start));
       el.style.setProperty('--nd-span', String(at.units));
-      el.style.order = String(plan.order.indexOf(id) + 1);
+      el.style.order = String(plan.order.includes(id) ? plan.order.indexOf(id) + 1 : 999);
     }
     if (this.editing) this.decorateEdit();
   },
@@ -47,12 +48,12 @@ Object.assign(DashboardView.prototype, {
     const t = el && el.querySelector('.nd-card-title');
     return (t && t.textContent.trim()) || DASH_CARDS[id] || id;
   },
-  async saveRows(rows, hidden = this.plugin.settings.dashHidden || []) {
+  async saveRows(rows) {
     if (!rows) return;
     const s = this.plugin.settings;
     s.dashRows = JSON.stringify(rows) === JSON.stringify(dashRowsClean(null)) ? null : rows;
     s.dashLayout = null; // the 1.6–1.7 grid, now read as rows
-    s.dashHidden = hidden;
+    s.dashHidden = dashHiddenIds(rows); // the hidden rows' cards (kept as a list too, as before 1.8)
     await this.plugin.saveSettings();
     this.applyLayout();
     if (this.editing) this.renderEditBar();
@@ -63,10 +64,7 @@ Object.assign(DashboardView.prototype, {
     else if (why) new Notice(why);
   },
   setHidden(id, hide) {
-    const now = new Set(this.plugin.settings.dashHidden || []);
-    if (hide) now.add(id);
-    else now.delete(id);
-    this.saveRows(this.currentRows(), [...now]);
+    this.change((r) => (hide ? dashHide(r, id) : dashShow(r, id)));
   },
   toggleEdit(on = !this.editing) {
     this.editing = on;
@@ -89,15 +87,9 @@ Object.assign(DashboardView.prototype, {
     }
     const bar = this.editBar;
     bar.empty();
-    bar.createSpan({ cls: 'nd-edit-hint', text: 'Drag a card onto another to swap them. Drag the bar under a row to change its height; pick 2, 3 or 4 columns there.' });
-    const hidden = (this.plugin.settings.dashHidden || []).filter((a) => this.dashCards()[a]);
-    if (hidden.length) {
-      const box = bar.createDiv('nd-edit-hidden');
-      box.createSpan({ cls: 'nd-edit-label', text: 'Hidden:' });
-      for (const a of hidden) button(box, { icon: 'plus', text: this.cardLabel(a), cls: 'nd-edit-chip', title: `Show ${this.cardLabel(a)} again`, onClick: () => this.setHidden(a, false) });
-    }
+    bar.createSpan({ cls: 'nd-edit-hint', text: 'Drag a card onto another to swap them. Drag the bar under a row to change its height; pick 2, 3 or 4 columns there. Hidden cards wait at the bottom.' });
     const end = bar.createDiv('nd-edit-end');
-    button(end, { icon: 'rotate-ccw', text: 'Reset', title: 'Back to the standard layout, every card shown', onClick: () => this.saveRows(dashRowsClean(null), []) });
+    button(end, { icon: 'rotate-ccw', text: 'Reset', title: 'Back to the standard layout, every card shown', onClick: () => this.saveRows(dashRowsClean(null)) });
     button(end, { icon: 'check', text: 'Done', cls: 'mod-cta', onClick: () => this.toggleEdit(false) });
   },
   /** The panel over each card, the bar under each row, and a drop place in each empty row. */
@@ -145,7 +137,7 @@ Object.assign(DashboardView.prototype, {
         onClick: (e) => {
           const m = new Menu();
           rows.forEach((r, i) => {
-            if (i === p.r) return;
+            if (i === p.r || r.hidden) return;
             const names = r.cards.map((c) => this.cardLabel(c.id)).join(', ') || 'empty';
             m.addItem((it) => it.setTitle(`Row ${i + 1} (${names})`).setDisabled(r.cards.length >= 4).onClick(() => this.change((x) => dashMoveCard(x, id, i), 'That row is full: four cards is the most')));
           });
@@ -160,7 +152,22 @@ Object.assign(DashboardView.prototype, {
         panel.addClass('is-dragging');
       });
       panel.addEventListener('dragend', () => panel.removeClass('is-dragging'));
-      dropTo(panel, (from) => from !== id && this.change((r) => dashSwapCards(r, from, id)));
+      // a hidden card dropped on a shown one joins that row (if it has room); a shown one swaps
+      dropTo(panel, (from) => from !== id && this.change((r) => (plan.ghosts.includes(from) ? dashShow(r, from, p.r) : dashSwapCards(r, from, id))));
+    }
+    for (const id of plan.ghosts) {
+      const panel = cards[id].createDiv({ cls: 'nd-edit-panel is-ghost', attr: { draggable: 'true' } });
+      panel.createDiv({ cls: 'nd-edit-name', text: this.cardLabel(id) });
+      panel.createDiv({ cls: 'nd-edit-size', text: 'Hidden' });
+      button(panel.createDiv('nd-edit-buttons'), { icon: 'eye', text: 'Show', cls: 'mod-cta', onClick: () => this.setHidden(id, false) });
+      panel.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', `nd-card:${id}`);
+        e.dataTransfer.effectAllowed = 'move';
+        panel.addClass('is-dragging');
+      });
+      panel.addEventListener('dragend', () => panel.removeClass('is-dragging'));
+      // a shown card dropped here is hidden
+      dropTo(panel, (from) => from !== id && !plan.ghosts.includes(from) && this.setHidden(from, true));
     }
     plan.rows.forEach((pr, k) => this.rowBar(pr, k, dropTo));
   },
@@ -168,8 +175,15 @@ Object.assign(DashboardView.prototype, {
   rowBar(pr, k, dropTo) {
     const r = pr.index;
     const row = this.rows[r];
+    if (row.hidden) {
+      const bar = this.grid.createDiv('nd-row-bar is-hidden-row');
+      bar.style.setProperty('--nd-row', String(k + 1));
+      icon(bar, 'eye-off');
+      bar.createSpan({ cls: 'nd-row-label', text: 'Hidden cards: Show puts one back; drop a card here to hide it' });
+      return;
+    }
     if (!row.cards.some((c) => this.plan.cards[c.id])) {
-      const empty = this.grid.createDiv({ cls: 'nd-row-empty', text: row.cards.length ? 'Every card in this row is hidden: drop a card here, or show one' : 'Empty row: drag a card here' });
+      const empty = this.grid.createDiv({ cls: 'nd-row-empty', text: 'Empty row: drag a card here' });
       empty.style.setProperty('--nd-row', String(k + 1));
       dropTo(empty, (from) => this.change((x) => dashMoveCard(x, from, r), 'That row is full: four cards is the most'));
     }

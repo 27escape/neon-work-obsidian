@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const G = load('neon-deck', ['DASH_LAYOUT', 'DASH_CARDS', 'DASH_ROWS', 'DASH_MIN_ROW', 'dashUpgrade', 'dashRowsClean', 'dashFromGrid', 'dashFit', 'dashPlan', 'dashSwapCards', 'dashMoveCard', 'dashWiden', 'dashSetCols', 'dashSetHeight', 'dashAddRow', 'dashRemoveRow']);
+const G = load('neon-deck', ['DASH_LAYOUT', 'DASH_CARDS', 'DASH_ROWS', 'DASH_MIN_ROW', 'dashUpgrade', 'dashRowsClean', 'dashFromGrid', 'dashFit', 'dashPlan', 'dashSwapCards', 'dashMoveCard', 'dashWiden', 'dashSetCols', 'dashSetHeight', 'dashAddRow', 'dashRemoveRow', 'dashArrange', 'dashHide', 'dashShow', 'dashHiddenIds']);
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const all = () => new Set(Object.keys(G.DASH_CARDS));
 const ids = (rows) => plain(rows.map((r) => r.cards.map((c) => c.id)));
@@ -54,11 +54,17 @@ test('the plan: heights, places on the 12-column grid, reading order', () => {
   assert.deepEqual(p.cards.activity, { row: 2, start: 4, units: 6 });
   assert.deepEqual(p.cards.research, { row: 3, start: 9, units: 4 });
   assert.equal(p.order[0], 'inbox');
-  // hidden cards: the row's others stretch; a row with nothing shown goes (unless editing)
-  const h = plain(G.dashPlan(G.DASH_ROWS, { present: all(), hidden: ['recent', 'activity', 'time'], avail: 900 }));
+  // hidden cards: the row's others stretch; a row left empty goes, so the next moves up
+  const hid = ['recent', 'activity', 'time'].reduce((r, id) => G.dashHide(r, id), G.DASH_ROWS);
+  const h = plain(G.dashPlan(hid, { present: all(), avail: 900 }));
   assert.equal(h.tracks.length, 2);
   assert.equal(h.cards.claude.row, 2);
-  assert.equal(plain(G.dashPlan(G.DASH_ROWS, { present: all(), hidden: ['recent', 'activity', 'time'], editing: true })).tracks.length, 3);
+  assert.deepEqual(h.ghosts, []);
+  const e = plain(G.dashPlan(hid, { present: all(), editing: true }));
+  assert.equal(e.tracks.length, 3, 'editing: the hidden row is drawn, at the bottom');
+  assert.deepEqual(e.ghosts, ['recent', 'activity', 'time']);
+  assert.equal(e.cards.recent.row, 3);
+  assert.ok(!e.order.includes('recent'), 'hidden cards aren’t in the reading order');
   // a dragged height is kept; the others share what is left
   const d = plain(G.dashPlan(G.dashSetHeight(G.DASH_ROWS, 2, 400), { present: all(), avail: 900, gap: 14 }));
   assert.equal(d.tracks[2], 400);
@@ -83,10 +89,35 @@ test('changes: swap, move, widen, columns, rows', () => {
   // bug in 1.8.0-beta.4: hidden cards counted, so a row of four (two hidden) couldn't have two columns
   const mixed = G.dashSetCols(G.DASH_ROWS, 0, 2);
   assert.equal(mixed[0].cols, 2);
-  const shown = plain(G.dashPlan(mixed, { present: all(), hidden: ['inbox', 'tasks'] }));
+  const shown = plain(G.dashPlan(G.dashHide(G.dashHide(mixed, 'inbox'), 'tasks'), { present: all() }));
   assert.deepEqual([shown.cards.global.units, shown.cards.tickets.units], [6, 6], 'two shown: half each');
   const allShown = plain(G.dashPlan(mixed, { present: all() }));
   assert.equal(allShown.cards.tickets.units, 3, 'four shown in a 2-column row: four columns after all');
   assert.equal(G.dashRemoveRow(G.DASH_ROWS, 0), null, 'only an empty row can go');
   assert.equal(G.dashAddRow(G.DASH_ROWS, 1).length, 4);
+});
+
+test('hidden cards wait in rows of their own, under the others (1.8)', () => {
+  let r = G.dashHide(G.DASH_ROWS, 'tasks');
+  assert.deepEqual(ids(r), [['inbox', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['tasks']]);
+  assert.equal(r[3].hidden, true);
+  for (const id of ['inbox', 'global', 'tickets', 'pulse']) r = G.dashHide(r, id);
+  assert.deepEqual(ids(r), [['recent', 'activity', 'time'], ['claude', 'research'], ['tasks', 'inbox', 'global', 'tickets'], ['pulse']], 'four to a hidden row; the emptied top row went');
+  assert.deepEqual(plain(G.dashHiddenIds(r)), ['tasks', 'inbox', 'global', 'tickets', 'pulse']);
+  assert.equal(G.dashHide(r, 'pulse'), null, 'already hidden');
+  // Show: the last row with room, or a row asked for, or a new one above the hidden rows
+  const s1 = G.dashShow(r, 'inbox');
+  assert.deepEqual(ids(s1).slice(0, 2), [['recent', 'activity', 'time'], ['claude', 'research', 'inbox']], 'the last row with room');
+  const s2 = G.dashShow(r, 'inbox', 0);
+  assert.deepEqual(ids(s2)[0], ['recent', 'activity', 'time', 'inbox']);
+  assert.equal(G.dashSwapCards(r, 'tasks', 'claude'), null, 'no swapping with a hidden card');
+  // a hidden card moved to a row is shown there; to a new row: above the hidden rows
+  const m = G.dashMoveCard(r, 'pulse', 99);
+  assert.deepEqual(ids(m).slice(0, 3), [['recent', 'activity', 'time'], ['claude', 'research'], ['pulse']]);
+  assert.equal(m[2].hidden, false);
+  assert.deepEqual(ids(m)[3], ['tasks', 'inbox', 'global', 'tickets']);
+  // settings from before the hidden rows: dashHidden alone
+  assert.deepEqual(ids(G.dashArrange(G.DASH_ROWS, ['pulse'])).at(-1), ['pulse']);
+  // an empty row made on purpose stays
+  assert.equal(G.dashArrange(G.dashAddRow(G.DASH_ROWS, 1)).length, 4);
 });

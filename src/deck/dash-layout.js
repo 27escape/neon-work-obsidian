@@ -2,8 +2,9 @@
  * 1.8: rows. The dashboard is a stack of rows; each row has 2, 3 or 4 columns and its own height, and holds cards side
  * by side, each one or more columns wide (the last card shown in a row stretches to fill it). A row's height is either
  * dragged (h, in pixels, at least its minimum) or a share of the window (w). Drawn on one CSS grid of 12 narrow columns
- * (12 divides by 2, 3 and 4): a card in a 3-column row is 4 of them wide. Saved in the Dashboard's settings as dashRows,
- * with dashHidden (the cards hidden). All pure (tested); Edit layout is in dash-edit.js.
+ * (12 divides by 2, 3 and 4): a card in a 3-column row is 4 of them wide. Hidden cards leave their row for the hidden
+ * rows (hidden: true, four to a row), always under the others: not drawn, except faded in Edit layout. Saved in the
+ * Dashboard's settings as dashRows; dashHidden lists the hidden cards too. All pure (tested); Edit layout: dash-edit.js.
  *
  * Before 1.8 (1.6, 1.7) the layout was a 4 × 4 grid of named areas (dashLayout); the helpers below that read it are
  * kept to turn a saved grid into rows (dashFromGrid). */
@@ -83,6 +84,13 @@ const DASH_ROWS = [
 ];
 const dashClamp = (n, lo, hi, def) => (Number.isFinite(+n) ? Math.min(hi, Math.max(lo, Math.round(+n))) : def);
 const dashCopy = (rows) => rows.map((r) => ({ ...r, cards: r.cards.map((c) => ({ ...c })) }));
+function dashFind(rows, id) {
+  for (let r = 0; r < rows.length; r++) {
+    const c = rows[r].cards.findIndex((x) => x.id === id);
+    if (c >= 0) return { r, c };
+  }
+  return null;
+}
 
 /** Saved rows made safe: known cards once each, at most four to a row, columns 2–4, spans within them; cards missing
  *  (new since the layout was saved) go at the end. null or rubbish: the standard layout (pure). */
@@ -103,16 +111,58 @@ function dashRowsClean(rows) {
     const h = Number.isFinite(+r.h) && r.h != null ? Math.max(DASH_MIN_ROW, Math.round(+r.h)) : null;
     const w = Number.isFinite(+r.w) && +r.w > 0 ? +r.w : 1;
     // more than four: the rest start a row of their own, just after
-    for (let i = 0; i < Math.max(1, cards.length); i += DASH_MAX_PER_ROW) out.push({ cols, h: i ? null : h, w, cards: cards.slice(i, i + DASH_MAX_PER_ROW) });
+    const hidden = !!r.hidden;
+    for (let i = 0; i < Math.max(1, cards.length); i += DASH_MAX_PER_ROW) out.push({ cols, h: i ? null : h, w, hidden, cards: cards.slice(i, i + DASH_MAX_PER_ROW) });
   }
   for (const id of Object.keys(DASH_CARDS)) {
     if (seen.has(id)) continue;
-    const last = out[out.length - 1];
-    if (last && last.cards.length < DASH_MAX_PER_ROW) {
-      last.cards.push({ id, span: 1 });
-    } else out.push({ cols: 2, h: null, w: 1, cards: [{ id, span: 1 }] });
+    const active = out.filter((r) => !r.hidden);
+    const last = active[active.length - 1];
+    if (last && last.cards.length < DASH_MAX_PER_ROW) last.cards.push({ id, span: 1 });
+    else out.splice(active.length ? out.indexOf(last) + 1 : 0, 0, { cols: 2, h: null, w: 1, hidden: false, cards: [{ id, span: 1 }] });
   }
+  return dashArrange(out);
+}
+
+/** Hidden cards under the rest (pure): the cards in extra (ids) or already in a hidden row go to the hidden rows at the
+ *  bottom, four to a row, in the order they were hidden; a row they leave empty goes (a row made empty on purpose, to
+ *  drop cards in, stays). */
+function dashArrange(rows, extra = []) {
+  const hide = new Set(extra);
+  const hiddenCards = [];
+  for (const r of rows) if (r.hidden) for (const c of r.cards) hiddenCards.push({ id: c.id, span: 1 });
+  const active = [];
+  for (const r of rows) {
+    if (r.hidden) continue;
+    const keep = r.cards.filter((c) => !hide.has(c.id));
+    for (const c of r.cards) if (hide.has(c.id)) hiddenCards.push({ id: c.id, span: 1 });
+    if (keep.length || !r.cards.length) active.push({ ...r, hidden: false, cards: keep.map((c) => ({ ...c })) });
+  }
+  const out = active;
+  for (let i = 0; i < hiddenCards.length; i += DASH_MAX_PER_ROW) out.push({ cols: 4, h: null, w: 1, hidden: true, cards: hiddenCards.slice(i, i + DASH_MAX_PER_ROW) });
   return out;
+}
+const dashHiddenIds = (rows) => rows.filter((r) => r.hidden).flatMap((r) => r.cards.map((c) => c.id));
+const dashActiveCount = (rows) => rows.filter((r) => !r.hidden).length;
+const dashHide = (rows, id) => (dashHiddenIds(rows).includes(id) || !dashFind(rows, id) ? null : dashArrange(rows, [id]));
+/** Show a hidden card: at the end of the last row with room (or row to, if given and not full), else in a new row. */
+function dashShow(rows, id, to = null) {
+  const p = dashFind(rows, id);
+  if (!p || !rows[p.r].hidden) return null;
+  const out = dashCopy(rows);
+  out[p.r].cards.splice(p.c, 1);
+  const n = dashActiveCount(out);
+  let dest = to != null && to < n && out[to].cards.length < DASH_MAX_PER_ROW ? to : -1;
+  if (dest < 0) for (let i = n - 1; i >= 0; i--) if (out[i].cards.length < DASH_MAX_PER_ROW) {
+    dest = i;
+    break;
+  }
+  if (dest < 0) {
+    out.splice(n, 0, { cols: 2, h: null, w: 1, hidden: false, cards: [] });
+    dest = n;
+  }
+  out[dest].cards.push({ id, span: 1 });
+  return dashArrange(out.filter((r) => !r.hidden || r.cards.length));
 }
 
 /** A 1.6–1.7 grid as rows: each band of cards that start on the same grid row becomes a row, as tall as the shortest
@@ -149,53 +199,48 @@ function dashFit(row, shown) {
 }
 
 /**
- * What to draw (pure). present: the cards that exist (Set); hidden: ids; avail: the window's height for the grid; gap:
- * between rows; editing: empty rows are drawn too (to drop cards in). → { tracks: [px], rows: [{ index, track }],
- * cards: { id: { row, start, units } }, order: [ids in reading order] }
+ * What to draw (pure). present: the cards that exist (Set); avail: the window's height for the grid; gap: between
+ * rows; editing: empty rows and the hidden rows (faded, at the bottom) are drawn too. → { tracks: [px],
+ * rows: [{ index, track, hidden }], cards: { id: { row, start, units } }, order: [ids shown, reading order],
+ * ghosts: [hidden ids drawn while editing] }
  */
-function dashPlan(rows, { present, hidden = [], avail = 900, gap = 14, editing = false } = {}) {
+function dashPlan(rows, { present, avail = 900, gap = 14, editing = false } = {}) {
   const shownRows = [];
   for (let i = 0; i < rows.length; i++) {
-    const shown = rows[i].cards.filter((c) => present.has(c.id) && !hidden.includes(c.id));
-    if (shown.length || editing) shownRows.push({ i, row: rows[i], shown });
+    const shown = rows[i].cards.filter((c) => present.has(c.id));
+    if (rows[i].hidden ? editing && shown.length : shown.length || editing) shownRows.push({ i, row: rows[i], shown });
   }
-  const minOf = (x) => Math.max(DASH_MIN_ROW, ...x.shown.map((c) => DASH_CARD_MIN[c.id] || 0));
-  const fixed = shownRows.filter((x) => x.row.h);
-  const flex = shownRows.filter((x) => !x.row.h);
-  const used = fixed.reduce((n, x) => n + Math.max(x.row.h, minOf(x)), 0) + gap * Math.max(0, shownRows.length - 1);
+  const minOf = (x) => (x.row.hidden ? DASH_MIN_ROW : Math.max(DASH_MIN_ROW, ...x.shown.map((c) => DASH_CARD_MIN[c.id] || 0)));
+  const fixed = shownRows.filter((x) => x.row.h || x.row.hidden);
+  const flex = shownRows.filter((x) => !x.row.h && !x.row.hidden);
+  const used = fixed.reduce((n, x) => n + Math.max(x.row.h || 0, minOf(x)), 0) + gap * Math.max(0, shownRows.length - 1);
   const share = Math.max(0, avail - used);
   const wsum = flex.reduce((n, x) => n + x.row.w, 0) || 1;
   const cards = {};
   const order = [];
+  const ghosts = [];
   const out = [];
   shownRows.forEach((x, k) => {
-    const track = x.row.h ? Math.max(x.row.h, minOf(x)) : Math.max(minOf(x), Math.floor((share * x.row.w) / wsum));
-    out.push({ index: x.i, track });
+    const track = x.row.hidden ? DASH_MIN_ROW : x.row.h ? Math.max(x.row.h, minOf(x)) : Math.max(minOf(x), Math.floor((share * x.row.w) / wsum));
+    out.push({ index: x.i, track, hidden: !!x.row.hidden });
     const { cols, spans } = dashFit(x.row, x.shown);
     const unit = DASH_UNITS / cols;
     let start = 1;
     x.shown.forEach((c, j) => {
       cards[c.id] = { row: k + 1, start, units: spans[j] * unit };
       start += spans[j] * unit;
-      order.push(c.id);
+      (x.row.hidden ? ghosts : order).push(c.id);
     });
   });
-  return { tracks: out.map((r) => r.track), rows: out, cards, order };
+  return { tracks: out.map((r) => r.track), rows: out, cards, order, ghosts };
 }
 
 /* changes (pure; each returns new rows, or null when it can't be done) */
-function dashFind(rows, id) {
-  for (let r = 0; r < rows.length; r++) {
-    const c = rows[r].cards.findIndex((x) => x.id === id);
-    if (c >= 0) return { r, c };
-  }
-  return null;
-}
 /** Swap two cards' places (each keeps its own width). */
 function dashSwapCards(rows, a, b) {
   const pa = dashFind(rows, a);
   const pb = dashFind(rows, b);
-  if (!pa || !pb || a === b) return null;
+  if (!pa || !pb || a === b || rows[pa.r].hidden || rows[pb.r].hidden) return null; // Show a hidden card instead
   const out = dashCopy(rows);
   const ca = out[pa.r].cards[pa.c];
   out[pa.r].cards[pa.c] = out[pb.r].cards[pb.c];
@@ -207,15 +252,20 @@ function dashSwapCards(rows, a, b) {
 function dashMoveCard(rows, id, to) {
   const p = dashFind(rows, id);
   if (!p) return null;
+  const n = dashActiveCount(rows);
   const out = dashCopy(rows);
-  if (to >= out.length) out.push({ cols: 2, h: null, w: 1, cards: [] });
-  const dest = out[to];
-  if (p.r === to) return null;
-  if (dest.cards.length >= DASH_MAX_PER_ROW) return null;
-  const [c] = out[p.r].cards.splice(p.c, 1);
+  if (to >= n) {
+    out.splice(n, 0, { cols: 2, h: null, w: 1, hidden: false, cards: [] });
+    to = n;
+  }
+  if (rows[p.r].hidden && to < n && out[to].cards.length >= DASH_MAX_PER_ROW) return null;
+  if (rows[p.r].hidden) return dashShow(out, id, to);
+  const from = p.r;
+  if (from === to || out[to].cards.length >= DASH_MAX_PER_ROW) return null;
+  const [c] = out[from].cards.splice(p.c, 1);
   c.span = 1;
-  dest.cards.push(c);
-  return out;
+  out[to].cards.push(c);
+  return dashArrange(out.filter((r, i) => i !== from || r.cards.length));
 }
 /** A card one column wider (+1) or narrower (-1): within its row's columns, and only into room nobody else uses. */
 function dashWiden(rows, id, delta) {
@@ -234,8 +284,7 @@ function dashSetCols(rows, r, cols) {
   if (!rows[r]) return null;
   const out = dashCopy(rows);
   const row = out[r];
-  // hidden cards don't count: a row with four cards, two of them hidden, can have two columns (dashFit widens a row
-  // only when more cards are shown than it has columns)
+  // a row with more cards shown than columns is widened when drawn (dashFit)
   row.cols = dashClamp(cols, 2, 4, 4);
   for (const c of row.cards) c.span = Math.min(c.span, row.cols);
   return out;
@@ -249,12 +298,12 @@ function dashSetHeight(rows, r, px) {
 }
 function dashAddRow(rows, at) {
   const out = dashCopy(rows);
-  out.splice(Math.max(0, Math.min(at, out.length)), 0, { cols: 3, h: null, w: 1, cards: [] });
+  out.splice(Math.max(0, Math.min(at, dashActiveCount(rows))), 0, { cols: 3, h: null, w: 1, hidden: false, cards: [] });
   return out;
 }
-/** Only an empty row can go (hidden cards count: they keep their place). */
+/** Only an empty row can go. */
 function dashRemoveRow(rows, r) {
-  if (!rows[r] || rows[r].cards.length) return null;
+  if (!rows[r] || rows[r].hidden || rows[r].cards.length) return null;
   const out = dashCopy(rows);
   out.splice(r, 1);
   return out;
