@@ -146,3 +146,87 @@
 body.is-phone .nd-inbox-view-inner {
   padding: 10px;
 }
+
+/* This week (1.8) */
+.nd-week-view.view-content {
+  background: var(--nd-bg);
+  overflow: auto;
+}
+.nd-week-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 20px 28px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nd-week-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nd-week-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 4px;
+}
+.nd-week-title {
+  font: 700 22px var(--nd-font-display);
+  color: var(--nd-text);
+}
+.nd-week-dates {
+  font: 13px var(--nd-mono);
+  color: var(--nd-faint);
+}
+.nd-week-gap {
+  flex: 1;
+}
+.nd-week-line {
+  font: 14px / 1.5 var(--nd-font-ui);
+  color: var(--nd-muted, var(--text-muted));
+}
+.nd-week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.nd-week-grid > .nd-card .nd-card-body {
+  max-height: 420px;
+  overflow: auto;
+}
+.nd-week-bar-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 34%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  font: 13px var(--nd-font-ui);
+}
+.nd-week-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nd-week-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nd-text) 7%, transparent);
+  overflow: hidden;
+}
+.nd-week-bar-fill {
+  width: var(--w, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nd-accent);
+}
+.nd-week-bar-min {
+  font: 12px var(--nd-mono);
+  color: var(--nd-faint);
+}
+body.is-phone .nd-week-inner {
+  padding: 10px;
+}

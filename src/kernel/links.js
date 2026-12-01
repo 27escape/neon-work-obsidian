@@ -16,6 +16,7 @@ const NEON_LINK_TABS = {
   tasks: ['neon-tasks', 'neon-tasks-view'],
   research: ['neon-research', 'neon-research'],
   time: ['neon-time', 'neon-time'],
+  week: ['neon-deck', 'neon-week'], // 1.8: This week
 };
 const NEON_LINK_MODES = ['gantt', 'board', 'graph', 'list'];
 

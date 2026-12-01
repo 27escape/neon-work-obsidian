@@ -107,7 +107,7 @@ class NeonProjects extends Plugin {
     api.registerCapture({ id: 'ticket', label: 'Project', short: 'Project', icon: 'briefcase', order: 20, allowEmpty: true, run: (v) => this.newProject({ title: v }) });
     api.registerAction({ id: 'tickets', icon: 'briefcase', label: 'Projects', order: 20, view: VIEW_TICKETS, run: () => this.openTracker() });
     if (api.registerActivity)
-      api.registerActivity('tickets', () => this.closedActivity());
+      api.registerActivity('tickets', (since) => this.closedActivity(since));
     api.registerFacts('tickets', () => {
       const act = this.activeProjects();
       const week = act.filter((t) => t.due && t.daysLeft >= 0 && t.daysLeft <= 7).length;

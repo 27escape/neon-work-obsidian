@@ -28,8 +28,9 @@ Object.assign(NeonProjects.prototype, {
    * Recently done on the dashboard (fork): projects closed in the last 14 days, read from their `completed` /
    * `cancelled` date, however the status was changed; plus projects put on hold from these menus (still logged).
    */
-  closedActivity() {
-    const cut = moment().startOf('day').subtract(13, 'days');
+  /** since (1.8): from when (the This week view looks further back); else the last 14 days. */
+  closedActivity(since) {
+    const cut = since ? moment(since).startOf('day') : moment().startOf('day').subtract(13, 'days');
     const out = [];
     const open = (path) => () => {
       const f = this.app.vault.getAbstractFileByPath(path);

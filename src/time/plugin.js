@@ -128,6 +128,7 @@ class NeonTime extends Plugin {
       api.unregisterFacts('time');
       api.unregisterWeekLine('time');
       api.unprovide('timeDay');
+      api.unprovide('timeRange');
       api.unregisterAction('time');
       api.unregisterExcluded('time');
     }
@@ -199,6 +200,19 @@ class NeonTime extends Plugin {
       return { worked: s.total, target: s.target, over: s.over, entries: this.entriesOf(key, false).map((e) => ({ start: e.start, min: entryMin(e), text: e.note || (e.path ? e.path.split('/').pop().replace(/\.md$/, '') : CAT_LABEL[e.cat] || 'Time') })) };
     });
     if (api.activityChanged) api.activityChanged(); // the Activity card can now show worked time
+    // 1.8: the This week view: time worked over a range, by category (customer), largest first
+    api.provide('timeRange', (start, end) => {
+      const by = {};
+      let total = 0;
+      for (let d = moment(start).clone(); d.isBefore(end); d.add(1, 'day')) {
+        const key = d.format('YYYY-MM-DD');
+        const s = this.summary(key, key === moment().format('YYYY-MM-DD'));
+        for (const k of timeCats()) by[k] = (by[k] || 0) + s.by[k];
+        total += s.total;
+      }
+      const rows = timeCats().filter((k) => by[k]).map((k) => ({ label: CAT_LABEL[k] || k, min: by[k] })).sort((a, b) => b.min - a.min);
+      return { total, rows };
+    });
     api.registerWeekLine('time', (start, end) => {
       const by = {};
       let over = 0;

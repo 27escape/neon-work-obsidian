@@ -60,6 +60,8 @@
         "src/deck/areas-card.js",
         "src/deck/inbox.js",
         "src/deck/inbox-view.js",
+        "src/deck/week.js",
+        "src/deck/week-view.js",
         "src/deck/workspace.js",
         "src/deck/files.js",
         "src/deck/island.js"

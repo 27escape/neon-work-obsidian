@@ -34,6 +34,7 @@ class NeonDeck extends Plugin {
 
     this.registerView(VIEW_DASH, (leaf) => new DashboardView(leaf, this));
     this.registerView(VIEW_INBOX, (leaf) => new InboxView(leaf, this)); // fork
+    this.registerView(VIEW_WEEK, (leaf) => new WeekView(leaf, this)); // 1.8
     this.registerView(VIEW_CARDS, (leaf) => new CardsView(leaf, this));
     this.registerView(VIEW_GRAPH, (leaf) => new GraphView(leaf, this));
     for (const [v, d] of [[VIEW_DASH, 'dashboard'], [VIEW_CARDS, 'cards'], [VIEW_GRAPH, 'graph'], [VIEW_INBOX, 'inbox']]) this.registerHoverLinkSource(v, { display: `${appName()} ${d}`, defaultMod: true });
@@ -55,7 +56,7 @@ class NeonDeck extends Plugin {
       ['open-today', 'Open today’s daily note', () => this.openToday()],
       ['next-theme', 'Next theme', () => this.setLook({ theme: THEMES[(THEMES.indexOf(this.settings.theme) + 1) % THEMES.length] }, true)],
       ['next-pattern', 'Next pattern', () => this.setLook({ pattern: PATTERNS[(PATTERNS.indexOf(this.activePattern()) + 1) % PATTERNS.length] }, true)],
-      ['weekly-review', 'Create / open this week’s review', () => this.weeklyReview()],
+      ['weekly-review', 'Open This week', () => this.openWeek()], // 1.8: the view, not a note (the id is kept)
     ];
     const desktopOnly = new Set(['open-cards', 'open-cards-sidebar', 'open-graph', 'graph-active-note']); // fork: not on mobile
     for (const [id, name, callback] of cmds) if (!(NEON_MOBILE.on && desktopOnly.has(id))) this.addCommand({ id, name, callback });

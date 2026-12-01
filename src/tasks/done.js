@@ -1,9 +1,9 @@
 /* ---- finished tasks, read from your notes (fork) ------------------------------------
- * Recently done, the "tasks done" fact and the weekly review count tasks ticked anywhere in Obsidian
+ * Recently done, the "tasks done" fact and This week count tasks ticked anywhere in Obsidian
  * (editor, Tasks plugin, these cards): a ticked line with a ✅ date. Read only, nothing is logged. */
 const DONE_TASK_RE = /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[[xX]\]\s+(.*)$/;
 const DONE_DATE_RE = /✅\s*(\d{4}-\d{2}-\d{2})/u;
-const DONE_DAYS = 42; // the card shows 14 days; weekly reviews may look back a few weeks
+const DONE_DAYS = 42; // the card shows 14 days; This week looks back five weeks (WEEK_BACK)
 
 /** A ticked task line → { date, raw }, or null (not ticked, or no ✅ date). */
 function doneTaskOf(line) {

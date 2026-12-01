@@ -78,6 +78,7 @@ Object.assign(NeonDeck.prototype, {
   registerInboxCard() {
     // fork: the Inbox tab is in the sidebar list (not in the dashboard header, which has the card)
     this.api.registerAction({ id: 'inbox', icon: 'inbox', label: 'Inbox', order: 12, view: VIEW_INBOX, hero: false, run: () => this.activate(VIEW_INBOX, 'tab') });
+    this.api.registerAction({ id: 'week', icon: 'calendar-range', label: 'This week', order: 60, view: VIEW_WEEK, run: () => this.openWeek() }); // 1.8
     if (this.settings.inboxCard === false) return this.api.unregisterWidget('inbox');
     this.api.registerWidget({ id: 'inbox', slot: 'inbox', title: 'Inbox', icon: 'inbox', sub: this.inboxFolder(), open: () => this.activate(VIEW_INBOX, 'tab'), openTitle: 'Open the Inbox tab', mount: (card, view) => this.mountInbox(card, view) });
   },

@@ -209,7 +209,7 @@ class BaseFolderModal extends Modal {
     this.modalEl.addClass('nd-modal');
     this.titleEl.setText(`${p.manifest.name}: base folder`);
     const c = this.contentEl;
-    c.createEl('p', { text: 'The plugin can keep the notes it makes for itself (projects without a customer, weekly reviews, time logs, the Todo note, the pin board) in one folder of your choice. Nothing is created until you use a feature that needs it, and every location can be changed later in the settings.' });
+    c.createEl('p', { text: 'The plugin can keep the notes it makes for itself (projects without a customer, saved weeks, time logs, the Todo note, the pin board) in one folder of your choice. Nothing is created until you use a feature that needs it, and every location can be changed later in the settings.' });
     const input = c.createEl('input', { cls: 'nd-input', attr: { type: 'text', placeholder: 'e.g. 2.Resources (empty: the vault root)' } });
     input.style.width = '100%';
     if (PathSuggestBase) new PathSuggest(this.app, input, 'folder');
