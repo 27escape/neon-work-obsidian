@@ -250,7 +250,7 @@ for (const m of mods) {
     const longAnim = [...cssText.matchAll(/(?:animation|transition)[^;{}]*?(?<![\w.])(\d*\.?\d+)(ms|s)\b/g)].filter((x) => (x[2] === 's' ? +x[1] * 1000 : +x[1]) > 600 && !/infinite/.test(x[0]));
     if (longAnim.length > 3) add('motion', 'WARN', `${m}: ${longAnim.length} animations/transitions over 600 ms (keep UI motion under ~450 ms)`);
     const hardRadius = (cssText.match(/border-radius:\s*\d+px/g) || []).length;
-    if (hardRadius > 12) add('theme', 'WARN', `${m}: ${hardRadius} hard-coded px border-radius values — use --nd-radius / --nd-radius-s so themes stay consistent (item 22)`);
+    if (hardRadius > 0) add('theme', 'WARN', `${m}: ${hardRadius} hard-coded px border-radius value(s) — use --nd-radius / --nd-radius-s so themes stay consistent (item 22)`);
     const outsideTheme = cssText.replace(/body\.nd-theme-[^{]*\{[^}]*\}/g, '').replace(/:root[^{]*\{[^}]*\}/g, '');
     const hexes = (outsideTheme.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).length;
     if (hexes > 10) add('theme', 'WARN', `${m}: ${hexes} hard-coded hex colours outside theme blocks — use --nd-* tokens (item 22)`);

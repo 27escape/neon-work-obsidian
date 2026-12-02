@@ -249,7 +249,7 @@ body.is-phone .nd-inbox-view-inner {
 }
 .nd-week-bar-track {
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--nd-radius-pill);
   background: color-mix(in srgb, var(--nd-text) 7%, transparent);
   overflow: hidden;
 }

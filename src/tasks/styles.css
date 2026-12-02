@@ -22,7 +22,7 @@
   gap: 10px;
   padding: 6px 2px;
   min-width: 0;
-  border-radius: 8px;
+  border-radius: var(--nd-radius-xs, 8px);
   transition: background var(--nd-fast, 150ms) ease, opacity 0.4s ease;
 }
 .nt-task:hover {
@@ -34,7 +34,7 @@
   width: 17px;
   height: 17px;
   border: 1.6px solid var(--nd-muted, var(--text-muted));
-  border-radius: 6px;
+  border-radius: var(--nd-radius-xs, 8px);
   cursor: pointer;
   transition: background var(--nd-fast, 150ms) ease, border-color var(--nd-fast, 150ms) ease, box-shadow var(--nd-fast, 150ms) ease;
 }
@@ -136,7 +136,7 @@
   height: 38px;
   padding-left: 32px;
   border: 1.5px solid color-mix(in srgb, var(--nd-accent, var(--interactive-accent)) 35%, var(--nd-line, var(--background-modifier-border)));
-  border-radius: 12px;
+  border-radius: var(--nd-radius-s, 12px);
   background: color-mix(in srgb, var(--nd-accent, var(--interactive-accent)) 6%, var(--nd-surface2, var(--background-secondary)));
   font-size: 13px;
   font-weight: 500;
@@ -177,7 +177,7 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: 6px;
+  border-radius: var(--nd-radius-xs, 8px);
   color: var(--nd-faint, var(--text-faint));
   opacity: 0;
   cursor: pointer;
@@ -264,7 +264,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: var(--nd-radius-xs, 8px);
   color: var(--nd-faint, var(--text-faint));
   cursor: pointer;
 }

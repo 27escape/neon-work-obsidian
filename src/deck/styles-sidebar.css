@@ -6,7 +6,7 @@
   width: 340px;
   max-width: calc(100vw - 24px);
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: calc(var(--nd-radius-s) + 4px);
   border: 1px solid color-mix(in srgb, var(--nd-accent) 60%, var(--nd-line));
   background: var(--nd-surface);
   box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7);
@@ -123,7 +123,7 @@
 .nd-side-pin .nd-folder-icon {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: var(--nd-radius-s);
 }
 .nd-side-pin .nd-folder-icon svg {
   width: 15px;
@@ -221,7 +221,7 @@
 .nd-side-row .nd-folder-icon {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: var(--nd-radius-s);
 }
 .nd-side-row .nd-folder-icon svg {
   width: 15px;

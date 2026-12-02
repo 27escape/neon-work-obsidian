@@ -278,7 +278,7 @@
   height: 110px;
   display: flex;
   flex-direction: column-reverse;
-  border-radius: 6px;
+  border-radius: var(--nd-radius-xs, 8px);
   background: var(--nd-surface2);
   overflow: hidden;
 }

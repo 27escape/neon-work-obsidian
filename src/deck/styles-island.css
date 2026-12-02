@@ -164,7 +164,7 @@
   max-height: 150px;
   padding: 6px 14px;
   line-height: 18px;
-  border-radius: 16px;
+  border-radius: calc(var(--nd-radius-s) + 4px);
   resize: none;
   overflow-y: auto;
   font: inherit;

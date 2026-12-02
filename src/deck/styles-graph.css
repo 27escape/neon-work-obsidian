@@ -108,7 +108,7 @@ summary.nd-panel-head {
   list-style: none;
   cursor: pointer;
   user-select: none;
-  border-radius: 6px;
+  border-radius: var(--nd-radius-xs);
 }
 summary.nd-panel-head::-webkit-details-marker {
   display: none;
@@ -118,7 +118,7 @@ summary.nd-panel-head:hover {
 }
 .nd-panel-count:not(:empty) {
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--nd-radius-pill);
   background: var(--background-modifier-hover);
   letter-spacing: 0;
 }
@@ -175,7 +175,7 @@ summary.nd-panel-head:hover {
   margin-top: 8px;
 }
 .nd-div-seg {
-  border-radius: 4px;
+  border-radius: var(--nd-radius-xs);
   opacity: 0.55;
 }
 .nd-div-seg.is-biased { background: var(--nd-warn); }

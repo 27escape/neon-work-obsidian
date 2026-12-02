@@ -221,7 +221,7 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 11px;
+  border-radius: var(--nd-radius-s);
   color: var(--nd-accent);
   background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--nd-accent) 32%, transparent), color-mix(in srgb, var(--nd-accent) 9%, transparent));
   border: 1px solid color-mix(in srgb, var(--nd-accent) 35%, transparent);

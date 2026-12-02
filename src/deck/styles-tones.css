@@ -104,7 +104,7 @@
   --add-c: var(--nd-accent);
   width: 34px;
   height: 34px;
-  border-radius: 11px;
+  border-radius: var(--nd-radius-s);
   border: 1.5px solid color-mix(in srgb, var(--add-c) 45%, transparent);
   background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--add-c) 28%, transparent), color-mix(in srgb, var(--add-c) 10%, transparent));
   color: var(--add-c);

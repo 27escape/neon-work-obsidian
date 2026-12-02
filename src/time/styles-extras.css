@@ -175,7 +175,7 @@ body:not(.nd-themed) .nd-pills {
   gap: 6px;
 }
 body:not(.nd-themed) .nd-pill-btn {
-  border-radius: 999px;
+  border-radius: var(--nd-radius-pill, 999px);
   padding: 4px 12px;
 }
 body:not(.nd-themed) :is(.nd-pill-btn.is-on, .nd-seg-btn.is-active) {

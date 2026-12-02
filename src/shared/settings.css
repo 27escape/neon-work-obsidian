@@ -20,7 +20,7 @@
   margin: 0 0 14px;
   padding: 4px 14px 6px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: 12px;
+  border-radius: var(--nd-radius-s, 12px);
   background: var(--background-secondary);
 }
 .nd-set-first-head {
@@ -29,7 +29,7 @@
 }
 .nd-sg {
   border: 1px solid var(--background-modifier-border);
-  border-radius: 10px;
+  border-radius: var(--nd-radius-s, 12px);
   margin-bottom: 10px;
   overflow: hidden;
 }
@@ -100,7 +100,7 @@
   padding: 8px 10px;
   margin-bottom: 6px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: 8px;
+  border-radius: var(--nd-radius-xs, 8px);
   cursor: pointer;
 }
 .nd-detect-row.is-same {

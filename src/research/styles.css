@@ -79,7 +79,7 @@
   gap: 8px;
   min-height: 34px;
   padding: 3px 6px 3px calc(8px + var(--depth) * 22px);
-  border-radius: 8px;
+  border-radius: var(--nd-radius-xs, 8px);
   cursor: pointer;
   transition: background var(--nd-fast, 150ms) ease;
 }
@@ -135,7 +135,7 @@
 .nr-due {
   display: inline-block;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--nd-radius-pill, 999px);
   font-weight: 600;
   color: var(--nd-accent, var(--interactive-accent));
   border: 1px solid color-mix(in srgb, var(--nd-accent, var(--interactive-accent)) 45%, transparent);
@@ -201,7 +201,7 @@
   gap: 10px;
   padding: 8px 10px;
   border: 1px solid var(--nd-line, var(--background-modifier-border));
-  border-radius: 8px;
+  border-radius: var(--nd-radius-xs, 8px);
 }
 .nr-link-row.is-done {
   opacity: 0.5;
@@ -276,7 +276,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--nd-radius-pill, 999px);
   font-weight: 600;
   --nr-st: var(--nd-warn, var(--text-warning));
   color: var(--nr-st);
