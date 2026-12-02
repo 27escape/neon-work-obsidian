@@ -70,7 +70,9 @@ export function build(p, dark) {
   if (dark) {
     Object.assign(t, { bg: N(0.17), bg2: N(0.15), surface: N(0.205), surface2: N(0.235), line: N(0.29), 'line-strong': N(0.36), text: N(0.94, nc * 0.5) });
   } else {
-    Object.assign(t, { bg: N(0.955), bg2: N(0.925), surface: N(0.99, nc * 0.5), surface2: N(0.965), line: N(0.875), 'line-strong': N(0.79), text: N(0.22) });
+    // "softer" (1.9.1): half the neutral tint, a touch less light (the light backgrounds were too bright and coloured)
+    const k = 0.5;
+    Object.assign(t, { bg: N(0.95, nc * k), bg2: N(0.92, nc * k), surface: N(0.9875, nc * 0.5 * k), surface2: N(0.96, nc * k), line: N(0.87, nc * 0.6), 'line-strong': N(0.785, nc * 0.6), text: N(0.22) });
   }
   const bg = t.bg;
   t.muted = reach(dark ? 0.7 : 0.47, nc * 1.2, nh, bg, 4.6, dark);

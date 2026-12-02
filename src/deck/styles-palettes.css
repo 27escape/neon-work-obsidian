@@ -9,8 +9,8 @@ body.nd-theme-harbour.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-harbour.theme-light {
-  --nd-bg: #e5f2fb; --nd-bg2: #dbe8f1; --nd-surface: #f9fcff; --nd-surface2: #e8f6fe; --nd-line: #cbd8e0;
-  --nd-line-strong: #b0bdc5; --nd-text: #121c22; --nd-muted: #4f5d65; --nd-faint: #808f98; --nd-accent: #0a8282;
+  --nd-bg: #e9f0f4; --nd-bg2: #dfe6ea; --nd-surface: #f8fbfe; --nd-surface2: #ecf3f7; --nd-line: #ced5da;
+  --nd-line-strong: #b3babf; --nd-text: #121c22; --nd-muted: #4f5d65; --nd-faint: #808f98; --nd-accent: #0a8282;
   --nd-on-accent: #ffffff; --nd-go: #318349; --nd-on-go: #ffffff; --nd-link: #086b6c; --nd-info: #326893;
   --nd-warn: #8c5f0b; --nd-pattern: #0a8282; --nd-cat-projects: #0a8282; --nd-cat-school: #21789c; --nd-cat-admin: #4d9167;
   --nd-cat-operations: #64739f; --nd-cat-other: #8e9aa2; --nd-cat-untracked: #a6bdbc; --nd-cat-break: #e7c4c5; --nd-cat-over: #026565;
@@ -26,8 +26,8 @@ body.nd-theme-ember.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-ember.theme-light {
-  --nd-bg: #f6eeea; --nd-bg2: #ece4e0; --nd-surface: #fffbf9; --nd-surface2: #f9f2ee; --nd-line: #dcd4d0;
-  --nd-line-strong: #c0b9b5; --nd-text: #1f1916; --nd-muted: #615955; --nd-faint: #938a86; --nd-accent: #be4b13;
+  --nd-bg: #f1edeb; --nd-bg2: #e7e4e2; --nd-surface: #fcfaf9; --nd-surface2: #f5f1ef; --nd-line: #d8d3d1;
+  --nd-line-strong: #bcb8b6; --nd-text: #1f1916; --nd-muted: #615955; --nd-faint: #938a86; --nd-accent: #be4b13;
   --nd-on-accent: #ffffff; --nd-go: #5a8013; --nd-on-go: #ffffff; --nd-link: #9d3901; --nd-info: #116d8a;
   --nd-warn: #826401; --nd-pattern: #be4b13; --nd-cat-projects: #be4b13; --nd-cat-school: #936403; --nd-cat-admin: #bd5c7a;
   --nd-cat-operations: #717c35; --nd-cat-other: #9e9793; --nd-cat-untracked: #c6b3ab; --nd-cat-break: #b2d4e1; --nd-cat-over: #933604;
@@ -43,8 +43,8 @@ body.nd-theme-moss.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-moss.theme-light {
-  --nd-bg: #eaf3eb; --nd-bg2: #e0e9e1; --nd-surface: #f9fdf9; --nd-surface2: #edf6ef; --nd-line: #d0d9d1;
-  --nd-line-strong: #b5bdb6; --nd-text: #161c17; --nd-muted: #545e56; --nd-faint: #858f87; --nd-accent: #488055;
+  --nd-bg: #ebf0ec; --nd-bg2: #e1e6e2; --nd-surface: #f9fcfa; --nd-surface2: #eff3ef; --nd-line: #d0d6d1;
+  --nd-line-strong: #b5bab6; --nd-text: #161c17; --nd-muted: #545e56; --nd-faint: #858f87; --nd-accent: #488055;
   --nd-on-accent: #ffffff; --nd-go: #627d23; --nd-on-go: #ffffff; --nd-link: #396a45; --nd-info: #0f7079;
   --nd-warn: #876204; --nd-pattern: #488055; --nd-cat-projects: #488055; --nd-cat-school: #367c74; --nd-cat-admin: #838451;
   --nd-cat-operations: #517c8d; --nd-cat-other: #929b94; --nd-cat-untracked: #adbcaf; --nd-cat-break: #dec5da; --nd-cat-over: #0c6a30;
@@ -60,8 +60,8 @@ body.nd-theme-sandstone.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-sandstone.theme-light {
-  --nd-bg: #faeee1; --nd-bg2: #f0e4d7; --nd-surface: #fffbf7; --nd-surface2: #fdf1e4; --nd-line: #e0d4c7;
-  --nd-line-strong: #c4b8ac; --nd-text: #21190f; --nd-muted: #65584b; --nd-faint: #978a7b; --nd-accent: #ae5937;
+  --nd-bg: #f3ede7; --nd-bg2: #e9e3dd; --nd-surface: #fdfaf7; --nd-surface2: #f7f1ea; --nd-line: #dad3cb;
+  --nd-line-strong: #bfb8b0; --nd-text: #21190f; --nd-muted: #65584b; --nd-faint: #978a7b; --nd-accent: #ae5937;
   --nd-on-accent: #ffffff; --nd-go: #48823b; --nd-on-go: #ffffff; --nd-link: #8f4628; --nd-info: #2b6991;
   --nd-warn: #856302; --nd-pattern: #ae5937; --nd-cat-projects: #ae5937; --nd-cat-school: #8e6624; --nd-cat-admin: #af677c;
   --nd-cat-operations: #717a48; --nd-cat-other: #a1968a; --nd-cat-untracked: #c6b3ab; --nd-cat-break: #b2d4e1; --nd-cat-over: #943501;
@@ -77,8 +77,8 @@ body.nd-theme-dusk.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-dusk.theme-light {
-  --nd-bg: #eeeeff; --nd-bg2: #e4e5f5; --nd-surface: #fbfbfe; --nd-surface2: #f2f2fd; --nd-line: #d4d4e4;
-  --nd-line-strong: #b9b9c9; --nd-text: #191925; --nd-muted: #595969; --nd-faint: #8a8a9c; --nd-accent: #a84d97;
+  --nd-bg: #edeef6; --nd-bg2: #e3e4ec; --nd-surface: #fafaff; --nd-surface2: #f1f1f9; --nd-line: #d3d3dd;
+  --nd-line-strong: #b8b8c1; --nd-text: #191925; --nd-muted: #595969; --nd-faint: #8a8a9c; --nd-accent: #a84d97;
   --nd-on-accent: #ffffff; --nd-go: #0a8369; --nd-on-go: #ffffff; --nd-link: #8a3b7b; --nd-info: #466397;
   --nd-warn: #8a6007; --nd-pattern: #a84d97; --nd-cat-projects: #a84d97; --nd-cat-school: #a84d5f; --nd-cat-admin: #8670c0;
   --nd-cat-operations: #9f6442; --nd-cat-other: #9697a6; --nd-cat-untracked: #c2b2be; --nd-cat-break: #bad6c3; --nd-cat-over: #950483;
@@ -97,8 +97,8 @@ body.nd-theme-terminal.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-terminal.theme-light {
-  --nd-bg: #edf2ed; --nd-bg2: #e3e8e3; --nd-surface: #fafdfa; --nd-surface2: #f0f5f1; --nd-line: #d2d7d3;
-  --nd-line-strong: #b7bcb8; --nd-text: #181c19; --nd-muted: #575c58; --nd-faint: #888e89; --nd-accent: #048824;
+  --nd-bg: #edefed; --nd-bg2: #e3e5e3; --nd-surface: #fafbfa; --nd-surface2: #f0f2f0; --nd-line: #d2d5d2;
+  --nd-line-strong: #b7bab7; --nd-text: #181c19; --nd-muted: #575c58; --nd-faint: #888e89; --nd-accent: #048824;
   --nd-on-accent: #ffffff; --nd-go: #757908; --nd-on-go: #ffffff; --nd-link: #04721d; --nd-info: #02736e;
   --nd-warn: #7c6702; --nd-pattern: #048824; --nd-cat-projects: #048824; --nd-cat-school: #0a8171; --nd-cat-admin: #8c830d;
   --nd-cat-operations: #12819c; --nd-cat-other: #959a96; --nd-cat-untracked: #aebcae; --nd-cat-break: #dcc5dc; --nd-cat-over: #076b1c;
@@ -114,8 +114,8 @@ body.nd-theme-glacier.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-glacier.theme-light {
-  --nd-bg: #e8f2f7; --nd-bg2: #dfe8ed; --nd-surface: #f8fdff; --nd-surface2: #ecf5fa; --nd-line: #ced7dc;
-  --nd-line-strong: #b3bcc1; --nd-text: #151c1f; --nd-muted: #535d61; --nd-faint: #848e93; --nd-accent: #03809e;
+  --nd-bg: #ebeff2; --nd-bg2: #e1e5e8; --nd-surface: #f9fbfd; --nd-surface2: #eef3f5; --nd-line: #d0d5d8;
+  --nd-line-strong: #b4babd; --nd-text: #151c1f; --nd-muted: #535d61; --nd-faint: #848e93; --nd-accent: #03809e;
   --nd-on-accent: #ffffff; --nd-go: #128474; --nd-on-go: #ffffff; --nd-link: #066881; --nd-info: #3e6596;
   --nd-warn: #896105; --nd-pattern: #03809e; --nd-cat-projects: #03809e; --nd-cat-school: #4d70a1; --nd-cat-admin: #369184;
   --nd-cat-operations: #786c97; --nd-cat-other: #919a9e; --nd-cat-untracked: #a7bbc3; --nd-cat-break: #e6c6ba; --nd-cat-over: #02627a;
@@ -131,8 +131,8 @@ body.nd-theme-orchard.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-orchard.theme-light {
-  --nd-bg: #f8edec; --nd-bg2: #eee3e2; --nd-surface: #fdfbfb; --nd-surface2: #fcf1ef; --nd-line: #ded3d2;
-  --nd-line-strong: #c2b8b7; --nd-text: #201918; --nd-muted: #635857; --nd-faint: #958988; --nd-accent: #bc4852;
+  --nd-bg: #f2edec; --nd-bg2: #e8e3e2; --nd-surface: #fdfafa; --nd-surface2: #f6f0f0; --nd-line: #d9d2d2;
+  --nd-line-strong: #bdb7b7; --nd-text: #201918; --nd-muted: #635857; --nd-faint: #958988; --nd-accent: #bc4852;
   --nd-on-accent: #ffffff; --nd-go: #498233; --nd-on-go: #ffffff; --nd-link: #9b3640; --nd-info: #1e6c8e;
   --nd-warn: #876204; --nd-pattern: #bc4852; --nd-cat-projects: #bc4852; --nd-cat-school: #a35820; --nd-cat-admin: #ad6299;
   --nd-cat-operations: #87732f; --nd-cat-other: #a09694; --nd-cat-untracked: #c7b1b1; --nd-cat-break: #b0d6d7; --nd-cat-over: #a6042e;
@@ -148,8 +148,8 @@ body.nd-theme-neon.theme-dark {
   --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 body.nd-theme-neon.theme-light {
-  --nd-bg: #ebf0fd; --nd-bg2: #e0e6f6; --nd-surface: #fbfcfe; --nd-surface2: #f0f3fd; --nd-line: #d0d6e5;
-  --nd-line-strong: #b5bac9; --nd-text: #171a25; --nd-muted: #555a6a; --nd-faint: #868c9d; --nd-accent: #bf3584;
+  --nd-bg: #ebeef6; --nd-bg2: #e2e4ec; --nd-surface: #f9fbff; --nd-surface2: #eff2f9; --nd-line: #d1d4dd;
+  --nd-line-strong: #b5b9c2; --nd-text: #171a25; --nd-muted: #555a6a; --nd-faint: #868c9d; --nd-accent: #bf3584;
   --nd-on-accent: #ffffff; --nd-go: #008287; --nd-on-go: #ffffff; --nd-link: #9e246b; --nd-info: #3e6596;
   --nd-warn: #7c6702; --nd-pattern: #bf3584; --nd-cat-projects: #bf3584; --nd-cat-school: #b6423f; --nd-cat-admin: #9c62c3;
   --nd-cat-operations: #a1641c; --nd-cat-other: #9398a6; --nd-cat-untracked: #c5b1ba; --nd-cat-break: #b5d7ca; --nd-cat-over: #9d0666;
