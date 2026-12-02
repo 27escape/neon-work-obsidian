@@ -126,6 +126,10 @@ class NeonSettingTab extends PluginSettingTab {
 
     new Setting(containerEl).setName('Graph').setHeading();
     num(new Setting(containerEl).setName('Max notes').setDesc('The graph shows up to twice this many notes.'), 'graphMaxNodes', 20, 400);
+    new Setting(containerEl)
+      .setName('Weave: leave out these folders')
+      .setDesc('Comma-separated. Notes in them (and below them) are left out of the Weave, such as logs that name your notes on purpose. Skip folder on a pair adds its folder here.')
+      .addText((t) => t.setPlaceholder('2.Resources/ClaudeLogs').setValue(s.weaveSkip || '').onChange((v) => ((s.weaveSkip = v), save())));
   }
 }
 

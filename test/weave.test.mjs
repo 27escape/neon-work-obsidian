@@ -84,3 +84,13 @@ test('snippet: the line around the mention, list and heading marks taken out', (
   const at = t.indexOf('Code');
   assert.equal(W.weaveSnippet(t, at, at + 12), 'ask Sam about the Code factory budget');
 });
+
+test('Weave: folders left out (1.9)', () => {
+  const S = load('neon-deck', ['weaveFolders', 'weaveSkipped']);
+  const f = S.weaveFolders(' 2.Resources/ClaudeLogs/, Daily ,, ');
+  assert.deepEqual(plain(f), ['2.Resources/ClaudeLogs', 'Daily']);
+  assert.equal(S.weaveSkipped('2.Resources/ClaudeLogs/2026-11-13 Dashboard refresh.md', f), true);
+  assert.equal(S.weaveSkipped('Daily/2026/2026-12-02.md', f), true, 'and below');
+  assert.equal(S.weaveSkipped('Daily notes/x.md', f), false, 'a folder whose name only starts the same');
+  assert.equal(S.weaveSkipped('2.Resources/Dashboard.md', f), false);
+});
