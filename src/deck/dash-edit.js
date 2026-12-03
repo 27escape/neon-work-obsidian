@@ -160,10 +160,14 @@ Object.assign(DashboardView.prototype, {
         text: 'Move',
         onClick: (e) => {
           const m = new Menu();
-          rows.forEach((r, i) => {
+          // 1.11: only the rows drawn here, numbered as you see them (a row holding only another device's cards, such
+          // as the desktop's Time today on a tablet, isn't one you can see, so it isn't offered)
+          plan.rows.forEach((pr, k) => {
+            const i = pr.index;
+            const r = rows[i];
             if (i === p.r || r.hidden) return;
-            const names = r.cards.map((c) => this.cardLabel(c.id)).join(', ') || 'empty';
-            m.addItem((it) => it.setTitle(`Row ${i + 1} (${names})`).setDisabled(r.cards.length >= 4).onClick(() => this.change((x) => dashMoveCard(x, id, i), 'That row is full: four cards is the most')));
+            const names = r.cards.filter((c) => plan.cards[c.id]).map((c) => this.cardLabel(c.id)).join(', ') || 'empty';
+            m.addItem((it) => it.setTitle(`Row ${k + 1} (${names})`).setDisabled(r.cards.length >= 4).onClick(() => this.change((x) => dashMoveCard(x, id, i), 'That row is full: four cards is the most')));
           });
           m.addItem((it) => it.setTitle('A new row at the bottom').setIcon('plus').onClick(() => this.change((x) => dashMoveCard(x, id, x.length))));
           m.showAtMouseEvent(e);
@@ -255,7 +259,7 @@ Object.assign(DashboardView.prototype, {
     shorter.disabled = pr.track <= DASH_MIN_ROW;
     button(bar, { icon: 'chevrons-down', cls: 'nd-row-btn nd-icon-btn', title: 'Taller', onClick: () => step(40) });
     const cols = bar.createDiv('nd-row-cols');
-    cols.createSpan({ cls: 'nd-row-label', text: `Row ${r + 1} · columns` });
+    cols.createSpan({ cls: 'nd-row-label', text: `Row ${k + 1} · columns` }); // numbered as drawn here
     // only the cards shown count (bug in 1.8.0-beta.4: hidden ones kept a row from going down to 2 columns)
     const shownHere = row.cards.filter((c) => this.plan.cards[c.id]).length;
     for (const n of [2, 3, 4]) {
