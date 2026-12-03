@@ -121,3 +121,15 @@ test('hidden cards wait in rows of their own, under the others (1.8)', () => {
   // an empty row made on purpose stays
   assert.equal(G.dashArrange(G.dashAddRow(G.DASH_ROWS, 1)).length, 4);
 });
+
+test('1.11: a row whose cards are missing on this device isn’t drawn as an empty row; Done tidies empty rows', () => {
+  const H = load('neon-deck', ['dashPlan', 'dashPrune', 'DASH_ROWS', 'DASH_CARDS', 'dashAddRow']);
+  const noTime = new Set(Object.keys(H.DASH_CARDS).filter((x) => !['recent', 'activity', 'time'].includes(x)));
+  // the middle row's cards don't exist here (a tablet without Time, say): not drawn, even while editing
+  assert.equal(plain(H.dashPlan(H.DASH_ROWS, { present: noTime, editing: true })).tracks.length, 2);
+  // a row with no cards at all is, while editing (to drop cards in)
+  const added = H.dashAddRow(H.DASH_ROWS, 1);
+  assert.equal(plain(H.dashPlan(added, { present: noTime, editing: true })).tracks.length, 3);
+  assert.equal(plain(H.dashPlan(added, { present: noTime })).tracks.length, 2, 'and not outside Edit layout');
+  assert.equal(H.dashPrune(added).length, H.DASH_ROWS.length, 'Done: the unused row goes');
+});

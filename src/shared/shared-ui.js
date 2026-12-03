@@ -140,6 +140,7 @@ function installLongPress(plugin) {
   plugin.registerDomEvent(document, 'pointerdown', (e) => {
     cancel();
     if (e.pointerType !== 'touch' || !inNeon(e.target)) return;
+    if (e.target.closest('.nd-row-bar, .nd-edit-panel, .nd-edit-bar')) return; // 1.11: Edit layout (drag a row's height)
     start = { x: e.clientX, y: e.clientY, target: e.target };
     timer = window.setTimeout(() => {
       timer = null;

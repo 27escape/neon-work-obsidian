@@ -76,6 +76,12 @@ Object.assign(DashboardView.prototype, {
     this.change((r) => (hide ? dashHide(r, id) : dashShow(r, id)));
   },
   toggleEdit(on = !this.editing) {
+    if (!on && this.editing) {
+      // Done: rows added and left empty go (1.11)
+      const rows = this.currentRows();
+      const kept = dashPrune(rows);
+      if (kept.length !== rows.length) this.saveRows(kept);
+    }
     this.editing = on;
     this.grid.toggleClass('is-editing', on);
     if (on) this.renderEditBar();
@@ -210,11 +216,18 @@ Object.assign(DashboardView.prototype, {
     const grip = bar.createDiv({ cls: 'nd-row-grip', attr: { 'aria-label': 'Drag to change the row’s height' } });
     icon(grip, 'grip-horizontal');
     const size = grip.createSpan({ cls: 'nd-row-size', text: row.h ? `${pr.track}px` : 'auto' });
-    tip(grip, 'Drag to change this row’s height. Double-click: back to a share of the window.');
-    grip.addEventListener('dblclick', () => this.change((x) => dashSetHeight(x, r, null)));
-    grip.addEventListener('pointerdown', (e) => {
+    tip(bar, 'Drag the bar to change this row’s height (or use Shorter / Taller). Double-click: back to a share of the window.');
+    bar.addEventListener('dblclick', (e) => !(e.target instanceof Element && e.target.closest('button')) && this.change((x) => dashSetHeight(x, r, null)));
+    // 1.11: the whole bar is the handle, apart from its buttons (on a tablet the grip alone was hard to hit, and a
+    // press beside it scrolled the page); touch-action: none on the bar (CSS) and touchmove held while dragging
+    let dragging = false;
+    bar.addEventListener('touchmove', (e) => dragging && e.cancelable && e.preventDefault(), { passive: false });
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.target instanceof Element && e.target.closest('button')) return;
       e.preventDefault();
-      grip.setPointerCapture(e.pointerId);
+      dragging = true;
+      bar.setPointerCapture(e.pointerId);
+      bar.addClass('is-dragging');
       const y0 = e.clientY;
       const tracks = this.plan.tracks.slice();
       const h0 = tracks[k];
@@ -226,15 +239,21 @@ Object.assign(DashboardView.prototype, {
         size.setText(`${h}px`);
       };
       const up = () => {
-        grip.removeEventListener('pointermove', move);
-        grip.removeEventListener('pointerup', up);
-        grip.removeEventListener('pointercancel', up);
+        dragging = false;
+        bar.removeClass('is-dragging');
+        bar.removeEventListener('pointermove', move);
+        bar.removeEventListener('pointerup', up);
+        bar.removeEventListener('pointercancel', up);
         if (h !== h0) this.change((x) => dashSetHeight(x, r, h));
       };
-      grip.addEventListener('pointermove', move);
-      grip.addEventListener('pointerup', up);
-      grip.addEventListener('pointercancel', up);
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('pointerup', up);
+      bar.addEventListener('pointercancel', up);
     });
+    const step = (d) => this.change((x) => dashSetHeight(x, r, Math.max(DASH_MIN_ROW, pr.track + d)));
+    const shorter = button(bar, { icon: 'chevrons-up', cls: 'nd-row-btn nd-icon-btn', title: 'Shorter', onClick: () => step(-40) });
+    shorter.disabled = pr.track <= DASH_MIN_ROW;
+    button(bar, { icon: 'chevrons-down', cls: 'nd-row-btn nd-icon-btn', title: 'Taller', onClick: () => step(40) });
     const cols = bar.createDiv('nd-row-cols');
     cols.createSpan({ cls: 'nd-row-label', text: `Row ${r + 1} · columns` });
     // only the cards shown count (bug in 1.8.0-beta.4: hidden ones kept a row from going down to 2 columns)

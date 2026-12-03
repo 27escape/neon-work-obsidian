@@ -70,6 +70,8 @@
 }
 /* 1.8: the bar under each row (height, columns), and empty rows to drop a card in */
 .nd-row-bar {
+  touch-action: none; /* 1.11: the whole bar drags the row's height, without scrolling the page */
+  cursor: row-resize;
   grid-row: var(--nd-row);
   grid-column: 1 / -1;
   align-self: end;
@@ -188,4 +190,12 @@
 .nd-edit-item-btns {
   display: flex;
   gap: 4px;
+}
+
+.nd-row-bar button {
+  cursor: pointer;
+}
+.nd-row-bar.is-dragging {
+  border-style: solid;
+  background: color-mix(in srgb, var(--nd-accent) 12%, var(--nd-surface));
 }

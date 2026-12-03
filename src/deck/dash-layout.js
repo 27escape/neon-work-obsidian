@@ -208,7 +208,9 @@ function dashPlan(rows, { present, avail = 900, gap = 14, editing = false } = {}
   const shownRows = [];
   for (let i = 0; i < rows.length; i++) {
     const shown = rows[i].cards.filter((c) => present.has(c.id));
-    if (rows[i].hidden ? editing && shown.length : shown.length || editing) shownRows.push({ i, row: rows[i], shown });
+    // editing: a row with no cards at all is drawn (to drop cards in); one whose cards don't exist on this device
+    // (Time today on a tablet, a module switched off) is not: it isn't empty, its cards show on other devices
+    if (rows[i].hidden ? editing && shown.length : shown.length || (editing && !rows[i].cards.length)) shownRows.push({ i, row: rows[i], shown });
   }
   const minOf = (x) => (x.row.hidden ? DASH_MIN_ROW : Math.max(DASH_MIN_ROW, ...x.shown.map((c) => DASH_CARD_MIN[c.id] || 0)));
   const fixed = shownRows.filter((x) => x.row.h || x.row.hidden);
@@ -301,6 +303,8 @@ function dashAddRow(rows, at) {
   out.splice(Math.max(0, Math.min(at, dashActiveCount(rows))), 0, { cols: 3, h: null, w: 1, hidden: false, cards: [] });
   return out;
 }
+/** Rows with no cards at all (added and left unused) taken out: Edit layout's Done (pure). */
+const dashPrune = (rows) => rows.filter((r) => r.hidden || r.cards.length);
 /** Only an empty row can go. */
 function dashRemoveRow(rows, r) {
   if (!rows[r] || rows[r].hidden || rows[r].cards.length) return null;
