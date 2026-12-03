@@ -54,7 +54,7 @@ class NeonDeck extends Plugin {
       ['open-graph', 'Open note graph', () => this.openGraph('notes')],
       ['graph-active-note', 'Note graph of active note', () => this.openGraph('notes', 'note')],
       ['open-today', 'Open today’s daily note', () => this.openToday()],
-      ['next-theme', 'Next theme', () => this.setLook({ theme: THEMES[(THEMES.indexOf(this.settings.theme) + 1) % THEMES.length] }, true)],
+      ['next-theme', 'Next theme', () => this.setLook({ theme: THEMES[(THEMES.indexOf(this.look().theme) + 1) % THEMES.length] }, true)],
       ['next-pattern', 'Next pattern', () => this.setLook({ pattern: PATTERNS[(PATTERNS.indexOf(this.activePattern()) + 1) % PATTERNS.length] }, true)],
       ['weekly-review', 'Open This week', () => this.openWeek()], // 1.8: the view, not a note (the id is kept)
     ];
@@ -146,6 +146,12 @@ class NeonDeck extends Plugin {
     if (!THEMES.includes(s.theme)) s.theme = 'harbour';
     if (OLD_PATTERNS[s.pattern]) s.pattern = OLD_PATTERNS[s.pattern]; // fork 1.6: Topo became Contours
     if (s.pattern !== 'auto' && !PATTERNS.includes(s.pattern)) s.pattern = 'auto'; // the other Neon Deck patterns: the palette's again
+    // 1.11: the tablet's and phone's own look and layout (device.js)
+    for (const key of ['lookByKind', 'dashByKind']) {
+      const v = s[key] && typeof s[key] === 'object' ? s[key] : {};
+      s[key] = { tablet: v.tablet || null, phone: v.phone || null };
+    }
+    for (const k of ['tablet', 'phone']) s.lookByKind[k] = lookClean(s.lookByKind[k]);
     // fork 1.6: no strength (always subtle) and no motion; a pattern switched off becomes the pattern None
     if ('patternStrength' in s || 'patternMotion' in s) {
       if (s.patternStrength === 'off') s.pattern = 'none';
@@ -259,7 +265,7 @@ class NeonDeck extends Plugin {
       mountPattern: (host, scroller, cardSel) => new PatternLayer(p, host, scroller, cardSel),
       fileMenu: (f, e, extra) => p.fileMenu(f, e, extra),
       onLook: (fn) => p.onLook(fn),
-      theme: () => p.settings.theme,
+      theme: () => p.look().theme,
     };
   }
   registerCapture(def) {
@@ -272,21 +278,19 @@ class NeonDeck extends Plugin {
 
   /* look: theme + pattern -------------------------------------------------- */
   activePattern() {
-    const s = this.settings;
+    const s = this.look(); // 1.11: this device's look (device.js)
     return s.pattern === 'auto' ? THEME_PATTERN[s.theme] || 'none' : s.pattern;
   }
   applyLook() {
     const b = document.body;
     b.addClass('nd-themed');
-    for (const t of THEMES) b.toggleClass(`nd-theme-${t}`, this.settings.theme === t);
+    const theme = this.look().theme;
+    for (const t of THEMES) b.toggleClass(`nd-theme-${t}`, theme === t);
   }
   async setLook(patch, notify) {
-    Object.assign(this.settings, patch);
-    this.applyLook();
-    await this.saveSettings();
-    this.app.workspace.trigger('css-change');
-    this.emitLook();
-    if (notify) new Notice(`${THEME_LABEL[this.settings.theme]} · ${PATTERN_LABEL[this.activePattern()]}`);
+    await this.writeLook(patch); // 1.11: this device's, its type's or the desktop's (device.js)
+    await this.afterLookChange();
+    if (notify) new Notice(`${THEME_LABEL[this.look().theme]} · ${PATTERN_LABEL[this.activePattern()]}`);
   }
   onLook(fn) {
     this.lookListeners.add(fn);

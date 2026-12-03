@@ -17,14 +17,39 @@ class NeonSettingTab extends PluginSettingTab {
     const num = (setting, key, min, max) => numSetting(setting, s, key, min, max, save);
 
     new Setting(containerEl).setName('Look').setHeading();
+    // 1.11: the look can differ by device type, or for this device only (device.js)
+    const look = p.look();
+    const pick = p.lookPick();
+    const kind = p.deviceKind();
+    const where = new Setting(containerEl)
+      .setName('Applies to')
+      .setDesc(
+        pick.from === 'device'
+          ? 'This device only: the theme and pattern below are kept on this device and not synced.'
+          : kind === 'desktop'
+            ? 'All desktops, and tablets and phones that have no look of their own. Choose “This device only” to keep a look just here.'
+            : pick.from === 'kind'
+              ? `All ${DEVICE_PLURAL[kind]} (synced with the vault). Choose “This device only” to keep a look just here.`
+              : `This ${kind} shows the desktop's look until you change it here; then all ${DEVICE_PLURAL[kind]} get their own.`,
+      )
+      .addDropdown((d) =>
+        d
+          .addOptions({ kind: `All ${DEVICE_PLURAL[kind]}`, device: 'This device only' })
+          .setValue(pick.from === 'device' ? 'device' : 'kind')
+          .onChange(async (v) => {
+            await p.setLookDeviceOnly(v === 'device');
+            this.display();
+          }),
+      );
+    if (kind !== 'desktop' && pick.from === 'kind') where.addButton((b) => b.setButtonText('Use the desktop look').onClick(async () => (await p.useDesktopLook(), this.display())));
     new Setting(containerEl)
       .setName('Theme')
-      .setDesc('Every theme has a light and a dark version.')
-      .addDropdown((d) => d.addOptions(THEME_LABEL).setValue(s.theme).onChange((v) => p.setLook({ theme: v })));
+      .setDesc('Every theme has a light and a dark version. Light or dark is Obsidian’s Settings → Appearance → Base colour scheme: “Adapt to system” lets each device follow its own system, so a phone can be dark while the desktop is light.')
+      .addDropdown((d) => d.addOptions(THEME_LABEL).setValue(look.theme).onChange(async (v) => (await p.setLook({ theme: v }), this.display())));
     new Setting(containerEl)
       .setName('Pattern')
       .setDesc('The faint background behind the dashboard and the card explorer (it stays still). “Theme default” follows the theme.')
-      .addDropdown((d) => d.addOptions({ auto: 'Theme default', ...PATTERN_LABEL }).setValue(s.pattern).onChange((v) => p.setLook({ pattern: v })));
+      .addDropdown((d) => d.addOptions({ auto: 'Theme default', ...PATTERN_LABEL }).setValue(look.pattern).onChange(async (v) => (await p.setLook({ pattern: v }), this.display())));
     new Setting(containerEl)
       .setName('Your name')
       .setDesc('Used in the dashboard greeting.')

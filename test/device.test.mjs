@@ -1,0 +1,44 @@
+// 1.11: the dashboard's layout and the look per device type (synced) or for this device only (kept on the device).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { load } from './load.mjs';
+
+const D = load('neon-deck', ['devicePick', 'deviceKind', 'lookClean', 'dashListOf', 'dashFromList', 'dashHiddenIds', 'DASH_CARDS', 'DASH_ROWS']);
+const plain = (x) => JSON.parse(JSON.stringify(x));
+
+test('the device type', () => {
+  assert.equal(D.deviceKind({ on: false }), 'desktop');
+  assert.equal(D.deviceKind({ on: true, tablet: true }), 'tablet');
+  assert.equal(D.deviceKind({ on: true, phone: true }), 'phone');
+});
+
+test('which applies: this device, then its type, then the desktop', () => {
+  const base = 'desktop look';
+  const kinds = { tablet: 'tablet look', phone: null };
+  assert.deepEqual(plain(D.devicePick(base, kinds, null, 'desktop')), { value: base, from: 'kind' });
+  assert.deepEqual(plain(D.devicePick(base, kinds, null, 'tablet')), { value: 'tablet look', from: 'kind' });
+  assert.deepEqual(plain(D.devicePick(base, kinds, null, 'phone')), { value: base, from: 'desktop' }, 'a phone not set up yet looks like the desktop');
+  assert.deepEqual(plain(D.devicePick(base, kinds, 'mine', 'phone')), { value: 'mine', from: 'device' });
+  assert.deepEqual(plain(D.devicePick(base, kinds, 'mine', 'desktop')), { value: 'mine', from: 'device' }, 'a desktop can keep its own too');
+  assert.deepEqual(plain(D.devicePick(base, undefined, null, 'tablet')), { value: base, from: 'desktop' }, 'settings from before 1.11');
+});
+
+test('a saved look is made safe', () => {
+  assert.deepEqual(plain(D.lookClean({ theme: 'terminal', pattern: 'dots' })), { theme: 'terminal', pattern: 'dots' });
+  assert.deepEqual(plain(D.lookClean({ theme: 'phosphor', pattern: 'topo' })), { theme: 'terminal', pattern: 'contours' }, 'old names');
+  assert.deepEqual(plain(D.lookClean({ theme: 'nonsense', pattern: 'nonsense' })), { theme: 'harbour', pattern: 'auto' });
+  assert.equal(D.lookClean(null), null);
+});
+
+test('the phone’s list: reading order and hidden cards, and back to rows', () => {
+  const all = new Set(Object.keys(D.DASH_CARDS));
+  const { shown, hidden } = plain(D.dashListOf(D.DASH_ROWS, all));
+  assert.deepEqual(shown.slice(0, 4), ['inbox', 'tasks', 'global', 'tickets']);
+  assert.deepEqual(hidden, []);
+  const rows = D.dashFromList(['research', 'inbox'], ['tasks']);
+  const back = plain(D.dashListOf(rows, all));
+  assert.deepEqual(back.shown.slice(0, 2), ['research', 'inbox']);
+  assert.ok(back.hidden.includes('tasks'));
+  assert.equal(back.shown.length + back.hidden.length, all.size, 'cards not in the list come back at the end');
+  assert.deepEqual(plain(D.dashHiddenIds(rows)), ['tasks']);
+});

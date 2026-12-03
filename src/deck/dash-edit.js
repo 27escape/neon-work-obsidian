@@ -17,6 +17,12 @@ Object.assign(DashboardView.prototype, {
   /** The saved rows; a layout saved before 1.8 (dashLayout, a grid) is read as rows; cards hidden before the hidden
    *  rows (dashHidden only) are moved to them. */
   currentRows() {
+    const own = this.plugin.layoutPick(); // 1.11: this device's, or its type's (device.js)
+    if (own.value) return dashRowsClean(own.value);
+    return this.desktopRows();
+  },
+  /** The desktop's rows (and a tablet's or phone's until it has its own). */
+  desktopRows() {
     const s = this.plugin.settings;
     const rows = s.dashRows ? dashRowsClean(s.dashRows) : (s.dashLayout && dashFromGrid(s.dashLayout)) || dashRowsClean(null);
     return dashArrange(rows, Array.isArray(s.dashHidden) ? s.dashHidden : []);
@@ -50,11 +56,14 @@ Object.assign(DashboardView.prototype, {
   },
   async saveRows(rows) {
     if (!rows) return;
-    const s = this.plugin.settings;
-    s.dashRows = JSON.stringify(rows) === JSON.stringify(dashRowsClean(null)) ? null : rows;
-    s.dashLayout = null; // the 1.6–1.7 grid, now read as rows
-    s.dashHidden = dashHiddenIds(rows); // the hidden rows' cards (kept as a list too, as before 1.8)
-    await this.plugin.saveSettings();
+    // 1.11: where this device's layout lives: its own, its type's, or (on a desktop) the desktop's below
+    await this.plugin.writeLayout(rows, async (r) => {
+      const s = this.plugin.settings;
+      s.dashRows = JSON.stringify(r) === JSON.stringify(dashRowsClean(null)) ? null : r;
+      s.dashLayout = null; // the 1.6–1.7 grid, now read as rows
+      s.dashHidden = dashHiddenIds(r); // the hidden rows' cards (kept as a list too, as before 1.8)
+      await this.plugin.saveSettings();
+    });
     this.applyLayout();
     if (this.editing) this.renderEditBar();
   },
@@ -87,14 +96,23 @@ Object.assign(DashboardView.prototype, {
     }
     const bar = this.editBar;
     bar.empty();
-    bar.createSpan({ cls: 'nd-edit-hint', text: 'Drag a card onto another to swap them. Drag the bar under a row to change its height; pick 2, 3 or 4 columns there. Hidden cards wait at the bottom.' });
+    bar.createSpan({
+      cls: 'nd-edit-hint',
+      text:
+        this.plugin.deviceKind() === 'phone'
+          ? 'Move cards up or down, or hide them. Hidden cards wait at the bottom.'
+          : 'Drag a card onto another to swap them. Drag the bar under a row to change its height; pick 2, 3 or 4 columns there. Hidden cards wait at the bottom.',
+    });
+    this.layoutScope(bar);
     const end = bar.createDiv('nd-edit-end');
     button(end, { icon: 'rotate-ccw', text: 'Reset', title: 'Back to the standard layout, every card shown', onClick: () => this.saveRows(dashRowsClean(null)) });
     button(end, { icon: 'check', text: 'Done', cls: 'mod-cta', onClick: () => this.toggleEdit(false) });
+    if (this.plugin.deviceKind() === 'phone') this.phoneList(); // the list lives in this bar: drawn again with it
   },
-  /** The panel over each card, the bar under each row, and a drop place in each empty row. */
+  /** The panel over each card, the bar under each row, and a drop place in each empty row (a phone: the list). */
   decorateEdit() {
     this.clearEdit();
+    if (this.plugin.deviceKind() === 'phone') return void this.phoneList();
     const cards = this.dashCards();
     const plan = this.plan;
     const rows = this.rows;
@@ -227,5 +245,76 @@ Object.assign(DashboardView.prototype, {
     }
     button(bar, { icon: 'plus', text: 'Row below', cls: 'nd-row-btn', onClick: () => this.change((x) => dashAddRow(x, r + 1)) });
     if (!row.cards.length) button(bar, { icon: 'trash-2', text: 'Remove row', cls: 'nd-row-btn', onClick: () => this.change((x) => dashRemoveRow(x, r)) });
+  },
+});
+
+/* ---- 1.11: per device, and the phone's list ---------------------------------------------------------------------- */
+Object.assign(DashboardView.prototype, {
+  /** In Edit layout's bar: whose layout this is (all desktops / tablets / phones, or this device only). */
+  layoutScope(bar) {
+    const p = this.plugin;
+    const kind = p.deviceKind();
+    const pick = p.layoutPick();
+    const box = bar.createDiv('nd-edit-scope');
+    box.createSpan({ cls: 'nd-edit-label', text: 'Layout for:' });
+    const sel = box.createEl('select', { cls: 'dropdown' });
+    sel.createEl('option', { text: `All ${DEVICE_PLURAL[kind]}`, attr: { value: 'kind' } });
+    sel.createEl('option', { text: 'This device only', attr: { value: 'device' } });
+    sel.value = pick.from === 'device' ? 'device' : 'kind';
+    sel.addEventListener('change', () => {
+      // on: a copy of what is shown, kept on this device; off: the device type's again
+      p.setDevLocal('layout', sel.value === 'device' ? { rows: this.currentRows() } : null);
+      this.applyLayout();
+      this.renderEditBar();
+    });
+    const note =
+      pick.from === 'device'
+        ? 'kept on this device, not synced'
+        : pick.from === 'desktop'
+          ? `the desktop's, until you change it here: then all ${DEVICE_PLURAL[kind]} get their own`
+          : kind === 'desktop'
+            ? 'synced; tablets and phones without their own use it too'
+            : 'synced with the vault';
+    box.createSpan({ cls: 'nd-edit-note', text: note });
+    if (kind !== 'desktop' && pick.from === 'kind')
+      button(box, {
+        icon: 'monitor',
+        text: 'Use the desktop layout',
+        cls: 'nd-small',
+        onClick: async () => {
+          p.settings.dashByKind = { ...(p.settings.dashByKind || {}), [kind]: null };
+          await p.saveSettings();
+          this.applyLayout();
+          this.renderEditBar();
+        },
+      });
+  },
+  /** A phone shows one column, so its layout is a list: the cards in order, up / down / hide, hidden ones below. */
+  phoneList() {
+    if (!this.editBar) return;
+    this.editBar.querySelectorAll('.nd-edit-list').forEach((x) => x.remove());
+    const cards = this.dashCards();
+    const rows = this.currentRows();
+    const { shown, hidden } = dashListOf(rows, new Set(Object.keys(cards)));
+    const list = this.editBar.createDiv('nd-edit-list');
+    const item = (id, i, isHidden) => {
+      const r = list.createDiv('nd-edit-item' + (isHidden ? ' is-hidden' : ''));
+      r.createSpan({ cls: 'nd-edit-item-name', text: this.cardLabel(id) });
+      const b = r.createDiv('nd-edit-item-btns');
+      if (isHidden) return void button(b, { icon: 'eye', text: 'Show', cls: 'nd-small', onClick: () => this.saveRows(dashFromList([...shown, id], hidden.filter((x) => x !== id))) });
+      const move = (d) => {
+        const next = shown.slice();
+        [next[i], next[i + d]] = [next[i + d], next[i]];
+        this.saveRows(dashFromList(next, hidden));
+      };
+      const up = button(b, { icon: 'arrow-up', cls: 'nd-icon-btn', title: 'Up', onClick: () => move(-1) });
+      up.disabled = i === 0;
+      const down = button(b, { icon: 'arrow-down', cls: 'nd-icon-btn', title: 'Down', onClick: () => move(1) });
+      down.disabled = i === shown.length - 1;
+      if (shown.length > 1) button(b, { icon: 'eye-off', cls: 'nd-icon-btn', title: 'Hide', onClick: () => this.saveRows(dashFromList(shown.filter((x) => x !== id), [...hidden, id])) });
+    };
+    shown.forEach((id, i) => item(id, i, false));
+    if (hidden.length) list.createDiv({ cls: 'nd-edit-label', text: 'Hidden' });
+    hidden.forEach((id, i) => item(id, i, true));
   },
 });

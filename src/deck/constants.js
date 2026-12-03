@@ -73,7 +73,9 @@ const DEFAULT_SETTINGS = {
   // fork: the Claude card — notes by their claude property
   claudeCard: true,
   dashLayout: null, // fork 1.6: the dashboard's grid of card areas (dash-layout.js); read as rows since 1.8, then cleared
-  dashRows: null, // 1.8: the dashboard's rows (dash-layout.js); null = the standard ones
+  dashRows: null, // 1.8: the dashboard's rows (dash-layout.js); null = the standard ones (the desktop's since 1.11)
+  dashByKind: { tablet: null, phone: null }, // 1.11: the tablet's and phone's own layouts, { rows } (device.js)
+  lookByKind: { tablet: null, phone: null }, // 1.11: the tablet's and phone's own look, { theme, pattern } (device.js)
   dashHidden: [], // fork 1.6: cards hidden with Edit layout
   areasCard: false, // fork: an Areas card (groups) in the Claude card's place
   claudeProperty: 'claude',

@@ -308,3 +308,17 @@ function dashRemoveRow(rows, r) {
   out.splice(r, 1);
   return out;
 }
+
+/* ---- 1.11: the phone's list (pure) ------------------------------------------------------------------------------- */
+/** The cards in reading order, and the hidden ones: { shown, hidden } (present: the cards that exist). */
+function dashListOf(rows, present) {
+  const shown = [];
+  const hidden = [];
+  for (const r of rows) for (const c of r.cards) if (present.has(c.id)) (r.hidden ? hidden : shown).push(c.id);
+  return { shown, hidden };
+}
+/** A list back to rows: each card a row of its own (one column on a phone anyway), the hidden ones under them. */
+function dashFromList(shown, hidden) {
+  const rows = shown.map((id) => ({ cols: 2, h: null, w: 1, hidden: false, cards: [{ id, span: 1 }] }));
+  return dashRowsClean(dashArrange(rows.concat([{ cols: 4, h: null, w: 1, hidden: true, cards: hidden.map((id) => ({ id, span: 1 })) }])));
+}

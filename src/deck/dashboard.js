@@ -207,13 +207,13 @@ class DashboardView extends ItemView {
     for (const a of acts) button(el, { icon: a.icon, text: a.label, cls: 'nd-action', onClick: () => a.run() });
   }
   syncLook() {
-    const s = this.plugin.settings;
-    if (this.themeSel) this.themeSel.value = s.theme;
-    if (this.patSel) this.patSel.value = s.pattern;
+    const look = this.plugin.look(); // 1.11: this device's (device.js)
+    if (this.themeSel) this.themeSel.value = look.theme;
+    if (this.patSel) this.patSel.value = look.pattern;
     if (this.footEl) {
       this.footEl.empty();
       const pat = this.plugin.activePattern();
-      this.footEl.createSpan({ text: `${appName()} ${ND_VERSION} · ${THEME_LABEL[s.theme]}${pat !== 'none' ? ' · ' + PATTERN_LABEL[pat] : ''}` });
+      this.footEl.createSpan({ text: `${appName()} ${ND_VERSION} · ${THEME_LABEL[look.theme]}${pat !== 'none' ? ' · ' + PATTERN_LABEL[pat] : ''}` });
     }
   }
   updateClock() {

@@ -56,6 +56,7 @@
         "src/deck/settings.js",
         "src/deck/pins.js",
         "src/deck/plugin.js",
+        "src/deck/device.js",
         "src/deck/claude-card.js",
         "src/deck/areas-card.js",
         "src/deck/inbox.js",
