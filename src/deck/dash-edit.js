@@ -87,6 +87,7 @@ Object.assign(DashboardView.prototype, {
     this.change((r) => (hide ? dashHide(r, id) : dashShow(r, id)));
   },
   toggleEdit(on = !this.editing) {
+    if (on && !this.editing) this.editSnapshot = this.layoutSnapshot(); // Cancel goes back to this
     if (!on && this.editing) {
       // Done: rows added and left empty go (1.11)
       const rows = this.currentRows();
@@ -123,6 +124,7 @@ Object.assign(DashboardView.prototype, {
     this.layoutScope(bar);
     const end = bar.createDiv('nd-edit-end');
     button(end, { icon: 'rotate-ccw', text: 'Reset', title: 'Back to the standard layout, every card shown', onClick: () => this.saveRows(dashRowsClean(null)) });
+    button(end, { icon: 'x', text: 'Cancel', title: 'Put the layout back as it was when you opened Edit layout', onClick: () => this.cancelEdit() });
     button(end, { icon: 'check', text: 'Done', cls: 'mod-cta', onClick: () => this.toggleEdit(false) });
     if (this.plugin.deviceKind() === 'phone') this.phoneList(); // the list lives in this bar: drawn again with it
   },
@@ -350,5 +352,27 @@ Object.assign(DashboardView.prototype, {
     shown.forEach((id, i) => item(id, i, false));
     if (hidden.length) list.createDiv({ cls: 'nd-edit-label', text: 'Hidden' });
     hidden.forEach((id, i) => item(id, i, true));
+  },
+});
+
+/* ---- 1.11: Cancel ------------------------------------------------------------------------------------------------ */
+Object.assign(DashboardView.prototype, {
+  /** Every saved layout, as it is now: the desktop's, the tablet's and phone's, and this device's own. */
+  layoutSnapshot() {
+    const s = this.plugin.settings;
+    return JSON.parse(JSON.stringify({ dashRows: s.dashRows, dashHidden: s.dashHidden, dashLayout: s.dashLayout, dashByKind: s.dashByKind, local: this.plugin.devLocal('layout') }));
+  },
+  /** Cancel: every change since Edit layout opened is undone (they were saved as you went), and it closes. */
+  async cancelEdit() {
+    const snap = this.editSnapshot;
+    this.editing = false; // closes without Done's tidying
+    this.toggleEdit(false);
+    if (!snap) return;
+    const p = this.plugin;
+    Object.assign(p.settings, { dashRows: snap.dashRows, dashHidden: snap.dashHidden, dashLayout: snap.dashLayout, dashByKind: snap.dashByKind });
+    p.setDevLocal('layout', snap.local);
+    await p.saveSettings();
+    this.editSnapshot = null;
+    this.applyLayout();
   },
 });

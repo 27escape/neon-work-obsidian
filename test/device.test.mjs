@@ -85,3 +85,29 @@ test('tablets: the first change in one orientation leaves the other as it was (b
     assert.equal(h(), 400, `${start}: portrait unchanged`);
   }
 });
+
+test('Edit layout’s Cancel puts every layout back as it was when it opened', async () => {
+  const T = load('neon-deck', ['NeonDeck', 'DashboardView', 'dashSetHeight', 'dashHide']);
+  for (const kind of ['desktop', 'tablet']) {
+    const store = {};
+    const plugin = Object.create(T.NeonDeck.prototype);
+    Object.assign(plugin, {
+      settings: { dashByKind: { tablet: null, phone: null }, dashRows: null, dashHidden: [], dashLayout: null },
+      deviceKind: () => kind,
+      tabletPortrait: () => false,
+      devLocal: (k) => store[k] || null,
+      setDevLocal: (k, v) => (store[k] = v),
+      saveSettings: async () => {},
+    });
+    const el = () => ({ toggleClass() {}, remove() {}, querySelectorAll: () => [] });
+    const view = Object.create(T.DashboardView.prototype);
+    Object.assign(view, { plugin, grid: el(), applyLayout() {}, renderEditBar() {}, clearEdit() {}, editing: false });
+    const before = JSON.stringify(view.currentRows());
+    view.toggleEdit(true);
+    await view.saveRows(T.dashHide(T.dashSetHeight(view.currentRows(), 0, 500), 'inbox'));
+    assert.notEqual(JSON.stringify(view.currentRows()), before, `${kind}: changed`);
+    await view.cancelEdit();
+    assert.equal(JSON.stringify(view.currentRows()), before, `${kind}: back as it was`);
+    assert.equal(view.editing, false);
+  }
+});
