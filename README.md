@@ -4,6 +4,8 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
+> **1.11.0:** a dashboard layout and look for each kind of device (desktop, tablet in each orientation, phone) or for one device only; a list editor on phones; Cancel in Edit layout; settings changed on another device are merged, not overwritten. See [the release notes](docs/release-notes/1.11.0.md).
+>
 > **1.10.0:** softer light backgrounds in every palette (half the tint, contrast kept), matching the Neon Work theme 1.1.1. See [the release notes](docs/release-notes/1.10.0.md).
 >
 > **1.9.0:** the Weave can leave out folders (**Skip folder**, or a list in the settings); corners follow the palette everywhere; new screenshots. See [the release notes](docs/release-notes/1.9.0.md).
