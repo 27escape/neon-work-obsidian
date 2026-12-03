@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '1.10.0'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '1.11.0'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -790,6 +790,7 @@ function installLongPress(plugin) {
   plugin.registerDomEvent(document, 'pointerdown', (e) => {
     cancel();
     if (e.pointerType !== 'touch' || !inNeon(e.target)) return;
+    if (e.target.closest('.nd-row-bar, .nd-edit-panel, .nd-edit-bar')) return; // 1.11: Edit layout (drag a row's height)
     start = { x: e.clientX, y: e.clientY, target: e.target };
     timer = window.setTimeout(() => {
       timer = null;
@@ -2582,7 +2583,7 @@ function planAddSteps(lines, tasks) {
 /** Every step ticked, the task itself still open. */
 const planStepsDone = (t) => !!t.steps && t.steps.total > 0 && t.steps.done === t.steps.total && !planClosed(t);
 /* @src README.md (tools/help.mjs) */
-const NEON_HELP = {"overview":{"title":"Overview","md":"A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with background patterns, now with project planning: Gantt charts, a kanban board and reports.\nBy Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.\n\n\nNeon Work sits on top of a vault you already have:\n\n- **Read-only by default.** It reads your notes and changes nothing until you switch read-only off, and even then only when you act (tick a task, set a status, create a note).\n- **It never moves your files**, and creates nothing until a feature needs it.\n- **It reads your own conventions**: notes tagged `project`, `#task` lines, a `status` property, customer folders (`1.Customers/<customer>/…`), your templates and your daily (or weekly) note settings.\n\nEverything runs **100% locally**: no network calls, no telemetry, no remote fonts or code, no `eval`. [FORK.md](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/FORK.md) lists everything that differs from the original plugin; [docs/architecture.md](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/architecture.md) describes how it is built.\n\n[🖼 Picture: The Neon Work dashboard ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/dashboard.png)\n\nThe plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) switches what the main pane shows; notes open in the same pane, and Back / Forward move between them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md"},"dashboard":{"title":"Dashboard","md":"- **Cards** on one page: Totals, Vault pulse, Recently done, Activity (a month calendar, and this week with two weeks either side), **Inbox** (open inbox notes, by first line, with an Add box), Tasks, Todo, Projects, Time today, **Research** (how many notes are still to research across every research section, and the ones edited most recently, with their status) and the **Claude card** (notes whose `claude` property asks for Claude's work, and notes Claude changed for you to review).\n- **Edit layout:** the button in the dashboard's header. The dashboard is a stack of rows, each with **2, 3 or 4 columns** and **its own height**. Drag the bar under a row to make it taller or shorter (double-click it to go back to a share of the window); pick its columns on the same bar. On each card: drag it onto another to swap them (or use Swap), **Move** it to another row or a new one, make it a column narrower or wider (− / +), or **Hide** it. Hidden cards leave their row and wait in rows of their own under the others, four to a row: in Edit layout they're shown faded at the bottom with **Show**, and you can drag one into a row (or drop a card onto them to hide it). A row holds up to four cards, and the last card in a row stretches to fill it. **Row below** adds an empty row to drop cards into; an empty row can be removed. When the rows are taller than the window, the dashboard scrolls. Reset goes back to the standard layout. Narrow panes and phones show one column in the same order. A layout saved with an earlier version becomes rows the first time you open it.\n\n  [🖼 Picture: Edit layout: each card with − / +, Swap, Move and Hide; under each row, its height and 2, 3 or 4 columns ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/edit-layout.png)\n\n- **Recently done:** the last 14 days of finished work, read from your notes: tasks ticked with a ✅ date (in the editor, the Tasks plugin or these cards) and projects with a `completed` or `cancelled` date. Works in read-only mode.\n- **Ticker and pin board:** a live line of facts at the top that opens into a pin board. Drop a note, a file or some text on it to pin it; pins live in one note, one line each.\n- **Quick capture:** type a thought and send it to an **Inbox note** (a new note in your inbox folder named by the time, `20261119_093015`, holding what you typed, below your inbox template if you have one), the **Todo** note, a new **Project**, a **Time entry** or the pin board. Enter sends; Shift+Enter starts a new line (on the pin board, each line becomes a pin). The **Inbox card**'s Add box works the same way, and the card lists each inbox note by its first line (or its `title`), as much as fits.\n- **Card explorer** (sidebar or tab): your folders and notes as cards, coloured by customer, with filter chips per customer.\n- **Note graph** (desktop): your notes as clusters of linked topics. Its **Gaps** list shows topics that ought to connect but barely do (\"What connects [[A]] with [[B]]?\"); **Bridge note** makes a note in the *Bridges* folder with that question and links to both sides, to help you think it through. Its **Structure** scale rates how your notes cluster, from *Biased* (one topic dominates) through *Focused* and *Diversified* to *Dispersed* (many loosely linked islands), from how cleanly they split into topics (modularity) and the share of the largest topic; hover over a level for its meaning.\n- **Weave** (in the note graph's panel): notes that name another note, by its name or an alias, in plain text without linking to it, such as a meeting note that mentions *Sheffield City Council* when that note exists. Pairs that name each other come first, with the line where the mention is. **Link** turns the first mention into a link (`[[Ways of Working]]`, or `[[Ways of Working|ways of working]]` to keep how you wrote it); **Ignore** sets the pair aside; **Skip folder** leaves out the mentioning note's whole folder (logs that name your notes on purpose, for example), which you can also list in *Settings → Dashboard → Graph → Weave: leave out these folders*. It reads the notes in the graph's scope and skips properties, code, comments, existing links and web addresses. It also skips names that would match too much: dates, short or common words, person notes (`@Name`), names more than one note shares, and a one-word name not written with its own capitals (so `CLAUDE.md` isn't named by every \"Claude\").\n- **This week** (in the sidebar list and the dashboard's buttons, or *Open This week*): the week at a glance, without making a note: the week in numbers, what you finished by day (tasks ticked with a ✅ date, projects closed), time by customer, and the notes you created and edited, each one clickable. ‹ › go back up to five weeks; for earlier weeks the edited list shows notes *last* edited that week, since editing a note later moves it on. **Save as note** keeps a copy in the saved weeks folder (*Reviews* in your base folder unless you choose one), with plain names instead of links so it doesn't tangle the graph. It replaces the weekly review note of earlier versions; your old review notes are left as they are.\n\n  [🖼 Picture: This week: Done with Time under it, Edited notes and New notes side by side ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/this-week.png)\n\n- **Palettes and patterns:** nine palettes (Harbour, Ember, Moss, Sandstone, Dusk, Terminal, Glacier, Orchard, Neon), each in light and dark and checked for contrast, with a quiet, still pattern behind the dashboard (Hex mesh, Contours, Dot grid, Graph paper, Isometric grid, Pinstripe or Gentle waves; hex cells, squares and triangles have a few shaded in with pencil hatching, and stripes and waves have the odd hand-drawn line); chosen in *Settings → Dashboard*. The companion **[Neon Work theme](https://github.com/27escape/neon-work-theme)** (in *Settings → Appearance → Themes*) uses the same palettes for the whole app and adds alternative checkboxes (`[!]`, `[?]`, `[*]`…), speech bubbles (`[0]`–`[9]`) and Cosy / Compact / Minimal layouts.\n\n[🖼 Picture: Quick capture and the pin board ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/quick-capture.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#dashboard"},"tasks":{"title":"Tasks","md":"- **Tasks tab and card:** every open `#task` line across the vault (`[ ]` and `[/]`), grouped Overdue · Today · Later by 📅 due or ⏳ scheduled date. Tasks in project notes belong to their project's plan and stay off this list (setting *Tasks in projects*). Tick, edit or open each one in place; the date and note sit on a small line under the task text. Notes tagged `tasks` and recent daily or weekly notes count every checkbox.\n- **Todo card:** the open tasks of your Todo note in file order. New tasks go at the head of that note as `- [ ] #task … ➕ date`; ticking writes `[x] … ✅ date`, as the Tasks plugin does.\n- **Timeline:** a card on the Tasks tab draws dated tasks as a Gantt chart, one section per note: a bar from 🛫 start to 📅 due, otherwise a diamond on the due date; overdue red, due within a week orange, in progress cyan, the rest blue. A click opens the task. Zoom (3 months, 12 months, all). Can be switched off in settings.\n- **New note:** pick a customer and a kind (note, meeting, person, project, research); the note goes in `<customer>/<Meetings | People | Research>/` from that kind's template. People notes are named `@Name` with an `aliases` property. Tick **Put it in this folder** to keep the note in the folder you opened New note from (the sidebar's folder, or the open note's) instead; the tick is remembered.\n\n[🖼 Picture: The Tasks tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/tasks-tab.png)\n\n[🖼 Picture: New note by customer and kind ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/new-note.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#tasks"},"projects":{"title":"Projects","md":"- **Projects tab and card:** notes with `project` in their tags, grouped by customer (or status, due date and more). The customer is the `customer` property, else the customer folder the note is in.\n- **Your status values** in four groups: not started (`init`), active (`inprogress`, `ongoing`), on hold (`paused`, `blocked`) and closed (`completed`, `cancelled`). Changing a status only updates properties: `status`, plus today's date in `completed` (or `cancelled`).\n- Each row shows the status, customer, `stage`, start date, `note`, a due-date bar and, for projects with a plan, how its tasks stand and the forecast finish. Postpone, set the due date or a reminder, or edit the note property from the row's menu.\n- **Timeline: all projects in one view** above the list on the Projects tab (the *Timeline* button or a setting hides it), one section per customer: a bar from `started` to the plan's forecast finish (else `due`, or `completed` once closed), a diamond on the due date, coloured late, needs attention, in progress, not started, on hold or closed, and a line for today. A click opens the project's Planning view. Zoom (3 months, 12 months, all).\n- **New project:** a name and a customer; the note goes in `<customer>/Projects/` from your project template.\n- **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.\n\n[🖼 Picture: The Projects tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/projects-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#projects"},"planning":{"title":"Planning","md":"A lightweight planner over the tasks already in a project note (or a project folder). Open it with the **Planning** button in the note's header, the project's menu, or *Project: open Planning*.\n\n[🖼 Picture: Planning: the Gantt chart with phases, milestones and the forecast ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/planning-gantt.png)\n\n- **In the task line**, next to what the Tasks plugin uses: an id `🆔 sdr-4`, what it waits for `⛔ sdr-2,sdr-3`, tasks it runs alongside `[starts-with:: sdr-2]` (starts no earlier than that one starts) and `[ends-with:: sdr-3+2d]` (finishes no earlier than that one finishes, here two working days after), an estimate in working days `[duration:: 3d]` (or `1w`), owners `[owner:: [[@Sam Taylor]]]`, and the tags `#milestone`, `#blocked`, `#risk`, `#issue`, `#decision`. The phase is the heading the task sits under.\n- **Gantt, Board, Graph and List** in one tab, in the same colours: ready, waiting (earlier tasks open but on time), blocked (something upstream is overdue or `#blocked`), in progress, due soon, overdue, done. The critical path is outlined; risks and issues are bold with a dashed outline.\n- **Editing on the Gantt** (desktop and tablet): arrows show what waits for what (faint, strong on the critical path or when the task waited for is late; hover a task to pick out its own). Drag a bar's right end to change its length, drag the bar to start it later (writes 🛫, \"not before\": what waits for it moves too; it can't go before what it waits for), and **Alt**-drag from one bar onto another to link them by the ends you use: right end to its left end, it waits; left end to left end, it starts with it; right end to right end, it ends with it (dashed arrows). Click an arrow to remove that link. **Undo** puts the last change back.\n- **Priority** (the Tasks plugin's 🔺 ⏫ 🔼 🔽 ⏬) shows on cards, Gantt rows and in the List, highest first on the board; it doesn't change the schedule.\n- **Board:** drag a card to change its checkbox; rows by phase or by person. **List:** − / + to change a duration, slip against the baseline (saved automatically when the project starts, provisional — following the plan — until every open task has a duration, then locked; lock it early or re-baseline from the tab's ⋯ menu), a filter for risks, issues and decisions.\n[🖼 Picture: Planning: the board, by phase ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/planning-board.png)\n\n[🖼 Picture: Planning: the list, with priority and slip ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/planning-list.png)\n\n- **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too), and an id given automatically; a preview shows exactly what will be written. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.\n\n  [🖼 Picture: The task editor's calendar: holidays greyed, time off underlined, the planned start and finish outlined ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/planning-editor-calendar.png)\n\n- **Report** saves a printable note of the plan (a summary first: forecast, the Gantt chart, phases, people, what needs attention, risks, workload; then the project note itself up to its last task, without the plan's ids and links, so research kept below the plan is left out) in the reports folder, or next to the project if you choose that in *Settings → Projects → Save Planning reports* (a `Reports` folder beside the project note, or inside a project folder, so a customer's reports stay with that customer). A report keeps the project's customer (or Area) as a property, and any properties listed in *Copy into reports* (`cssclasses` by default); never its tags, status or dates, so it never counts as a project. Its menu has **Report: concise** (that) and **Report: full**, which keeps the whole project note and is saved as `… (full)`; print it with *Export to PDF*. **Write dates…** records today's planned dates in the tasks you tick (🛫 start, 📅 due): a snapshot that then holds the plan. To have the current plan show in the Tasks plugin and calendars instead, turn on **Keep ⏳ scheduled dates in step with the plan** in the tab's ⋯ menu (per project, stored as `plan-scheduled: true` in the project note): Planning then updates each open task's ⏳ whenever the plan moves it, and never touches 🛫 or 📅. **Forecast finish** against the project's `due` date, a **baseline** to see slip, a person filter with a warning when someone has more than five days of work in a week, and weekend dates flagged.\n[🖼 Picture: A Planning report, ready to print ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/planning-report.png)\n\n- **Paused tasks:** `- [~]` marks a task as paused (maybe never). It stays in the plan, shown in grey and counted as paused, but takes no time on the schedule and is never overdue; tasks waiting on it wait. Set it in the task editor's Status, or type `[~]`.\n- **Steps:** the checkboxes directly under a task (`- [ ]` / `- [x]`, or `- ( )` / `- (x)`) are its steps, shown as 2/4 on its bar (with a progress line), in the List and on its card; cancelled ones (`[-]`, `(-)`) and notes such as `[?]` don't count. When every step is done but the task isn't, Planning offers to tick it (it never does so by itself). A task tagged `#task` (or with a 🆔) inside another task is flagged: make it a plain checkbox or its own task.\n- **Holidays and time off:** Planning reads working days, holidays and time off from a **Holidays** note (the name is a setting in *Settings → Projects*). It looks in the project's folder, then each folder above it, then the project's customer or Area folder (also when a property names it, as in a PARA vault: `area: [[Work]]`), then the base folder, so a customer or Area can have its own (say, another country, or Work but not Home) and the base folder holds the shared one:\n\n  ```\n  ## All\n  - public holidays: England and Wales\n  - working days: Mon-Fri\n  - 2026-12-29 to 2026-12-31 Office closed\n\n  ## People\n  - [[@Kevin Mulholland]]\n      - 2026-12-24 to 2027-01-02\n      - every Tuesday\n  ```\n\n  **All** is for everyone: public holidays built in for England and Wales, Scotland or Northern Ireland (worked out each year, substitute days included), the working week, and any dated day off with its name: closures, one-off bank holidays, or another country's public holidays, which you add each year (Planning warns when a plan runs past the last year listed). The calendar comes from the nearest Holidays note with an All section; people's time off is gathered from all of them and from a project note's own `## Holidays` section. Write a person as in `[owner:: …]` (or just their first name). Planning skips days off in every date it works out and shades them on the Gantt; a task takes longer when its owner is off (with several owners, a day counts when all of them work); the workload warning counts each person's own days available that week; the report lists the plan's holidays and each person's time off. Dates are always YYYY-MM-DD. Weeks view has no dates, so it keeps plain Monday to Friday.\n- **Plan problems:** a ⛔ id no task has (say, after folding tasks into a holding task), an id used twice or a dependency loop is listed at the top of the Planning view, naming the task (click to open the note at that line), in the report's *Needs attention*, as a pill on the project's card and row, and underlined in the note itself while you edit it (hover for the reason; nothing is written).\n- **Plan template:** `project_plan.md` (in the sample vault's templates) gives four phases of example tasks with ids filled in by New project.\n\nPlanning writes only when you act (a drag, a save, a menu choice), only the task lines involved, and never with read-only on. The Tasks plugin's `is blocked` means what Planning calls *waiting*.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#planning"},"research":{"title":"Research","md":"- **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.\n- **By status:** the section's notes grouped by their `status` property, with \"N to research · N researched\" in the header.\n- **Link suggestions:** the status bar offers to link words that match the titles of other research notes.\n- New research notes start from your research template.\n\n[🖼 Picture: The Research tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/research-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#research"},"time":{"title":"Time","md":"- **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.\n- **Time tab** and a **Time today** card; *Wrap up the day* at the end.\n- An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.\n\n[🖼 Picture: The Time tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/time-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#time"},"write":{"title":"Write","md":"- **Table picker** (`Insert table…`), merged table cells, styled tables, lime dividers, sub-titles and page breaks for PDF export.\n- **Locked callouts and maths blocks:** lock one so it can't be edited by accident.\n- **Lifted writing window:** the note sits on a raised card over the dashboard pattern (full width when Obsidian's *Readable line length* is off).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#write"},"layouts":{"title":"Other vault layouts","md":"Neon Work started with a vault organised by customer, but the customer is just a group: rename it (Area, Client, Team…), choose the property it's read from and the folder whose subfolders are the groups, in *Settings → Neon Work → Projects*. For a PARA vault, for example: group name `Area`, group properties `area, parent` (names or links such as `[[Photography]]`), groups folder `2.Areas`, project tag `projects`, project folders `1.Projects` (each folder there is a project too), New note types for area notes and resources, and the **Areas card** on the dashboard (projects, tasks and recent notes per area, quietest first). Several task tags (`#task, #todo`) and ignored tags (e.g. `vault_index` folder index notes) help with vaults that have many checklists or generated notes. Folders whose name starts with `_` (such as `_claude`, for tools and scripts) are left out of stats, Recently touched, the Activity calendar, tasks, projects and the graph, like excluded folders (*Settings → Dashboard → Leave out folders starting with _*).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#other-vault-layouts"},"mobile":{"title":"On phones and tablets","md":"Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#on-phones-and-tablets"},"settings":{"title":"Settings","md":"Everything is on one page, *Settings → Neon Work*, on three levels:\n\n- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.\n- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).\n- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.\n\nEach part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.\n\nThe **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.\n\n[🖼 Picture: Settings: search, the Basic / Customize / Advanced levels, Do this first, and folding groups ↗](https://github.com/27escape/neon-work-obsidian/blob/1.10.0/docs/screenshots/settings.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#settings"},"install":{"title":"Install","md":"1. Build it (`node tools/build.mjs`) or take the three files from a release: `main.js`, `manifest.json`, `styles.css`.\n2. Put them in `<your vault>/.obsidian/plugins/neon-work/` (create the folder if needed).\n3. In Obsidian, open **Settings → Community plugins**, turn off Restricted mode if needed, and enable **Neon Work**.\n4. On first start it asks for a **base folder** (for example `2.Resources`). Read-only stays on until you switch it off in *Overview*; commit or back up your vault first, so you can see exactly what changes.\n\n**Updating:** copy the three files over the ones in `.obsidian/plugins/neon-work/` and switch the plugin off and on. Keep the folder: it also holds your settings.\n\n**Safe mode:** if the plugin fails while starting, the next start keeps every part off; switch them back on in *Overview*.\n\n**Hotkeys:** none by default (community plugin rule); set them in *Settings → Hotkeys*. *Project: open Planning* is a good one to give a key (for example Ctrl/Cmd+Shift+G), and so are the task editor's *Planning: edit this task*, *Planning: new task here* and *Planning: new task after this* (in a project note, on the line under the cursor). Commands are listed as \"Neon Work – Tasks: …\", \"… – Projects: …\" and so on.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.10.0/README.md#install"}};
+const NEON_HELP = {"overview":{"title":"Overview","md":"A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with background patterns, now with project planning: Gantt charts, a kanban board and reports.\nBy Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.\n\n\nNeon Work sits on top of a vault you already have:\n\n- **Read-only by default.** It reads your notes and changes nothing until you switch read-only off, and even then only when you act (tick a task, set a status, create a note).\n- **It never moves your files**, and creates nothing until a feature needs it.\n- **It reads your own conventions**: notes tagged `project`, `#task` lines, a `status` property, customer folders (`1.Customers/<customer>/…`), your templates and your daily (or weekly) note settings.\n\nEverything runs **100% locally**: no network calls, no telemetry, no remote fonts or code, no `eval`. [FORK.md](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/FORK.md) lists everything that differs from the original plugin; [docs/architecture.md](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/architecture.md) describes how it is built.\n\n[🖼 Picture: The Neon Work dashboard ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/dashboard.png)\n\nThe plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) switches what the main pane shows; notes open in the same pane, and Back / Forward move between them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md"},"dashboard":{"title":"Dashboard","md":"- **Cards** on one page: Totals, Vault pulse, Recently done, Activity (a month calendar, and this week with two weeks either side), **Inbox** (open inbox notes, by first line, with an Add box), Tasks, Todo, Projects, Time today, **Research** (how many notes are still to research across every research section, and the ones edited most recently, with their status) and the **Claude card** (notes whose `claude` property asks for Claude's work, and notes Claude changed for you to review).\n- **Edit layout:** the button in the dashboard's header. The dashboard is a stack of rows, each with **2, 3 or 4 columns** and **its own height**. Drag the bar under a row to make it taller or shorter (double-click it to go back to a share of the window); pick its columns on the same bar. On each card: drag it onto another to swap them (or use Swap), **Move** it to another row or a new one, make it a column narrower or wider (− / +), or **Hide** it. Hidden cards leave their row and wait in rows of their own under the others, four to a row: in Edit layout they're shown faded at the bottom with **Show**, and you can drag one into a row (or drop a card onto them to hide it). A row holds up to four cards, and the last card in a row stretches to fill it. **Row below** adds an empty row to drop cards into; an empty row can be removed. When the rows are taller than the window, the dashboard scrolls. Reset goes back to the standard layout; **Cancel** undoes everything since you opened Edit layout; **Done** keeps it. Narrow panes show one column in the same order. A layout saved with an earlier version becomes rows the first time you open it.\n  **Per device:** desktops, tablets and phones each have a layout of their own, synced with the vault, so all your phones share the phone layout; a tablet or phone you haven't set up uses the desktop's until you change it there. *Layout for* in Edit layout's bar can switch this device to **This device only**: a layout kept on the device and not synced, for two phones set up differently. A tablet has the rows in both orientations, with a layout for each: turned to an orientation that has none yet, it starts as a copy of the one you were using (with neither, it starts from the desktop's, cut to rows of two in portrait). On a phone, Edit layout is a list: move cards up or down, hide them, show them again.\n\n  [🖼 Picture: Edit layout: each card with − / +, Swap, Move and Hide; under each row, its height and 2, 3 or 4 columns ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/edit-layout.png)\n\n- **Recently done:** the last 14 days of finished work, read from your notes: tasks ticked with a ✅ date (in the editor, the Tasks plugin or these cards) and projects with a `completed` or `cancelled` date. Works in read-only mode.\n- **Ticker and pin board:** a live line of facts at the top that opens into a pin board. Drop a note, a file or some text on it to pin it; pins live in one note, one line each.\n- **Quick capture:** type a thought and send it to an **Inbox note** (a new note in your inbox folder named by the time, `20261119_093015`, holding what you typed, below your inbox template if you have one), the **Todo** note, a new **Project**, a **Time entry** or the pin board. Enter sends; Shift+Enter starts a new line (on the pin board, each line becomes a pin). The **Inbox card**'s Add box works the same way, and the card lists each inbox note by its first line (or its `title`), as much as fits.\n- **Card explorer** (sidebar or tab): your folders and notes as cards, coloured by customer, with filter chips per customer.\n- **Note graph** (desktop): your notes as clusters of linked topics. Its **Gaps** list shows topics that ought to connect but barely do (\"What connects [[A]] with [[B]]?\"); **Bridge note** makes a note in the *Bridges* folder with that question and links to both sides, to help you think it through. Its **Structure** scale rates how your notes cluster, from *Biased* (one topic dominates) through *Focused* and *Diversified* to *Dispersed* (many loosely linked islands), from how cleanly they split into topics (modularity) and the share of the largest topic; hover over a level for its meaning.\n- **Weave** (in the note graph's panel): notes that name another note, by its name or an alias, in plain text without linking to it, such as a meeting note that mentions *Sheffield City Council* when that note exists. Pairs that name each other come first, with the line where the mention is. **Link** turns the first mention into a link (`[[Ways of Working]]`, or `[[Ways of Working|ways of working]]` to keep how you wrote it); **Ignore** sets the pair aside; **Skip folder** leaves out the mentioning note's whole folder (logs that name your notes on purpose, for example), which you can also list in *Settings → Dashboard → Graph → Weave: leave out these folders*. It reads the notes in the graph's scope and skips properties, code, comments, existing links and web addresses. It also skips names that would match too much: dates, short or common words, person notes (`@Name`), names more than one note shares, and a one-word name not written with its own capitals (so `CLAUDE.md` isn't named by every \"Claude\").\n- **This week** (in the sidebar list and the dashboard's buttons, or *Open This week*): the week at a glance, without making a note: the week in numbers, what you finished by day (tasks ticked with a ✅ date, projects closed), time by customer, and the notes you created and edited, each one clickable. ‹ › go back up to five weeks; for earlier weeks the edited list shows notes *last* edited that week, since editing a note later moves it on. **Save as note** keeps a copy in the saved weeks folder (*Reviews* in your base folder unless you choose one), with plain names instead of links so it doesn't tangle the graph. It replaces the weekly review note of earlier versions; your old review notes are left as they are.\n\n  [🖼 Picture: This week: Done with Time under it, Edited notes and New notes side by side ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/this-week.png)\n\n- **Palettes and patterns:** nine palettes (Harbour, Ember, Moss, Sandstone, Dusk, Terminal, Glacier, Orchard, Neon), each in light and dark and checked for contrast, with a quiet, still pattern behind the dashboard (Hex mesh, Contours, Dot grid, Graph paper, Isometric grid, Pinstripe or Gentle waves; hex cells, squares and triangles have a few shaded in with pencil hatching, and stripes and waves have the odd hand-drawn line); chosen in *Settings → Dashboard*. The companion **[Neon Work theme](https://github.com/27escape/neon-work-theme)** (in *Settings → Appearance → Themes*) uses the same palettes for the whole app and adds alternative checkboxes (`[!]`, `[?]`, `[*]`…), speech bubbles (`[0]`–`[9]`) and Cosy / Compact / Minimal layouts. The palette and pattern can differ by device too (*Settings → Dashboard → Look → Applies to*): all desktops, all tablets, all phones, or this device only. Light or dark is Obsidian's own *Settings → Appearance → Base colour scheme*: with **Adapt to system**, each device follows its own system, so your phone can be dark Terminal while the desktop is light Sandstone.\n\n[🖼 Picture: Quick capture and the pin board ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/quick-capture.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#dashboard"},"tasks":{"title":"Tasks","md":"- **Tasks tab and card:** every open `#task` line across the vault (`[ ]` and `[/]`), grouped Overdue · Today · Later by 📅 due or ⏳ scheduled date. Tasks in project notes belong to their project's plan and stay off this list (setting *Tasks in projects*). Tick, edit or open each one in place; the date and note sit on a small line under the task text. Notes tagged `tasks` and recent daily or weekly notes count every checkbox.\n- **Todo card:** the open tasks of your Todo note in file order. New tasks go at the head of that note as `- [ ] #task … ➕ date`; ticking writes `[x] … ✅ date`, as the Tasks plugin does.\n- **Timeline:** a card on the Tasks tab draws dated tasks as a Gantt chart, one section per note: a bar from 🛫 start to 📅 due, otherwise a diamond on the due date; overdue red, due within a week orange, in progress cyan, the rest blue. A click opens the task. Zoom (3 months, 12 months, all). Can be switched off in settings.\n- **New note:** pick a customer and a kind (note, meeting, person, project, research); the note goes in `<customer>/<Meetings | People | Research>/` from that kind's template. People notes are named `@Name` with an `aliases` property. Tick **Put it in this folder** to keep the note in the folder you opened New note from (the sidebar's folder, or the open note's) instead; the tick is remembered.\n\n[🖼 Picture: The Tasks tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/tasks-tab.png)\n\n[🖼 Picture: New note by customer and kind ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/new-note.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#tasks"},"projects":{"title":"Projects","md":"- **Projects tab and card:** notes with `project` in their tags, grouped by customer (or status, due date and more). The customer is the `customer` property, else the customer folder the note is in.\n- **Your status values** in four groups: not started (`init`), active (`inprogress`, `ongoing`), on hold (`paused`, `blocked`) and closed (`completed`, `cancelled`). Changing a status only updates properties: `status`, plus today's date in `completed` (or `cancelled`).\n- Each row shows the status, customer, `stage`, start date, `note`, a due-date bar and, for projects with a plan, how its tasks stand and the forecast finish. Postpone, set the due date or a reminder, or edit the note property from the row's menu.\n- **Timeline: all projects in one view** above the list on the Projects tab (the *Timeline* button or a setting hides it), one section per customer: a bar from `started` to the plan's forecast finish (else `due`, or `completed` once closed), a diamond on the due date, coloured late, needs attention, in progress, not started, on hold or closed, and a line for today. A click opens the project's Planning view. Zoom (3 months, 12 months, all).\n- **New project:** a name and a customer; the note goes in `<customer>/Projects/` from your project template.\n- **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.\n\n[🖼 Picture: The Projects tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/projects-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#projects"},"planning":{"title":"Planning","md":"A lightweight planner over the tasks already in a project note (or a project folder). Open it with the **Planning** button in the note's header, the project's menu, or *Project: open Planning*.\n\n[🖼 Picture: Planning: the Gantt chart with phases, milestones and the forecast ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/planning-gantt.png)\n\n- **In the task line**, next to what the Tasks plugin uses: an id `🆔 sdr-4`, what it waits for `⛔ sdr-2,sdr-3`, tasks it runs alongside `[starts-with:: sdr-2]` (starts no earlier than that one starts) and `[ends-with:: sdr-3+2d]` (finishes no earlier than that one finishes, here two working days after), an estimate in working days `[duration:: 3d]` (or `1w`), owners `[owner:: [[@Sam Taylor]]]`, and the tags `#milestone`, `#blocked`, `#risk`, `#issue`, `#decision`. The phase is the heading the task sits under.\n- **Gantt, Board, Graph and List** in one tab, in the same colours: ready, waiting (earlier tasks open but on time), blocked (something upstream is overdue or `#blocked`), in progress, due soon, overdue, done. The critical path is outlined; risks and issues are bold with a dashed outline.\n- **Editing on the Gantt** (desktop and tablet): arrows show what waits for what (faint, strong on the critical path or when the task waited for is late; hover a task to pick out its own). Drag a bar's right end to change its length, drag the bar to start it later (writes 🛫, \"not before\": what waits for it moves too; it can't go before what it waits for), and **Alt**-drag from one bar onto another to link them by the ends you use: right end to its left end, it waits; left end to left end, it starts with it; right end to right end, it ends with it (dashed arrows). Click an arrow to remove that link. **Undo** puts the last change back.\n- **Priority** (the Tasks plugin's 🔺 ⏫ 🔼 🔽 ⏬) shows on cards, Gantt rows and in the List, highest first on the board; it doesn't change the schedule.\n- **Board:** drag a card to change its checkbox; rows by phase or by person. **List:** − / + to change a duration, slip against the baseline (saved automatically when the project starts, provisional — following the plan — until every open task has a duration, then locked; lock it early or re-baseline from the tab's ⋯ menu), a filter for risks, issues and decisions.\n[🖼 Picture: Planning: the board, by phase ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/planning-board.png)\n\n[🖼 Picture: Planning: the list, with priority and slip ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/planning-list.png)\n\n- **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too), and an id given automatically; a preview shows exactly what will be written. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.\n\n  [🖼 Picture: The task editor's calendar: holidays greyed, time off underlined, the planned start and finish outlined ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/planning-editor-calendar.png)\n\n- **Report** saves a printable note of the plan (a summary first: forecast, the Gantt chart, phases, people, what needs attention, risks, workload; then the project note itself up to its last task, without the plan's ids and links, so research kept below the plan is left out) in the reports folder, or next to the project if you choose that in *Settings → Projects → Save Planning reports* (a `Reports` folder beside the project note, or inside a project folder, so a customer's reports stay with that customer). A report keeps the project's customer (or Area) as a property, and any properties listed in *Copy into reports* (`cssclasses` by default); never its tags, status or dates, so it never counts as a project. Its menu has **Report: concise** (that) and **Report: full**, which keeps the whole project note and is saved as `… (full)`; print it with *Export to PDF*. **Write dates…** records today's planned dates in the tasks you tick (🛫 start, 📅 due): a snapshot that then holds the plan. To have the current plan show in the Tasks plugin and calendars instead, turn on **Keep ⏳ scheduled dates in step with the plan** in the tab's ⋯ menu (per project, stored as `plan-scheduled: true` in the project note): Planning then updates each open task's ⏳ whenever the plan moves it, and never touches 🛫 or 📅. **Forecast finish** against the project's `due` date, a **baseline** to see slip, a person filter with a warning when someone has more than five days of work in a week, and weekend dates flagged.\n[🖼 Picture: A Planning report, ready to print ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/planning-report.png)\n\n- **Paused tasks:** `- [~]` marks a task as paused (maybe never). It stays in the plan, shown in grey and counted as paused, but takes no time on the schedule and is never overdue; tasks waiting on it wait. Set it in the task editor's Status, or type `[~]`.\n- **Steps:** the checkboxes directly under a task (`- [ ]` / `- [x]`, or `- ( )` / `- (x)`) are its steps, shown as 2/4 on its bar (with a progress line), in the List and on its card; cancelled ones (`[-]`, `(-)`) and notes such as `[?]` don't count. When every step is done but the task isn't, Planning offers to tick it (it never does so by itself). A task tagged `#task` (or with a 🆔) inside another task is flagged: make it a plain checkbox or its own task.\n- **Holidays and time off:** Planning reads working days, holidays and time off from a **Holidays** note (the name is a setting in *Settings → Projects*). It looks in the project's folder, then each folder above it, then the project's customer or Area folder (also when a property names it, as in a PARA vault: `area: [[Work]]`), then the base folder, so a customer or Area can have its own (say, another country, or Work but not Home) and the base folder holds the shared one:\n\n  ```\n  ## All\n  - public holidays: England and Wales\n  - working days: Mon-Fri\n  - 2026-12-29 to 2026-12-31 Office closed\n\n  ## People\n  - [[@Kevin Mulholland]]\n      - 2026-12-24 to 2027-01-02\n      - every Tuesday\n  ```\n\n  **All** is for everyone: public holidays built in for England and Wales, Scotland or Northern Ireland (worked out each year, substitute days included), the working week, and any dated day off with its name: closures, one-off bank holidays, or another country's public holidays, which you add each year (Planning warns when a plan runs past the last year listed). The calendar comes from the nearest Holidays note with an All section; people's time off is gathered from all of them and from a project note's own `## Holidays` section. Write a person as in `[owner:: …]` (or just their first name). Planning skips days off in every date it works out and shades them on the Gantt; a task takes longer when its owner is off (with several owners, a day counts when all of them work); the workload warning counts each person's own days available that week; the report lists the plan's holidays and each person's time off. Dates are always YYYY-MM-DD. Weeks view has no dates, so it keeps plain Monday to Friday.\n- **Plan problems:** a ⛔ id no task has (say, after folding tasks into a holding task), an id used twice or a dependency loop is listed at the top of the Planning view, naming the task (click to open the note at that line), in the report's *Needs attention*, as a pill on the project's card and row, and underlined in the note itself while you edit it (hover for the reason; nothing is written).\n- **Plan template:** `project_plan.md` (in the sample vault's templates) gives four phases of example tasks with ids filled in by New project.\n\nPlanning writes only when you act (a drag, a save, a menu choice), only the task lines involved, and never with read-only on. The Tasks plugin's `is blocked` means what Planning calls *waiting*.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#planning"},"research":{"title":"Research","md":"- **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.\n- **By status:** the section's notes grouped by their `status` property, with \"N to research · N researched\" in the header.\n- **Link suggestions:** the status bar offers to link words that match the titles of other research notes.\n- New research notes start from your research template.\n\n[🖼 Picture: The Research tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/research-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#research"},"time":{"title":"Time","md":"- **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.\n- **Time tab** and a **Time today** card; *Wrap up the day* at the end.\n- An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.\n\n[🖼 Picture: The Time tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/time-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#time"},"write":{"title":"Write","md":"- **Table picker** (`Insert table…`), merged table cells, styled tables, lime dividers, sub-titles and page breaks for PDF export.\n- **Locked callouts and maths blocks:** lock one so it can't be edited by accident.\n- **Lifted writing window:** the note sits on a raised card over the dashboard pattern (full width when Obsidian's *Readable line length* is off).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#write"},"layouts":{"title":"Other vault layouts","md":"Neon Work started with a vault organised by customer, but the customer is just a group: rename it (Area, Client, Team…), choose the property it's read from and the folder whose subfolders are the groups, in *Settings → Neon Work → Projects*. For a PARA vault, for example: group name `Area`, group properties `area, parent` (names or links such as `[[Photography]]`), groups folder `2.Areas`, project tag `projects`, project folders `1.Projects` (each folder there is a project too), New note types for area notes and resources, and the **Areas card** on the dashboard (projects, tasks and recent notes per area, quietest first). Several task tags (`#task, #todo`) and ignored tags (e.g. `vault_index` folder index notes) help with vaults that have many checklists or generated notes. Folders whose name starts with `_` (such as `_claude`, for tools and scripts) are left out of stats, Recently touched, the Activity calendar, tasks, projects and the graph, like excluded folders (*Settings → Dashboard → Leave out folders starting with _*).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#other-vault-layouts"},"mobile":{"title":"On phones and tablets","md":"Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#on-phones-and-tablets"},"settings":{"title":"Settings","md":"Everything is on one page, *Settings → Neon Work*, on three levels:\n\n- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.\n- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).\n- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.\n\nEach part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.\n\n**Synced settings:** the settings live in the plugin's folder and sync with the vault. When another device changes them (a tablet's layout, say), this device takes the change in within half a minute or when you come back to Obsidian, and its own next save merges rather than overwrites: what each device changed is kept.\n\nThe **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.\n\n[🖼 Picture: Settings: search, the Basic / Customize / Advanced levels, Do this first, and folding groups ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.0/docs/screenshots/settings.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#settings"},"install":{"title":"Install","md":"1. Build it (`node tools/build.mjs`) or take the three files from a release: `main.js`, `manifest.json`, `styles.css`.\n2. Put them in `<your vault>/.obsidian/plugins/neon-work/` (create the folder if needed).\n3. In Obsidian, open **Settings → Community plugins**, turn off Restricted mode if needed, and enable **Neon Work**.\n4. On first start it asks for a **base folder** (for example `2.Resources`). Read-only stays on until you switch it off in *Overview*; commit or back up your vault first, so you can see exactly what changes.\n\n**Updating:** copy the three files over the ones in `.obsidian/plugins/neon-work/` and switch the plugin off and on. Keep the folder: it also holds your settings.\n\n**Safe mode:** if the plugin fails while starting, the next start keeps every part off; switch them back on in *Overview*.\n\n**Hotkeys:** none by default (community plugin rule); set them in *Settings → Hotkeys*. *Project: open Planning* is a good one to give a key (for example Ctrl/Cmd+Shift+G), and so are the task editor's *Planning: edit this task*, *Planning: new task here* and *Planning: new task after this* (in a project note, on the line under the cursor). Commands are listed as \"Neon Work – Tasks: …\", \"… – Projects: …\" and so on.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.0/README.md#install"}};
 /* ==== module neon-deck ==== */
 const NeonDeckModule = (() => {
 /* @src src/deck/helpers.js */
@@ -2781,7 +2782,9 @@ const DEFAULT_SETTINGS = {
   // fork: the Claude card — notes by their claude property
   claudeCard: true,
   dashLayout: null, // fork 1.6: the dashboard's grid of card areas (dash-layout.js); read as rows since 1.8, then cleared
-  dashRows: null, // 1.8: the dashboard's rows (dash-layout.js); null = the standard ones
+  dashRows: null, // 1.8: the dashboard's rows (dash-layout.js); null = the standard ones (the desktop's since 1.11)
+  dashByKind: { tablet: null, phone: null }, // 1.11: the tablet's and phone's own layouts, { rows } (device.js)
+  lookByKind: { tablet: null, phone: null }, // 1.11: the tablet's and phone's own look, { theme, pattern } (device.js)
   dashHidden: [], // fork 1.6: cards hidden with Edit layout
   areasCard: false, // fork: an Areas card (groups) in the Claude card's place
   claudeProperty: 'claude',
@@ -4031,7 +4034,9 @@ function dashPlan(rows, { present, avail = 900, gap = 14, editing = false } = {}
   const shownRows = [];
   for (let i = 0; i < rows.length; i++) {
     const shown = rows[i].cards.filter((c) => present.has(c.id));
-    if (rows[i].hidden ? editing && shown.length : shown.length || editing) shownRows.push({ i, row: rows[i], shown });
+    // editing: a row with no cards at all is drawn (to drop cards in); one whose cards don't exist on this device
+    // (Time today on a tablet, a module switched off) is not: it isn't empty, its cards show on other devices
+    if (rows[i].hidden ? editing && shown.length : shown.length || (editing && !rows[i].cards.length)) shownRows.push({ i, row: rows[i], shown });
   }
   const minOf = (x) => (x.row.hidden ? DASH_MIN_ROW : Math.max(DASH_MIN_ROW, ...x.shown.map((c) => DASH_CARD_MIN[c.id] || 0)));
   const fixed = shownRows.filter((x) => x.row.h || x.row.hidden);
@@ -4124,12 +4129,52 @@ function dashAddRow(rows, at) {
   out.splice(Math.max(0, Math.min(at, dashActiveCount(rows))), 0, { cols: 3, h: null, w: 1, hidden: false, cards: [] });
   return out;
 }
+/** Rows with no cards at all (added and left unused) taken out: Edit layout's Done (pure). */
+const dashPrune = (rows) => rows.filter((r) => r.hidden || r.cards.length);
 /** Only an empty row can go. */
 function dashRemoveRow(rows, r) {
   if (!rows[r] || rows[r].hidden || rows[r].cards.length) return null;
   const out = dashCopy(rows);
   out.splice(r, 1);
   return out;
+}
+
+/* ---- 1.11: the phone's list (pure) ------------------------------------------------------------------------------- */
+/** The cards in reading order, and the hidden ones: { shown, hidden } (present: the cards that exist). */
+function dashListOf(rows, present) {
+  const shown = [];
+  const hidden = [];
+  for (const r of rows) for (const c of r.cards) if (present.has(c.id)) (r.hidden ? hidden : shown).push(c.id);
+  return { shown, hidden };
+}
+/** A list back to rows: each card a row of its own (one column on a phone anyway), the hidden ones under them. */
+function dashFromList(shown, hidden) {
+  const rows = shown.map((id) => ({ cols: 2, h: null, w: 1, hidden: false, cards: [{ id, span: 1 }] }));
+  return dashRowsClean(dashArrange(rows.concat([{ cols: 4, h: null, w: 1, hidden: true, cards: hidden.map((id) => ({ id, span: 1 })) }])));
+}
+
+/* ---- 1.11: tablets — a layout for each orientation (pure) -------------------------------------------------------- */
+/** For a narrow screen: rows of 3 or 4 columns become rows of 2 (two cards each, in order). */
+function dashNarrow(rows) {
+  const out = [];
+  for (const r of rows) {
+    if (r.hidden || r.cols <= 2) {
+      out.push({ ...r, cards: r.cards.map((c) => ({ ...c, span: Math.min(c.span, r.hidden ? c.span : 2) })) });
+      continue;
+    }
+    for (let i = 0; i < Math.max(1, r.cards.length); i += 2) out.push({ ...r, cols: 2, h: i ? null : r.h, cards: r.cards.slice(i, i + 2).map((c) => ({ ...c, span: 1 })) });
+  }
+  return out;
+}
+/** A tablet's layout for one orientation from { rows (landscape), portrait }: its own, else a copy of the other one
+ *  (copied: true, to be kept). → { rows, copied } or null when there is neither. */
+function dashTabletSlot(entry, portrait) {
+  if (!entry) return null;
+  const mine = portrait ? entry.portrait : entry.rows;
+  const other = portrait ? entry.rows : entry.portrait;
+  if (Array.isArray(mine)) return { rows: mine, copied: false };
+  if (Array.isArray(other)) return { rows: other, copied: true };
+  return null;
 }
 /* @src src/deck/dashboard.js */
 /* ------------------------------------------------------------------ */
@@ -4245,12 +4290,21 @@ class DashboardView extends ItemView {
   }
   onResize() {
     const w = this.contentEl.clientWidth;
-    // fork: phones and tablets: one column below 600px (phone portrait), two up to 1100px (phone landscape,
-    // tablet portrait), the desktop grid above. Desktop is unchanged: one column below 880px.
+    // phones: one column below 600px (portrait), two up to 1100px (landscape). Tablets (1.11): the rows, as on the
+    // desktop, in either orientation (their own layout for each), one column only below 600px (a split screen).
+    // Desktop: one column below 880px.
     const one = NEON_MOBILE.on ? w < 600 : w < 880;
-    const two = NEON_MOBILE.on && !one && w < 1100;
+    const two = NEON_MOBILE.phone && !one && w < 1100;
     this.grid.toggleClass('is-narrow', one || two);
     this.grid.toggleClass('is-two', two);
+    // a tablet turned: the other orientation's layout
+    const portrait = this.plugin.tabletPortrait();
+    if (this.portrait !== undefined && portrait !== this.portrait && this.slotCards && this.slotCards.size) {
+      this.portrait = portrait;
+      this.applyLayout();
+      if (this.editing) this.renderEditBar();
+    }
+    this.portrait = portrait;
     this.fitGrid();
   }
 
@@ -4341,13 +4395,13 @@ class DashboardView extends ItemView {
     for (const a of acts) button(el, { icon: a.icon, text: a.label, cls: 'nd-action', onClick: () => a.run() });
   }
   syncLook() {
-    const s = this.plugin.settings;
-    if (this.themeSel) this.themeSel.value = s.theme;
-    if (this.patSel) this.patSel.value = s.pattern;
+    const look = this.plugin.look(); // 1.11: this device's (device.js)
+    if (this.themeSel) this.themeSel.value = look.theme;
+    if (this.patSel) this.patSel.value = look.pattern;
     if (this.footEl) {
       this.footEl.empty();
       const pat = this.plugin.activePattern();
-      this.footEl.createSpan({ text: `${appName()} ${ND_VERSION} · ${THEME_LABEL[s.theme]}${pat !== 'none' ? ' · ' + PATTERN_LABEL[pat] : ''}` });
+      this.footEl.createSpan({ text: `${appName()} ${ND_VERSION} · ${THEME_LABEL[look.theme]}${pat !== 'none' ? ' · ' + PATTERN_LABEL[pat] : ''}` });
     }
   }
   updateClock() {
@@ -4446,6 +4500,23 @@ Object.assign(DashboardView.prototype, {
   /** The saved rows; a layout saved before 1.8 (dashLayout, a grid) is read as rows; cards hidden before the hidden
    *  rows (dashHidden only) are moved to them. */
   currentRows() {
+    const own = this.plugin.layoutPick(); // 1.11: this device's, or its type's (device.js)
+    if (own.value) return dashRowsClean(own.value);
+    return own.portrait ? dashRowsClean(dashNarrow(this.desktopRows())) : this.desktopRows(); // a tablet upright: rows of 2
+  },
+  /** A tablet: the rows the other orientation shows now (its own, else the desktop's; in portrait in rows of two). */
+  otherOrientationRows() {
+    const p = this.plugin;
+    if (p.deviceKind() !== 'tablet') return null;
+    const portrait = !p.tabletPortrait();
+    const pick = p.layoutPick();
+    const entry = pick.from === 'device' ? p.devLocal('layout') : (p.settings.dashByKind || {}).tablet;
+    const own = entry && (portrait ? entry.portrait : entry.rows);
+    if (Array.isArray(own)) return own;
+    return portrait ? dashRowsClean(dashNarrow(this.desktopRows())) : this.desktopRows();
+  },
+  /** The desktop's rows (and a tablet's or phone's until it has its own). */
+  desktopRows() {
     const s = this.plugin.settings;
     const rows = s.dashRows ? dashRowsClean(s.dashRows) : (s.dashLayout && dashFromGrid(s.dashLayout)) || dashRowsClean(null);
     return dashArrange(rows, Array.isArray(s.dashHidden) ? s.dashHidden : []);
@@ -4479,11 +4550,14 @@ Object.assign(DashboardView.prototype, {
   },
   async saveRows(rows) {
     if (!rows) return;
-    const s = this.plugin.settings;
-    s.dashRows = JSON.stringify(rows) === JSON.stringify(dashRowsClean(null)) ? null : rows;
-    s.dashLayout = null; // the 1.6–1.7 grid, now read as rows
-    s.dashHidden = dashHiddenIds(rows); // the hidden rows' cards (kept as a list too, as before 1.8)
-    await this.plugin.saveSettings();
+    // 1.11: where this device's layout lives: its own, its type's, or (on a desktop) the desktop's below
+    await this.plugin.writeLayout(rows, async (r) => {
+      const s = this.plugin.settings;
+      s.dashRows = JSON.stringify(r) === JSON.stringify(dashRowsClean(null)) ? null : r;
+      s.dashLayout = null; // the 1.6–1.7 grid, now read as rows
+      s.dashHidden = dashHiddenIds(r); // the hidden rows' cards (kept as a list too, as before 1.8)
+      await this.plugin.saveSettings();
+    }, this.otherOrientationRows());
     this.applyLayout();
     if (this.editing) this.renderEditBar();
   },
@@ -4496,6 +4570,13 @@ Object.assign(DashboardView.prototype, {
     this.change((r) => (hide ? dashHide(r, id) : dashShow(r, id)));
   },
   toggleEdit(on = !this.editing) {
+    if (on && !this.editing) this.editSnapshot = this.layoutSnapshot(); // Cancel goes back to this
+    if (!on && this.editing) {
+      // Done: rows added and left empty go (1.11)
+      const rows = this.currentRows();
+      const kept = dashPrune(rows);
+      if (kept.length !== rows.length) this.saveRows(kept);
+    }
     this.editing = on;
     this.grid.toggleClass('is-editing', on);
     if (on) this.renderEditBar();
@@ -4516,14 +4597,24 @@ Object.assign(DashboardView.prototype, {
     }
     const bar = this.editBar;
     bar.empty();
-    bar.createSpan({ cls: 'nd-edit-hint', text: 'Drag a card onto another to swap them. Drag the bar under a row to change its height; pick 2, 3 or 4 columns there. Hidden cards wait at the bottom.' });
+    bar.createSpan({
+      cls: 'nd-edit-hint',
+      text:
+        this.plugin.deviceKind() === 'phone'
+          ? 'Move cards up or down, or hide them. Hidden cards wait at the bottom.'
+          : 'Drag a card onto another to swap them. Drag the bar under a row to change its height; pick 2, 3 or 4 columns there. Hidden cards wait at the bottom.',
+    });
+    this.layoutScope(bar);
     const end = bar.createDiv('nd-edit-end');
     button(end, { icon: 'rotate-ccw', text: 'Reset', title: 'Back to the standard layout, every card shown', onClick: () => this.saveRows(dashRowsClean(null)) });
+    button(end, { icon: 'x', text: 'Cancel', title: 'Put the layout back as it was when you opened Edit layout', onClick: () => this.cancelEdit() });
     button(end, { icon: 'check', text: 'Done', cls: 'mod-cta', onClick: () => this.toggleEdit(false) });
+    if (this.plugin.deviceKind() === 'phone') this.phoneList(); // the list lives in this bar: drawn again with it
   },
-  /** The panel over each card, the bar under each row, and a drop place in each empty row. */
+  /** The panel over each card, the bar under each row, and a drop place in each empty row (a phone: the list). */
   decorateEdit() {
     this.clearEdit();
+    if (this.plugin.deviceKind() === 'phone') return void this.phoneList();
     const cards = this.dashCards();
     const plan = this.plan;
     const rows = this.rows;
@@ -4565,10 +4656,14 @@ Object.assign(DashboardView.prototype, {
         text: 'Move',
         onClick: (e) => {
           const m = new Menu();
-          rows.forEach((r, i) => {
+          // 1.11: only the rows drawn here, numbered as you see them (a row holding only another device's cards, such
+          // as the desktop's Time today on a tablet, isn't one you can see, so it isn't offered)
+          plan.rows.forEach((pr, k) => {
+            const i = pr.index;
+            const r = rows[i];
             if (i === p.r || r.hidden) return;
-            const names = r.cards.map((c) => this.cardLabel(c.id)).join(', ') || 'empty';
-            m.addItem((it) => it.setTitle(`Row ${i + 1} (${names})`).setDisabled(r.cards.length >= 4).onClick(() => this.change((x) => dashMoveCard(x, id, i), 'That row is full: four cards is the most')));
+            const names = r.cards.filter((c) => plan.cards[c.id]).map((c) => this.cardLabel(c.id)).join(', ') || 'empty';
+            m.addItem((it) => it.setTitle(`Row ${k + 1} (${names})`).setDisabled(r.cards.length >= 4).onClick(() => this.change((x) => dashMoveCard(x, id, i), 'That row is full: four cards is the most')));
           });
           m.addItem((it) => it.setTitle('A new row at the bottom').setIcon('plus').onClick(() => this.change((x) => dashMoveCard(x, id, x.length))));
           m.showAtMouseEvent(e);
@@ -4621,11 +4716,18 @@ Object.assign(DashboardView.prototype, {
     const grip = bar.createDiv({ cls: 'nd-row-grip', attr: { 'aria-label': 'Drag to change the row’s height' } });
     icon(grip, 'grip-horizontal');
     const size = grip.createSpan({ cls: 'nd-row-size', text: row.h ? `${pr.track}px` : 'auto' });
-    tip(grip, 'Drag to change this row’s height. Double-click: back to a share of the window.');
-    grip.addEventListener('dblclick', () => this.change((x) => dashSetHeight(x, r, null)));
-    grip.addEventListener('pointerdown', (e) => {
+    tip(bar, 'Drag the bar to change this row’s height (or use Shorter / Taller). Double-click: back to a share of the window.');
+    bar.addEventListener('dblclick', (e) => !(e.target instanceof Element && e.target.closest('button')) && this.change((x) => dashSetHeight(x, r, null)));
+    // 1.11: the whole bar is the handle, apart from its buttons (on a tablet the grip alone was hard to hit, and a
+    // press beside it scrolled the page); touch-action: none on the bar (CSS) and touchmove held while dragging
+    let dragging = false;
+    bar.addEventListener('touchmove', (e) => dragging && e.cancelable && e.preventDefault(), { passive: false });
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.target instanceof Element && e.target.closest('button')) return;
       e.preventDefault();
-      grip.setPointerCapture(e.pointerId);
+      dragging = true;
+      bar.setPointerCapture(e.pointerId);
+      bar.addClass('is-dragging');
       const y0 = e.clientY;
       const tracks = this.plan.tracks.slice();
       const h0 = tracks[k];
@@ -4637,17 +4739,23 @@ Object.assign(DashboardView.prototype, {
         size.setText(`${h}px`);
       };
       const up = () => {
-        grip.removeEventListener('pointermove', move);
-        grip.removeEventListener('pointerup', up);
-        grip.removeEventListener('pointercancel', up);
+        dragging = false;
+        bar.removeClass('is-dragging');
+        bar.removeEventListener('pointermove', move);
+        bar.removeEventListener('pointerup', up);
+        bar.removeEventListener('pointercancel', up);
         if (h !== h0) this.change((x) => dashSetHeight(x, r, h));
       };
-      grip.addEventListener('pointermove', move);
-      grip.addEventListener('pointerup', up);
-      grip.addEventListener('pointercancel', up);
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('pointerup', up);
+      bar.addEventListener('pointercancel', up);
     });
+    const step = (d) => this.change((x) => dashSetHeight(x, r, Math.max(DASH_MIN_ROW, pr.track + d)));
+    const shorter = button(bar, { icon: 'chevrons-up', cls: 'nd-row-btn nd-icon-btn', title: 'Shorter', onClick: () => step(-40) });
+    shorter.disabled = pr.track <= DASH_MIN_ROW;
+    button(bar, { icon: 'chevrons-down', cls: 'nd-row-btn nd-icon-btn', title: 'Taller', onClick: () => step(40) });
     const cols = bar.createDiv('nd-row-cols');
-    cols.createSpan({ cls: 'nd-row-label', text: `Row ${r + 1} · columns` });
+    cols.createSpan({ cls: 'nd-row-label', text: `Row ${k + 1} · columns` }); // numbered as drawn here
     // only the cards shown count (bug in 1.8.0-beta.4: hidden ones kept a row from going down to 2 columns)
     const shownHere = row.cards.filter((c) => this.plan.cards[c.id]).length;
     for (const n of [2, 3, 4]) {
@@ -4656,6 +4764,99 @@ Object.assign(DashboardView.prototype, {
     }
     button(bar, { icon: 'plus', text: 'Row below', cls: 'nd-row-btn', onClick: () => this.change((x) => dashAddRow(x, r + 1)) });
     if (!row.cards.length) button(bar, { icon: 'trash-2', text: 'Remove row', cls: 'nd-row-btn', onClick: () => this.change((x) => dashRemoveRow(x, r)) });
+  },
+});
+
+/* ---- 1.11: per device, and the phone's list ---------------------------------------------------------------------- */
+Object.assign(DashboardView.prototype, {
+  /** In Edit layout's bar: whose layout this is (all desktops / tablets / phones, or this device only). */
+  layoutScope(bar) {
+    const p = this.plugin;
+    const kind = p.deviceKind();
+    const pick = p.layoutPick();
+    const box = bar.createDiv('nd-edit-scope');
+    box.createSpan({ cls: 'nd-edit-label', text: 'Layout for:' });
+    const sel = box.createEl('select', { cls: 'dropdown' });
+    sel.createEl('option', { text: `All ${DEVICE_PLURAL[kind]}`, attr: { value: 'kind' } });
+    sel.createEl('option', { text: 'This device only', attr: { value: 'device' } });
+    sel.value = pick.from === 'device' ? 'device' : 'kind';
+    sel.addEventListener('change', () => {
+      // on: a copy of what is shown, kept on this device; off: the device type's again
+      p.setLayoutDeviceOnly(sel.value === 'device', this.currentRows(), this.otherOrientationRows());
+      this.applyLayout();
+      this.renderEditBar();
+    });
+    if (kind === 'tablet') box.createSpan({ cls: 'nd-edit-note', text: pick.portrait ? 'portrait' : 'landscape' });
+    const note =
+      pick.from === 'device'
+        ? 'kept on this device, not synced'
+        : pick.from === 'desktop'
+          ? `the desktop's, until you change it here: then all ${DEVICE_PLURAL[kind]} get their own`
+          : kind === 'desktop'
+            ? 'synced; tablets and phones without their own use it too'
+            : 'synced with the vault';
+    box.createSpan({ cls: 'nd-edit-note', text: note });
+    if (kind !== 'desktop' && pick.from === 'kind')
+      button(box, {
+        icon: 'monitor',
+        text: 'Use the desktop layout',
+        cls: 'nd-small',
+        onClick: async () => {
+          await p.useDesktopLayout();
+          this.applyLayout();
+          this.renderEditBar();
+        },
+      });
+  },
+  /** A phone shows one column, so its layout is a list: the cards in order, up / down / hide, hidden ones below. */
+  phoneList() {
+    if (!this.editBar) return;
+    this.editBar.querySelectorAll('.nd-edit-list').forEach((x) => x.remove());
+    const cards = this.dashCards();
+    const rows = this.currentRows();
+    const { shown, hidden } = dashListOf(rows, new Set(Object.keys(cards)));
+    const list = this.editBar.createDiv('nd-edit-list');
+    const item = (id, i, isHidden) => {
+      const r = list.createDiv('nd-edit-item' + (isHidden ? ' is-hidden' : ''));
+      r.createSpan({ cls: 'nd-edit-item-name', text: this.cardLabel(id) });
+      const b = r.createDiv('nd-edit-item-btns');
+      if (isHidden) return void button(b, { icon: 'eye', text: 'Show', cls: 'nd-small', onClick: () => this.saveRows(dashFromList([...shown, id], hidden.filter((x) => x !== id))) });
+      const move = (d) => {
+        const next = shown.slice();
+        [next[i], next[i + d]] = [next[i + d], next[i]];
+        this.saveRows(dashFromList(next, hidden));
+      };
+      const up = button(b, { icon: 'arrow-up', cls: 'nd-icon-btn', title: 'Up', onClick: () => move(-1) });
+      up.disabled = i === 0;
+      const down = button(b, { icon: 'arrow-down', cls: 'nd-icon-btn', title: 'Down', onClick: () => move(1) });
+      down.disabled = i === shown.length - 1;
+      if (shown.length > 1) button(b, { icon: 'eye-off', cls: 'nd-icon-btn', title: 'Hide', onClick: () => this.saveRows(dashFromList(shown.filter((x) => x !== id), [...hidden, id])) });
+    };
+    shown.forEach((id, i) => item(id, i, false));
+    if (hidden.length) list.createDiv({ cls: 'nd-edit-label', text: 'Hidden' });
+    hidden.forEach((id, i) => item(id, i, true));
+  },
+});
+
+/* ---- 1.11: Cancel ------------------------------------------------------------------------------------------------ */
+Object.assign(DashboardView.prototype, {
+  /** Every saved layout, as it is now: the desktop's, the tablet's and phone's, and this device's own. */
+  layoutSnapshot() {
+    const s = this.plugin.settings;
+    return JSON.parse(JSON.stringify({ dashRows: s.dashRows, dashHidden: s.dashHidden, dashLayout: s.dashLayout, dashByKind: s.dashByKind, local: this.plugin.devLocal('layout') }));
+  },
+  /** Cancel: every change since Edit layout opened is undone (they were saved as you went), and it closes. */
+  async cancelEdit() {
+    const snap = this.editSnapshot;
+    this.editing = false; // closes without Done's tidying
+    this.toggleEdit(false);
+    if (!snap) return;
+    const p = this.plugin;
+    Object.assign(p.settings, { dashRows: snap.dashRows, dashHidden: snap.dashHidden, dashLayout: snap.dashLayout, dashByKind: snap.dashByKind });
+    p.setDevLocal('layout', snap.local);
+    await p.saveSettings();
+    this.editSnapshot = null;
+    this.applyLayout();
   },
 });
 /* @src src/deck/dash-ticker.js */
@@ -6993,14 +7194,39 @@ class NeonSettingTab extends PluginSettingTab {
     const num = (setting, key, min, max) => numSetting(setting, s, key, min, max, save);
 
     new Setting(containerEl).setName('Look').setHeading();
+    // 1.11: the look can differ by device type, or for this device only (device.js)
+    const look = p.look();
+    const pick = p.lookPick();
+    const kind = p.deviceKind();
+    const where = new Setting(containerEl)
+      .setName('Applies to')
+      .setDesc(
+        pick.from === 'device'
+          ? 'This device only: the theme and pattern below are kept on this device and not synced.'
+          : kind === 'desktop'
+            ? 'All desktops, and tablets and phones that have no look of their own. Choose “This device only” to keep a look just here.'
+            : pick.from === 'kind'
+              ? `All ${DEVICE_PLURAL[kind]} (synced with the vault). Choose “This device only” to keep a look just here.`
+              : `This ${kind} shows the desktop's look until you change it here; then all ${DEVICE_PLURAL[kind]} get their own.`,
+      )
+      .addDropdown((d) =>
+        d
+          .addOptions({ kind: `All ${DEVICE_PLURAL[kind]}`, device: 'This device only' })
+          .setValue(pick.from === 'device' ? 'device' : 'kind')
+          .onChange(async (v) => {
+            await p.setLookDeviceOnly(v === 'device');
+            this.display();
+          }),
+      );
+    if (kind !== 'desktop' && pick.from === 'kind') where.addButton((b) => b.setButtonText('Use the desktop look').onClick(async () => (await p.useDesktopLook(), this.display())));
     new Setting(containerEl)
       .setName('Theme')
-      .setDesc('Every theme has a light and a dark version.')
-      .addDropdown((d) => d.addOptions(THEME_LABEL).setValue(s.theme).onChange((v) => p.setLook({ theme: v })));
+      .setDesc('Every theme has a light and a dark version. Light or dark is Obsidian’s Settings → Appearance → Base colour scheme: “Adapt to system” lets each device follow its own system, so a phone can be dark while the desktop is light.')
+      .addDropdown((d) => d.addOptions(THEME_LABEL).setValue(look.theme).onChange(async (v) => (await p.setLook({ theme: v }), this.display())));
     new Setting(containerEl)
       .setName('Pattern')
       .setDesc('The faint background behind the dashboard and the card explorer (it stays still). “Theme default” follows the theme.')
-      .addDropdown((d) => d.addOptions({ auto: 'Theme default', ...PATTERN_LABEL }).setValue(s.pattern).onChange((v) => p.setLook({ pattern: v })));
+      .addDropdown((d) => d.addOptions({ auto: 'Theme default', ...PATTERN_LABEL }).setValue(look.pattern).onChange(async (v) => (await p.setLook({ pattern: v }), this.display())));
     new Setting(containerEl)
       .setName('Your name')
       .setDesc('Used in the dashboard greeting.')
@@ -7198,7 +7424,7 @@ class NeonDeck extends Plugin {
       ['open-graph', 'Open note graph', () => this.openGraph('notes')],
       ['graph-active-note', 'Note graph of active note', () => this.openGraph('notes', 'note')],
       ['open-today', 'Open today’s daily note', () => this.openToday()],
-      ['next-theme', 'Next theme', () => this.setLook({ theme: THEMES[(THEMES.indexOf(this.settings.theme) + 1) % THEMES.length] }, true)],
+      ['next-theme', 'Next theme', () => this.setLook({ theme: THEMES[(THEMES.indexOf(this.look().theme) + 1) % THEMES.length] }, true)],
       ['next-pattern', 'Next pattern', () => this.setLook({ pattern: PATTERNS[(PATTERNS.indexOf(this.activePattern()) + 1) % PATTERNS.length] }, true)],
       ['weekly-review', 'Open This week', () => this.openWeek()], // 1.8: the view, not a note (the id is kept)
     ];
@@ -7290,6 +7516,12 @@ class NeonDeck extends Plugin {
     if (!THEMES.includes(s.theme)) s.theme = 'harbour';
     if (OLD_PATTERNS[s.pattern]) s.pattern = OLD_PATTERNS[s.pattern]; // fork 1.6: Topo became Contours
     if (s.pattern !== 'auto' && !PATTERNS.includes(s.pattern)) s.pattern = 'auto'; // the other Neon Deck patterns: the palette's again
+    // 1.11: the tablet's and phone's own look and layout (device.js)
+    for (const key of ['lookByKind', 'dashByKind']) {
+      const v = s[key] && typeof s[key] === 'object' ? s[key] : {};
+      s[key] = { tablet: v.tablet || null, phone: v.phone || null };
+    }
+    for (const k of ['tablet', 'phone']) s.lookByKind[k] = lookClean(s.lookByKind[k]);
     // fork 1.6: no strength (always subtle) and no motion; a pattern switched off becomes the pattern None
     if ('patternStrength' in s || 'patternMotion' in s) {
       if (s.patternStrength === 'off') s.pattern = 'none';
@@ -7403,7 +7635,7 @@ class NeonDeck extends Plugin {
       mountPattern: (host, scroller, cardSel) => new PatternLayer(p, host, scroller, cardSel),
       fileMenu: (f, e, extra) => p.fileMenu(f, e, extra),
       onLook: (fn) => p.onLook(fn),
-      theme: () => p.settings.theme,
+      theme: () => p.look().theme,
     };
   }
   registerCapture(def) {
@@ -7416,21 +7648,19 @@ class NeonDeck extends Plugin {
 
   /* look: theme + pattern -------------------------------------------------- */
   activePattern() {
-    const s = this.settings;
+    const s = this.look(); // 1.11: this device's look (device.js)
     return s.pattern === 'auto' ? THEME_PATTERN[s.theme] || 'none' : s.pattern;
   }
   applyLook() {
     const b = document.body;
     b.addClass('nd-themed');
-    for (const t of THEMES) b.toggleClass(`nd-theme-${t}`, this.settings.theme === t);
+    const theme = this.look().theme;
+    for (const t of THEMES) b.toggleClass(`nd-theme-${t}`, theme === t);
   }
   async setLook(patch, notify) {
-    Object.assign(this.settings, patch);
-    this.applyLook();
-    await this.saveSettings();
-    this.app.workspace.trigger('css-change');
-    this.emitLook();
-    if (notify) new Notice(`${THEME_LABEL[this.settings.theme]} · ${PATTERN_LABEL[this.activePattern()]}`);
+    await this.writeLook(patch); // 1.11: this device's, its type's or the desktop's (device.js)
+    await this.afterLookChange();
+    if (notify) new Notice(`${THEME_LABEL[this.look().theme]} · ${PATTERN_LABEL[this.activePattern()]}`);
   }
   onLook(fn) {
     this.lookListeners.add(fn);
@@ -7441,6 +7671,184 @@ class NeonDeck extends Plugin {
   }
 
 }
+/* @src src/deck/device.js */
+/* ---- Per device (1.11): the dashboard's layout and the look (palette, pattern) ------------------------------------
+ * Each can be set for a device type (desktop, tablet, phone: synced with the vault, so every phone shares the phone
+ * one) or for this device only (kept on the device, not synced: for someone with two phones set up differently).
+ * Which one applies: this device's own, if it has one; else its type's; else the desktop's (a type not set up yet
+ * looks like the desktop, as before 1.11). Changing it on a tablet or phone gives that type its own copy the first
+ * time. Settings: theme / pattern and dashRows / dashHidden are the desktop's (as before), lookByKind and dashByKind
+ * hold the tablet's and phone's; this device's are in Obsidian's per-device storage (neon-work-look, neon-work-layout).
+ * Light or dark is Obsidian's own Base colour scheme: "Adapt to system" lets each device follow its own system. */
+
+const DEVICE_KINDS = ['desktop', 'tablet', 'phone'];
+const DEVICE_PLURAL = { desktop: 'desktops', tablet: 'tablets', phone: 'phones' };
+/** This device's type, from Obsidian's platform (decided at start-up). */
+const deviceKind = (m = NEON_MOBILE) => (m.phone ? 'phone' : m.tablet ? 'tablet' : 'desktop');
+
+/**
+ * Which setting applies (pure): local (this device's, or null), byKind ({ tablet, phone }), base (the desktop's).
+ * → { value, from: 'device' | 'kind' | 'desktop' } — 'kind' is the type's own (the desktop's own, on a desktop);
+ * 'desktop' means a tablet or phone borrowing the desktop's.
+ */
+function devicePick(base, byKind, local, kind) {
+  if (local != null) return { value: local, from: 'device' };
+  if (kind === 'desktop') return { value: base, from: 'kind' };
+  if (byKind && byKind[kind] != null) return { value: byKind[kind], from: 'kind' };
+  return { value: base, from: 'desktop' };
+}
+
+const lookClean = (l) => {
+  if (!l || typeof l !== 'object') return null;
+  const theme = OLD_THEMES[l.theme] || l.theme;
+  const pattern = OLD_PATTERNS[l.pattern] || l.pattern;
+  return { theme: THEMES.includes(theme) ? theme : 'harbour', pattern: pattern === 'auto' || PATTERNS.includes(pattern) ? pattern : 'auto' };
+};
+
+Object.assign(NeonDeck.prototype, {
+  deviceKind() {
+    return deviceKind();
+  },
+  devLocal(key) {
+    try {
+      const v = this.app.loadLocalStorage && this.app.loadLocalStorage(`neon-work-${key}`);
+      return v && typeof v === 'object' ? v : null;
+    } catch (e) {
+      return null;
+    }
+  },
+  setDevLocal(key, value) {
+    try {
+      if (this.app.saveLocalStorage) this.app.saveLocalStorage(`neon-work-${key}`, value == null ? null : value);
+    } catch (e) {
+      /* not kept on this device: fine */
+    }
+  },
+
+  /** Another device changed these settings and they are now in memory (src/kernel/settings-sync.js): show them. */
+  async onExternalSettingsChange() {
+    setIgnoredTags(this.settings.excludeTags);
+    this._ex = null;
+    await this.afterLookChange();
+    this.app.workspace.trigger('neon-deck:slots-changed'); // the dashboards lay their cards out again
+  },
+
+  /* the look ------------------------------------------------------------------------------------------------------ */
+  lookPick() {
+    const s = this.settings;
+    return devicePick({ theme: s.theme, pattern: s.pattern }, s.lookByKind, lookClean(this.devLocal('look')), this.deviceKind());
+  },
+  /** The palette and pattern this device shows: { theme, pattern }. */
+  look() {
+    return this.lookPick().value;
+  },
+  /** Change the look where it applies: this device's own, this type's (made the first time), or the desktop's. */
+  async writeLook(patch) {
+    const s = this.settings;
+    const pick = this.lookPick();
+    const next = { ...pick.value, ...patch };
+    if (pick.from === 'device') this.setDevLocal('look', next);
+    else if (this.deviceKind() === 'desktop') Object.assign(s, patch);
+    else s.lookByKind = { ...(s.lookByKind || {}), [this.deviceKind()]: next };
+    await this.saveSettings();
+  },
+  /** This device only: on keeps a copy of the look on this device; off goes back to the device type's. */
+  async setLookDeviceOnly(on) {
+    this.setDevLocal('look', on ? this.look() : null);
+    await this.afterLookChange();
+  },
+  /** A tablet or phone goes back to the desktop's look. */
+  async useDesktopLook() {
+    const s = this.settings;
+    s.lookByKind = { ...(s.lookByKind || {}), [this.deviceKind()]: null };
+    await this.saveSettings();
+    await this.afterLookChange();
+  },
+  async afterLookChange() {
+    this.applyLook();
+    this.app.workspace.trigger('css-change');
+    this.emitLook();
+  },
+
+  /* the dashboard's layout ------------------------------------------------------------------------------------------ */
+  /** A tablet held upright (its portrait layout); false on other devices. */
+  tabletPortrait() {
+    return this.deviceKind() === 'tablet' && window.innerHeight > window.innerWidth;
+  },
+  layoutPick() {
+    if (this.deviceKind() === 'tablet') return this.tabletPick();
+    const s = this.settings;
+    const local = this.devLocal('layout');
+    const kinds = s.dashByKind || {};
+    const own = (x) => (x && Array.isArray(x.rows) ? x.rows : null);
+    return devicePick(null, { tablet: own(kinds.tablet), phone: own(kinds.phone) }, local && own(local), this.deviceKind());
+  },
+  /** Save rows where they apply: this device, this type (made the first time), or the desktop's (dash-edit.js). */
+  /** A tablet: a layout for each orientation. One not set up yet takes a copy of the other, kept from then on; with
+   *  neither, the desktop's (in portrait with rows of 3 or 4 cut into rows of 2, dash-edit.js). */
+  tabletPick() {
+    const s = this.settings;
+    const portrait = this.tabletPortrait();
+    const field = portrait ? 'portrait' : 'rows';
+    const local = this.devLocal('layout');
+    const mine = dashTabletSlot(local, portrait);
+    if (local && mine) {
+      if (mine.copied) this.setDevLocal('layout', JSON.parse(JSON.stringify({ ...local, [field]: mine.rows })));
+      return { value: mine.rows, from: 'device', portrait };
+    }
+    const entry = (s.dashByKind || {}).tablet;
+    const type = dashTabletSlot(entry, portrait);
+    if (type) {
+      if (type.copied) {
+        s.dashByKind = { ...s.dashByKind, tablet: JSON.parse(JSON.stringify({ ...entry, [field]: type.rows })) };
+        this.saveSettings().catch((e) => console.error(`${appName()} – Dashboard: layout`, e));
+      }
+      return { value: type.rows, from: 'kind', portrait };
+    }
+    return { value: null, from: 'desktop', portrait };
+  },
+  /** This device only: on keeps what is shown on this device (a tablet: both orientations, as they are now —
+   *  other: what the other orientation shows); off goes back to the device type's. */
+  setLayoutDeviceOnly(on, rows, other = null) {
+    const portrait = this.tabletPortrait();
+    const field = portrait ? 'portrait' : 'rows';
+    const keep = { [field]: rows };
+    if (this.deviceKind() === 'tablet' && other) keep[portrait ? 'rows' : 'portrait'] = other;
+    this.setDevLocal('layout', on ? JSON.parse(JSON.stringify(keep)) : null);
+  },
+  /** A tablet or phone goes back to the desktop's layout (a tablet: both orientations). */
+  async useDesktopLayout() {
+    this.settings.dashByKind = { ...(this.settings.dashByKind || {}), [this.deviceKind()]: null };
+    await this.saveSettings();
+  },
+  /** other (a tablet): what the other orientation shows now. A tablet's first layout keeps it, so changing one
+   *  orientation leaves the other as it was (bug in 1.11.0-beta: the other then copied the changed one). */
+  async writeLayout(rows, desktopSave, other = null) {
+    const s = this.settings;
+    const pick = this.layoutPick();
+    if (this.deviceKind() === 'tablet') {
+      const field = pick.portrait ? 'portrait' : 'rows';
+      const otherField = pick.portrait ? 'rows' : 'portrait';
+      const fill = (entry) => {
+        const next = { ...(entry || {}), [field]: rows };
+        if (!Array.isArray(next[otherField]) && other) next[otherField] = other;
+        return JSON.parse(JSON.stringify(next)); // two orientations, two copies
+      };
+      if (pick.from === 'device') this.setDevLocal('layout', fill(this.devLocal('layout')));
+      else {
+        s.dashByKind = { ...(s.dashByKind || {}), tablet: fill((s.dashByKind || {}).tablet) };
+        await this.saveSettings();
+      }
+      return;
+    }
+    if (pick.from === 'device') this.setDevLocal('layout', { rows });
+    else if (this.deviceKind() === 'desktop') return desktopSave(rows);
+    else {
+      s.dashByKind = { ...(s.dashByKind || {}), [this.deviceKind()]: { rows } };
+      await this.saveSettings();
+    }
+  },
+});
 /* @src src/deck/claude-card.js */
 /* ---- Claude card (fork) ---------------------------------------------------------
  * Notes marked for Claude by a property (default `claude`): values asking Claude for work (process,
@@ -7735,7 +8143,8 @@ Object.assign(NeonDeck.prototype, {
     };
     const add = body.createDiv('nt-add');
     // a text box that grows: Enter adds the note, Shift+Enter starts a new line; the text goes in the note
-    const input = add.createEl('textarea', { cls: 'nd-input', attr: { rows: '1', placeholder: 'Add to Inbox… (Enter · Shift+Enter for a new line)' } });
+    // a short hint, so it fits one line in a narrow card (the long one wrapped and was cut off); the rest in the tooltip
+    const input = add.createEl('textarea', { cls: 'nd-input', attr: { rows: '1', placeholder: 'Add to Inbox… (Enter)', title: 'Enter adds the note · Shift+Enter starts a new line' } });
     const grow = () => {
       input.style.height = 'auto';
       input.style.height = `${Math.max(38, Math.min(input.scrollHeight + 3, 160))}px`; // + its border
@@ -9864,6 +10273,7 @@ Object.assign(NeonTasks.prototype, {
   },
   mountGlobal(card) {
     const body = card.body;
+    body.addClass('is-list'); // a column: the list scrolls, the Add box stays in view at the bottom (it was cut off in short rows)
     const list = body.createDiv('nt-list nt-global');
     const add = body.createDiv('nt-add');
     const input = add.createEl('input', { cls: 'nd-input', attr: { type: 'text', placeholder: 'Add to Todo… (Enter)' } });
@@ -18203,6 +18613,7 @@ class NeonMother extends Plugin {
     // fork: one shared, event-kept list of notes for every module (src/shared/note-index.js)
     neonIndex = new NoteIndex(this.app);
     this.registerEvent(this.app.metadataCache.on('changed', (f) => neonIndex && neonIndex.changed(f)));
+    this.watchSettings(); // 1.11: settings changed on another device (src/kernel/settings-sync.js)
     this.registerEvent(this.app.vault.on('delete', (f) => neonIndex && neonIndex.deleted(f)));
     this.registerEvent(this.app.vault.on('rename', (f, old) => neonIndex && neonIndex.renamed(f, old)));
     const resolved = this.app.metadataCache.on('resolved', () => {
@@ -18342,6 +18753,7 @@ class NeonMother extends Plugin {
         this.moduleTabs.set(m.id, tab);
         child.register(() => this.moduleTabs.get(m.id) === tab && this.moduleTabs.delete(m.id));
       };
+      this.hookSettingsSync(child, dir); // 1.11: another device's settings changes are merged, not overwritten
       const types = new Set(); // fork: its view types, to reopen tabs left as placeholders (src/kernel/views.js)
       this.hookViews(child, types);
       // a failing start stops only this module
@@ -18421,6 +18833,146 @@ class NeonMother extends Plugin {
     await this.app.vault.adapter.write(`${this.manifest.dir}/${KERNEL_FILE}`, JSON.stringify(keep, null, 2));
   }
 }
+/* @src src/kernel/settings-sync.js */
+/* ---- Settings changed on another device (1.11) -------------------------------------------------------------------
+ * Each module's settings file (data.json in the plugin's folder, or in the module's subfolder) syncs with the vault.
+ * A device that still has the old settings in memory used to write them back on its next save, undoing what another
+ * device had changed (a tablet's layout, say, undone by the desktop saving its time log). Now:
+ *  - before a save, the file is read; if it changed since this device last read or wrote it, the two are merged
+ *    setting by setting (nested objects too): what this device changed wins, the rest comes from the file;
+ *  - every 30 s, when Obsidian's window comes back into focus, and when Obsidian reports the main settings file
+ *    changed, each module's file is checked the same way and the other device's changes are taken into memory; the
+ *    module is then told (onExternalSettingsChange), so the Dashboard redraws its layout and look.
+ * Pure merge (tested); the file work goes through Obsidian's adapter. */
+
+const settingsClone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
+const settingsSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const settingsIsObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/** A three-way merge (pure): base (what this device last read or wrote), ours (in memory now), theirs (the file).
+ *  Where ours differs from base, ours wins; else theirs. Plain objects are merged key by key; arrays and values whole. */
+function settingsMerge(base, ours, theirs) {
+  if (settingsSame(ours, base)) return settingsClone(theirs);
+  if (settingsSame(theirs, base) || settingsSame(theirs, ours)) return settingsClone(ours);
+  if (!settingsIsObj(base) || !settingsIsObj(ours) || !settingsIsObj(theirs)) return settingsClone(ours);
+  const out = {};
+  for (const k of new Set([...Object.keys(base), ...Object.keys(ours), ...Object.keys(theirs)])) {
+    const v = settingsMerge(base[k], ours[k], theirs[k]);
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+/** Make target's keys and values those of source, keeping the same object (modules hold on to their settings). */
+function settingsAssign(target, source) {
+  for (const k of Object.keys(target)) if (!(k in source)) delete target[k];
+  Object.assign(target, source);
+  return target;
+}
+
+/** One module's settings file: what this device last read or wrote, to tell another device's change from its own. */
+class SettingsSync {
+  constructor(adapter, file) {
+    this.adapter = adapter;
+    this.file = file;
+    this.base = undefined;
+    this.mtime = 0;
+  }
+  async disk() {
+    try {
+      if (!(await this.adapter.exists(this.file))) return { data: undefined, mtime: 0 };
+      const st = await this.adapter.stat(this.file);
+      return { data: JSON.parse(await this.adapter.read(this.file)), mtime: (st && st.mtime) || 0 };
+    } catch (e) {
+      return null; // half-written by a sync, say: try again next time
+    }
+  }
+  loaded(data) {
+    this.base = settingsClone(data);
+    this.adapter.stat(this.file).then((st) => (this.mtime = (st && st.mtime) || 0), () => {});
+    return data;
+  }
+  /** Before writing data: merge in another device's changes (data is changed in place). */
+  async beforeSave(data) {
+    if (this.base !== undefined && settingsIsObj(data)) {
+      const d = await this.disk();
+      if (d && d.data !== undefined && !settingsSame(d.data, this.base)) settingsAssign(data, settingsMerge(this.base, data, d.data));
+    }
+    this.base = settingsClone(data);
+    return data;
+  }
+  async afterSave() {
+    try {
+      const st = await this.adapter.stat(this.file);
+      this.mtime = (st && st.mtime) || 0;
+    } catch (e) {
+      /* checked again later */
+    }
+  }
+  /** The file changed on another device? Take its changes into settings (in place). Returns true when it did. */
+  async check(settings) {
+    if (this.base === undefined || !settingsIsObj(settings)) return false;
+    let st = null;
+    try {
+      st = await this.adapter.stat(this.file);
+    } catch (e) {
+      return false;
+    }
+    if (!st || st.mtime === this.mtime) return false;
+    const d = await this.disk();
+    if (!d || d.data === undefined) return false;
+    this.mtime = d.mtime;
+    if (settingsSame(d.data, this.base)) return false;
+    settingsAssign(settings, settingsMerge(this.base, settings, d.data));
+    this.base = settingsClone(d.data); // unsaved changes of ours still differ from it, so they win on our next save
+    return true;
+  }
+}
+
+Object.assign(NeonMother.prototype, {
+  /** Wrap a module's loadData / saveData so its settings file is merged, not overwritten (called before it loads). */
+  hookSettingsSync(child, dir) {
+    const sync = new SettingsSync(this.app.vault.adapter, normalizePath(`${dir}/data.json`));
+    child.neonSettingsSync = sync;
+    const load = child.loadData.bind(child);
+    const save = child.saveData.bind(child);
+    child.loadData = async () => sync.loaded(await load());
+    child.saveData = async (data) => {
+      await sync.beforeSave(data);
+      const r = await save(data);
+      await sync.afterSave();
+      return r;
+    };
+  },
+  /** Check every running module's settings file for another device's changes. */
+  async checkSettings() {
+    if (this.checking) return;
+    this.checking = true;
+    try {
+      for (const [id, child] of this.modules) {
+        const sync = child.neonSettingsSync;
+        if (!sync || !child.settings) continue;
+        if (await sync.check(child.settings)) {
+          console.info(`${appName()}: settings for ${SECTION_LABEL[id] || id} changed on another device: taken in`);
+          try {
+            if (child.onExternalSettingsChange) await child.onExternalSettingsChange();
+          } catch (e) {
+            console.error(`${appName()}: ${id} settings reload`, e);
+          }
+        }
+      }
+    } finally {
+      this.checking = false;
+    }
+  },
+  /** Obsidian: the main settings file (the Dashboard's) changed outside this device. */
+  onExternalSettingsChange() {
+    return this.checkSettings();
+  },
+  watchSettings() {
+    this.registerInterval(window.setInterval(() => this.checkSettings(), 30 * 1000));
+    this.registerDomEvent(window, 'focus', () => this.checkSettings());
+  },
+});
 /* @src src/kernel/views.js */
 /* ---- module views after a restart (fork) -------------------------------------------------------------------
  * Switching the plugin (or a module) off and on again left its open tabs as Obsidian's placeholder for a view

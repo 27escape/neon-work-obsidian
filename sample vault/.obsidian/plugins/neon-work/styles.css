@@ -1002,6 +1002,8 @@ button.nd-swatch.is-on {
 }
 /* 1.8: the bar under each row (height, columns), and empty rows to drop a card in */
 .nd-row-bar {
+  touch-action: none; /* 1.11: the whole bar drags the row's height, without scrolling the page */
+  cursor: row-resize;
   grid-row: var(--nd-row);
   grid-column: 1 / -1;
   align-self: end;
@@ -1083,6 +1085,51 @@ button.nd-swatch.is-on {
 }
 .nd-row-bar.is-hidden-row {
   color: var(--nd-faint);
+}
+/* 1.11: whose layout (all of a device type, or this device), and the phone's list */
+.nd-edit-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.nd-edit-note {
+  font-size: 12px;
+  color: var(--nd-faint);
+}
+.nd-edit-list {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nd-edit-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--nd-radius-xs);
+  background: var(--nd-surface);
+  border: 1px solid var(--nd-line);
+}
+.nd-edit-item.is-hidden {
+  opacity: 0.6;
+}
+.nd-edit-item-name {
+  flex: 1;
+  color: var(--nd-text);
+}
+.nd-edit-item-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.nd-row-bar button {
+  cursor: pointer;
+}
+.nd-row-bar.is-dragging {
+  border-style: solid;
+  background: color-mix(in srgb, var(--nd-accent) 12%, var(--nd-surface));
 }
 /* @css src/deck/styles-dashboard-cards.css */
 /* ---------- 4b. dashboard cards: vault pulse, stats, capture, recent, activity, Claude ---------- */
