@@ -56,3 +56,32 @@ test('tablets: a layout for each orientation; one not set up yet copies the othe
   assert.ok(n.every((r) => r.cols <= 2 && r.cards.length <= 2));
   assert.deepEqual(n.map((r) => r.cards.map((c) => c.id)), [['inbox', 'tasks'], ['global', 'tickets'], ['recent', 'activity'], ['time'], ['claude', 'pulse'], ['research']]);
 });
+
+test('tablets: the first change in one orientation leaves the other as it was (bug in 1.11.0-beta)', async () => {
+  const T = load('neon-deck', ['NeonDeck', 'DashboardView', 'dashRowsClean', 'dashSetHeight']);
+  for (const start of ['none', 'device']) {
+    let portrait = true;
+    const store = {};
+    const plugin = Object.create(T.NeonDeck.prototype);
+    Object.assign(plugin, {
+      settings: { dashByKind: { tablet: null, phone: null }, dashRows: null, dashHidden: [] },
+      deviceKind: () => 'tablet',
+      tabletPortrait: () => portrait,
+      devLocal: (k) => store[k] || null,
+      setDevLocal: (k, v) => (store[k] = v),
+      saveSettings: async () => {},
+    });
+    const view = Object.create(T.DashboardView.prototype);
+    Object.assign(view, { plugin, applyLayout() {}, renderEditBar() {}, editing: false });
+    if (start === 'device') plugin.setLayoutDeviceOnly(true, view.currentRows(), view.otherOrientationRows());
+    const h = () => view.currentRows()[0].h;
+    await view.saveRows(T.dashSetHeight(view.currentRows(), 0, 400)); // portrait first
+    assert.equal(h(), 400, start);
+    portrait = false;
+    assert.equal(h(), null, `${start}: landscape keeps the desktop's rows`);
+    await view.saveRows(T.dashSetHeight(view.currentRows(), 0, 250));
+    assert.equal(h(), 250);
+    portrait = true;
+    assert.equal(h(), 400, `${start}: portrait unchanged`);
+  }
+});

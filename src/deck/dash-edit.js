@@ -21,6 +21,17 @@ Object.assign(DashboardView.prototype, {
     if (own.value) return dashRowsClean(own.value);
     return own.portrait ? dashRowsClean(dashNarrow(this.desktopRows())) : this.desktopRows(); // a tablet upright: rows of 2
   },
+  /** A tablet: the rows the other orientation shows now (its own, else the desktop's; in portrait in rows of two). */
+  otherOrientationRows() {
+    const p = this.plugin;
+    if (p.deviceKind() !== 'tablet') return null;
+    const portrait = !p.tabletPortrait();
+    const pick = p.layoutPick();
+    const entry = pick.from === 'device' ? p.devLocal('layout') : (p.settings.dashByKind || {}).tablet;
+    const own = entry && (portrait ? entry.portrait : entry.rows);
+    if (Array.isArray(own)) return own;
+    return portrait ? dashRowsClean(dashNarrow(this.desktopRows())) : this.desktopRows();
+  },
   /** The desktop's rows (and a tablet's or phone's until it has its own). */
   desktopRows() {
     const s = this.plugin.settings;
@@ -63,7 +74,7 @@ Object.assign(DashboardView.prototype, {
       s.dashLayout = null; // the 1.6–1.7 grid, now read as rows
       s.dashHidden = dashHiddenIds(r); // the hidden rows' cards (kept as a list too, as before 1.8)
       await this.plugin.saveSettings();
-    });
+    }, this.otherOrientationRows());
     this.applyLayout();
     if (this.editing) this.renderEditBar();
   },
@@ -286,7 +297,7 @@ Object.assign(DashboardView.prototype, {
     sel.value = pick.from === 'device' ? 'device' : 'kind';
     sel.addEventListener('change', () => {
       // on: a copy of what is shown, kept on this device; off: the device type's again
-      p.setLayoutDeviceOnly(sel.value === 'device', this.currentRows());
+      p.setLayoutDeviceOnly(sel.value === 'device', this.currentRows(), this.otherOrientationRows());
       this.applyLayout();
       this.renderEditBar();
     });
