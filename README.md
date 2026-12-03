@@ -8,31 +8,7 @@ By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obs
 >
 > **1.10.0:** softer light backgrounds in every palette (half the tint, contrast kept), matching the Neon Work theme 1.1.1. See [the release notes](docs/release-notes/1.10.0.md).
 >
-> **1.9.0:** the Weave can leave out folders (**Skip folder**, or a list in the settings); corners follow the palette everywhere; new screenshots. See [the release notes](docs/release-notes/1.9.0.md).
->
-> **1.8.0:** the dashboard is laid out in **rows**, each with 2–4 columns and a height you drag, hidden cards waiting underneath; a **Research** card; **This week** shows the week without making a note (Save as note keeps a copy without links). See [the release notes](docs/release-notes/1.8.0.md).
->
-> **1.7.0:** the **Weave** in the note graph finds notes that name each other without a link and links them with one click; the graph's panel sections fold; fixes for an empty Projects tab and card explorer (1.6.0) and for hotkeys while the graph is open. See [the release notes](docs/release-notes/1.7.0.md).
->
-> **1.6.0:** Neon Work's own palettes and the companion [Neon Work theme](https://github.com/27escape/neon-work-theme); still patterns with pencil shading; a settings page with levels, search and *Detect settings from my vault*; *Edit layout* on the dashboard; paused tasks (`[~]`) in Planning. See [the release notes](docs/release-notes/1.6.0.md).
->
-> **1.5.8:** Templater commands in templates are run; done tasks are drawn on the Gantt where they really happened. See [the release notes](docs/release-notes/1.5.8.md).
->
-> **1.5.7:** Planning reports can be saved next to the project and keep its customer; shorter inbox note titles. See [the release notes](docs/release-notes/1.5.7.md).
->
-> **1.5.6:** a tidier report: Project details starts straight with your project note, without repeating its title, and its headings sit under *Project details*. See [the release notes](docs/release-notes/1.5.6.md).
->
-> **1.5.5:** the quick capture panel in your theme's colours, with Obsidian's menu and several lines of text; inbox notes named with the time and date of creation, listed by their first line; 'New note' can create a new file in the current folder; Planning's report comes **concise or full**; folders starting with `_` (such as `_claude`) are left out like excluded folders. See [the release notes](docs/release-notes/1.5.5.md).
->
-> **1.5.4:** links from your notes to the plugin's tabs (`obsidian://neon-work?open=projects`), and page previews when hovering a note in its lists. See [the release notes](docs/release-notes/1.5.4.md).
->
-> **1.5.3:** a tidy-up after Obsidian's automated review (styles without `!important` or `:has()`); needs Obsidian 1.7.2 or later. See [the release notes](docs/release-notes/1.5.3.md).
->
-> **1.5.2:** a new note opens in its own tab with the cursor in it, and tabs keep their names after a restart. See [the release notes](docs/release-notes/1.5.2.md).
->
-> **1.5.0:** Planning knows about **holidays and time off** (UK public holidays built in, closures, any country's dates, people's leave, per customer or Area), has its **own calendar** in the task editor, and makes a **report for other people**: a summary, then the project note itself. Also editing on the Gantt chart, steps under a task, tasks that run alongside, and cancelling or deleting tasks. See [the release notes](docs/release-notes/1.5.0.md).
->
-> **Planning** arrived in 1.4.0: a lightweight project planner over the tasks in your project notes ([1.4.0 release notes](docs/release-notes/1.4.0.md)).
+> Earlier releases: see [all the release notes](docs/release-notes/).
 
 Neon Work sits on top of a vault you already have:
 
