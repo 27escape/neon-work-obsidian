@@ -19,7 +19,7 @@ Object.assign(DashboardView.prototype, {
   currentRows() {
     const own = this.plugin.layoutPick(); // 1.11: this device's, or its type's (device.js)
     if (own.value) return dashRowsClean(own.value);
-    return this.desktopRows();
+    return own.portrait ? dashRowsClean(dashNarrow(this.desktopRows())) : this.desktopRows(); // a tablet upright: rows of 2
   },
   /** The desktop's rows (and a tablet's or phone's until it has its own). */
   desktopRows() {
@@ -263,10 +263,11 @@ Object.assign(DashboardView.prototype, {
     sel.value = pick.from === 'device' ? 'device' : 'kind';
     sel.addEventListener('change', () => {
       // on: a copy of what is shown, kept on this device; off: the device type's again
-      p.setDevLocal('layout', sel.value === 'device' ? { rows: this.currentRows() } : null);
+      p.setLayoutDeviceOnly(sel.value === 'device', this.currentRows());
       this.applyLayout();
       this.renderEditBar();
     });
+    if (kind === 'tablet') box.createSpan({ cls: 'nd-edit-note', text: pick.portrait ? 'portrait' : 'landscape' });
     const note =
       pick.from === 'device'
         ? 'kept on this device, not synced'
@@ -282,8 +283,7 @@ Object.assign(DashboardView.prototype, {
         text: 'Use the desktop layout',
         cls: 'nd-small',
         onClick: async () => {
-          p.settings.dashByKind = { ...(p.settings.dashByKind || {}), [kind]: null };
-          await p.saveSettings();
+          await p.useDesktopLayout();
           this.applyLayout();
           this.renderEditBar();
         },

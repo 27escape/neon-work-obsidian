@@ -89,7 +89,12 @@ Object.assign(NeonDeck.prototype, {
   },
 
   /* the dashboard's layout ------------------------------------------------------------------------------------------ */
+  /** A tablet held upright (its portrait layout); false on other devices. */
+  tabletPortrait() {
+    return this.deviceKind() === 'tablet' && window.innerHeight > window.innerWidth;
+  },
   layoutPick() {
+    if (this.deviceKind() === 'tablet') return this.tabletPick();
     const s = this.settings;
     const local = this.devLocal('layout');
     const kinds = s.dashByKind || {};
@@ -97,9 +102,51 @@ Object.assign(NeonDeck.prototype, {
     return devicePick(null, { tablet: own(kinds.tablet), phone: own(kinds.phone) }, local && own(local), this.deviceKind());
   },
   /** Save rows where they apply: this device, this type (made the first time), or the desktop's (dash-edit.js). */
+  /** A tablet: a layout for each orientation. One not set up yet takes a copy of the other, kept from then on; with
+   *  neither, the desktop's (in portrait with rows of 3 or 4 cut into rows of 2, dash-edit.js). */
+  tabletPick() {
+    const s = this.settings;
+    const portrait = this.tabletPortrait();
+    const field = portrait ? 'portrait' : 'rows';
+    const local = this.devLocal('layout');
+    const mine = dashTabletSlot(local, portrait);
+    if (local && mine) {
+      if (mine.copied) this.setDevLocal('layout', { ...local, [field]: mine.rows });
+      return { value: mine.rows, from: 'device', portrait };
+    }
+    const entry = (s.dashByKind || {}).tablet;
+    const type = dashTabletSlot(entry, portrait);
+    if (type) {
+      if (type.copied) {
+        s.dashByKind = { ...s.dashByKind, tablet: { ...entry, [field]: type.rows } };
+        this.saveSettings().catch((e) => console.error(`${appName()} – Dashboard: layout`, e));
+      }
+      return { value: type.rows, from: 'kind', portrait };
+    }
+    return { value: null, from: 'desktop', portrait };
+  },
+  /** This device only: on keeps what is shown on this device; off goes back to the device type's. */
+  setLayoutDeviceOnly(on, rows) {
+    const field = this.tabletPortrait() ? 'portrait' : 'rows';
+    this.setDevLocal('layout', on ? { [field]: rows } : null);
+  },
+  /** A tablet or phone goes back to the desktop's layout (a tablet: both orientations). */
+  async useDesktopLayout() {
+    this.settings.dashByKind = { ...(this.settings.dashByKind || {}), [this.deviceKind()]: null };
+    await this.saveSettings();
+  },
   async writeLayout(rows, desktopSave) {
     const s = this.settings;
     const pick = this.layoutPick();
+    if (this.deviceKind() === 'tablet') {
+      const field = pick.portrait ? 'portrait' : 'rows';
+      if (pick.from === 'device') this.setDevLocal('layout', { ...(this.devLocal('layout') || {}), [field]: rows });
+      else {
+        s.dashByKind = { ...(s.dashByKind || {}), tablet: { ...((s.dashByKind || {}).tablet || {}), [field]: rows } };
+        await this.saveSettings();
+      }
+      return;
+    }
     if (pick.from === 'device') this.setDevLocal('layout', { rows });
     else if (this.deviceKind() === 'desktop') return desktopSave(rows);
     else {

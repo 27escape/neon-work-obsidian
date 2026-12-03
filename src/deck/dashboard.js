@@ -111,12 +111,21 @@ class DashboardView extends ItemView {
   }
   onResize() {
     const w = this.contentEl.clientWidth;
-    // fork: phones and tablets: one column below 600px (phone portrait), two up to 1100px (phone landscape,
-    // tablet portrait), the desktop grid above. Desktop is unchanged: one column below 880px.
+    // phones: one column below 600px (portrait), two up to 1100px (landscape). Tablets (1.11): the rows, as on the
+    // desktop, in either orientation (their own layout for each), one column only below 600px (a split screen).
+    // Desktop: one column below 880px.
     const one = NEON_MOBILE.on ? w < 600 : w < 880;
-    const two = NEON_MOBILE.on && !one && w < 1100;
+    const two = NEON_MOBILE.phone && !one && w < 1100;
     this.grid.toggleClass('is-narrow', one || two);
     this.grid.toggleClass('is-two', two);
+    // a tablet turned: the other orientation's layout
+    const portrait = this.plugin.tabletPortrait();
+    if (this.portrait !== undefined && portrait !== this.portrait && this.slotCards && this.slotCards.size) {
+      this.portrait = portrait;
+      this.applyLayout();
+      if (this.editing) this.renderEditBar();
+    }
+    this.portrait = portrait;
     this.fitGrid();
   }
 

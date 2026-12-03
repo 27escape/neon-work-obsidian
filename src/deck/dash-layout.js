@@ -322,3 +322,27 @@ function dashFromList(shown, hidden) {
   const rows = shown.map((id) => ({ cols: 2, h: null, w: 1, hidden: false, cards: [{ id, span: 1 }] }));
   return dashRowsClean(dashArrange(rows.concat([{ cols: 4, h: null, w: 1, hidden: true, cards: hidden.map((id) => ({ id, span: 1 })) }])));
 }
+
+/* ---- 1.11: tablets — a layout for each orientation (pure) -------------------------------------------------------- */
+/** For a narrow screen: rows of 3 or 4 columns become rows of 2 (two cards each, in order). */
+function dashNarrow(rows) {
+  const out = [];
+  for (const r of rows) {
+    if (r.hidden || r.cols <= 2) {
+      out.push({ ...r, cards: r.cards.map((c) => ({ ...c, span: Math.min(c.span, r.hidden ? c.span : 2) })) });
+      continue;
+    }
+    for (let i = 0; i < Math.max(1, r.cards.length); i += 2) out.push({ ...r, cols: 2, h: i ? null : r.h, cards: r.cards.slice(i, i + 2).map((c) => ({ ...c, span: 1 })) });
+  }
+  return out;
+}
+/** A tablet's layout for one orientation from { rows (landscape), portrait }: its own, else a copy of the other one
+ *  (copied: true, to be kept). → { rows, copied } or null when there is neither. */
+function dashTabletSlot(entry, portrait) {
+  if (!entry) return null;
+  const mine = portrait ? entry.portrait : entry.rows;
+  const other = portrait ? entry.rows : entry.portrait;
+  if (Array.isArray(mine)) return { rows: mine, copied: false };
+  if (Array.isArray(other)) return { rows: other, copied: true };
+  return null;
+}

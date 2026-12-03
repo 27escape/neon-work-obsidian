@@ -42,3 +42,17 @@ test('the phone’s list: reading order and hidden cards, and back to rows', () 
   assert.equal(back.shown.length + back.hidden.length, all.size, 'cards not in the list come back at the end');
   assert.deepEqual(plain(D.dashHiddenIds(rows)), ['tasks']);
 });
+
+test('tablets: a layout for each orientation; one not set up yet copies the other', () => {
+  const T = load('neon-deck', ['dashTabletSlot', 'dashNarrow', 'DASH_ROWS']);
+  assert.equal(T.dashTabletSlot(null, true), null);
+  assert.equal(T.dashTabletSlot({}, false), null);
+  assert.deepEqual(plain(T.dashTabletSlot({ rows: ['L'] }, false)), { rows: ['L'], copied: false });
+  assert.deepEqual(plain(T.dashTabletSlot({ rows: ['L'] }, true)), { rows: ['L'], copied: true }, 'portrait copies landscape');
+  assert.deepEqual(plain(T.dashTabletSlot({ portrait: ['P'] }, false)), { rows: ['P'], copied: true }, 'and the other way');
+  assert.deepEqual(plain(T.dashTabletSlot({ rows: ['L'], portrait: ['P'] }, true)), { rows: ['P'], copied: false });
+  // with neither, portrait starts from the desktop's rows cut to two columns
+  const n = plain(T.dashNarrow(T.DASH_ROWS));
+  assert.ok(n.every((r) => r.cols <= 2 && r.cards.length <= 2));
+  assert.deepEqual(n.map((r) => r.cards.map((c) => c.id)), [['inbox', 'tasks'], ['global', 'tickets'], ['recent', 'activity'], ['time'], ['claude', 'pulse'], ['research']]);
+});
