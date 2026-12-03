@@ -51,6 +51,14 @@ Object.assign(NeonDeck.prototype, {
     }
   },
 
+  /** Another device changed these settings and they are now in memory (src/kernel/settings-sync.js): show them. */
+  async onExternalSettingsChange() {
+    setIgnoredTags(this.settings.excludeTags);
+    this._ex = null;
+    await this.afterLookChange();
+    this.app.workspace.trigger('neon-deck:slots-changed'); // the dashboards lay their cards out again
+  },
+
   /* the look ------------------------------------------------------------------------------------------------------ */
   lookPick() {
     const s = this.settings;

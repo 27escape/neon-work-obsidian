@@ -11,6 +11,7 @@ class Component {
   register() {}
   registerEvent() {}
   registerDomEvent() {}
+  registerInterval() {}
   addChild() {}
 }
 class Plugin extends Component {
@@ -29,7 +30,7 @@ const obsidian = new Proxy(
   { get: (t, k) => (k in t ? t[k] : Stub) },
 );
 const code = [...o.shared, ...o.kernel].map(src).join('\n') + '\n;const NEON_MODULES = [];\n;({ NeonMother })';
-const { NeonMother } = vm.runInNewContext(code, { require: (r) => (r === 'obsidian' ? obsidian : {}), module: {}, window: { setTimeout: () => 0, clearTimeout() {} }, document: {}, console });
+const { NeonMother } = vm.runInNewContext(code, { require: (r) => (r === 'obsidian' ? obsidian : {}), module: {}, window: { setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {} }, document: {}, console });
 
 function device(files) {
   const local = new Map();

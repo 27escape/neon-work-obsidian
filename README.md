@@ -179,6 +179,8 @@ Everything is on one page, *Settings → Neon Work*, on three levels:
 
 Each part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.
 
+**Synced settings:** the settings live in the plugin's folder and sync with the vault. When another device changes them (a tablet's layout, say), this device takes the change in within half a minute or when you come back to Obsidian, and its own next save merges rather than overwrites: what each device changed is kept.
+
 The **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.
 
 ![Settings: search, the Basic / Customize / Advanced levels, Do this first, and folding groups](docs/screenshots/settings.png)

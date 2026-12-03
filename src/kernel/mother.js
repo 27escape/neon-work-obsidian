@@ -28,6 +28,7 @@ class NeonMother extends Plugin {
     // fork: one shared, event-kept list of notes for every module (src/shared/note-index.js)
     neonIndex = new NoteIndex(this.app);
     this.registerEvent(this.app.metadataCache.on('changed', (f) => neonIndex && neonIndex.changed(f)));
+    this.watchSettings(); // 1.11: settings changed on another device (src/kernel/settings-sync.js)
     this.registerEvent(this.app.vault.on('delete', (f) => neonIndex && neonIndex.deleted(f)));
     this.registerEvent(this.app.vault.on('rename', (f, old) => neonIndex && neonIndex.renamed(f, old)));
     const resolved = this.app.metadataCache.on('resolved', () => {
@@ -167,6 +168,7 @@ class NeonMother extends Plugin {
         this.moduleTabs.set(m.id, tab);
         child.register(() => this.moduleTabs.get(m.id) === tab && this.moduleTabs.delete(m.id));
       };
+      this.hookSettingsSync(child, dir); // 1.11: another device's settings changes are merged, not overwritten
       const types = new Set(); // fork: its view types, to reopen tabs left as placeholders (src/kernel/views.js)
       this.hookViews(child, types);
       // a failing start stops only this module

@@ -20,6 +20,7 @@
   ],
   "kernel": [
     "src/kernel/mother.js",
+    "src/kernel/settings-sync.js",
     "src/kernel/views.js",
     "src/kernel/links.js",
     "src/kernel/settings-groups.js",
