@@ -32,6 +32,7 @@ Object.assign(NeonTasks.prototype, {
   },
   mountGlobal(card) {
     const body = card.body;
+    body.addClass('is-list'); // a column: the list scrolls, the Add box stays in view at the bottom (it was cut off in short rows)
     const list = body.createDiv('nt-list nt-global');
     const add = body.createDiv('nt-add');
     const input = add.createEl('input', { cls: 'nd-input', attr: { type: 'text', placeholder: 'Add to Todo… (Enter)' } });

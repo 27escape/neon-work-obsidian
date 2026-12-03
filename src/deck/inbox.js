@@ -113,7 +113,8 @@ Object.assign(NeonDeck.prototype, {
     };
     const add = body.createDiv('nt-add');
     // a text box that grows: Enter adds the note, Shift+Enter starts a new line; the text goes in the note
-    const input = add.createEl('textarea', { cls: 'nd-input', attr: { rows: '1', placeholder: 'Add to Inbox… (Enter · Shift+Enter for a new line)' } });
+    // a short hint, so it fits one line in a narrow card (the long one wrapped and was cut off); the rest in the tooltip
+    const input = add.createEl('textarea', { cls: 'nd-input', attr: { rows: '1', placeholder: 'Add to Inbox… (Enter)', title: 'Enter adds the note · Shift+Enter starts a new line' } });
     const grow = () => {
       input.style.height = 'auto';
       input.style.height = `${Math.max(38, Math.min(input.scrollHeight + 3, 160))}px`; // + its border
