@@ -17,6 +17,7 @@ Obsidian plugin: a kernel and six modules (Dashboard, Tasks, Projects, Research,
 ## Build and test
 - `node tools/build.mjs` → `dist/neon-work/{main.js,styles.css,manifest.json}` (and copies the manifest to the repo root).
 - `node --test test/*.test.mjs` runs the unit tests (real source files, a small Obsidian stand-in in `test/load.mjs`).
+- Coverage per source file: `node --test --experimental-test-coverage --test-coverage-include='src/**' test/*.test.mjs` (`load.mjs` runs each file under its own name).
 - `node tools/check.mjs dist`: local-only rules, cleanup, timers, writes, CSS, file sizes.
 - A release adds a line to the README's `[!NOTE]` block ("**X.Y.Z:** what's new. See [the release notes](docs/release-notes/X.Y.Z.md)."): newest first, so the new line goes at the top. The block holds only the current and the previous release (drop the oldest when adding one), then "Earlier releases: see [all the releases on GitHub](https://github.com/27escape/neon-work-obsidian/releases)."
 - Examples, test data and sample notes use the sample vault's fictional names (Contoso, Globex, Acme Widgets, Northwind Traders; Sam Taylor, Priya Shah, Alex Morgan, Jordan Lee), never names or content from a real vault. Git history is left as it is.

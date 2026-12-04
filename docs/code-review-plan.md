@@ -18,7 +18,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 - [x] **4. Correctness by area**: Planning, Tasks, Time, dashboard layout, Research, Write.
 - [x] **5. Performance on a large vault**: listeners, redraws, graph and Weave, bundle size.
 - [x] **6. Structure and tech debt** (engineering:tech-debt), against `docs/architecture.md`.
-- [ ] **7. Test gaps** (next) (engineering:testing-strategy).
+- [x] **7. Test gaps** (engineering:testing-strategy).
 - [ ] **8. Optional**: accessibility, dashboard UX, docs accuracy.
 
 ## Fix batches
@@ -29,6 +29,7 @@ Agreed batches, done after the review steps they come from.
 - [x] **Batch D: correctness** (R4.1–R4.4, R4.6, R4.7): done in 1.11.2; R4.5 kept as designed, with tests (`test/review-batch-d.test.mjs`). R4.6 turned out milder than reported: `a-2d` is read as an id, so it already showed as a missing id; the problem now explains it.
 - [x] **Batch E: performance** (R5.1, R5.3): done in 1.11.2, with tests. Weave on 1,500 made-up notes 2.0 s → 0.7 s, identical results, with a pause every 100 notes; Planning bar dates for 500 tasks 885 ms → 4 ms. R5.5 (bundle size) waits for a decision.
 - [x] **Batch F: structure** (R6.1, R6.3 documented, R6.4, R6.5): done. R6.2 (one task-line reader) stays for later, on its own; R6.6 and R6.7 when files are touched.
+- [ ] **Batch G: tests** (R7.1 fix, then the R7.3 write-path tests), next.
 - [x] **Batch C: Obsidian tidy-ups** (R3.2, R3.4, R3.5): done, with tests where pure. R3.3 (styles set in code) is left for when those files are touched.
 - [x] **Batch A: dead code** (R1.1–R1.9), to be done after step 3 alongside its fixes. Remove the unused helpers, constants, locals and methods, and the leftover Revisit feature (keeping the `revisitDays` key ignored on load). Run the tests and `check.mjs`, rebuild `MAP.md`. No behaviour change except that the "Revisit first" sort and the `revisit` chip go.
 
@@ -205,3 +206,40 @@ Compared with `docs/architecture.md`, and scored as the engineering:tech-debt sk
 - **Batch C and R6.5** (`c22952a`): Mermaid names lose `<` and `>`; `activeLeaf` replaced; the Planning board's drag, the Tasks card's edit check and the callout lock's shake use their own window, so they work in a tab moved to a window of its own. One properties-block pattern (`FRONT_MATTER_RE`, `frontMatterEnd`), one "time ago" (`shortAgo`; the Dashboard's cards now show "4 Dec" after a week, where the card explorer's sidebar showed "23d" or "Dec 26"), one date adder (`planNextDay` uses `ymdAdd`). Tests: `test/shared-helpers.test.mjs`.
 - **R6.1, R6.3** (this commit): `docs/architecture.md` brought up to date (rows, per device, settings merge, guarded views, Templater, Weave, This week, the shared objects) and the calls between modules listed with the methods others rely on.
 - **R6.4, kept on purpose:** the upstream categories (used when there is no customers folder), the hidden `neon-cards` blocks (so old flashcards in notes don't show as raw text), and "ticket" names that are ids or saved formats.
+
+## Step 7: test gaps
+
+With the engineering:testing-strategy skill: test what can damage notes first, then the pure logic, and only smoke-test the views.
+
+**Coverage can now be measured.** `test/load.mjs` used to join the sources into one string, so coverage couldn't say which file a line came from. It now runs each file as its own script in one shared context, under its own name; the tests run as before (272 pass), and `node --test --experimental-test-coverage --test-coverage-include='src/**' test/*.test.mjs` gives coverage per file (added to `CLAUDE.md` and `docs/architecture.md`).
+
+| Area | Lines covered | Functions run | Size |
+|---|---|---|---|
+| Shared helpers | 75% | 78% | 2,639 lines |
+| Projects and Planning | 47% | 59% | 4,763 |
+| Dashboard | 32% | 41% | 6,664 |
+| Tasks | 28% | 26% | 1,407 |
+| Time | 28% | 27% | 1,371 |
+| Research | 27% | 24% | 999 |
+| Write | 21% | 24% | 594 |
+| **All** | **41%** | | 18,437 |
+
+The kernel's own tests (`kernel-safe-mode`, `view-guard`) load the code their own way and aren't counted yet.
+
+**What is well covered:** the pure logic the plugin depends on: the dashboard layout (98%), Planning's line edits and forms (99%), the guard (95%), task completion (93%), Templater hand-off (91%), pins (100%), the time log notes (77%).
+
+**What isn't:** the views and settings pages (3–12%), and many of the methods that write notes, which are tested only through the pure functions they call, if at all.
+
+### Findings
+
+| Id | Severity | Where | Finding | Suggested fix |
+|---|---|---|---|---|
+| R7.1 | Medium (a bug, found while looking at untested code) | `src/research/links.js:46` (`linkMention`, 20% covered) | Research's "link this mention" has the two faults Weave had: a mention in a table row gets a link with a bare pipe, which splits the cell (as R2.3); and the link is written with the bare file name, so where two notes share that name it can point at the other one (Weave uses `fileToLinktext`). | Share Weave's table-aware link writing (`weaveInTable`) and use `fileToLinktext`. Tests for both. |
+| R7.2 | Low | `test/kernel-safe-mode.test.mjs`, `test/view-guard.test.mjs` | The kernel's tests build their own sandbox, so the kernel (mother, settings merge, views, links) is missing from the coverage figures. | A `loadKernel()` in `load.mjs` that runs the kernel files the same way. |
+| R7.3 | Medium | the methods that write, by area (coverage of their file) | No test drives these with a stand-in vault, so a change that breaks them would pass the tests: **Tasks** `editTask` and `writeQuickTask` (35%), New note's submit, which can rename your note and bin an empty one (`helpers.js` 43%); **Research** topic rename and delete, `addSection` (24–30%); **Dashboard** `moveTo`, `renamePins` and folder colours after a rename, the pin board's `addPins` / `unpin` (`files.js` 28%, `island.js` 18%); **Planning** the edit queue (`writeEdit`), Write dates (`plan-dates.js` 26%), `fillPrefix`, `toggleScheduled`, the report's folder and replace; **Kernel** `adoptData` (moves an older version's data), `readState` with a damaged `modules.json`; **Time** adding, editing and deleting entries (`entries.js` 36%), the tracker's session (22%). | One test per method with a stand-in vault, as batch D did for `completeTask` and `deletePlanTask`: what the note says after, and that nothing else changed. Start with Tasks, New note and Research (they write your notes most), then Dashboard moves, then the rest. |
+| R7.4 | Low | `src/deck/text-network.js` (12%) | The graph's maths has no tests: word splitting, the topic grouping (Louvain), bridges (betweenness). | A few small graphs with known answers. |
+| R7.5 | Low | views and settings pages (3–12%) | No test opens a view, so an error that only appears when drawing (a missing method, a bad name) is found by hand. | Optional: smoke tests that build each view against a small element stand-in and check it draws without throwing. Worth it only if such errors keep turning up. |
+
+**Targets:** every method that writes a note has at least one test (R7.3); shared helpers stay above 75%; pure logic files above 80%; views by hand, or smoke tests (R7.5).
+
+**Verdict:** the foundations are well tested; the gap is the layer that turns them into writes. R7.1 and R7.3 make **Batch G**.

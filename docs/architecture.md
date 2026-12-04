@@ -111,7 +111,7 @@ Settings that several modules need live in small shared objects, filled by which
 ## Build and checks
 
 - `node tools/build.mjs` joins `src/` (order in `tools/files.json`) into `dist/<manifest id>/{main.js,styles.css,manifest.json}`; each module is wrapped in its own scope, and the kernel comes last.
-- `node --test test/*.test.mjs`: unit tests on the real source files with a small Obsidian stand-in (`test/load.mjs`).
+- `node --test test/*.test.mjs`: unit tests on the real source files with a small Obsidian stand-in (`test/load.mjs`, which runs each file as its own script in one shared context, so coverage and stack traces name the file; add `--experimental-test-coverage --test-coverage-include='src/**'` for coverage).
 - `node tools/check.mjs dist`: local-only rules, cleanup, timers, writes, CSS, file sizes.
 - `node tools/map.mjs` regenerates `MAP.md`.
 
