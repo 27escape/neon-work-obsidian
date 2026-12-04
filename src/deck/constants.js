@@ -92,7 +92,6 @@ const DEFAULT_SETTINGS = {
   // showCapture (the Quick capture card) was removed in 1.5.5: the quick capture panel does it; an old value is ignored
   cardSort: 'created-prop',
   cardMode: 'cards',
-  revisitDays: 14, // unused: Revisit was removed in the fork
   seen: {},
   graphMaxNodes: 120,
   graphWindow: 4,
@@ -101,9 +100,8 @@ const DEFAULT_SETTINGS = {
   weaveSkip: '', // 1.9: folders the Weave leaves out (comma-separated), e.g. 2.Resources/Logs
 };
 /** Upstream 1.2 keys that moved to the Tickets module (now Projects) or were removed; dropped after migration. */
-const OLD_KEYS = ['glass', 'intensity', 'styleVersion', 'stampDone'];
+const OLD_KEYS = ['glass', 'intensity', 'styleVersion', 'stampDone', 'revisitDays']; // revisitDays: Revisit, removed
 
-const pal = (i) => `var(--nd-c${i + 1}, ${PALETTE[i]})`;
 function countWords(text) {
   const m = stripFrontmatter(text).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu);
   return m ? m.length : 0;

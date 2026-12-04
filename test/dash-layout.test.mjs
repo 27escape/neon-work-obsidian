@@ -3,7 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const G = load('neon-deck', ['DASH_LAYOUT', 'DASH_CARDS', 'DASH_ROWS', 'DASH_MIN_ROW', 'dashUpgrade', 'dashRowsClean', 'dashFromGrid', 'dashFit', 'dashPlan', 'dashSwapCards', 'dashMoveCard', 'dashWiden', 'dashSetCols', 'dashSetHeight', 'dashAddRow', 'dashRemoveRow', 'dashArrange', 'dashHide', 'dashShow', 'dashHiddenIds']);
+/** The 1.6–1.7 standard grid: Inbox, Tasks, Todo and Projects on top; the status cards (Stats, Activity) and Research at the bottom. */
+const DASH_LAYOUT = [
+  ['inbox', 'tasks', 'global', 'tickets'],
+  ['inbox', 'tasks', 'global', 'tickets'],
+  ['recent', 'activity', 'activity', 'time'],
+  ['claude', 'pulse', 'research', 'time'],
+];
+const G = load('neon-deck', ['DASH_CARDS', 'DASH_ROWS', 'DASH_MIN_ROW', 'dashUpgrade', 'dashRowsClean', 'dashFromGrid', 'dashFit', 'dashPlan', 'dashSwapCards', 'dashMoveCard', 'dashWiden', 'dashSetCols', 'dashSetHeight', 'dashAddRow', 'dashRemoveRow', 'dashArrange', 'dashHide', 'dashShow', 'dashHiddenIds']);
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const all = () => new Set(Object.keys(G.DASH_CARDS));
 const ids = (rows) => plain(rows.map((r) => r.cards.map((c) => c.id)));
@@ -24,7 +31,7 @@ test('saved rows made safe; new cards go at the end', () => {
 });
 
 test('a 1.6–1.7 grid becomes rows', () => {
-  assert.deepEqual(ids(G.dashFromGrid(G.DASH_LAYOUT)), [['inbox', 'tasks', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research']]);
+  assert.deepEqual(ids(G.dashFromGrid(DASH_LAYOUT)), [['inbox', 'tasks', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research']]);
   // Kevin's: Projects first, Research not there yet (it takes half of Stats)
   const mine = [
     ['tickets', 'tasks', 'global', 'inbox'],

@@ -74,24 +74,6 @@
 .nd-sg.is-open .nd-sgb {
   display: block;
 }
-.nd-settings-page .nd-flash {
-  animation: nd-set-flash 2s ease;
-}
-@keyframes nd-set-flash {
-  0%,
-  40% {
-    background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
-  }
-  100% {
-    background: transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nd-settings-page .nd-flash {
-    animation: none;
-    outline: 2px solid var(--interactive-accent);
-  }
-}
 /* Detect settings from my vault */
 .nd-detect-row {
   display: flex;

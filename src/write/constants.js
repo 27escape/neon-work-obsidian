@@ -3,7 +3,7 @@
  * WRITE — nicer note writing: a rows × columns table picker, styled tables,
  * dividers, locked callouts and a barely-there pattern behind the note.
  * ========================================================================= */
-const { MarkdownView, EditorSuggest } = obsidian;
+const { MarkdownView } = obsidian;
 // fork: the slash menu, the selection toolbar and image moving are removed
 const NW_DEFAULTS = {
   liftedWindow: true,

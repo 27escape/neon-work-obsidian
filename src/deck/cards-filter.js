@@ -34,13 +34,6 @@ Object.assign(CardsView.prototype, {
     }
     return bangFirst(cmp);
   },
-  /** fork: the Revisit feature (for upstream "school" notes) is removed; kept as stubs for the callers. */
-  revisitAge() {
-    return -1;
-  },
-  needsRevisit() {
-    return false;
-  },
   matchQuery(f) {
     const q = this.query;
     if (!q) return true;
@@ -56,7 +49,6 @@ Object.assign(CardsView.prototype, {
   matchChip(f) {
     const c = this.chip;
     if (c === 'all') return true;
-    if (c === 'revisit') return this.needsRevisit(f);
     const cat = fileCategory(this.app, f);
     if (c === 'untracked') return f.extension === 'md' && (!cat || cat === 'untracked');
     return cat === c;
@@ -87,16 +79,12 @@ Object.assign(CardsView.prototype, {
     const el = this.chipsEl;
     if (!el) return;
     el.empty();
-    const folder = this.folder();
-    const scope = this.query ? this.app.vault.getMarkdownFiles() : this.folderInfo(folder).notes;
-    const revisit = scope.filter((f) => this.needsRevisit(f)).length;
-    // fork: the category chips are the current categories (your customers); Revisit only for upstream "school"
+    // the category chips are the current categories (your customers)
     const chips = [['all', 'All'], ...CATS.map((c) => [c, CAT_LABEL[c] || c]), ['untracked', NEON_CATS.customers ? 'No customer' : 'Untracked']];
     if (!chips.some(([k]) => k === this.chip)) this.chip = 'all';
     for (const [k, label] of chips) {
       const b = el.createEl('button', { cls: `nd-pill-btn chip-${k}` + (this.chip === k ? ' is-on' : '') });
-      if (k === 'revisit') icon(b, 'rotate-ccw');
-      b.createSpan({ text: k === 'revisit' && revisit ? `${label} (${revisit})` : label });
+      b.createSpan({ text: label });
       if (CATS.includes(k)) b.style.setProperty('--pill-accent', catColor(k));
       b.addEventListener('click', () => {
         this.chip = this.chip === k ? 'all' : k;

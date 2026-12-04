@@ -58,35 +58,6 @@ class ConfirmModal extends Modal {
     this.contentEl.empty();
   }
 }
-class DatePromptModal extends Modal {
-  constructor(app, { title, value, time = false, onSubmit }) {
-    super(app);
-    Object.assign(this, { title, value, time, onSubmit });
-  }
-  onOpen() {
-    this.modalEl.addClass('nd-modal');
-    this.titleEl.setText(this.title);
-    const input = this.contentEl.createEl('input', { cls: 'nd-input', attr: { type: this.time ? 'datetime-local' : 'date' } });
-    input.value = this.value || '';
-    const done = (v) => {
-      this.close();
-      this.onSubmit(this.time && v ? v.replace('T', ' ') : v);
-    };
-    const row = this.contentEl.createDiv('nd-modal-row');
-    button(row, { text: 'Clear', onClick: () => done('') });
-    button(row, { text: 'Save', cls: 'mod-cta', onClick: () => done(input.value) });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        done(input.value);
-      }
-    });
-    window.setTimeout(() => input.focus(), 10);
-  }
-  onClose() {
-    this.contentEl.empty();
-  }
-}
 
 /* ---- path suggestions (fork) ----------------------------------------------
  * As you type in a folder or file setting, matching vault paths drop down (Obsidian's own suggest UI). */

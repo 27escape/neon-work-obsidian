@@ -102,7 +102,6 @@ Object.assign(CardsView.prototype, {
     row.createSpan({ cls: 'nd-side-name', text: f.extension === 'md' ? f.basename : f.name });
     const t = Math.max(f.stat.mtime, this.plugin.settings.seen[f.path] || 0);
     row.createSpan({ cls: 'nd-side-count', text: showPath && f.parent && f.parent.path !== '/' ? f.parent.path : shortAgo(t) });
-    if (this.needsRevisit(f)) row.addClass('needs-revisit');
     this.plugin.bindFileMouse(row, f, this);
   },
 

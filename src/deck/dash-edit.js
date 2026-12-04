@@ -40,7 +40,6 @@ Object.assign(DashboardView.prototype, {
   },
   /** Draw the grid from the rows: each card's place on the 12 columns, each row's height, the narrow order. */
   applyLayout() {
-    const s = this.plugin.settings;
     const cards = this.dashCards();
     const rows = this.currentRows();
     const gap = parseFloat(getComputedStyle(this.grid).rowGap) || 14;

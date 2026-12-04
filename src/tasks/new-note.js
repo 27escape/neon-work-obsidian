@@ -1,10 +1,9 @@
 /* ---- New note, by group and type (fork) ----------------------------------------
  * When the vault has a groups folder (customers: 1.Customers/<customer>/…; PARA: 2.Areas/<area>), the New note
  * card asks for a name, a group and a type, and puts the note in the type's folder from its template. */
-/* fork: the kinds of note New note offers are a list in the settings (noteTypes). A type has a name, a folder
+/* The kinds of note New note offers are a list in the settings (noteTypes). A type has a name, a folder
  * ({group} = <groups folder>/<group>), a template, a tag for notes made without a template, and person
  * behaviour (@Name, aliases). Projects always go through New project. Older settings become this list once. */
-const NOTE_TYPE_ICONS = { note: 'file-text', meeting: 'users', person: 'user', research: 'library', resource: 'archive', project: 'briefcase' };
 
 /** The New note types from the settings, or built from the older per-kind settings (pure). */
 function noteTypesFrom(s) {

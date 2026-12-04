@@ -2,9 +2,6 @@ Object.assign(NeonTasks.prototype, {
   /* the Todo card (fork) --------------------------------------------------
    * Replaces the Global tasks list kept in plugin data: it shows the open tasks of the Todo note in file
    * order. Adding writes a task at the head of that note; ticking and editing change its line there. */
-  async addGlobal(text) {
-    await this.addQuickTask(text);
-  },
   /** Global tasks saved by upstream Neon Deck's Tasks module (plugin data): offer once to move them into the Todo note. */
   offerGlobalMove() {
     const items = this.settings.globalTasks || [];

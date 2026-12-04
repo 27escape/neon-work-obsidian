@@ -58,16 +58,9 @@ Object.assign(CardsView.prototype, {
     const weekAgo = Date.now() - 7 * 864e5;
     const files = info.other ? `${info.other} file${info.other === 1 ? '' : 's'}` : '';
     let meta = n || !files ? `${n} note${n === 1 ? '' : 's'}${files ? ` · ${files}` : ''}` : files;
-    if (false) { // fork: Revisit removed
-      const fresh = info.notes.filter((f) => !this.needsRevisit(f)).length;
-      meta += ` · ${fresh} / ${n} revisited`;
-      const bar = main.createDiv('nd-ci-progress');
-      bar.createDiv('nd-ci-progress-fill').style.width = `${Math.round((fresh / n) * 100)}%`;
-    } else {
-      const wk = info.notes.filter((f) => f.stat.mtime >= weekAgo).length;
-      if (wk) meta += ` · ${wk} edited this week`;
-    }
-    main.insertBefore(createDiv({ cls: 'nd-ci-meta', text: meta }), main.querySelector('.nd-ci-progress'));
+    const wk = info.notes.filter((f) => f.stat.mtime >= weekAgo).length;
+    if (wk) meta += ` · ${wk} edited this week`;
+    main.createDiv({ cls: 'nd-ci-meta', text: meta });
     card.addEventListener('click', () => this.navigate(folder.path, 1));
     card.addEventListener('mousedown', (e) => {
       if (e.button === 1) e.preventDefault();
@@ -111,9 +104,6 @@ Object.assign(CardsView.prototype, {
     const card = this.baseCard(parent, 'nd-ci-note' + (isImg ? ' is-image' : '') + (isMd ? '' : ' is-other'), i, file.path);
     if (cat && cat !== 'untracked') card.style.setProperty('--ci-accent', catColor(cat));
     if (this.plugin.lastFile && this.plugin.lastFile.path === file.path) card.addClass('is-active');
-    const age = this.revisitAge(file);
-    const revisit = age >= this.plugin.settings.revisitDays;
-    card.toggleClass('needs-revisit', revisit);
     const cover = isImg ? this.app.vault.getResourcePath(file) : isMd ? this.coverFor(file, cache) : null;
     if (cover) {
       card.addClass('has-cover');
@@ -125,13 +115,8 @@ Object.assign(CardsView.prototype, {
       else top.createSpan({ cls: 'nd-cat-tag is-none', text: cat === 'untracked' ? 'Untracked' : 'Note' });
     }
     const when = top.createSpan('nd-ci-when');
-    if (revisit) {
-      when.addClass('is-revisit');
-      when.setText(`Revisit · ${age}d`);
-    } else {
-      const seen = this.plugin.settings.seen[file.path] || 0;
-      when.setText(seen > file.stat.mtime ? `opened ${moment(seen).fromNow()}` : `edited ${moment(file.stat.mtime).fromNow()}`);
-    }
+    const seen = this.plugin.settings.seen[file.path] || 0;
+    when.setText(seen > file.stat.mtime ? `opened ${moment(seen).fromNow()}` : `edited ${moment(file.stat.mtime).fromNow()}`);
     card.createDiv({ cls: 'nd-ci-title', text: file.basename });
     if (showPath && file.parent && file.parent.path !== '/') card.createDiv({ cls: 'nd-ci-path', text: file.parent.path });
     if (isMd) {

@@ -63,23 +63,4 @@ function lockedRanges(doc) {
   lockCache.set(doc, out);
   return out;
 }
-/** Heading on the selection's first line: none -> H1 -> H2 -> H3 -> none. */
-function cycleHeading(editor) {
-  const l = editor.getCursor('from').line;
-  const text = editor.getLine(l);
-  const m = text.match(/^(#{1,6})\s+/);
-  const level = m ? m[1].length : 0;
-  const body = m ? text.slice(m[0].length) : text;
-  editor.setLine(l, level >= 3 ? body : `${'#'.repeat(level + 1)} ${body}`);
-}
-/** Turn the selected lines into a callout. */
-function makeCallout(editor, type = 'note') {
-  const a = editor.getCursor('from').line;
-  const b = editor.getCursor('to').line;
-  const lines = [];
-  for (let i = a; i <= b; i++) lines.push(`> ${editor.getLine(i)}`);
-  const text = `> [!${type}]\n${lines.join('\n')}`;
-  editor.replaceRange(text, { line: a, ch: 0 }, { line: b, ch: editor.getLine(b).length });
-  editor.setCursor({ line: a, ch: text.split('\n')[0].length });
-}
 

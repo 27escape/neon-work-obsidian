@@ -47,7 +47,8 @@ function weaveName(name) {
 
 /**
  * docs: [{ path, text }]; notes: [{ path, names: [file name, ...aliases] }]; linked(a, b): a already links to b.
- * → [{ from, to, name, count, snippet, mutual }] by pair, mutual pairs first, then the most mentions.
+ * → [{ from, to, name, count, snippet, mutual }] by pair, mutual pairs first, then the most mentions. In one go (the
+ * tests); the Graph view runs the same steps itself, pausing between notes (weaveFor).
  */
 function weaveFind(docs, notes, linked = () => false, ignore = []) {
   const w = weaveStart(notes, linked, ignore);

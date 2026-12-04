@@ -105,18 +105,6 @@ class NeonMother extends Plugin {
     this.setLocal('step', null);
     if (this.timing) this.setLocal('timing', `${this.timing.join(' · ')}${this.timing.length ? ' · ' : ''}ready after ${((Date.now() - this.t0) / 1000).toFixed(1)} s (${moment().format('D MMM HH:mm')})`);
   }
-  /**
-   * fork 1.6: open this plugin's settings at a setting: key is its group ("neon-tickets:Planning", see
-   * settings-groups.js), name a word from the setting's name. The page switches level, opens the group and flashes it.
-   */
-  openSettingsAt(key, name = '') {
-    this.pendingSetting = { key, name };
-    const s = this.app.setting; // Obsidian's settings window (not in the published API, so checked first)
-    if (s && s.open && s.openTabById) {
-      s.open();
-      s.openTabById(this.manifest.id);
-    }
-  }
   /* fork: per-device values (Obsidian keeps them per vault on this device; not in .obsidian, so not synced) */
   local(key) {
     const k = LOCAL_KEYS[key];

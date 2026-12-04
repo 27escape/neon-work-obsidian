@@ -2,14 +2,6 @@
 /* Card explorer                                                       */
 /* ------------------------------------------------------------------ */
 
-const CARD_CHIPS = [
-  ['all', 'All'],
-  ['school', 'School'],
-  ['projects', 'Projects'],
-  ['operations', 'Operations'],
-  ['admin', 'Admin'],
-  ['untracked', 'Untracked'],
-];
 
 class CardsView extends ItemView {
   constructor(leaf, plugin) {
@@ -250,7 +242,7 @@ class CardsView extends ItemView {
     this.upBtn.toggleClass('is-disabled', !folder.parent);
     const mode = this.plugin.settings.cardMode;
     for (const [k, b] of Object.entries(this.modeBtns)) b.toggleClass('is-active', k === mode);
-    const sortLabel = { 'created-prop': 'Created', modified: 'Recent', created: 'Created (file)', revisit: 'Revisit first', name: 'A → Z', 'name-desc': 'Z → A' }[this.plugin.settings.cardSort] || 'Recent';
+    const sortLabel = { 'created-prop': 'Created', modified: 'Recent', created: 'Created (file)', name: 'A → Z', 'name-desc': 'Z → A' }[this.plugin.settings.cardSort] || 'Recent';
     this.sortBtn.querySelector('.nd-btn-label').setText(`Sort: ${sortLabel}`);
 
     const deep = !!this.query || this.chip !== 'all';
@@ -266,7 +258,6 @@ class CardsView extends ItemView {
     }
     const finfo = new Map(folders.map((f) => [f, this.folderInfo(f)]));
     if (CATS.includes(this.chip)) folders = folders.filter((f) => finfo.get(f).cat === this.chip);
-    else if (this.chip === 'revisit') folders = folders.filter((f) => finfo.get(f).notes.some((n) => this.needsRevisit(n)));
     else if (this.chip === 'untracked') folders = folders.filter((f) => !finfo.get(f).cat);
     folders.sort(bangFirst((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })));
     files.sort(this.sorter());

@@ -368,7 +368,6 @@ if (SRC) {
     const bad = [...fs.readFileSync(f, 'utf8').matchAll(/createSvg\([^)]*?cls:\s*(`[^`]*`|'[^']*'|"[^"]*")/g)].filter((m) => /\s|\$\{[^}]*' /.test(m[1].slice(1, -1)));
     if (bad.length) add('svg', 'FAIL', `${path.relative(SRC, f)}: createSvg with a class string holding a space (${bad[0][1]}): pass a list of class names`);
   }
-  if (!/now === orig/.test(src('write/editor-helpers.js'))) add('write', 'FAIL', 'placeCards must not overwrite a cursor line that changed while the flashcard popup was open');
 }
 
 // 10. vault hygiene: stuff that should not ship (not in the source repo, which is never shipped as a vault)

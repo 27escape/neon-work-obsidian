@@ -302,7 +302,6 @@ function planPlannedDates(tasks, base, today) {
 function planFillPrefix(text, prefix) {
   return text.replace(/\{\{\s*prefix\s*\}\}/g, prefix);
 }
-const PLAN_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** Why a date isn't a working day: "Saturday", "Christmas Day", "a closure day"…; '' for a working day (the settings' calendar). */
 function planWeekend(ymd) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd || '')) return '';

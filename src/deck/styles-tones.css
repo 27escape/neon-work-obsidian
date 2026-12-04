@@ -57,8 +57,8 @@
 .nd-ci-note {
   isolation: isolate;
 }
-.nd-ci-folder:not(.is-active):not(.needs-revisit),
-.nd-ci-note:not(.is-active):not(.needs-revisit) {
+.nd-ci-folder:not(.is-active),
+.nd-ci-note:not(.is-active) {
   border-color: color-mix(in srgb, var(--tone) 20%, var(--nd-line));
 }
 .nd-ci-folder:not(.is-active):hover,

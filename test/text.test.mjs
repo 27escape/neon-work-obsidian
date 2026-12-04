@@ -4,25 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load } from './load.mjs';
 
-const W = load('neon-write', ['toggleMark', 'toggleMergeCell', 'toggleLockMeta']);
+const W = load('neon-write', ['toggleMergeCell', 'toggleLockMeta']);
 const K = load('neon-tasks', ['taskGroup']);
 const D = load('neon-deck', ['bangFirst']);
-
-// "a [word] b" -> selection between the brackets
-const mark = (x, m) => {
-  const s = x.indexOf('['), e = x.indexOf(']') - 1;
-  const r = W.toggleMark(x.replace('[', '').replace(']', ''), s, e, m);
-  return r.line.slice(0, r.s) + '[' + r.line.slice(r.s, r.e) + ']' + r.line.slice(r.e);
-};
-
-test('format bar toggles (items 30, 34)', () => {
-  assert.equal(mark('a [w] b', '**'), 'a **[w]** b');
-  assert.equal(mark('a **[w]** b', '**'), 'a [w] b');
-  assert.equal(mark('a **[w]** b', '*'), 'a ***[w]*** b'); // italic on bold: both, not swapped
-  assert.equal(mark('a [**w**] b', '**'), 'a [w] b');
-  assert.equal(mark('a [w ]b', '**'), 'a **[w]** b');
-  assert.equal(mark('a ~~[w]~~ b', '~~'), 'a [w] b');
-});
 
 test('merged table cells (item 36)', () => {
   assert.equal(W.toggleMergeCell('| a | b | c |', 7), '| a | < | c |');
@@ -168,26 +152,6 @@ test('dashboard redraws when the day changes while it stays open (issue 31)', ()
   assert.match(source, /this\.clockDay && this\.clockDay !== key/);
 });
 
-test('/flashcard popup: card lines, editing an existing card, and where cards go', () => {
-  const { cardLine, splitCard, placeCards } = load('neon-write', ['cardLine', 'splitCard', 'placeCards']);
-  assert.equal(cardLine(' What is  ATP? ', 'Energy :: fuel'), 'What is ATP? :: Energy : fuel');
-  assert.equal(cardLine('## Heading q', 'a'), 'Heading q :: a');
-  assert.equal(cardLine('q', '  '), null);
-  assert.deepEqual([...splitCard('What is ATP? :: Energy')], ['What is ATP?', 'Energy', true]);
-  assert.deepEqual([...splitCard('Just a line')], ['Just a line', '', false]);
-  const cards = [{ line: 'a :: b', fromLine: false }, { line: 'c :: d', fromLine: false }];
-  assert.equal(placeCards('', cards).replace, true); // blank line: cards go there
-  assert.equal(placeCards('Some paragraph', cards).replace, false); // keep the paragraph, cards go below
-  assert.equal(placeCards('Some paragraph', [{ line: 'Some paragraph :: x', fromLine: true }]).replace, true);
-  assert.equal(placeCards('', cards).text, 'a :: b\nc :: d');
-  // Esc on an unchanged card line: nothing to do (no rewrite, no undo step)
-  assert.equal(placeCards('    - q :: a', [{ line: '- q :: a', fromLine: true }]), null);
-  // an indented card keeps its indent when edited
-  assert.equal(placeCards('    q :: a', [{ line: 'q :: b', fromLine: true }]).text, '    q :: b');
-  // the cursor line changed while the popup was open: cards go below, the line is kept
-  assert.equal(placeCards('', cards, 'typed meanwhile').replace, false);
-  assert.equal(placeCards('', cards, null).replace, false);
-});
 test('Study tab motion respects reduced motion (issues 36, 42)', () => {
   const css = readFileSync(new URL('../src/research/styles.css', import.meta.url), 'utf8');
   const tail = css.slice(css.indexOf('Study tab motion'));

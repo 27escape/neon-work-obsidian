@@ -30,13 +30,6 @@ function inCodeBlock(editor, line) {
   for (let i = 0; i < line; i++) if (/^\s*(```|~~~)/.test(editor.getLine(i))) open = !open;
   return open;
 }
-/** Replace the current line's block marker (heading, list, quote, task) with `prefix`. */
-function setLinePrefix(editor, prefix) {
-  const l = editor.getCursor().line;
-  const body = editor.getLine(l).replace(/^\s*(#{1,6}\s+|[-*+]\s+\[.\]\s+|[-*+]\s+|\d+[.)]\s+|>\s?)?/, '');
-  editor.setLine(l, prefix + body);
-  editor.setCursor({ line: l, ch: (prefix + body).length });
-}
 /** Where the caret is on screen (for placing popovers), or null. */
 function caretRect(editor) {
   try {
@@ -49,65 +42,6 @@ function caretRect(editor) {
     /* fall through */
   }
   return null;
-}
-/** Wrap the selection in a mark (or remove it when it's already there, inside or just outside the selection). */
-/**
- * Toggle a symmetric marker (*, **, ~~, ==, `) around line[s..e]. For stars the run length decides
- * the state (1 italic, 2 bold, 3 both), so Italic never eats half of a bold. Returns the new line and selection.
- */
-function toggleMark(line, s, e, mark) {
-  while (s < e && line[s] === ' ') s++;
-  while (e > s && line[e - 1] === ' ') e--;
-  const run = (i, step) => {
-    let n = 0;
-    while (line[i + n * step] === '*') n++;
-    return n;
-  };
-  const put = (k, markStr) => {
-    const m = markStr.repeat(k);
-    const out = line.slice(0, s - cut) + m + line.slice(s, e) + m + line.slice(e + cut);
-    return { line: out, s: s - cut + m.length, e: e - cut + m.length };
-  };
-  let cut;
-  if (mark === '*' || mark === '**') {
-    // markers inside the selection count as outside
-    const inner = Math.min(run(s, 1), run(e - 1, -1), Math.floor((e - s) / 2));
-    s += inner;
-    e -= inner;
-    cut = Math.min(run(s - 1, -1), run(e, 1), 3);
-    let bold = cut >= 2, italic = cut % 2 === 1;
-    if (mark === '**') bold = !bold;
-    else italic = !italic;
-    return put((bold ? 2 : 0) + (italic ? 1 : 0), '*');
-  }
-  const n = mark.length;
-  if (e - s >= 2 * n && line.slice(s, s + n) === mark && line.slice(e - n, e) === mark) (s += n), (e -= n);
-  cut = line.slice(s - n, s) === mark && line.slice(e, e + n) === mark ? n : 0;
-  return put(cut ? 0 : 1, mark);
-}
-function toggleWrap(editor, open, close = open) {
-  const from = editor.getCursor('from');
-  const to = editor.getCursor('to');
-  if (open === close && from.line === to.line) {
-    const r = toggleMark(editor.getLine(from.line), from.ch, to.ch, open);
-    editor.replaceRange(r.line, { line: from.line, ch: 0 }, { line: from.line, ch: editor.getLine(from.line).length });
-    editor.setSelection({ line: from.line, ch: r.s }, { line: from.line, ch: r.e });
-    return;
-  }
-  const sel = editor.getSelection();
-  const before = from.ch >= open.length ? editor.getRange({ line: from.line, ch: from.ch - open.length }, from) : '';
-  const after = editor.getRange(to, { line: to.line, ch: to.ch + close.length });
-  if (before === open && after === close) {
-    editor.replaceRange('', to, { line: to.line, ch: to.ch + close.length });
-    editor.replaceRange('', { line: from.line, ch: from.ch - open.length }, from);
-    editor.setSelection({ line: from.line, ch: from.ch - open.length }, { line: to.line, ch: to.ch - (from.line === to.line ? open.length : 0) });
-  } else if (sel.length >= open.length + close.length && sel.startsWith(open) && sel.endsWith(close)) {
-    editor.replaceSelection(sel.slice(open.length, sel.length - close.length));
-  } else {
-    editor.replaceSelection(open + sel + close);
-    const end = editor.getCursor('to');
-    editor.setSelection({ line: from.line, ch: from.ch + open.length }, { line: end.line, ch: end.ch - close.length });
-  }
 }
 /** A --- divider on its own line, with a blank line above so the text above can't turn into a heading. */
 function insertDivider(ed) {
@@ -152,27 +86,4 @@ function insertPageBreak(ed) {
   const post = l + 1 <= ed.lastLine() && !ed.getLine(l + 1).trim() ? '' : '\n\n';
   ed.setLine(l, `${pre}${cur}<div class="nw-pagebreak" style="break-after: page; page-break-after: always;"></div>${post}`);
   ed.setCursor({ line: l + (pre ? 1 : 0) + (cur ? 2 : 0) + 2, ch: 0 });
-}
-/** One flashcard line, or null when a side is empty; " :: " separates the sides, so it can't appear inside one. */
-function cardLine(q, a) {
-  const clean = (v) => String(v || '').replace(/\s+/g, ' ').replace(/\s:::?\s/g, ' : ').trim();
-  const qv = clean(q).replace(/^#+\s*/, '');
-  const av = clean(a);
-  return qv && av ? `${qv} :: ${av}` : null;
-}
-/** "q :: a" -> [q, a, true]; any other line -> [line, '', false]. */
-function splitCard(line) {
-  const i = String(line).indexOf(' :: ');
-  return i < 0 ? [String(line).trim(), '', false] : [line.slice(0, i).trim(), line.slice(i + 4).trim(), true];
-}
-/** Where /flashcard's cards go: over the cursor line when it's blank or became one of the cards, else below it.
- *  now: the line's text at insert time. null = nothing to do (the line's own card came back unchanged). */
-function placeCards(orig, cards, now = orig) {
-  orig = String(orig);
-  const [oq, oa] = splitCard(orig);
-  if (cards.length === 1 && cards[0].fromLine && cards[0].line === cardLine(oq, oa)) return null;
-  const indent = orig.match(/^\s*/)[0]; // an indented card line keeps its indent
-  // the line changed while the popup was open (sync, another plugin): never overwrite it
-  const replace = now === orig && (!orig.trim() || cards.some((k) => k.fromLine));
-  return { replace, text: cards.map((k) => indent + k.line).join('\n') };
 }

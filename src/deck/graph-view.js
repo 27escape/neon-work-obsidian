@@ -157,7 +157,6 @@ class GraphView extends ItemView {
   }
 
   scopeFiles() {
-    const excl = (f) => this.plugin.isExcluded(f);
     let files = this.plugin.includedNotes(); // without excluded folders, nor "_" ones (setting)
     this.builtFor = null;
     if (this.noteScope === 'note') {

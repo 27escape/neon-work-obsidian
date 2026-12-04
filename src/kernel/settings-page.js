@@ -136,28 +136,6 @@ class NeonModulesTab extends PluginSettingTab {
     show();
     el.scrollTop = scroll;
     if (this.query) window.setTimeout(() => search.focus(), 0);
-    if (p.pendingSetting) window.setTimeout(() => this.jump(), 0);
-  }
-  /** Open the group holding a setting (p.pendingSetting = { key, name }), scroll to the setting and flash it. */
-  jump() {
-    const p = this.plugin;
-    const want = p.pendingSetting;
-    p.pendingSetting = null;
-    if (!want) return;
-    const [lv] = settingsGroupInfo(want.key);
-    if ((p.local('setLevel') || 'basic') !== lv) {
-      p.setLocal('setLevel', lv);
-      p.pendingSetting = want;
-      return this.display();
-    }
-    const wrap = [...this.containerEl.querySelectorAll('.nd-sg')].find((w) => w.getAttr('data-key') === want.key);
-    if (!wrap) return;
-    wrap.addClass('is-open');
-    const name = String(want.name || '').toLowerCase();
-    const target = (name && [...wrap.querySelectorAll('.setting-item')].find((s) => (s.querySelector('.setting-item-name') || s).textContent.toLowerCase().includes(name))) || wrap;
-    target.scrollIntoView({ block: 'center' });
-    target.addClass('nd-flash');
-    window.setTimeout(() => target.removeClass('nd-flash'), 2000);
   }
   modulesPart(el) {
     const p = this.plugin;

@@ -9,13 +9,6 @@
  * Before 1.8 (1.6, 1.7) the layout was a 4 × 4 grid of named areas (dashLayout); the helpers below that read it are
  * kept to turn a saved grid into rows (dashFromGrid). */
 
-/** The 1.6–1.7 standard grid: Inbox, Tasks, Todo and Projects on top; the status cards (Stats, Activity) and Research at the bottom. */
-const DASH_LAYOUT = [
-  ['inbox', 'tasks', 'global', 'tickets'],
-  ['inbox', 'tasks', 'global', 'tickets'],
-  ['recent', 'activity', 'activity', 'time'],
-  ['claude', 'pulse', 'research', 'time'],
-];
 const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research' };
 
 /** The cells of a name in a grid: { top, left, bottom, right } (inclusive), or null (pure). */

@@ -7,7 +7,6 @@
  * hold the tablet's and phone's; this device's are in Obsidian's per-device storage (neon-work-look, neon-work-layout).
  * Light or dark is Obsidian's own Base colour scheme: "Adapt to system" lets each device follow its own system. */
 
-const DEVICE_KINDS = ['desktop', 'tablet', 'phone'];
 const DEVICE_PLURAL = { desktop: 'desktops', tablet: 'tablets', phone: 'phones' };
 /** This device's type, from Obsidian's platform (decided at start-up). */
 const deviceKind = (m = NEON_MOBILE) => (m.phone ? 'phone' : m.tablet ? 'tablet' : 'desktop');
