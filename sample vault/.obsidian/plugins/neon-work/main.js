@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '1.11.2-beta.1'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '1.12.0'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -165,6 +165,26 @@ function tip(el, text) {
   if (typeof obsidian.setTooltip === 'function') obsidian.setTooltip(el, text);
   else el.setAttr('aria-label', text);
 }
+/**
+ * Make an element that acts on a click usable from the keyboard and known to screen readers (1.12.0, review R8.1):
+ * it takes the focus (Tab), has a role, and Enter or Space click it. label: its name, when its text doesn't say it;
+ * role: 'button' (default), or 'checkbox' (then checked sets aria-checked). Returns the element.
+ */
+function clickable(el, { label = '', role = 'button', checked = null } = {}) {
+  if (!el || !el.setAttribute || el.getAttribute('tabindex') != null) return el;
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('role', role);
+  if (label) el.setAttribute('aria-label', label);
+  if (checked != null) el.setAttribute('aria-checked', String(!!checked));
+  el.classList.add('nd-key');
+  el.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === el && !e.repeat) {
+      e.preventDefault();
+      el.click();
+    }
+  });
+  return el;
+}
 function button(parent, { icon: ic, text, cls = '', title, onClick }) {
   const b = parent.createEl('button', { cls: `nd-btn ${cls}`.trim() });
   if (ic) icon(b, ic);
@@ -212,8 +232,42 @@ function emptyState(parent, text) {
 function safeName(name) {
   return String(name || '').replace(/[\\/:*?"<>|#^[\]]/g, '-').replace(/\s+/g, ' ').trim();
 }
+/* 1.12.0 (review R6.5): one pattern for a note's properties block, used everywhere: from the first line's --- to the
+ * closing --- line (spaces after it allowed), not including that line's break. */
+const FRONT_MATTER_RE = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/;
+/** Where the text after the properties block starts: past the closing line's break; 0 when there is no block. */
+function frontMatterEnd(text) {
+  const s = String(text || '');
+  const m = s.match(FRONT_MATTER_RE);
+  if (!m) return 0;
+  const nl = s.slice(m[0].length).match(/^\r?\n/);
+  return m[0].length + (nl ? nl[0].length : 0);
+}
+/** Is offset `at` on a Markdown table row (pure; Weave and Research's links, where a link's | must be escaped)? A line with a | that starts with one, or sits in a block with a |---| row. */
+const TABLE_RULE_RE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+function inTableRow(text, at) {
+  const lines = String(text || '').split('\n');
+  const n = String(text || '').slice(0, at).split('\n').length - 1;
+  const row = (lines[n] || '').replace(/\r$/, '');
+  if (!row.includes('|')) return false;
+  if (/^\s*\|/.test(row)) return true;
+  const isRule = (l) => TABLE_RULE_RE.test(l.replace(/\r$/, '')) && l.includes('-') && l.includes('|');
+  for (let k = n; k >= 0 && lines[k].trim() && lines[k].includes('|'); k--) if (isRule(lines[k])) return true;
+  for (let k = n + 1; k < lines.length && lines[k].trim() && lines[k].includes('|'); k++) if (isRule(lines[k])) return true;
+  return false;
+}
 function stripFrontmatter(text) {
-  return text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+  return String(text || '').slice(frontMatterEnd(text));
+}
+/** "now", "5m", "3h", "2d", then "4 Dec" (or "4 Dec 2025" in another year); ago: "5m ago" (review R6.5: one for all). */
+function shortAgo(ms, { ago = false } = {}) {
+  const d = Date.now() - ms;
+  const tail = ago ? ' ago' : '';
+  if (d < 60000) return 'now';
+  if (d < 3600000) return `${Math.floor(d / 60000)}m${tail}`;
+  if (d < 86400000) return `${Math.floor(d / 3600000)}h${tail}`;
+  if (d < 7 * 86400000) return `${Math.floor(d / 86400000)}d${tail}`;
+  return moment(ms).format(moment(ms).isSame(moment(), 'year') ? 'D MMM' : 'D MMM YYYY');
 }
 function excerptOf(text, max = 160) {
   const t = stripFrontmatter(text)
@@ -323,9 +377,12 @@ function uniquePath(app, folder, name, ext = 'md') {
   while (app.vault.getAbstractFileByPath(normalizePath(`${base}${candidate}.${ext}`))) candidate = `${clean} ${i++}`;
   return normalizePath(`${base}${candidate}.${ext}`);
 }
-async function createUnique(app, folder, name, content = '') {
+/** templater: the content came from one of your templates, so Templater may run over it. 1.12.0 (review R3.1): text
+ *  from elsewhere (captured text, task text, note names) is never handed to Templater, so <% … %> in it stays text. */
+async function createUnique(app, folder, name, content = '', { templater = false } = {}) {
   await ensureFolder(app, folder);
-  return runTemplater(app, await app.vault.create(uniquePath(app, folder, name), content));
+  const f = await app.vault.create(uniquePath(app, folder, name), content);
+  return templater ? runTemplater(app, f) : f;
 }
 /**
  * The main pane: the most recently used tab in the main area, Neon views included, so the
@@ -375,7 +432,8 @@ function hoverPreview(app, el, file, line = null) {
  * are; only an empty tab is used for it. The editor then takes the focus, after the New note window has handed it
  * back to the button that opened it.
  */
-async function openNewNote(app, file) {
+/** end (1.12.0): the cursor at the end of the note (the Inbox card: after the text you typed), else where Obsidian puts it. */
+async function openNewNote(app, file, { end = false } = {}) {
   const ws = app.workspace;
   const cur = ws.getMostRecentLeaf(ws.rootSplit);
   const empty = !!cur && !cur.pinned && !!cur.view && cur.view.getViewType() === 'empty';
@@ -384,7 +442,12 @@ async function openNewNote(app, file) {
   ws.setActiveLeaf(leaf, { focus: true });
   window.setTimeout(() => {
     const ed = leaf.view && leaf.view.editor;
-    if (ed && ws.activeLeaf === leaf) ed.focus();
+    if (!ed || ws.getMostRecentLeaf(ws.rootSplit) !== leaf) return; // still the tab in front (activeLeaf is deprecated)
+    ed.focus();
+    if (end) {
+      const last = ed.lastLine();
+      ed.setCursor({ line: last, ch: ed.getLine(last).length });
+    }
   }, 50);
   return leaf;
 }
@@ -623,6 +686,49 @@ function isIgnoredNote(app, file) {
   const tags = fmTags(cache && cache.frontmatter);
   return tags.some((t) => NEON_IGNORE.tags.includes(t));
 }
+/* @src src/shared/task-done.js */
+/* ---- completing a task line (1.12.0, review R4.2 / R4.3) ------------------------------------------------------
+ * Shared by the Tasks card and Planning. A ✅ or ❌ date goes before a block id at the end of the line (^abc), so
+ * links to that line keep working, as the Tasks plugin does. A recurring task (🔁) is completed by the Tasks plugin
+ * itself when it is on (its public API), so it adds the next one exactly as ticking it in a note would; without it,
+ * the line is ticked as before and the caller says the next one was not added. */
+
+/** The text with `add` put before a trailing block id (" ^abc"), else at the end (pure). '' adds nothing. */
+function beforeBlockId(text, add) {
+  const s = String(text || '');
+  if (!add) return s;
+  const m = s.match(/\s+\^[\w-]+\s*$/u);
+  return m ? `${s.slice(0, m.index)} ${add}${s.slice(m.index)}` : `${s} ${add}`;
+}
+/** Does a task line repeat (🔁)? */
+const taskRecurs = (line) => /🔁/u.test(String(line || ''));
+/** The Tasks plugin's API, when the plugin is on and offers task completion; else null. */
+function tasksApi(app) {
+  const p = app && app.plugins && app.plugins.plugins ? app.plugins.plugins['obsidian-tasks-plugin'] : null;
+  const api = p && p.apiV1;
+  return api && typeof api.executeToggleTaskDoneCommand === 'function' ? api : null;
+}
+/**
+ * A recurring task line (open) completed by the Tasks plugin: the lines that replace it (the next occurrence and the
+ * done task, in the order the plugin's setting gives), or null when it isn't recurring, the plugin is off, or the
+ * plugin left the line as it was. line: without its line break; path: the note's path.
+ */
+function tasksCompleteRecurring(app, line, path) {
+  if (!taskRecurs(line)) return null;
+  const api = tasksApi(app);
+  if (!api) return null;
+  try {
+    const out = api.executeToggleTaskDoneCommand(line, path);
+    if (typeof out !== 'string' || out === line) return null;
+    const lines = out.replace(/\r/g, '').split('\n').filter((l) => l !== '');
+    return lines.length ? lines : null;
+  } catch (e) {
+    console.error(`${appName()}: the Tasks plugin could not complete a recurring task`, e);
+    return null;
+  }
+}
+/** The notice when a recurring task was ticked without the Tasks plugin. */
+const TASK_RECUR_NOTE = 'Ticked. It repeats (🔁), but the next one is only added while the Tasks plugin is on.';
 /* @src src/shared/templater.js */
 /* ---- Templater hand-off ------------------------------------------------
  * Fork addition (27escape). applyTemplate fills only the simplest Templater commands
@@ -703,35 +809,6 @@ class ConfirmModal extends Modal {
         this.onConfirm();
       },
     });
-  }
-  onClose() {
-    this.contentEl.empty();
-  }
-}
-class DatePromptModal extends Modal {
-  constructor(app, { title, value, time = false, onSubmit }) {
-    super(app);
-    Object.assign(this, { title, value, time, onSubmit });
-  }
-  onOpen() {
-    this.modalEl.addClass('nd-modal');
-    this.titleEl.setText(this.title);
-    const input = this.contentEl.createEl('input', { cls: 'nd-input', attr: { type: this.time ? 'datetime-local' : 'date' } });
-    input.value = this.value || '';
-    const done = (v) => {
-      this.close();
-      this.onSubmit(this.time && v ? v.replace('T', ' ') : v);
-    };
-    const row = this.contentEl.createDiv('nd-modal-row');
-    button(row, { text: 'Clear', onClick: () => done('') });
-    button(row, { text: 'Save', cls: 'mod-cta', onClick: () => done(input.value) });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        done(input.value);
-      }
-    });
-    window.setTimeout(() => input.focus(), 10);
   }
   onClose() {
     this.contentEl.empty();
@@ -1189,10 +1266,11 @@ function ganttWindow(zoom, today) {
   if (zoom === '12m') return { from: ymdAdd(today, 0, -1), to: ymdAdd(today, 0, 11) };
   return null;
 }
-/** Text Mermaid accepts in a task or section name (":" and "#" and ";" end or break a line there). */
+/** Text Mermaid accepts in a task or section name (":" and "#" and ";" end or break a line there; "<" and ">" could
+ *  read as markup, review R3.2). */
 function mermaidSafe(text) {
   return String(text || '')
-    .replace(/[:;#]/g, ' ')
+    .replace(/[:;#<>]/g, ' ')
     .replace(/[\r\n]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim() || 'Untitled';
@@ -1437,6 +1515,33 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
 }
 
 /**
+ * The working days from a working day on, as far as asked so far: [start, next, …] (1.12.0, review R5.3). Kept per
+ * calendar (and per Holidays-note days, which can be swapped in), so dates are looked up rather than walked to again
+ * for every bar.
+ */
+function planWorkdayList(cal, start) {
+  let c = cal.wdCache;
+  if (!c || c.extra !== cal.extra) c = cal.wdCache = { extra: cal.extra, by: new Map() };
+  let list = c.by.get(start);
+  if (!list) {
+    if (c.by.size > 300) c.by.clear();
+    c.by.set(start, (list = [start]));
+  }
+  return list;
+}
+/** Grow a working-day list until it has index n, or its last day is on or after `until`; false when it can't (no working days). */
+function planWorkdayGrow(list, cal, n, until = null, max = 100001) {
+  let steps = 0;
+  while ((list.length <= n || (until && list[list.length - 1] < until)) && list.length < max) {
+    let d = list[list.length - 1];
+    do d = planNextDay(d);
+    while (!cal.isWorkday(d) && ++steps < 100000);
+    if (steps >= 100000) return false;
+    list.push(d);
+  }
+  return true;
+}
+/**
  * The date `n` working days after a date (a day off first moves to the next working day). Working days follow the
  * calendar in the settings (plan-calendar.js: working week, public holidays, closure days); cal overrides it.
  */
@@ -1444,20 +1549,28 @@ function planWorkdays(ymd, n = 0, cal = planCal()) {
   let d = ymd;
   let guard = 0;
   while (!cal.isWorkday(d) && guard++ < 400) d = planNextDay(d);
-  for (let k = n; k > 0 && guard++ < 100000; ) {
-    d = planNextDay(d);
-    if (cal.isWorkday(d)) k--;
-  }
-  return d;
+  if (!(n > 0)) return d;
+  const list = planWorkdayList(cal, d);
+  planWorkdayGrow(list, cal, Math.min(n, 100000));
+  return list[Math.min(n, list.length - 1)];
 }
 
 /** "1 working day" / "3 working days". */
 const planWorkingDays = (n) => `${n} working day${n === 1 ? '' : 's'}`;
 /** Working days from one date to a later one (0 when b is not after a). */
 function planWorkdaysBetween(a, b, cal = planCal()) {
-  let n = 0;
-  for (let d = planWorkdays(a, 0, cal); d < b && n < 5000; d = planWorkdays(d, 1, cal)) n++;
-  return n;
+  const d = planWorkdays(a, 0, cal);
+  if (!(b > d)) return 0;
+  const list = planWorkdayList(cal, d);
+  planWorkdayGrow(list, cal, 0, b, 5001);
+  let lo = 0;
+  let hi = Math.min(list.length, 5000); // the working days before b (at most 5000, as before)
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (list[mid] < b) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }
 
 /** Counts for a project's own tasks (outside ones left out): total, ready, doing, blocked, done, overdue, week. */
@@ -1587,11 +1700,7 @@ const PLAN_DOW_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', '
 
 const planDow = (ymd) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
 const planYmd = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
-const planNextDay = (ymd, n = 1) => {
-  const t = new Date(`${ymd}T00:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-};
+const planNextDay = (ymd, n = 1) => ymdAdd(ymd, n); // review R6.5: one date adder (src/shared/gantt.js)
 
 /** Easter Sunday in the Gregorian calendar (the anonymous algorithm). */
 function planEaster(y) {
@@ -1904,9 +2013,10 @@ function planLeaveMerge(...maps) {
 function planLeaveFor(leave, owner) {
   if (!leave || !leave.size || !owner) return null;
   if (leave.has(owner.key)) return leave.get(owner.key);
+  // 1.12.0 (review R4.7): by first name only when just one person listed matches, so two Sams never share time off
   const first = owner.key.split(/\s+/)[0];
-  for (const [k, e] of leave) if ((!k.includes(' ') && k === first) || (!owner.key.includes(' ') && k.split(/\s+/)[0] === owner.key)) return e;
-  return null;
+  const hits = [...leave].filter(([k]) => (!k.includes(' ') && k === first) || (!owner.key.includes(' ') && k.split(/\s+/)[0] === owner.key));
+  return hits.length === 1 ? hits[0][1] : null;
 }
 const planLeaveOff = (e, ymd) => !!e && (e.dates.has(ymd) || e.weekdays.has(planDow(ymd)));
 
@@ -2217,9 +2327,17 @@ function planGanttLayout(rows, { today = null, relative = false, width = 900, la
     y += rowH;
   }
   const t = !relative && today && today >= from && planDayDiff(from, today) < n ? x(today) + dayW / 2 : null;
-  return { width: labelW + n * dayW + 8, height: y + 6, labelW, dayW, rowH, headH, days, ticks, today: t, items };
+  return { width: labelW + n * dayW + 8, height: y + 6, labelW, dayW, rowH, headH, days, ticks, today: t, items, relative };
 }
 
+/** Kinds drawn hatched as well as coloured, so they don't rest on colour alone (review R8.3). */
+const PLAN_HATCHED = new Set(['blocked', 'overdue']);
+/** What a bar says to a screen reader and in its tooltip: its name, its state and, on a dated chart, its dates (pure). */
+function planBarLabel(name, b, relative = false) {
+  const state = (PLAN_KINDS.find((k) => k[0] === b.kind) || [])[1];
+  const when = !relative && b.start ? (b.end && b.end !== b.start ? `${planShortDate(b.start)} to ${planShortDate(b.end)}` : planShortDate(b.start)) : '';
+  return [name, state, when, b.crit ? 'critical path' : ''].filter(Boolean).join(' · ');
+}
 /** "b waits for a", "b starts with a (+2d)", "b ends with a". */
 function planLinkSentence(l) {
   const to = l.to.id || planClip(planText(l.to.raw), 30);
@@ -2309,6 +2427,14 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
   const svg = el.createSvg('svg', { cls: 'np-gantt', attr: { width: lay.width, height: lay.height, viewBox: `0 0 ${lay.width} ${lay.height}`, xmlns: 'http://www.w3.org/2000/svg' } });
   svg.style.fontFamily = 'var(--font-interface)';
   svg.style.fontSize = '12px';
+  // review R8.3: the chart has a name; its bars are named one by one (planBarLabel)
+  const tasks = lay.items.filter((it) => it.type !== 'section').length;
+  svg.setAttr('role', 'group');
+  svg.setAttr('aria-label', `Timeline of ${tasks} task${tasks === 1 ? '' : 's'}${lay.relative ? ', in weeks' : ''}`);
+  // a hatch for kinds that must not rest on colour alone (blocked, overdue)
+  const hatchId = `np-hatch-${(planDrawGantt.n = (planDrawGantt.n || 0) + 1)}`;
+  const pat = svg.createSvg('defs').createSvg('pattern', { attr: { id: hatchId, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' } });
+  pat.createSvg('rect', { attr: { width: 2.5, height: 6 } }).setAttr('style', 'fill: rgba(255, 255, 255, 0.45)');
   const add = (tag, attr, style) => {
     const e = svg.createSvg(tag, { attr });
     if (style) e.setAttr('style', style);
@@ -2363,7 +2489,7 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
     const label = g.createSvg('text', { attr: { x: 18, y: mid, 'dominant-baseline': 'middle' } });
     label.setAttr('style', `fill: var(--text-normal)${strong ? '; font-weight: 700' : ''}${b.kind === 'done' ? '; fill: var(--text-muted)' : ''}`);
     label.textContent = planClip(name, maxChars);
-    g.createSvg('title').textContent = name;
+    g.createSvg('title').textContent = planBarLabel(name, b, lay.relative);
     const fill = colours[b.kind] || '#888888';
     const mark = b.mark ? colours[`mark-${b.mark}`] : null;
     const stroke = mark || (b.crit ? colours.edge : fill);
@@ -2374,6 +2500,7 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
       g.createSvg('polygon', { attr: { points: `${cx},${mid - s} ${cx + s},${mid} ${cx},${mid + s} ${cx - s},${mid}` } }).setAttr('style', `fill: ${fill}; ${outline}`);
     } else {
       g.createSvg('rect', { cls: 'np-g-bar', attr: { x: labelW + it.x + 1, y: it.y + 5, width: Math.max(2, it.w - 2), height: rowH - 10, rx: 3 } }).setAttr('style', `fill: ${fill}; ${outline}`);
+      if (PLAN_HATCHED.has(b.kind)) g.createSvg('rect', { attr: { x: labelW + it.x + 1, y: it.y + 5, width: Math.max(2, it.w - 2), height: rowH - 10, rx: 3 } }).setAttr('style', `fill: url(#${hatchId}); pointer-events: none`);
       // how far through its steps: the left part of the bar, darker
       if (r.steps && r.steps.done && b.kind !== 'done' && /^#[0-9a-f]{6}$/i.test(fill)) {
         const pw = Math.max(2, ((it.w - 2) * r.steps.done) / r.steps.total);
@@ -2394,6 +2521,7 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
     }
     if ((b.task || b.project) && onBar) {
       g.addClass('is-task');
+      clickable(g, { label: planBarLabel(name, b, lay.relative) }); // review R8.1, R8.3: keyboard, and the bar says what it is
       g.addEventListener('click', (e) => onBar(e, b));
       if (onMenu)
         g.addEventListener('contextmenu', (e) => {
@@ -2408,12 +2536,13 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
       const hit = svg.createSvg('path', { cls: 'np-g-link-hit', attr: { d: l.d, fill: 'none' } });
       hit.setAttr('style', 'stroke: transparent; stroke-width: 9; cursor: pointer');
       hit.createSvg('title').textContent = `${planLinkSentence(l)}: click to remove the link`;
-      hit.addEventListener('click', (e) => {
+      clickable(hit).addEventListener('click', (e) => {
         e.stopPropagation();
         onLink(e, l);
       });
     }
-  if (lay.today != null) add('line', { x1: labelW + lay.today, y1: headH - 4, x2: labelW + lay.today, y2: lay.height }, `stroke: ${colours.overdue || '#d93b3b'}; stroke-width: 2`);
+  // today in the accent, not the overdue red (review R8.9)
+  if (lay.today != null) add('line', { x1: labelW + lay.today, y1: headH - 4, x2: labelW + lay.today, y2: lay.height }, 'stroke: var(--interactive-accent); stroke-width: 2; stroke-dasharray: 4 3');
   return svg;
 }
 /* @src src/shared/plan-problems.js */
@@ -2441,7 +2570,10 @@ function planProblems(tasks, sched) {
   for (const m of s.missing) if (!m.task.external) missing.set(m.task, [...(missing.get(m.task) || []), m.id]);
   for (const [task, ids] of missing) {
     const uniq = [...new Set(ids)];
-    out.push({ kind: 'missing', task, ids: uniq, text: `${planProblemName(task)} waits for ${planAnd(uniq)}, but no task has ${uniq.length === 1 ? 'that id' : 'those ids'}` });
+    // 1.12.0 (review R4.6): "a-2d" reads as an id; when "a" is one, it was meant as a lag before it, which isn't supported
+    const lead = uniq.filter((id) => /^(.+)-\d+[dw]?$/i.test(id) && s.rows.some((r) => r.task.id === id.replace(/-\d+[dw]?$/i, '')));
+    const hint = lead.length ? `. A lag before another task (${lead[0]}) isn't supported: use a lag of 0 or more (+2d)` : '';
+    out.push({ kind: 'missing', task, ids: uniq, text: `${planProblemName(task)} waits for ${planAnd(uniq)}, but no task has ${uniq.length === 1 ? 'that id' : 'those ids'}${hint}` });
   }
   for (const id of s.dups) {
     const same = tasks.filter((t) => t.id === id);
@@ -2583,7 +2715,7 @@ function planAddSteps(lines, tasks) {
 /** Every step ticked, the task itself still open. */
 const planStepsDone = (t) => !!t.steps && t.steps.total > 0 && t.steps.done === t.steps.total && !planClosed(t);
 /* @src README.md (tools/help.mjs) */
-const NEON_HELP = {"overview":{"title":"Overview","md":"A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with background patterns, now with project planning: Gantt charts, a kanban board and reports.\nBy Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.\n\n\nNeon Work sits on top of a vault you already have:\n\n- **Read-only by default.** It reads your notes and changes nothing until you switch read-only off, and even then only when you act (tick a task, set a status, create a note).\n- **It never moves your files**, and creates nothing until a feature needs it.\n- **It reads your own conventions**: notes tagged `project`, `#task` lines, a `status` property, customer folders (`1.Customers/<customer>/…`), your templates and your daily (or weekly) note settings.\n\nEverything runs **100% locally**: no network calls, no telemetry, no remote fonts or code, no `eval`. [FORK.md](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/FORK.md) lists everything that differs from the original plugin; [docs/architecture.md](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/architecture.md) describes how it is built.\n\n[🖼 Picture: The Neon Work dashboard ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/dashboard.png)\n\nThe plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) switches what the main pane shows; notes open in the same pane, and Back / Forward move between them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md"},"dashboard":{"title":"Dashboard","md":"- **Cards** on one page: Totals, Vault pulse, Recently done, Activity (a month calendar, and this week with two weeks either side), **Inbox** (open inbox notes, by first line, with an Add box), Tasks, Todo, Projects, Time today, **Research** (how many notes are still to research across every research section, and the ones edited most recently, with their status) and the **Claude card** (notes whose `claude` property asks for Claude's work, and notes Claude changed for you to review).\n- **Edit layout:** the button in the dashboard's header. The dashboard is a stack of rows, each with **2, 3 or 4 columns** and **its own height**. Drag the bar under a row to make it taller or shorter (double-click it to go back to a share of the window); pick its columns on the same bar. On each card: drag it onto another to swap them (or use Swap), **Move** it to another row or a new one, make it a column narrower or wider (− / +), or **Hide** it. Hidden cards leave their row and wait in rows of their own under the others, four to a row: in Edit layout they're shown faded at the bottom with **Show**, and you can drag one into a row (or drop a card onto them to hide it). A row holds up to four cards, and the last card in a row stretches to fill it. **Row below** adds an empty row to drop cards into; an empty row can be removed. When the rows are taller than the window, the dashboard scrolls. Reset goes back to the standard layout; **Cancel** undoes everything since you opened Edit layout; **Done** keeps it. Narrow panes show one column in the same order. A layout saved with an earlier version becomes rows the first time you open it.\n  **Per device:** desktops, tablets and phones each have a layout of their own, synced with the vault, so all your phones share the phone layout; a tablet or phone you haven't set up uses the desktop's until you change it there. *Layout for* in Edit layout's bar can switch this device to **This device only**: a layout kept on the device and not synced, for two phones set up differently. A tablet has the rows in both orientations, with a layout for each: turned to an orientation that has none yet, it starts as a copy of the one you were using (with neither, it starts from the desktop's, cut to rows of two in portrait). On a phone, Edit layout is a list: move cards up or down, hide them, show them again.\n\n  [🖼 Picture: Edit layout: each card with − / +, Swap, Move and Hide; under each row, its height and 2, 3 or 4 columns ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/edit-layout.png)\n\n- **Recently done:** the last 14 days of finished work, read from your notes: tasks ticked with a ✅ date (in the editor, the Tasks plugin or these cards) and projects with a `completed` or `cancelled` date. Works in read-only mode.\n- **Ticker and pin board:** a live line of facts at the top that opens into a pin board. Drop a note, a file or some text on it to pin it; pins live in one note, one line each.\n- **Quick capture:** type a thought and send it to an **Inbox note** (a new note in your inbox folder named by the time, `20261119_093015`, holding what you typed, below your inbox template if you have one), the **Todo** note, a new **Project**, a **Time entry** or the pin board. Enter sends; Shift+Enter starts a new line (on the pin board, each line becomes a pin). The **Inbox card**'s Add box works the same way, and the card lists each inbox note by its first line (or its `title`), as much as fits.\n- **Card explorer** (sidebar or tab): your folders and notes as cards, coloured by customer, with filter chips per customer.\n- **Note graph** (desktop): your notes as clusters of linked topics. Its **Gaps** list shows topics that ought to connect but barely do (\"What connects [[A]] with [[B]]?\"); **Bridge note** makes a note in the *Bridges* folder with that question and links to both sides, to help you think it through. Its **Structure** scale rates how your notes cluster, from *Biased* (one topic dominates) through *Focused* and *Diversified* to *Dispersed* (many loosely linked islands), from how cleanly they split into topics (modularity) and the share of the largest topic; hover over a level for its meaning.\n- **Weave** (in the note graph's panel): notes that name another note, by its name or an alias, in plain text without linking to it, such as a meeting note that mentions *Globex Corporation* when that note exists. Pairs that name each other come first, with the line where the mention is. **Link** turns the first mention into a link (`[[Data Retention Policy]]`, or `[[Data Retention Policy|data retention policy]]` to keep how you wrote it); **Ignore** sets the pair aside; **Skip folder** leaves out the mentioning note's whole folder (logs that name your notes on purpose, for example), which you can also list in *Settings → Dashboard → Graph → Weave: leave out these folders*. It reads the notes in the graph's scope and skips properties, code, comments, existing links and web addresses. It also skips names that would match too much: dates, short or common words, person notes (`@Name`), names more than one note shares, and a one-word name not written with its own capitals (so `CLAUDE.md` isn't named by every \"Claude\").\n- **This week** (in the sidebar list and the dashboard's buttons, or *Open This week*): the week at a glance, without making a note: the week in numbers, what you finished by day (tasks ticked with a ✅ date, projects closed), time by customer, and the notes you created and edited, each one clickable. ‹ › go back up to five weeks; for earlier weeks the edited list shows notes *last* edited that week, since editing a note later moves it on. **Save as note** keeps a copy in the saved weeks folder (*Reviews* in your base folder unless you choose one), with plain names instead of links so it doesn't tangle the graph. It replaces the weekly review note of earlier versions; your old review notes are left as they are.\n\n  [🖼 Picture: This week: Done with Time under it, Edited notes and New notes side by side ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/this-week.png)\n\n- **Palettes and patterns:** nine palettes (Harbour, Ember, Moss, Sandstone, Dusk, Terminal, Glacier, Orchard, Neon), each in light and dark and checked for contrast, with a quiet, still pattern behind the dashboard (Hex mesh, Contours, Dot grid, Graph paper, Isometric grid, Pinstripe or Gentle waves; hex cells, squares and triangles have a few shaded in with pencil hatching, and stripes and waves have the odd hand-drawn line); chosen in *Settings → Dashboard*. The companion **[Neon Work theme](https://github.com/27escape/neon-work-theme)** (in *Settings → Appearance → Themes*) uses the same palettes for the whole app and adds alternative checkboxes (`[!]`, `[?]`, `[*]`…), speech bubbles (`[0]`–`[9]`) and Cosy / Compact / Minimal layouts. The palette and pattern can differ by device too (*Settings → Dashboard → Look → Applies to*): all desktops, all tablets, all phones, or this device only. Light or dark is Obsidian's own *Settings → Appearance → Base colour scheme*: with **Adapt to system**, each device follows its own system, so your phone can be dark Terminal while the desktop is light Sandstone.\n\n[🖼 Picture: Quick capture and the pin board ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/quick-capture.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#dashboard"},"tasks":{"title":"Tasks","md":"- **Tasks tab and card:** every open `#task` line across the vault (`[ ]` and `[/]`), grouped Overdue · Today · Later by 📅 due or ⏳ scheduled date. Tasks in project notes belong to their project's plan and stay off this list (setting *Tasks in projects*). Tick, edit or open each one in place; the date and note sit on a small line under the task text. Notes tagged `tasks` and recent daily or weekly notes count every checkbox.\n- **Todo card:** the open tasks of your Todo note in file order. New tasks go at the head of that note as `- [ ] #task … ➕ date`; ticking writes `[x] … ✅ date`, as the Tasks plugin does.\n- **Timeline:** a card on the Tasks tab draws dated tasks as a Gantt chart, one section per note: a bar from 🛫 start to 📅 due, otherwise a diamond on the due date; overdue red, due within a week orange, in progress cyan, the rest blue. A click opens the task. Zoom (3 months, 12 months, all). Can be switched off in settings.\n- **New note:** pick a customer and a kind (note, meeting, person, project, research); the note goes in `<customer>/<Meetings | People | Research>/` from that kind's template. People notes are named `@Name` with an `aliases` property. Tick **Put it in this folder** to keep the note in the folder you opened New note from (the sidebar's folder, or the open note's) instead; the tick is remembered.\n\n[🖼 Picture: The Tasks tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/tasks-tab.png)\n\n[🖼 Picture: New note by customer and kind ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/new-note.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#tasks"},"projects":{"title":"Projects","md":"- **Projects tab and card:** notes with `project` in their tags, grouped by customer (or status, due date and more). The customer is the `customer` property, else the customer folder the note is in.\n- **Your status values** in four groups: not started (`init`), active (`inprogress`, `ongoing`), on hold (`paused`, `blocked`) and closed (`completed`, `cancelled`). Changing a status only updates properties: `status`, plus today's date in `completed` (or `cancelled`).\n- Each row shows the status, customer, `stage`, start date, `note`, a due-date bar and, for projects with a plan, how its tasks stand and the forecast finish. Postpone, set the due date or a reminder, or edit the note property from the row's menu.\n- **Timeline: all projects in one view** above the list on the Projects tab (the *Timeline* button or a setting hides it), one section per customer: a bar from `started` to the plan's forecast finish (else `due`, or `completed` once closed), a diamond on the due date, coloured late, needs attention, in progress, not started, on hold or closed, and a line for today. A click opens the project's Planning view. Zoom (3 months, 12 months, all).\n- **New project:** a name and a customer; the note goes in `<customer>/Projects/` from your project template.\n- **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.\n\n[🖼 Picture: The Projects tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/projects-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#projects"},"planning":{"title":"Planning","md":"A lightweight planner over the tasks already in a project note (or a project folder). Open it with the **Planning** button in the note's header, the project's menu, or *Project: open Planning*.\n\n[🖼 Picture: Planning: the Gantt chart with phases, milestones and the forecast ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/planning-gantt.png)\n\n- **In the task line**, next to what the Tasks plugin uses: an id `🆔 sdr-4`, what it waits for `⛔ sdr-2,sdr-3`, tasks it runs alongside `[starts-with:: sdr-2]` (starts no earlier than that one starts) and `[ends-with:: sdr-3+2d]` (finishes no earlier than that one finishes, here two working days after), an estimate in working days `[duration:: 3d]` (or `1w`), owners `[owner:: [[@Sam Taylor]]]`, and the tags `#milestone`, `#blocked`, `#risk`, `#issue`, `#decision`. The phase is the heading the task sits under.\n- **Gantt, Board, Graph and List** in one tab, in the same colours: ready, waiting (earlier tasks open but on time), blocked (something upstream is overdue or `#blocked`), in progress, due soon, overdue, done. The critical path is outlined; risks and issues are bold with a dashed outline.\n- **Editing on the Gantt** (desktop and tablet): arrows show what waits for what (faint, strong on the critical path or when the task waited for is late; hover a task to pick out its own). Drag a bar's right end to change its length, drag the bar to start it later (writes 🛫, \"not before\": what waits for it moves too; it can't go before what it waits for), and **Alt**-drag from one bar onto another to link them by the ends you use: right end to its left end, it waits; left end to left end, it starts with it; right end to right end, it ends with it (dashed arrows). Click an arrow to remove that link. **Undo** puts the last change back.\n- **Priority** (the Tasks plugin's 🔺 ⏫ 🔼 🔽 ⏬) shows on cards, Gantt rows and in the List, highest first on the board; it doesn't change the schedule.\n- **Board:** drag a card to change its checkbox; rows by phase or by person. **List:** − / + to change a duration, slip against the baseline (saved automatically when the project starts, provisional — following the plan — until every open task has a duration, then locked; lock it early or re-baseline from the tab's ⋯ menu), a filter for risks, issues and decisions.\n[🖼 Picture: Planning: the board, by phase ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/planning-board.png)\n\n[🖼 Picture: Planning: the list, with priority and slip ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/planning-list.png)\n\n- **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too), and an id given automatically; a preview shows exactly what will be written. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.\n\n  [🖼 Picture: The task editor's calendar: holidays greyed, time off underlined, the planned start and finish outlined ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/planning-editor-calendar.png)\n\n- **Report** saves a printable note of the plan (a summary first: forecast, the Gantt chart, phases, people, what needs attention, risks, workload; then the project note itself up to its last task, without the plan's ids and links, so research kept below the plan is left out) in the reports folder, or next to the project if you choose that in *Settings → Projects → Save Planning reports* (a `Reports` folder beside the project note, or inside a project folder, so a customer's reports stay with that customer). A report keeps the project's customer (or Area) as a property, and any properties listed in *Copy into reports* (`cssclasses` by default); never its tags, status or dates, so it never counts as a project. Its menu has **Report: concise** (that) and **Report: full**, which keeps the whole project note and is saved as `… (full)`; print it with *Export to PDF*. **Write dates…** records today's planned dates in the tasks you tick (🛫 start, 📅 due): a snapshot that then holds the plan. To have the current plan show in the Tasks plugin and calendars instead, turn on **Keep ⏳ scheduled dates in step with the plan** in the tab's ⋯ menu (per project, stored as `plan-scheduled: true` in the project note): Planning then updates each open task's ⏳ whenever the plan moves it, and never touches 🛫 or 📅. **Forecast finish** against the project's `due` date, a **baseline** to see slip, a person filter with a warning when someone has more than five days of work in a week, and weekend dates flagged.\n[🖼 Picture: A Planning report, ready to print ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/planning-report.png)\n\n- **Paused tasks:** `- [~]` marks a task as paused (maybe never). It stays in the plan, shown in grey and counted as paused, but takes no time on the schedule and is never overdue; tasks waiting on it wait. Set it in the task editor's Status, or type `[~]`.\n- **Steps:** the checkboxes directly under a task (`- [ ]` / `- [x]`, or `- ( )` / `- (x)`) are its steps, shown as 2/4 on its bar (with a progress line), in the List and on its card; cancelled ones (`[-]`, `(-)`) and notes such as `[?]` don't count. When every step is done but the task isn't, Planning offers to tick it (it never does so by itself). A task tagged `#task` (or with a 🆔) inside another task is flagged: make it a plain checkbox or its own task.\n- **Holidays and time off:** Planning reads working days, holidays and time off from a **Holidays** note (the name is a setting in *Settings → Projects*). It looks in the project's folder, then each folder above it, then the project's customer or Area folder (also when a property names it, as in a PARA vault: `area: [[Work]]`), then the base folder, so a customer or Area can have its own (say, another country, or Work but not Home) and the base folder holds the shared one:\n\n  ```\n  ## All\n  - public holidays: England and Wales\n  - working days: Mon-Fri\n  - 2026-12-29 to 2026-12-31 Office closed\n\n  ## People\n  - [[@Sam Taylor]]\n      - 2026-12-24 to 2027-01-02\n      - every Tuesday\n  ```\n\n  **All** is for everyone: public holidays built in for England and Wales, Scotland or Northern Ireland (worked out each year, substitute days included), the working week, and any dated day off with its name: closures, one-off bank holidays, or another country's public holidays, which you add each year (Planning warns when a plan runs past the last year listed). The calendar comes from the nearest Holidays note with an All section; people's time off is gathered from all of them and from a project note's own `## Holidays` section. Write a person as in `[owner:: …]` (or just their first name). Planning skips days off in every date it works out and shades them on the Gantt; a task takes longer when its owner is off (with several owners, a day counts when all of them work); the workload warning counts each person's own days available that week; the report lists the plan's holidays and each person's time off. Dates are always YYYY-MM-DD. Weeks view has no dates, so it keeps plain Monday to Friday.\n- **Plan problems:** a ⛔ id no task has (say, after folding tasks into a holding task), an id used twice or a dependency loop is listed at the top of the Planning view, naming the task (click to open the note at that line), in the report's *Needs attention*, as a pill on the project's card and row, and underlined in the note itself while you edit it (hover for the reason; nothing is written).\n- **Plan template:** `project_plan.md` (in the sample vault's templates) gives four phases of example tasks with ids filled in by New project.\n\nPlanning writes only when you act (a drag, a save, a menu choice), only the task lines involved, and never with read-only on. The Tasks plugin's `is blocked` means what Planning calls *waiting*.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#planning"},"research":{"title":"Research","md":"- **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.\n- **By status:** the section's notes grouped by their `status` property, with \"N to research · N researched\" in the header.\n- **Link suggestions:** the status bar offers to link words that match the titles of other research notes.\n- New research notes start from your research template.\n\n[🖼 Picture: The Research tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/research-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#research"},"time":{"title":"Time","md":"- **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.\n- **Time tab** and a **Time today** card; *Wrap up the day* at the end.\n- An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.\n\n[🖼 Picture: The Time tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/time-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#time"},"write":{"title":"Write","md":"- **Table picker** (`Insert table…`), merged table cells, styled tables, lime dividers, sub-titles and page breaks for PDF export.\n- **Locked callouts and maths blocks:** lock one so it can't be edited by accident.\n- **Lifted writing window:** the note sits on a raised card over the dashboard pattern (full width when Obsidian's *Readable line length* is off).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#write"},"layouts":{"title":"Other vault layouts","md":"Neon Work started with a vault organised by customer, but the customer is just a group: rename it (Area, Client, Team…), choose the property it's read from and the folder whose subfolders are the groups, in *Settings → Neon Work → Projects*. For a PARA vault, for example: group name `Area`, group properties `area, parent` (names or links such as `[[Photography]]`), groups folder `2.Areas`, project tag `projects`, project folders `1.Projects` (each folder there is a project too), New note types for area notes and resources, and the **Areas card** on the dashboard (projects, tasks and recent notes per area, quietest first). Several task tags (`#task, #todo`) and ignored tags (e.g. `vault_index` folder index notes) help with vaults that have many checklists or generated notes. Folders whose name starts with `_` (such as `_claude`, for tools and scripts) are left out of stats, Recently touched, the Activity calendar, tasks, projects and the graph, like excluded folders (*Settings → Dashboard → Leave out folders starting with _*).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#other-vault-layouts"},"mobile":{"title":"On phones and tablets","md":"Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#on-phones-and-tablets"},"settings":{"title":"Settings","md":"Everything is on one page, *Settings → Neon Work*, on three levels:\n\n- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.\n- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).\n- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.\n\nEach part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.\n\n**Synced settings:** the settings live in the plugin's folder and sync with the vault. When another device changes them (a tablet's layout, say), this device takes the change in within half a minute or when you come back to Obsidian, and its own next save merges rather than overwrites: what each device changed is kept.\n\nThe **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.\n\n[🖼 Picture: Settings: search, the Basic / Customize / Advanced levels, Do this first, and folding groups ↗](https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/docs/screenshots/settings.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#settings"},"install":{"title":"Install","md":"1. Build it (`node tools/build.mjs`) or take the three files from a release: `main.js`, `manifest.json`, `styles.css`.\n2. Put them in `<your vault>/.obsidian/plugins/neon-work/` (create the folder if needed).\n3. In Obsidian, open **Settings → Community plugins**, turn off Restricted mode if needed, and enable **Neon Work**.\n4. On first start it asks for a **base folder** (for example `2.Resources`). Read-only stays on until you switch it off in *Overview*; commit or back up your vault first, so you can see exactly what changes.\n\n**Updating:** copy the three files over the ones in `.obsidian/plugins/neon-work/` and switch the plugin off and on. Keep the folder: it also holds your settings.\n\n**Safe mode:** if the plugin fails while starting, the next start keeps every part off; switch them back on in *Overview*.\n\n**Hotkeys:** none by default (community plugin rule); set them in *Settings → Hotkeys*. *Project: open Planning* is a good one to give a key (for example Ctrl/Cmd+Shift+G), and so are the task editor's *Planning: edit this task*, *Planning: new task here* and *Planning: new task after this* (in a project note, on the line under the cursor). Commands are listed as \"Neon Work – Tasks: …\", \"… – Projects: …\" and so on.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.11.2-beta.1/README.md#install"}};
+const NEON_HELP = {"overview":{"title":"Overview","md":"A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with background patterns, now with project planning: Gantt charts, a kanban board and reports.\nBy Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.\n\n\nNeon Work sits on top of a vault you already have:\n\n- **Read-only by default.** It reads your notes and changes nothing until you switch read-only off, and even then only when you act (tick a task, set a status, create a note). Editing commands you run in the note you're typing in (Insert table, divider and the like) work either way, like typing.\n- **It never moves your files**, and creates nothing until a feature needs it.\n- **It reads your own conventions**: notes tagged `project`, `#task` lines, a `status` property, customer folders (`1.Customers/<customer>/…`), your templates and your daily (or weekly) note settings.\n\nEverything runs **100% locally**: no network calls, no telemetry, no remote fonts or code, no `eval`. [FORK.md](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/FORK.md) lists everything that differs from the original plugin; [docs/architecture.md](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/architecture.md) describes how it is built.\n\n[🖼 Picture: The Neon Work dashboard ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/dashboard.png)\n\nThe plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) switches what the main pane shows; notes open in the same pane, and Back / Forward move between them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md"},"dashboard":{"title":"Dashboard","md":"- **Cards** on one page: Totals, Vault pulse, Recently done, Activity (a month calendar, and this week with two weeks either side), **Inbox** (open inbox notes, by first line, with an Add box), Tasks, Todo, Projects, Time today, **Research** (how many notes are still to research across every research section, and the ones edited most recently, with their status) and the **Claude card** (notes whose `claude` property asks for Claude's work, and notes Claude changed for you to review).\n- **Edit layout:** the button in the dashboard's header. The dashboard is a stack of rows, each with **2, 3 or 4 columns** and **its own height**. Drag the bar under a row to make it taller or shorter (double-click it to go back to a share of the window); pick its columns on the same bar. On each card: drag it onto another to swap them (or use Swap), **Move** it to another row or a new one, make it a column narrower or wider (− / +), or **Hide** it. Hidden cards leave their row and wait in rows of their own under the others, four to a row: in Edit layout they're shown faded at the bottom with **Show**, and you can drag one into a row (or drop a card onto them to hide it). A row holds up to four cards, and the last card in a row stretches to fill it. **Row below** adds an empty row to drop cards into; an empty row can be removed. When the rows are taller than the window, the dashboard scrolls. Reset goes back to the standard layout; **Cancel** undoes everything since you opened Edit layout; **Done** keeps it. Narrow panes show one column in the same order. A layout saved with an earlier version becomes rows the first time you open it.\n  **Per device:** desktops, tablets and phones each have a layout of their own, synced with the vault, so all your phones share the phone layout; a tablet or phone you haven't set up uses the desktop's until you change it there. *Layout for* in Edit layout's bar can switch this device to **This device only**: a layout kept on the device and not synced, for two phones set up differently. A tablet has the rows in both orientations, with a layout for each: turned to an orientation that has none yet, it starts as a copy of the one you were using (with neither, it starts from the desktop's, cut to rows of two in portrait). On a phone, Edit layout is a list: move cards up or down, hide them, show them again.\n\n  [🖼 Picture: Edit layout: each card with − / +, Swap, Move and Hide; under each row, its height and 2, 3 or 4 columns ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/edit-layout.png)\n\n- **Recently done:** the last 14 days of finished work, read from your notes: tasks ticked with a ✅ date (in the editor, the Tasks plugin or these cards) and projects with a `completed` or `cancelled` date. Works in read-only mode.\n- **Ticker and pin board:** a live line of facts at the top that opens into a pin board. Drop a note, a file or some text on it to pin it; pins live in one note, one line each.\n- **Quick capture:** type a thought and send it to an **Inbox note** (a new note in your inbox folder named by the time, `20261119_093015`, holding what you typed, below your inbox template if you have one), the **Todo** note, a new **Project**, a **Time entry** or the pin board. Enter sends; Shift+Enter starts a new line (on the pin board, each line becomes a pin). The **Inbox card**'s Add box works the same way and opens the new note in front, the cursor after what you typed, and the card lists each inbox note by its first line (or its `title`), as much as fits.\n- **Card explorer** (sidebar or tab): your folders and notes as cards, coloured by customer, with filter chips per customer.\n- **Note graph** (desktop): your notes as clusters of linked topics. Its **Gaps** list shows topics that ought to connect but barely do (\"What connects [[A]] with [[B]]?\"); **Bridge note** makes a note in the *Bridges* folder with that question and links to both sides, to help you think it through. Its **Structure** scale rates how your notes cluster, from *Biased* (one topic dominates) through *Focused* and *Diversified* to *Dispersed* (many loosely linked islands), from how cleanly they split into topics (modularity) and the share of the largest topic; hover over a level for its meaning.\n- **Weave** (in the note graph's panel): notes that name another note, by its name or an alias, in plain text without linking to it, such as a meeting note that mentions *Globex Corporation* when that note exists. Pairs that name each other come first, with the line where the mention is. **Link** turns the first mention into a link (`[[Data Retention Policy]]`, or `[[Data Retention Policy|data retention policy]]` to keep how you wrote it); **Ignore** sets the pair aside; **Skip folder** leaves out the mentioning note's whole folder (logs that name your notes on purpose, for example), which you can also list in *Settings → Dashboard → Graph → Weave: leave out these folders*. It reads the notes in the graph's scope and skips properties, code, comments, existing links and web addresses. It also skips names that would match too much: dates, short or common words, person notes (`@Name`), names more than one note shares, and a one-word name not written with its own capitals (so `CLAUDE.md` isn't named by every \"Claude\").\n- **This week** (in the sidebar list and the dashboard's buttons, or *Open This week*): the week at a glance, without making a note: the week in numbers, what you finished by day (tasks ticked with a ✅ date, projects closed), time by customer, and the notes you created and edited, each one clickable. ‹ › go back up to five weeks; for earlier weeks the edited list shows notes *last* edited that week, since editing a note later moves it on. **Save as note** keeps a copy in the saved weeks folder (*Reviews* in your base folder unless you choose one), with plain names instead of links so it doesn't tangle the graph. It replaces the weekly review note of earlier versions; your old review notes are left as they are.\n\n  [🖼 Picture: This week: Done with Time under it, Edited notes and New notes side by side ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/this-week.png)\n\n- **Palettes and patterns:** nine palettes (Harbour, Ember, Moss, Sandstone, Dusk, Terminal, Glacier, Orchard, Neon), each in light and dark and checked for contrast, with a quiet, still pattern behind the dashboard (Hex mesh, Contours, Dot grid, Graph paper, Isometric grid, Pinstripe or Gentle waves; hex cells, squares and triangles have a few shaded in with pencil hatching, and stripes and waves have the odd hand-drawn line); chosen in *Settings → Dashboard*. The companion **[Neon Work theme](https://github.com/27escape/neon-work-theme)** (in *Settings → Appearance → Themes*) uses the same palettes for the whole app and adds alternative checkboxes (`[!]`, `[?]`, `[*]`…), speech bubbles (`[0]`–`[9]`) and Cosy / Compact / Minimal layouts. The palette and pattern can differ by device too (*Settings → Dashboard → Look → Applies to*): all desktops, all tablets, all phones, or this device only. Light or dark is Obsidian's own *Settings → Appearance → Base colour scheme*: with **Adapt to system**, each device follows its own system, so your phone can be dark Terminal while the desktop is light Sandstone.\n\n[🖼 Picture: Quick capture and the pin board ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/quick-capture.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#dashboard"},"tasks":{"title":"Tasks","md":"- **Tasks tab and card:** every open `#task` line across the vault (`[ ]` and `[/]`), grouped Overdue · Today · Later by 📅 due or ⏳ scheduled date. Tasks in project notes belong to their project's plan and stay off this list (setting *Tasks in projects*). Tick, edit or open each one in place; the date and note sit on a small line under the task text. Notes tagged `tasks` and recent daily or weekly notes count every checkbox.\n- **Todo card:** the open tasks of your Todo note in file order. New tasks go at the head of that note as `- [ ] #task … ➕ date`; ticking writes `[x] … ✅ date`, as the Tasks plugin does.\n- **Timeline:** a card on the Tasks tab draws dated tasks as a Gantt chart, one section per note: a bar from 🛫 start to 📅 due, otherwise a diamond on the due date; overdue red, due within a week orange, in progress cyan, the rest blue. A click opens the task. Zoom (3 months, 12 months, all). Can be switched off in settings.\n- **New note:** pick a customer and a kind (note, meeting, person, project, research); the note goes in `<customer>/<Meetings | People | Research>/` from that kind's template. People notes are named `@Name` with an `aliases` property. Tick **Put it in this folder** to keep the note in the folder you opened New note from (the sidebar's folder, or the open note's) instead; the tick is remembered.\n\n[🖼 Picture: The Tasks tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/tasks-tab.png)\n\n[🖼 Picture: New note by customer and kind ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/new-note.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#tasks"},"projects":{"title":"Projects","md":"- **Projects tab and card:** notes with `project` in their tags, grouped by customer (or status, due date and more). The customer is the `customer` property, else the customer folder the note is in.\n- **Your status values** in four groups: not started (`init`), active (`inprogress`, `ongoing`), on hold (`paused`, `blocked`) and closed (`completed`, `cancelled`). Changing a status only updates properties: `status`, plus today's date in `completed` (or `cancelled`).\n- Each row shows the status, customer, `stage`, start date, `note`, a due-date bar and, for projects with a plan, how its tasks stand and the forecast finish. Postpone, set the due date or a reminder, or edit the note property from the row's menu.\n- **Timeline: all projects in one view** above the list on the Projects tab (the *Timeline* button or a setting hides it), one section per customer: a bar from `started` to the plan's forecast finish (else `due`, or `completed` once closed), a diamond on the due date, coloured late, needs attention, in progress, not started, on hold or closed, and a line for today. A click opens the project's Planning view. Zoom (3 months, 12 months, all).\n- **New project:** a name and a customer; the note goes in `<customer>/Projects/` from your project template.\n- **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.\n\n[🖼 Picture: The Projects tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/projects-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#projects"},"planning":{"title":"Planning","md":"A lightweight planner over the tasks already in a project note (or a project folder). Open it with the **Planning** button in the note's header, the project's menu, or *Project: open Planning*.\n\n[🖼 Picture: Planning: the Gantt chart with phases, milestones and the forecast ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/planning-gantt.png)\n\n- **In the task line**, next to what the Tasks plugin uses: an id `🆔 sdr-4`, what it waits for `⛔ sdr-2,sdr-3`, tasks it runs alongside `[starts-with:: sdr-2]` (starts no earlier than that one starts) and `[ends-with:: sdr-3+2d]` (finishes no earlier than that one finishes, here two working days after), an estimate in working days `[duration:: 3d]` (or `1w`), owners `[owner:: [[@Sam Taylor]]]`, and the tags `#milestone`, `#blocked`, `#risk`, `#issue`, `#decision`. The phase is the heading the task sits under.\n- **Gantt, Board, Graph and List** in one tab, in the same colours: ready, waiting (earlier tasks open but on time), blocked (something upstream is overdue or `#blocked`), in progress, due soon, overdue, done. The critical path is outlined; risks and issues are bold with a dashed outline.\n- **Editing on the Gantt** (desktop and tablet): arrows show what waits for what (faint, strong on the critical path or when the task waited for is late; hover a task to pick out its own). Drag a bar's right end to change its length, drag the bar to start it later (writes 🛫, \"not before\": what waits for it moves too; it can't go before what it waits for), and **Alt**-drag from one bar onto another to link them by the ends you use: right end to its left end, it waits; left end to left end, it starts with it; right end to right end, it ends with it (dashed arrows). Click an arrow to remove that link. **Undo** puts the last change back.\n- **Priority** (the Tasks plugin's 🔺 ⏫ 🔼 🔽 ⏬) shows on cards, Gantt rows and in the List, highest first on the board; it doesn't change the schedule.\n- **Board:** drag a card to change its checkbox; rows by phase or by person. **List:** − / + to change a duration, slip against the baseline (saved automatically when the project starts, provisional — following the plan — until every open task has a duration, then locked; lock it early or re-baseline from the tab's ⋯ menu), a filter for risks, issues and decisions.\n[🖼 Picture: Planning: the board, by phase ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/planning-board.png)\n\n[🖼 Picture: Planning: the list, with priority and slip ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/planning-list.png)\n\n- **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too), and an id given automatically; a preview shows exactly what will be written. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.\n\n  [🖼 Picture: The task editor's calendar: holidays greyed, time off underlined, the planned start and finish outlined ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/planning-editor-calendar.png)\n\n- **Report** saves a printable note of the plan (a summary first: forecast, the Gantt chart, phases, people, what needs attention, risks, workload; then the project note itself up to its last task, without the plan's ids and links, so research kept below the plan is left out) in the reports folder, or next to the project if you choose that in *Settings → Projects → Save Planning reports* (a `Reports` folder beside the project note, or inside a project folder, so a customer's reports stay with that customer). A report keeps the project's customer (or Area) as a property, and any properties listed in *Copy into reports* (`cssclasses` by default); never its tags, status or dates, so it never counts as a project. Its menu has **Report: concise** (that) and **Report: full**, which keeps the whole project note and is saved as `… (full)`; print it with *Export to PDF*. **Write dates…** records today's planned dates in the tasks you tick (🛫 start, 📅 due): a snapshot that then holds the plan. To have the current plan show in the Tasks plugin and calendars instead, turn on **Keep ⏳ scheduled dates in step with the plan** in the tab's ⋯ menu (per project, stored as `plan-scheduled: true` in the project note): Planning then updates each open task's ⏳ whenever the plan moves it, and never touches 🛫 or 📅. **Forecast finish** against the project's `due` date, a **baseline** to see slip, a person filter with a warning when someone has more than five days of work in a week, and weekend dates flagged.\n[🖼 Picture: A Planning report, ready to print ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/planning-report.png)\n\n- **Paused tasks:** `- [~]` marks a task as paused (maybe never). It stays in the plan, shown in grey and counted as paused, but takes no time on the schedule and is never overdue; tasks waiting on it wait. Set it in the task editor's Status, or type `[~]`.\n- **Steps:** the checkboxes directly under a task (`- [ ]` / `- [x]`, or `- ( )` / `- (x)`) are its steps, shown as 2/4 on its bar (with a progress line), in the List and on its card; cancelled ones (`[-]`, `(-)`) and notes such as `[?]` don't count. When every step is done but the task isn't, Planning offers to tick it (it never does so by itself). A task tagged `#task` (or with a 🆔) inside another task is flagged: make it a plain checkbox or its own task.\n- **Holidays and time off:** Planning reads working days, holidays and time off from a **Holidays** note (the name is a setting in *Settings → Projects*). It looks in the project's folder, then each folder above it, then the project's customer or Area folder (also when a property names it, as in a PARA vault: `area: [[Work]]`), then the base folder, so a customer or Area can have its own (say, another country, or Work but not Home) and the base folder holds the shared one:\n\n  ```\n  ## All\n  - public holidays: England and Wales\n  - working days: Mon-Fri\n  - 2026-12-29 to 2026-12-31 Office closed\n\n  ## People\n  - [[@Sam Taylor]]\n      - 2026-12-24 to 2027-01-02\n      - every Tuesday\n  ```\n\n  **All** is for everyone: public holidays built in for England and Wales, Scotland or Northern Ireland (worked out each year, substitute days included), the working week, and any dated day off with its name: closures, one-off bank holidays, or another country's public holidays, which you add each year (Planning warns when a plan runs past the last year listed). The calendar comes from the nearest Holidays note with an All section; people's time off is gathered from all of them and from a project note's own `## Holidays` section. Write a person as in `[owner:: …]` (or just their first name). Planning skips days off in every date it works out and shades them on the Gantt; a task takes longer when its owner is off (with several owners, a day counts when all of them work); the workload warning counts each person's own days available that week; the report lists the plan's holidays and each person's time off. Dates are always YYYY-MM-DD. Weeks view has no dates, so it keeps plain Monday to Friday.\n- **Plan problems:** a ⛔ id no task has (say, after folding tasks into a holding task), an id used twice or a dependency loop is listed at the top of the Planning view, naming the task (click to open the note at that line), in the report's *Needs attention*, as a pill on the project's card and row, and underlined in the note itself while you edit it (hover for the reason; nothing is written).\n- **Plan template:** `project_plan.md` (in the sample vault's templates) gives four phases of example tasks with ids filled in by New project.\n\nPlanning writes only when you act (a drag, a save, a menu choice), only the task lines involved, and never with read-only on. The Tasks plugin's `is blocked` means what Planning calls *waiting*.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#planning"},"research":{"title":"Research","md":"- **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.\n- **By status:** the section's notes grouped by their `status` property, with \"N to research · N researched\" in the header.\n- **Link suggestions:** the status bar offers to link words that match the titles of other research notes.\n- New research notes start from your research template.\n\n[🖼 Picture: The Research tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/research-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#research"},"time":{"title":"Time","md":"- **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.\n- **Time tab** and a **Time today** card; *Wrap up the day* at the end.\n- An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.\n\n[🖼 Picture: The Time tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/time-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#time"},"write":{"title":"Write","md":"- **Table picker** (`Insert table…`), merged table cells, styled tables, lime dividers, sub-titles and page breaks for PDF export.\n- **Locked callouts and maths blocks:** lock one so it can't be edited by accident.\n- **Lifted writing window:** the note sits on a raised card over the dashboard pattern (full width when Obsidian's *Readable line length* is off).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#write"},"layouts":{"title":"Other vault layouts","md":"Neon Work started with a vault organised by customer, but the customer is just a group: rename it (Area, Client, Team…), choose the property it's read from and the folder whose subfolders are the groups, in *Settings → Neon Work → Projects*. For a PARA vault, for example: group name `Area`, group properties `area, parent` (names or links such as `[[Photography]]`), groups folder `2.Areas`, project tag `projects`, project folders `1.Projects` (each folder there is a project too), New note types for area notes and resources, and the **Areas card** on the dashboard (projects, tasks and recent notes per area, quietest first). Several task tags (`#task, #todo`) and ignored tags (e.g. `vault_index` folder index notes) help with vaults that have many checklists or generated notes. Folders whose name starts with `_` (such as `_claude`, for tools and scripts) are left out of stats, Recently touched, the Activity calendar, tasks, projects and the graph, like excluded folders (*Settings → Dashboard → Leave out folders starting with _*).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#other-vault-layouts"},"mobile":{"title":"On phones and tablets","md":"Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#on-phones-and-tablets"},"settings":{"title":"Settings","md":"Everything is on one page, *Settings → Neon Work*, on three levels:\n\n- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.\n- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).\n- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.\n\nEach part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.\n\n**Synced settings:** the settings live in the plugin's folder and sync with the vault. When another device changes them (a tablet's layout, say), this device takes the change in within half a minute or when you come back to Obsidian, and its own next save merges rather than overwrites: what each device changed is kept.\n\nThe **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.\n\n[🖼 Picture: Settings: search, the Basic / Customize / Advanced levels, Do this first, and folding groups ↗](https://github.com/27escape/neon-work-obsidian/blob/1.12.0/docs/screenshots/settings.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#settings"},"install":{"title":"Install","md":"1. Build it (`node tools/build.mjs`) or take the three files from a release: `main.js`, `manifest.json`, `styles.css`.\n2. Put them in `<your vault>/.obsidian/plugins/neon-work/` (create the folder if needed).\n3. In Obsidian, open **Settings → Community plugins**, turn off Restricted mode if needed, and enable **Neon Work**.\n4. On first start it asks for a **base folder** (for example `2.Resources`). Read-only stays on until you switch it off in *Overview*; commit or back up your vault first, so you can see exactly what changes.\n\n**Updating:** copy the three files over the ones in `.obsidian/plugins/neon-work/` and switch the plugin off and on. Keep the folder: it also holds your settings.\n\n**Safe mode:** if the plugin fails while starting, the next start keeps every part off; switch them back on in *Overview*.\n\n**Hotkeys:** none by default (community plugin rule); set them in *Settings → Hotkeys*. *Project: open Planning* is a good one to give a key (for example Ctrl/Cmd+Shift+G), and so are the task editor's *Planning: edit this task*, *Planning: new task here* and *Planning: new task after this* (in a project note, on the line under the cursor). Commands are listed as \"Neon Work – Tasks: …\", \"… – Projects: …\" and so on.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.12.0/README.md#install"}};
 /* ==== module neon-deck ==== */
 const NeonDeckModule = (() => {
 /* @src src/deck/helpers.js */
@@ -2801,7 +2933,6 @@ const DEFAULT_SETTINGS = {
   // showCapture (the Quick capture card) was removed in 1.5.5: the quick capture panel does it; an old value is ignored
   cardSort: 'created-prop',
   cardMode: 'cards',
-  revisitDays: 14, // unused: Revisit was removed in the fork
   seen: {},
   graphMaxNodes: 120,
   graphWindow: 4,
@@ -2810,9 +2941,8 @@ const DEFAULT_SETTINGS = {
   weaveSkip: '', // 1.9: folders the Weave leaves out (comma-separated), e.g. 2.Resources/Logs
 };
 /** Upstream 1.2 keys that moved to the Tickets module (now Projects) or were removed; dropped after migration. */
-const OLD_KEYS = ['glass', 'intensity', 'styleVersion', 'stampDone'];
+const OLD_KEYS = ['glass', 'intensity', 'styleVersion', 'stampDone', 'revisitDays']; // revisitDays: Revisit, removed
 
-const pal = (i) => `var(--nd-c${i + 1}, ${PALETTE[i]})`;
 function countWords(text) {
   const m = stripFrontmatter(text).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu);
   return m ? m.length : 0;
@@ -3700,7 +3830,7 @@ class ActivityDayModal extends Modal {
         if (r.extra) el.createSpan({ cls: 'nd-act-pop-extra', text: r.extra });
         el.createSpan({ cls: 'nd-act-pop-at', text: moment(r.t).format('HH:mm') });
         if (r.open)
-          el.addEventListener('click', (e) => {
+          clickable(el).addEventListener('click', (e) => {
             this.close();
             r.open(e);
           });
@@ -3835,13 +3965,6 @@ class FolderColorModal extends Modal {
  * Before 1.8 (1.6, 1.7) the layout was a 4 × 4 grid of named areas (dashLayout); the helpers below that read it are
  * kept to turn a saved grid into rows (dashFromGrid). */
 
-/** The 1.6–1.7 standard grid: Inbox, Tasks, Todo and Projects on top; the status cards (Stats, Activity) and Research at the bottom. */
-const DASH_LAYOUT = [
-  ['inbox', 'tasks', 'global', 'tickets'],
-  ['inbox', 'tasks', 'global', 'tickets'],
-  ['recent', 'activity', 'activity', 'time'],
-  ['claude', 'pulse', 'research', 'time'],
-];
 const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research' };
 
 /** The cells of a name in a grid: { top, left, bottom, right } (inclusive), or null (pure). */
@@ -4221,7 +4344,7 @@ class DashboardView extends ItemView {
     this.grid = inner.createDiv('nd-dash-grid is-entering');
     window.setTimeout(() => this.grid && this.grid.removeClass('is-entering'), 900);
     // fork: Vault pulse and Totals are one Stats card: the work figures, then the vault's, in one grid of tiles
-    this.stats = this.place(widget(this.grid, 'nd-w-stats', 'Stats', 'activity', 'your work and your vault'), 'pulse');
+    this.stats = this.place(widget(this.grid, 'nd-w-stats', 'Stats', 'activity', 'totals so far · hover a number for this month'), 'pulse');
     const statsGrid = this.stats.body.createDiv('nd-stats');
     this.totals = { body: statsGrid.createDiv('nd-tiles nd-stats-part') };
     this.pulseEl = statsGrid.createDiv('nd-tiles nd-stats-part');
@@ -4347,7 +4470,7 @@ class DashboardView extends ItemView {
         const t = card.head.querySelector('.nd-card-title');
         t.addClass('is-link');
         tip(t, def.openTitle || `Open ${def.title} in a tab`);
-        t.addEventListener('click', (e) => def.open(e));
+        clickable(t).addEventListener('click', (e) => def.open(e));
       }
       let handle = null;
       try {
@@ -4459,7 +4582,7 @@ class DashboardView extends ItemView {
       else v.setText(value);
       t.createDiv({ cls: 'nd-tile-label', text: label });
       if (spark) sparkline(t, spark);
-      if (onClick) t.addEventListener('click', onClick);
+      if (onClick) clickable(t).addEventListener('click', onClick);
       if (hint) tip(t, hint);
       return v;
     };
@@ -4523,7 +4646,6 @@ Object.assign(DashboardView.prototype, {
   },
   /** Draw the grid from the rows: each card's place on the 12 columns, each row's height, the narrow order. */
   applyLayout() {
-    const s = this.plugin.settings;
     const cards = this.dashCards();
     const rows = this.currentRows();
     const gap = parseFloat(getComputedStyle(this.grid).rowGap) || 14;
@@ -4982,7 +5104,7 @@ Object.assign(DashboardView.prototype, {
     } else {
       const ts = neonPlugin(this.app, 'neon-tasks');
       const done = ts && ts.doneTasks; // fork: ✅ dates in your notes
-      if (done) tile(done.length, 'tasks done', 'var(--nd-go)', `${done.filter((x) => thisMonth(moment(x.date, 'YYYY-MM-DD').valueOf())).length} in ${month}`, 'Tasks ticked in the last 6 weeks, by their ✅ date');
+      if (done) tile(done.length, 'tasks done, 6 wk', 'var(--nd-go)', `${done.filter((x) => thisMonth(moment(x.date, 'YYYY-MM-DD').valueOf())).length} in ${month}`, 'Tasks ticked in the last 6 weeks, by their ✅ date');
     }
 
     // projects (Projects)
@@ -5036,7 +5158,7 @@ Object.assign(DashboardView.prototype, {
       if (x.src) r.createSpan({ cls: 'nd-done-src', text: x.src });
       if (!x.allDay) r.createSpan({ cls: 'nd-done-at', text: m.format('HH:mm') });
       tip(r, x.text);
-      if (x.open) r.addEventListener('click', (e) => x.open(e));
+      if (x.open) clickable(r).addEventListener('click', (e) => x.open(e));
     }
   },
   /** Activity: a Month view (stats + calendar) and five Week views (each day's entries): this week and two either side (fork). */
@@ -5097,7 +5219,7 @@ Object.assign(DashboardView.prototype, {
         const dots = c.createDiv('nd-act-dots');
         if (x) for (const [kind, list] of [['task', x.tasks], ['ticket', x.tickets], ['time', x.time], ['note', x.notes]]) if (list.length) dots.createSpan(`nd-act-dot is-${kind}`);
         tip(c, `${m.format('ddd D MMM')} · ${x ? `${x.tasks.length} tasks · ${x.tickets.length} projects · ${x.time.length} time entries · ${x.notes.length} notes` : 'nothing'}`);
-        if (n) c.addEventListener('click', () => new ActivityDayModal(this.plugin, m, x).open());
+        if (n) clickable(c, { label: m.format('D MMMM') }).addEventListener('click', () => new ActivityDayModal(this.plugin, m, x).open());
       }
     });
   },
@@ -5111,7 +5233,7 @@ Object.assign(DashboardView.prototype, {
       const col = wk.createDiv('nd-act-col' + (k === todayKey ? ' is-today' : ''));
       col.style.setProperty('--i', String(i));
       const head = col.createDiv({ cls: 'nd-act-col-head is-clickable', text: m.format('ddd D') });
-      head.addEventListener('click', () => new ActivityDayModal(this.plugin, m, x).open());
+      clickable(head).addEventListener('click', () => new ActivityDayModal(this.plugin, m, x).open());
       const list = col.createDiv('nd-act-col-list');
       const rows = x ? [...x.tasks, ...x.tickets, ...x.time, ...x.notes].sort((a, b2) => a.t - b2.t) : [];
       if (!rows.length) list.createDiv({ cls: 'nd-act-none', text: '·' });
@@ -5120,7 +5242,7 @@ Object.assign(DashboardView.prototype, {
         icon(el, { task: 'check', ticket: 'briefcase', time: 'clock', note: 'file-text' }[r.kind], 'nd-ico');
         el.createSpan({ cls: 'nd-act-item-text', text: r.text });
         tip(el, `${moment(r.t).format('HH:mm')} · ${r.text}${r.extra ? ' · ' + r.extra : ''}`);
-        if (r.open) el.addEventListener('click', (e) => r.open(e));
+        if (r.open) clickable(el).addEventListener('click', (e) => r.open(e));
       }
     }
   },
@@ -5131,14 +5253,6 @@ Object.assign(DashboardView.prototype, {
 /* Card explorer                                                       */
 /* ------------------------------------------------------------------ */
 
-const CARD_CHIPS = [
-  ['all', 'All'],
-  ['school', 'School'],
-  ['projects', 'Projects'],
-  ['operations', 'Operations'],
-  ['admin', 'Admin'],
-  ['untracked', 'Untracked'],
-];
 
 class CardsView extends ItemView {
   constructor(leaf, plugin) {
@@ -5379,7 +5493,7 @@ class CardsView extends ItemView {
     this.upBtn.toggleClass('is-disabled', !folder.parent);
     const mode = this.plugin.settings.cardMode;
     for (const [k, b] of Object.entries(this.modeBtns)) b.toggleClass('is-active', k === mode);
-    const sortLabel = { 'created-prop': 'Created', modified: 'Recent', created: 'Created (file)', revisit: 'Revisit first', name: 'A → Z', 'name-desc': 'Z → A' }[this.plugin.settings.cardSort] || 'Recent';
+    const sortLabel = { 'created-prop': 'Created', modified: 'Recent', created: 'Created (file)', name: 'A → Z', 'name-desc': 'Z → A' }[this.plugin.settings.cardSort] || 'Recent';
     this.sortBtn.querySelector('.nd-btn-label').setText(`Sort: ${sortLabel}`);
 
     const deep = !!this.query || this.chip !== 'all';
@@ -5395,7 +5509,6 @@ class CardsView extends ItemView {
     }
     const finfo = new Map(folders.map((f) => [f, this.folderInfo(f)]));
     if (CATS.includes(this.chip)) folders = folders.filter((f) => finfo.get(f).cat === this.chip);
-    else if (this.chip === 'revisit') folders = folders.filter((f) => finfo.get(f).notes.some((n) => this.needsRevisit(n)));
     else if (this.chip === 'untracked') folders = folders.filter((f) => !finfo.get(f).cat);
     folders.sort(bangFirst((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })));
     files.sort(this.sorter());
@@ -5433,7 +5546,7 @@ class CardsView extends ItemView {
       if (files.length > this.limit) {
         const more = g.createDiv('nd-ci nd-more');
         more.setText(`Show ${files.length - this.limit} more…`);
-        more.addEventListener('click', () => {
+        clickable(more).addEventListener('click', () => {
           this.limit += 240;
           this.refresh(0, true);
         });
@@ -5484,13 +5597,6 @@ class CardsView extends ItemView {
   }
 
 }
-function shortAgo(t) {
-  const m = Math.max(0, (Date.now() - t) / 60000);
-  if (m < 60) return `${Math.max(1, Math.round(m))}m`;
-  if (m < 1440) return `${Math.round(m / 60)}h`;
-  if (m < 1440 * 60) return `${Math.round(m / 1440)}d`;
-  return moment(t).format('MMM YY');
-}
 
 /* @src src/deck/cards-filter.js */
 Object.assign(CardsView.prototype, {
@@ -5529,13 +5635,6 @@ Object.assign(CardsView.prototype, {
     }
     return bangFirst(cmp);
   },
-  /** fork: the Revisit feature (for upstream "school" notes) is removed; kept as stubs for the callers. */
-  revisitAge() {
-    return -1;
-  },
-  needsRevisit() {
-    return false;
-  },
   matchQuery(f) {
     const q = this.query;
     if (!q) return true;
@@ -5551,7 +5650,6 @@ Object.assign(CardsView.prototype, {
   matchChip(f) {
     const c = this.chip;
     if (c === 'all') return true;
-    if (c === 'revisit') return this.needsRevisit(f);
     const cat = fileCategory(this.app, f);
     if (c === 'untracked') return f.extension === 'md' && (!cat || cat === 'untracked');
     return cat === c;
@@ -5582,16 +5680,12 @@ Object.assign(CardsView.prototype, {
     const el = this.chipsEl;
     if (!el) return;
     el.empty();
-    const folder = this.folder();
-    const scope = this.query ? this.app.vault.getMarkdownFiles() : this.folderInfo(folder).notes;
-    const revisit = scope.filter((f) => this.needsRevisit(f)).length;
-    // fork: the category chips are the current categories (your customers); Revisit only for upstream "school"
+    // the category chips are the current categories (your customers)
     const chips = [['all', 'All'], ...CATS.map((c) => [c, CAT_LABEL[c] || c]), ['untracked', NEON_CATS.customers ? 'No customer' : 'Untracked']];
     if (!chips.some(([k]) => k === this.chip)) this.chip = 'all';
     for (const [k, label] of chips) {
       const b = el.createEl('button', { cls: `nd-pill-btn chip-${k}` + (this.chip === k ? ' is-on' : '') });
-      if (k === 'revisit') icon(b, 'rotate-ccw');
-      b.createSpan({ text: k === 'revisit' && revisit ? `${label} (${revisit})` : label });
+      b.createSpan({ text: label });
       if (CATS.includes(k)) b.style.setProperty('--pill-accent', catColor(k));
       b.addEventListener('click', () => {
         this.chip = this.chip === k ? 'all' : k;
@@ -5641,7 +5735,7 @@ Object.assign(CardsView.prototype, {
         row.createSpan({ cls: 'nd-side-name', text: fd.name });
         row.createSpan({ cls: 'nd-side-count', text: String(info.notes.length + info.other) });
         tip(row, `${p} · right-click to unpin`);
-        row.addEventListener('click', () => this.navigate(p, 1));
+        clickable(row).addEventListener('click', () => this.navigate(p, 1));
         row.addEventListener('auxclick', (e) => e.button === 1 && this.plugin.openCardsAt(p, true));
         row.addEventListener('contextmenu', (e) => this.folderMenu(fd, e));
         this.makeDropTarget(row, () => p);
@@ -5669,7 +5763,7 @@ Object.assign(CardsView.prototype, {
       if (d.name.startsWith('!')) icon(row, 'pin', 'nd-ico nd-side-bang');
       row.createSpan({ cls: 'nd-side-name', text: d.name });
       row.createSpan({ cls: 'nd-side-count', text: String(info.notes.length + info.other) });
-      row.addEventListener('click', () => this.navigate(d.path, 1));
+      clickable(row).addEventListener('click', () => this.navigate(d.path, 1));
       row.addEventListener('contextmenu', (e) => this.folderMenu(d, e));
       this.dragFolder(row, d);
       this.makeDropTarget(row, () => d.path);
@@ -5677,7 +5771,7 @@ Object.assign(CardsView.prototype, {
     for (const f of files.slice(0, this.limit)) this.sideNote(body, f, false);
     if (files.length > this.limit) {
       const more = body.createDiv({ cls: 'nd-side-more', text: `Show ${files.length - this.limit} more…` });
-      more.addEventListener('click', () => ((this.limit += 240), this.renderSidebar(this.folder())));
+      clickable(more).addEventListener('click', () => ((this.limit += 240), this.renderSidebar(this.folder())));
     }
     if (!dirs.length && !files.length) emptyState(body, 'Empty folder');
     // inside a folder, its contents sit a little indented under it
@@ -5706,7 +5800,6 @@ Object.assign(CardsView.prototype, {
     row.createSpan({ cls: 'nd-side-name', text: f.extension === 'md' ? f.basename : f.name });
     const t = Math.max(f.stat.mtime, this.plugin.settings.seen[f.path] || 0);
     row.createSpan({ cls: 'nd-side-count', text: showPath && f.parent && f.parent.path !== '/' ? f.parent.path : shortAgo(t) });
-    if (this.needsRevisit(f)) row.addClass('needs-revisit');
     this.plugin.bindFileMouse(row, f, this);
   },
 
@@ -5814,17 +5907,10 @@ Object.assign(CardsView.prototype, {
     const weekAgo = Date.now() - 7 * 864e5;
     const files = info.other ? `${info.other} file${info.other === 1 ? '' : 's'}` : '';
     let meta = n || !files ? `${n} note${n === 1 ? '' : 's'}${files ? ` · ${files}` : ''}` : files;
-    if (false) { // fork: Revisit removed
-      const fresh = info.notes.filter((f) => !this.needsRevisit(f)).length;
-      meta += ` · ${fresh} / ${n} revisited`;
-      const bar = main.createDiv('nd-ci-progress');
-      bar.createDiv('nd-ci-progress-fill').style.width = `${Math.round((fresh / n) * 100)}%`;
-    } else {
-      const wk = info.notes.filter((f) => f.stat.mtime >= weekAgo).length;
-      if (wk) meta += ` · ${wk} edited this week`;
-    }
-    main.insertBefore(createDiv({ cls: 'nd-ci-meta', text: meta }), main.querySelector('.nd-ci-progress'));
-    card.addEventListener('click', () => this.navigate(folder.path, 1));
+    const wk = info.notes.filter((f) => f.stat.mtime >= weekAgo).length;
+    if (wk) meta += ` · ${wk} edited this week`;
+    main.createDiv({ cls: 'nd-ci-meta', text: meta });
+    clickable(card).addEventListener('click', () => this.navigate(folder.path, 1));
     card.addEventListener('mousedown', (e) => {
       if (e.button === 1) e.preventDefault();
     });
@@ -5867,9 +5953,6 @@ Object.assign(CardsView.prototype, {
     const card = this.baseCard(parent, 'nd-ci-note' + (isImg ? ' is-image' : '') + (isMd ? '' : ' is-other'), i, file.path);
     if (cat && cat !== 'untracked') card.style.setProperty('--ci-accent', catColor(cat));
     if (this.plugin.lastFile && this.plugin.lastFile.path === file.path) card.addClass('is-active');
-    const age = this.revisitAge(file);
-    const revisit = age >= this.plugin.settings.revisitDays;
-    card.toggleClass('needs-revisit', revisit);
     const cover = isImg ? this.app.vault.getResourcePath(file) : isMd ? this.coverFor(file, cache) : null;
     if (cover) {
       card.addClass('has-cover');
@@ -5881,13 +5964,8 @@ Object.assign(CardsView.prototype, {
       else top.createSpan({ cls: 'nd-cat-tag is-none', text: cat === 'untracked' ? 'Untracked' : 'Note' });
     }
     const when = top.createSpan('nd-ci-when');
-    if (revisit) {
-      when.addClass('is-revisit');
-      when.setText(`Revisit · ${age}d`);
-    } else {
-      const seen = this.plugin.settings.seen[file.path] || 0;
-      when.setText(seen > file.stat.mtime ? `opened ${moment(seen).fromNow()}` : `edited ${moment(file.stat.mtime).fromNow()}`);
-    }
+    const seen = this.plugin.settings.seen[file.path] || 0;
+    when.setText(seen > file.stat.mtime ? `opened ${moment(seen).fromNow()}` : `edited ${moment(file.stat.mtime).fromNow()}`);
     card.createDiv({ cls: 'nd-ci-title', text: file.basename });
     if (showPath && file.parent && file.parent.path !== '/') card.createDiv({ cls: 'nd-ci-path', text: file.parent.path });
     if (isMd) {
@@ -6162,7 +6240,6 @@ class GraphView extends ItemView {
   }
 
   scopeFiles() {
-    const excl = (f) => this.plugin.isExcluded(f);
     let files = this.plugin.includedNotes(); // without excluded folders, nor "_" ones (setting)
     this.builtFor = null;
     if (this.noteScope === 'note') {
@@ -6492,7 +6569,7 @@ Object.assign(GraphView.prototype, {
         this.previewTopic = -1;
         this.requestDraw();
       });
-      row.addEventListener('click', () => this.toggleTopic(k));
+      clickable(row).addEventListener('click', () => this.toggleTopic(k));
     });
 
     const inf = this.section('Most influential', 'zap', 'influential');
@@ -6932,7 +7009,7 @@ const weaveSkipped = (path, folders) => folders.some((d) => path === d || path.s
 function weaveMask(text) {
   const blank = (m) => m.replace(/[^\n]/g, ' ');
   return String(text || '')
-    .replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/, blank)
+    .replace(FRONT_MATTER_RE, blank)
     .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, blank)
     .replace(/%%[\s\S]*?%%/g, blank)
     .replace(/`[^`\n]*`/g, blank)
@@ -6961,53 +7038,71 @@ function weaveName(name) {
 
 /**
  * docs: [{ path, text }]; notes: [{ path, names: [file name, ...aliases] }]; linked(a, b): a already links to b.
- * → [{ from, to, name, count, snippet, mutual }] by pair, mutual pairs first, then the most mentions.
+ * → [{ from, to, name, count, snippet, mutual }] by pair, mutual pairs first, then the most mentions. In one go (the
+ * tests); the Graph view runs the same steps itself, pausing between notes (weaveFor).
  */
 function weaveFind(docs, notes, linked = () => false, ignore = []) {
-  const skip = new Set(ignore);
+  const w = weaveStart(notes, linked, ignore);
+  for (const d of docs) weaveScan(w, d);
+  return weaveResult(w);
+}
+/** The names to look for, indexed (pure; the first step of weaveFind, split so the view can pause between notes). */
+function weaveStart(notes, linked = () => false, ignore = []) {
   // a name more than one note answers to (three README notes) says nothing about which one is meant
   const owners = new Map();
   for (const n of notes) for (const name of new Set(n.names.map((x) => String(x).trim().toLowerCase()))) owners.set(name, (owners.get(name) || 0) + 1);
-  const first = new Map(); // first word → [{ to, words, name }]
+  // 1.12.0 (review R5.1): names are looked up by their first two words ("meeting budget"), one-word names by that word,
+  // so a common first word ("Meeting …", "Project …") finds only the few names that fit, not hundreds
+  const first = new Map(); // "first second" (or "only") → [{ to, words, name }]
+  const seenName = new Set();
   for (const n of notes)
     for (const name of /^@/.test(n.names[0] || '') ? [] : n.names) { // person notes (@Name) are Planning's owners, not the Weave's
       const words = weaveName(name);
       if (!words || owners.get(String(name).trim().toLowerCase()) > 1) continue;
-      const list = first.get(words[0]) || first.set(words[0], []).get(words[0]);
-      if (!list.some((x) => x.to === n.path && x.words.join(' ') === words.join(' '))) list.push({ to: n.path, words, name, raw: weaveWords(name)[0].w });
+      const id = `${n.path}\u0001${words.join(' ')}`;
+      if (seenName.has(id)) continue;
+      seenName.add(id);
+      const key = words.slice(0, 2).join(' ');
+      (first.get(key) || first.set(key, []).get(key)).push({ to: n.path, words, name, raw: weaveWords(name)[0].w });
     }
-  const found = new Map(); // 'from\u0001to' → { from, to, name, count, at, text }
-  for (const d of docs) {
-    const masked = weaveMask(d.text);
-    const toks = weaveWords(masked);
-    for (let i = 0; i < toks.length; i++) {
-      const cands = first.get(toks[i].w.toLowerCase());
-      if (!cands) continue;
-      for (const c of cands) {
-        if (c.to === d.path) continue;
-        let ok = i + c.words.length <= toks.length;
-        for (let k = 1; ok && k < c.words.length; k++) {
-          const a = toks[i + k - 1];
-          ok = toks[i + k].w.toLowerCase() === c.words[k] && WEAVE_GAP.test(masked.slice(a.at + a.w.length, toks[i + k].at));
-        }
-        if (!ok) continue;
-        if (c.words.length === 1 && !weaveOneWord(toks[i].w, c.raw)) continue; // a one-word name: as written, capitalised
-        const last = toks[i + c.words.length - 1];
-        const end = last.at + last.w.length;
-        if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
-        const key = `${d.path}\u0001${c.to}`;
-        if (skip.has(`${d.path} → ${c.to}`) || linked(d.path, c.to)) continue;
-        const hit = found.get(key);
-        if (hit) hit.count++;
-        else found.set(key, { from: d.path, to: c.to, name: c.name, count: 1, at: toks[i].at, end, text: d.text });
+  return { first, linked, skip: new Set(ignore), found: new Map() }; // found: 'from\u0001to' → { from, to, name, count, at, text }
+}
+/** Look for the names in one note (adds to w.found). */
+function weaveScan(w, d) {
+  const { first, found, skip, linked } = w;
+  const masked = weaveMask(d.text);
+  const toks = weaveWords(masked);
+  const low = toks.map((t) => t.w.toLowerCase());
+  for (let i = 0; i < toks.length; i++) {
+    const one = first.get(low[i]);
+    const two = i + 1 < toks.length ? first.get(`${low[i]} ${low[i + 1]}`) : null;
+    if (!one && !two) continue;
+    for (const c of one && two ? [...one, ...two] : one || two) {
+      if (c.to === d.path) continue;
+      let ok = i + c.words.length <= toks.length;
+      for (let k = 1; ok && k < c.words.length; k++) {
+        const a = toks[i + k - 1];
+        ok = low[i + k] === c.words[k] && WEAVE_GAP.test(masked.slice(a.at + a.w.length, toks[i + k].at));
       }
+      if (!ok) continue;
+      if (c.words.length === 1 && !weaveOneWord(toks[i].w, c.raw)) continue; // a one-word name: as written, capitalised
+      const last = toks[i + c.words.length - 1];
+      const end = last.at + last.w.length;
+      if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
+      const key = `${d.path}\u0001${c.to}`;
+      const hit = found.get(key);
+      if (hit) hit.count++;
+      else if (!skip.has(`${d.path} → ${c.to}`) && !linked(d.path, c.to)) found.set(key, { from: d.path, to: c.to, name: c.name, count: 1, at: toks[i].at, end, text: d.text });
     }
   }
+}
+/** The pairs found, mutual ones joined (pure). */
+function weaveResult(w) {
   const out = [];
   const done = new Set();
-  for (const [key, h] of found) {
+  for (const [key, h] of w.found) {
     if (done.has(key)) continue;
-    const back = found.get(`${h.to}\u0001${h.from}`);
+    const back = w.found.get(`${h.to}\u0001${h.from}`);
     done.add(key);
     if (back) done.add(`${h.to}\u0001${h.from}`);
     out.push({ from: h.from, to: h.to, name: h.name, count: h.count + (back ? back.count : 0), snippet: weaveSnippet(h.text, h.at, h.end), mutual: !!back });
@@ -7041,7 +7136,8 @@ function weaveLink(text, name, link) {
     const end = last.at + last.w.length;
     if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
     const as = text.slice(at, end);
-    return `${text.slice(0, at)}[[${as === link ? link : `${link}|${as}`}]]${text.slice(end)}`;
+    const pipe = inTableRow(text, at) ? '\\|' : '|'; // 1.12.0 (review R2.3): a bare | would split a table cell
+    return `${text.slice(0, at)}[[${as === link ? link : `${link}${pipe}${as}`}]]${text.slice(end)}`;
   }
   return text;
 }
@@ -7060,12 +7156,16 @@ Object.assign(GraphView.prototype, {
       return { path: f.path, names: [f.basename, ...(Array.isArray(al) ? al : [al]).filter((x) => typeof x === 'string')] };
     });
     const rl = mc.resolvedLinks;
-    const list = weaveFind(
-      files.map((f, i) => ({ path: f.path, text: texts[i] })),
-      notes,
-      (a, b) => !!(rl[a] && rl[a][b]),
-      this.plugin.settings.weaveIgnore || [],
-    );
+    const w = weaveStart(notes, (a, b) => !!(rl[a] && rl[a][b]), this.plugin.settings.weaveIgnore || []);
+    for (let i = 0; i < files.length; i++) {
+      weaveScan(w, { path: files[i].path, text: texts[i] });
+      // 1.12.0 (review R5.1): a breath every 100 notes, so Obsidian stays responsive in a large vault
+      if (i % 100 === 99) {
+        await new Promise((res) => window.setTimeout(res, 0));
+        if (token !== this.buildToken) return [];
+      }
+    }
+    const list = weaveResult(w);
     this.weave = { token, list };
     return list;
   },
@@ -7681,7 +7781,6 @@ class NeonDeck extends Plugin {
  * hold the tablet's and phone's; this device's are in Obsidian's per-device storage (neon-work-look, neon-work-layout).
  * Light or dark is Obsidian's own Base colour scheme: "Adapt to system" lets each device follow its own system. */
 
-const DEVICE_KINDS = ['desktop', 'tablet', 'phone'];
 const DEVICE_PLURAL = { desktop: 'desktops', tablet: 'tablets', phone: 'phones' };
 /** This device's type, from Obsidian's platform (decided at start-up). */
 const deviceKind = (m = NEON_MOBILE) => (m.phone ? 'phone' : m.tablet ? 'tablet' : 'desktop');
@@ -7911,9 +8010,9 @@ Object.assign(NeonDeck.prototype, {
           const r = list.createDiv('nd-claude-row');
           r.createSpan({ cls: `nd-claude-v ${cls}`, text: value });
           r.createSpan({ cls: 'nd-claude-name', text: file.basename });
-          const where = r.createSpan({ cls: 'nd-claude-where', text: shortAgoDeck(file.stat.mtime) });
+          const where = r.createSpan({ cls: 'nd-claude-where', text: shortAgo(file.stat.mtime) });
           tip(where, file.path);
-          r.addEventListener('click', (e) => openFile(this.app, file, e));
+          clickable(r).addEventListener('click', (e) => openFile(this.app, file, e));
         }
       }
     };
@@ -7931,15 +8030,6 @@ Object.assign(NeonDeck.prototype, {
     };
   },
 });
-/** "now", "5m", "3h", "2d", then the date. */
-function shortAgoDeck(ms) {
-  const d = Date.now() - ms;
-  if (d < 60000) return 'now';
-  if (d < 3600000) return `${Math.floor(d / 60000)}m`;
-  if (d < 86400000) return `${Math.floor(d / 3600000)}h`;
-  if (d < 7 * 86400000) return `${Math.floor(d / 86400000)}d`;
-  return moment(ms).format('D MMM');
-}
 /* @src src/deck/areas-card.js */
 /* ---- Areas card (fork) -------------------------------------------------------------
  * One row per group (areas in a PARA vault, customers otherwise): active projects, open tasks, notes
@@ -8013,9 +8103,9 @@ Object.assign(NeonDeck.prototype, {
         if (r.tasks) bits.push(`${r.tasks} task${r.tasks === 1 ? '' : 's'}`);
         bits.push(r.recent ? `${r.recent} note${r.recent === 1 ? '' : 's'} this month` : `${r.notes} note${r.notes === 1 ? '' : 's'}`);
         main.createDiv({ cls: 'nd-area-meta', text: bits.join(' · ') });
-        row.createSpan({ cls: 'nd-area-when', text: r.last ? shortAgoDeck(r.last) : 'never' });
+        row.createSpan({ cls: 'nd-area-when', text: r.last ? shortAgo(r.last) : 'never' });
         tip(row, r.quiet ? `Not touched for over ${AREA_QUIET_DAYS} days` : `Last touched ${r.last ? moment(r.last).format('D MMM YYYY') : 'never'}`);
-        row.addEventListener('click', (e) => this.openArea(r.label, e));
+        clickable(row).addEventListener('click', (e) => this.openArea(r.label, e));
       }
     };
     const soon = debounce(render, 1500, true);
@@ -8060,7 +8150,7 @@ function inboxTitle(text, max = 40) {
 function inboxLabel(content, title, basename) {
   // a title that is just the file name (the Linter's YAML title rule writes one) says nothing: use the text
   if (title != null && typeof title !== 'object' && String(title).trim() && String(title).trim() !== basename) return String(title).trim();
-  const body = String(content || '').replace(/^---\r?\n[\s\S]*?\r?\n---[^\n]*(\n|$)/, '');
+  const body = stripFrontmatter(content);
   return inboxHeadline(body) || basename;
 }
 /** Body of an inbox note without a template (pure). */
@@ -8128,7 +8218,7 @@ Object.assign(NeonDeck.prototype, {
         const r = list.createDiv('nd-inbox-row');
         const name = r.createSpan({ cls: 'nd-inbox-name', text: inboxLabel('', title, file.basename) });
         if (status) r.createSpan({ cls: 'nd-inbox-status', text: status });
-        r.createSpan({ cls: 'nd-inbox-when', text: shortAgoDeck(file.stat.ctime) });
+        r.createSpan({ cls: 'nd-inbox-when', text: shortAgo(file.stat.ctime) });
         tip(r, file.path);
         // no title (or only the file name): the note's first line, as much as fits (the whole line on hover)
         if (inboxLabel('', title, file.basename) === file.basename)
@@ -8137,7 +8227,7 @@ Object.assign(NeonDeck.prototype, {
             name.setText(label);
             if (label !== file.basename) tip(r, `${label}\n${file.path}`);
           }, () => {});
-        r.addEventListener('click', (e) => openFile(this.app, file, e));
+        clickable(r).addEventListener('click', (e) => openFile(this.app, file, e));
         hoverPreview(this.app, r, file);
       }
     };
@@ -8160,6 +8250,8 @@ Object.assign(NeonDeck.prototype, {
       try {
         const f = await this.createInboxNote('', v);
         new Notice(`✦ Added ${inboxTitle(v) || f.basename} to the inbox`);
+        // 1.12.0: the new note opens, in front, with the cursor after what you typed
+        await openNewNote(this.app, f, { end: true });
       } catch (err) {
         if (!(err && err.neonReadOnly)) {
           console.error(`${appName()} – Dashboard: inbox`, err);
@@ -8205,10 +8297,15 @@ Object.assign(NeonDeck.prototype, {
     let body = null;
     if (s.inboxTemplate) {
       const tf = this.app.metadataCache.getFirstLinkpathDest(s.inboxTemplate.replace(/\.md$/, ''), '') || this.app.vault.getAbstractFileByPath(normalizePath(s.inboxTemplate));
-      if (tf instanceof TFile) body = `${applyTemplate(await this.app.vault.read(tf), now, title).replace(/\s*$/, '')}\n${text ? `\n${text}\n` : ''}`;
+      if (tf instanceof TFile) body = `${applyTemplate(await this.app.vault.read(tf), now, title).replace(/\s*$/, '')}\n`;
       else new Notice(`Inbox template “${s.inboxTemplate}” not found: using standard properties`);
     }
-    const f = await createUnique(this.app, this.inboxFolder(), name, body != null ? body : inboxBody(title, text, now.format('YYYY-MM-DD')));
+    let f;
+    if (body != null) {
+      // 1.12.0 (review R3.1): Templater runs over the template only; your text is added after it, as typed
+      f = await createUnique(this.app, this.inboxFolder(), name, body, { templater: true });
+      if (text) await this.app.vault.process(f, (d) => `${d.replace(/\s*$/, '')}\n\n${text}\n`);
+    } else f = await createUnique(this.app, this.inboxFolder(), name, inboxBody(title, text, now.format('YYYY-MM-DD')));
     await this.app.fileManager.processFrontMatter(f, (fm) => inboxProps(fm, s.inboxTag, s.inboxStatus));
     return f;
   },
@@ -8403,7 +8500,7 @@ class WeekView extends ItemView {
         if (x.kind === 'ticket' && x.label) r.createSpan({ cls: `nd-done-chip is-${x.status || 'done'}`, text: x.label });
         if (x.src) r.createSpan({ cls: 'nd-done-src', text: x.src });
         tip(r, x.text);
-        if (x.open) r.addEventListener('click', (e) => x.open(e));
+        if (x.open) clickable(r).addEventListener('click', (e) => x.open(e));
       }
     }
     // Time by customer
@@ -8431,7 +8528,7 @@ class WeekView extends ItemView {
         txt.createDiv({ cls: 'nd-inbox-name', text: nt.name });
         txt.createDiv({ cls: 'nd-week-note-folder', text: nt.folder || '/' });
         tip(r, nt.file.path);
-        r.addEventListener('click', (e) => openFile(this.app, nt.file, e));
+        clickable(r).addEventListener('click', (e) => openFile(this.app, nt.file, e));
         hoverPreview(this.app, r, nt.file);
       }
       if (list.length > 100) box.createDiv({ cls: 'nd-muted', text: `and ${list.length - 100} more` });
@@ -8700,6 +8797,7 @@ Object.assign(NeonDeck.prototype, {
   },
 
   bindFileMouse(el, file, hoverParent) {
+    if (!/^(BUTTON|A)$/.test(el.tagName || '')) clickable(el); // review R8.1: Enter opens it, the menu key its menu
     el.addEventListener('click', (e) => {
       if (e.button !== 0) return;
       const pop = !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && this.services.get('ticketClick');
@@ -9493,8 +9591,7 @@ function hasTaskTag(raw, tag) {
 }
 /** A note's text with a new task line at its head: after the properties, above the first task there. */
 function addTaskAtHead(text, line) {
-  const fm = text.match(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/);
-  const head = fm ? fm[0] : '';
+  const head = text.slice(0, frontMatterEnd(text));
   let rest = text.slice(head.length);
   const blank = rest.match(/^(?:[ \t]*\r?\n)*/)[0];
   rest = rest.slice(blank.length);
@@ -9537,7 +9634,10 @@ function shake(el) {
   el.addClass('is-shake');
 }
 /** True while the user types in an edit field inside `list`: don't touch the list then. */
-const editingIn = (list) => !!(document.activeElement && document.activeElement.matches('.nt-edit') && list.contains(document.activeElement));
+const editingIn = (list) => {
+  const a = (list.doc || document).activeElement; // the list's own window (review R3.5)
+  return !!(a && a.matches('.nt-edit') && list.contains(a));
+};
 /** Collapse a row out of its list, then remove it. */
 function leaveRow(el) {
   if (prefersReducedMotion() || !el.hasClass('nt-task')) return el.remove();
@@ -9958,10 +10058,9 @@ class NeonTasks extends Plugin {
 /* ---- New note, by group and type (fork) ----------------------------------------
  * When the vault has a groups folder (customers: 1.Customers/<customer>/…; PARA: 2.Areas/<area>), the New note
  * card asks for a name, a group and a type, and puts the note in the type's folder from its template. */
-/* fork: the kinds of note New note offers are a list in the settings (noteTypes). A type has a name, a folder
+/* The kinds of note New note offers are a list in the settings (noteTypes). A type has a name, a folder
  * ({group} = <groups folder>/<group>), a template, a tag for notes made without a template, and person
  * behaviour (@Name, aliases). Projects always go through New project. Older settings become this list once. */
-const NOTE_TYPE_ICONS = { note: 'file-text', meeting: 'users', person: 'user', research: 'library', resource: 'archive', project: 'briefcase' };
 
 /** The New note types from the settings, or built from the older per-kind settings (pure). */
 function noteTypesFrom(s) {
@@ -10121,7 +10220,7 @@ class CustomerNoteModal extends Modal {
       p.selfCreated.add('pending');
       let target;
       try {
-        target = await createUnique(this.app, folder, fname, body);
+        target = await createUnique(this.app, folder, fname, body, { templater: tpl != null });
       } finally {
         p.selfCreated.delete('pending');
       }
@@ -10199,7 +10298,7 @@ Object.assign(NeonTasks.prototype, {
     setIcon(ic, 'tag');
     const txt = el.createSpan('nd-status-text');
     tip(el, 'New notes without a category — click to list them');
-    el.addEventListener('click', () => new UncategorisedModal(this, this.uncategorised()).open());
+    clickable(el).addEventListener('click', () => new UncategorisedModal(this, this.uncategorised()).open());
     const update = () => {
       const n = this.uncategorised().length;
       el.toggle(n > 0 && this.settings.showNoCategoryBar && !NEON_CATS.customers); // fork: no nagging by default
@@ -10235,7 +10334,7 @@ Object.assign(NeonTasks.prototype, {
     const x = bar.createDiv('nt-nocat-x');
     setIcon(x, 'x');
     tip(x, 'Hide for now');
-    x.addEventListener('click', () => bar.remove());
+    clickable(x).addEventListener('click', () => bar.remove());
   },
 });
 /* @src src/tasks/widget-global.js */
@@ -10243,9 +10342,6 @@ Object.assign(NeonTasks.prototype, {
   /* the Todo card (fork) --------------------------------------------------
    * Replaces the Global tasks list kept in plugin data: it shows the open tasks of the Todo note in file
    * order. Adding writes a task at the head of that note; ticking and editing change its line there. */
-  async addGlobal(text) {
-    await this.addQuickTask(text);
-  },
   /** Global tasks saved by upstream Neon Deck's Tasks module (plugin data): offer once to move them into the Todo note. */
   offerGlobalMove() {
     const items = this.settings.globalTasks || [];
@@ -10440,11 +10536,17 @@ Object.assign(NeonTasks.prototype, {
     const edit = row.createDiv('nt-del nt-edit-btn');
     setIcon(edit, 'pencil');
     tip(edit, 'Edit');
+    clickable(box, { role: 'checkbox', checked: false, label: `Done: ${t.display || t.raw}` }); // review R8.1: a real checkbox to assistive tech
     box.addEventListener('click', async () => {
       if (row.hasClass('is-done') || row._t.pending) return;
       row.addClass('is-done');
+      box.setAttribute('aria-checked', 'true');
       try {
-        if ((await this.completeTask(row._t)) === false) (row.removeClass('is-done'), this.emit());
+        if ((await this.completeTask(row._t)) === false) {
+          row.removeClass('is-done');
+          box.setAttribute('aria-checked', 'false');
+          this.emit();
+        }
       } catch (e) {
         console.error(`${appName()} – Tasks: could not tick task`, e);
         new Notice('Could not tick the task');
@@ -10452,9 +10554,10 @@ Object.assign(NeonTasks.prototype, {
       }
     });
     const open = (e) => !row._t.pending && openFile(this.app, row._t.file, e, row._t.line);
-    txt.addEventListener('click', open);
-    src.addEventListener('click', open);
+    clickable(txt).addEventListener('click', open);
+    clickable(src).addEventListener('click', open);
     if (row._t.file) hoverPreview(this.app, src, row._t.file, row._t.line); // the note's name: its page preview
+    clickable(edit, { label: 'Edit' }); // review R8.1: keyboard and screen readers
     edit.addEventListener('click', () => {
       if (row._t.pending || row.querySelector('.nt-edit')) return;
       const inp = createEl('input', { cls: 'nd-input nt-edit', attr: { type: 'text' } });
@@ -10641,8 +10744,9 @@ Object.assign(NeonTasks.prototype, {
     return ok;
   },
   async completeTask(t) {
-    const stamp = this.settings.stampDone ? ` ✅ ${moment().format('YYYY-MM-DD')}` : '';
+    const stamp = this.settings.stampDone ? `✅ ${moment().format('YYYY-MM-DD')}` : '';
     let ok = false;
+    let recurNote = false;
     await writeNote(this.app, t.file, (data) => {
       const lines = data.split('\n');
       const l = lines[t.line];
@@ -10650,12 +10754,19 @@ Object.assign(NeonTasks.prototype, {
       if (l === undefined || !OPEN_BOX_RE.test(l) || !l.includes(t.raw)) return data;
       const cr = l.endsWith('\r') ? '\r' : '';
       const body = cr ? l.slice(0, -1) : l;
-      lines[t.line] = body.replace(OPEN_BOX_RE, '[x]') + stamp + cr;
+      // 1.12.0 (review R4.2): a recurring task goes through the Tasks plugin, which adds the next one
+      const next = tasksCompleteRecurring(this.app, body, t.file.path);
+      if (next) lines.splice(t.line, 1, ...next.map((x) => x + cr));
+      else {
+        lines[t.line] = beforeBlockId(body.replace(OPEN_BOX_RE, '[x]'), stamp) + cr; // R4.3: before a ^block id
+        recurNote = taskRecurs(body);
+      }
       ok = true;
       return lines.join('\n');
     });
     if (ok) this.logDone(t.display, t.file.path, t.due);
     else new Notice('That task changed in the meantime — refreshed');
+    if (recurNote) new Notice(TASK_RECUR_NOTE, 6000);
     return ok;
   },
 });
@@ -11072,7 +11183,7 @@ class TimeView extends ItemView {
       col.createDiv({ cls: 'tm-col-v', text: s.total ? fmtMin(s.total) : '·' });
       col.createDiv({ cls: 'tm-col-d', text: d.format('dd D') });
       tip(col, `${d.format('ddd D MMM')} · ${fmtMin(s.total)}${s.over ? ` · +${fmtMin(s.over)} over` : ''}`);
-      col.addEventListener('click', () => ((this.cursor = d.clone()), this.render()));
+      clickable(col).addEventListener('click', () => ((this.cursor = d.clone()), this.render()));
     }
 
     // entries
@@ -11091,7 +11202,7 @@ class TimeView extends ItemView {
       const t = r.createSpan({ cls: 'tm-entry-note', text: e.note || (e.path ? e.path.split('/').pop().replace(/\.md$/, '') : '—') });
       if (e.path) {
         t.addClass('is-link');
-        t.addEventListener('click', () => {
+        clickable(t).addEventListener('click', () => {
           const f = this.app.vault.getAbstractFileByPath(e.path);
           if (f instanceof TFile) openFile(this.app, f);
         });
@@ -11397,7 +11508,7 @@ class NeonTime extends Plugin {
     el.addClass('nd-status', 'tm-status', 'mod-clickable');
     setIcon(el.createSpan('nd-status-icon'), 'clock');
     this.statusTxt = el.createSpan('nd-status-text');
-    el.addEventListener('click', () => this.openTab());
+    clickable(el).addEventListener('click', () => this.openTab());
     this.updateStatus();
   }
   updateStatus() {
@@ -11508,6 +11619,7 @@ Object.assign(NeonTime.prototype, {
       const d = p.donut(top, sum, 112, intro);
       d.addClass('is-clickable');
       tip(d, 'Open the Time tab');
+      clickable(d, { label: 'Open the Time tab' }); // review R8.1: keyboard and screen readers
       d.addEventListener('click', () => p.openTab());
       p.legend(top.createDiv('tm-legend'), sum);
       const sub = card.w.querySelector('.nd-card-sub');
@@ -11525,7 +11637,7 @@ Object.assign(NeonTime.prototype, {
         r.createSpan({ cls: 'tm-w-at', text: moment(e.start).format('HH:mm') });
         r.createSpan({ cls: 'tm-w-note', text: e.note || (e.path ? e.path.split('/').pop().replace(/\.md$/, '') : CAT_LABEL[e.cat]) });
         r.createSpan({ cls: 'tm-w-min', text: fmtMin(entryMin(e)) });
-        if (!e.live) r.addEventListener('click', () => new EntryModal(p, e, false).open());
+        if (!e.live) clickable(r).addEventListener('click', () => new EntryModal(p, e, false).open());
         {
           button(r, {
             icon: 'trash-2',
@@ -11940,12 +12052,21 @@ Object.assign(NeonTime.prototype, {
       this.saveSoon();
     }
   },
-  /** Idle rule: a running day with no input for workIdleH hours ends at the last activity. */
+  /**
+   * Idle rule: a running day with no input for workIdleH hours ends at the last activity. 1.12.0 (review R4.4): a day
+   * older than yesterday that was never ended (Obsidian closed with it running or paused) ends at its last activity
+   * too, so it doesn't count on to now.
+   */
   workIdleCheck() {
     const limit = this.settings.workIdleH * 3600000;
-    for (const key of [moment().format('YYYY-MM-DD'), moment().subtract(1, 'day').format('YYYY-MM-DD')]) {
+    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+    for (const key of Object.keys(this.days || {})) {
       const w = this.workOf(key);
-      if (w && !w.end && this.workState(key) === 'running' && Date.now() - w.last > limit) {
+      if (!w || w.end) continue;
+      if (key < yesterday) {
+        this.workEnd(key, w.last || w.start);
+        new Notice(`⏱ The workday of ${moment(key).format('ddd D MMM')} was left running: ended at ${moment(w.end).format('HH:mm')}, its last activity`, 8000);
+      } else if (this.workState(key) === 'running' && Date.now() - w.last > limit) {
         this.workEnd(key, w.last);
         new Notice(`⏱ Workday ended at ${moment(w.last).format('HH:mm')} (no activity for ${this.settings.workIdleH} h)`);
       }
@@ -12343,7 +12464,7 @@ class ProjectsView extends ItemView {
       s.style.setProperty('--i', String(si++));
       countTo(s.createDiv({ cls: 'tk-stat-n' }), `stat:${label}`, n);
       s.createDiv({ cls: 'tk-stat-l', text: label });
-      if (onClick) s.addEventListener('click', onClick);
+      if (onClick) clickable(s).addEventListener('click', onClick);
     };
     stat(count('overdue'), 'overdue', 'is-overdue');
     stat(count('today'), 'due today', 'is-today');
@@ -12403,7 +12524,7 @@ class ProjectsView extends ItemView {
     const meta = main.createDiv('tk-row-meta');
     const st = meta.createSpan({ cls: `tk-st s-${t.status}`, text: t.statusRaw || PROJECT_KIND_LABEL[t.status] });
     tip(st, 'Click to choose a status');
-    st.addEventListener('click', (e) => {
+    clickable(st).addEventListener('click', (e) => {
       e.stopPropagation();
       const m = new Menu();
       for (const v of p.statusChoices()) m.addItem((it) => it.setTitle(v).setChecked((t.statusRaw || '').toLowerCase() === v.toLowerCase()).onClick(() => p.setStatus(t, v)));
@@ -12432,7 +12553,7 @@ class ProjectsView extends ItemView {
       m.showAtMouseEvent(e);
     };
     button(acts, { icon: 'more-horizontal', cls: 'nd-icon-btn', title: 'More', onClick: menu });
-    row.addEventListener('click', (e) => p.openProject(t.file, e));
+    clickable(row).addEventListener('click', (e) => p.openProject(t.file, e));
     hoverPreview(this.app, row, t.file); // page preview on hover
     row.addEventListener('contextmenu', menu);
   }
@@ -12798,7 +12919,7 @@ class NeonProjects extends Plugin {
     setIcon(el.createSpan('nd-status-icon'), 'briefcase');
     const txt = el.createSpan('nd-status-text');
     tip(el, 'Projects — click to open the Projects tab');
-    el.addEventListener('click', () => this.openTracker());
+    clickable(el).addEventListener('click', () => this.openTracker());
     const update = () => {
       const act = this.activeProjects();
       const over = act.filter((t) => t.bucket === 'overdue').length;
@@ -12962,16 +13083,19 @@ Object.assign(NeonProjects.prototype, {
     const day = moment();
     const folder = inFolder || (customer ? normalizePath(`${s.customersFolder}/${customer}/${s.projectsFolderName || 'Projects'}`) : this.projectFolder());
     let body = '';
+    let fromTemplate = false;
     if (s.projectTemplate) {
       const tf = this.app.metadataCache.getFirstLinkpathDest(s.projectTemplate.replace(/\.md$/, ''), '') || this.app.vault.getAbstractFileByPath(normalizePath(s.projectTemplate));
-      if (tf instanceof TFile) body = applyTemplate(await this.app.vault.read(tf), day, title);
-      else new Notice(`Project template “${s.projectTemplate}” not found: using the standard properties`);
+      if (tf instanceof TFile) {
+        body = applyTemplate(await this.app.vault.read(tf), day, title);
+        fromTemplate = true;
+      } else new Notice(`Project template “${s.projectTemplate}” not found: using the standard properties`);
     }
     if (!body) {
       const first = this.statusChoices('open')[0] || 'init';
       body = ['---', `title: ${JSON.stringify(title)}`, 'tags:', `  - ${NEON_PROJECTS.tag || 'project'}`, `started: ${day.format('YYYY-MM-DD')}`, 'due:', 'completed:', `status: ${first}`, '---', '', `# ${title}`, ''].join('\n');
     }
-    const f = await createUnique(this.app, folder, title, body);
+    const f = await createUnique(this.app, folder, title, body, { templater: fromTemplate });
     await openNewNote(this.app, f);
     return f;
   },
@@ -13265,7 +13389,7 @@ Object.assign(NeonProjects.prototype, {
         meta.createSpan({ cls: 'tk-mini-due', text: projectDueText(t) });
         if (t.customer) meta.createSpan({ cls: 'tk-mini-cust', text: t.customer });
         p.renderPlanBadges(meta, t); // fork: late, overdue, due soon, blocked: small coloured pills
-        r.addEventListener('click', (e) => p.openProject(t.file, e));
+        clickable(r).addEventListener('click', (e) => p.openProject(t.file, e));
         hoverPreview(p.app, r, t.file);
         r.addEventListener('contextmenu', (e) => {
           e.preventDefault();
@@ -13797,8 +13921,7 @@ class PlanView extends ItemView {
     this.sched = sched;
     this.kinds = new Map(bars.filter((b) => b.task).map((b) => [b.task, b.kind]));
     const own = this.tasks.filter((t) => !t.external);
-    this.sumEl.setText([planSummaryText(planCounts(this.tasks, this.today)), planMarkText(this.tasks), own.length ? this.forecastSummary() || `about ${Math.ceil(sched.length / 5)} weeks of work` : ''].filter(Boolean).join(' · '));
-    this.sumEl.toggleClass('is-late', !!(this.dated && this.dated.late));
+    this.renderSummary(own, sched); // plan-header.js
     this.weeksEl.el.toggleClass('is-hidden', this.mode !== 'gantt' && this.mode !== 'list');
     this.weeksEl.set(weeks ? 'weeks' : 'dates');
     this.weeksEl.btns.get('dates').disabled = !this.base;
@@ -13835,62 +13958,6 @@ class PlanView extends ItemView {
     });
     if (tasksDrawn) this.attachGanttDrag(svg, lay, g.bars); // drag to change dates and lengths, Alt-drag to link (plan-gantt-drag.js)
   }
-  /** Colour key for the kinds in this plan; outlined bars are on the critical path. */
-  renderLegend(bars) {
-    const used = new Set(bars.map((b) => b.kind));
-    const el = this.bodyEl.createDiv('np-legend');
-    for (const [kind, label] of PLAN_KINDS) {
-      if (!used.has(kind)) continue;
-      const item = el.createSpan('np-key');
-      item.createSpan({ cls: 'np-swatch' }).style.backgroundColor = planColour(kind);
-      item.createSpan({ text: label });
-    }
-    if (this.mode === 'gantt' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined: critical path' });
-    if (this.mode === 'graph' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined, thick arrows: critical path' });
-    for (const [k, sign, label, v, fb] of PLAN_MARKS) {
-      if (!bars.some((b) => b.mark === k)) continue;
-      const item = el.createSpan({ cls: 'np-key np-key-mark', text: `${sign} ${label}` });
-      item.style.borderColor = planCssHex(v, fb);
-    }
-  }
-  renderIssues(sched) {
-    const el = this.issuesEl;
-    el.empty();
-    // each line: its text, and the task to open in its note when clicked (the line to fix)
-    const lines = planProblems(this.tasks, sched).map((p) => ({ text: p.text, task: p.task }));
-    // every step ticked but the task isn't: offer to tick it (never done by itself)
-    for (const t of this.tasks.filter((x) => !x.external && planStepsDone(x)))
-      lines.push({ text: `${planProblemName(t)}: all ${t.steps.total} step${t.steps.total === 1 ? ' is' : 's are'} done. Mark it done?`, act: () => this.moveTask(t, 'x'), title: 'Tick the task (with today’s ✅ date)' });
-    lines.push(...this.loadLines(sched).map((text) => ({ text })));
-    const gap = this.dated ? planHolidayGap(this.dated.end) : ''; // the Public holidays note doesn't reach the plan's end
-    if (gap) lines.push({ text: gap });
-    for (const w of planWeekendDates(this.tasks)) lines.push({ text: `${w.task.id || planClip(planText(w.task.raw), 30)}: ${w.sign} ${planShortDate(w.date)} is not a working day (${w.day})`, task: w.task });
-    // schedule warnings: a handful here, the rest counted (the List shows them on each task)
-    const warn = planWarnings(this.tasks, this.ends, this.today);
-    lines.push(...warn.slice(0, 5).map((w) => ({ text: w.text, task: w.task })));
-    if (warn.length > 5) lines.push({ text: `${warn.length - 5} more schedule warnings: see the List` });
-    this.warnings = new Map();
-    for (const w of warn) this.warnings.set(w.task, [...(this.warnings.get(w.task) || []), w.text]);
-    for (const l of lines) {
-      const d = el.createDiv({ cls: `np-issue${l.act ? ' is-offer' : ''}`, text: `${l.act ? '✓' : '⚠'} ${l.text}` });
-      if (l.act) {
-        d.addClass('is-link');
-        tip(d, l.title);
-        d.addEventListener('click', l.act);
-        continue;
-      }
-      const t = l.task;
-      if (!t || !t.file) continue;
-      d.addClass('is-link');
-      tip(d, `Open ${t.file.basename} at this task`);
-      d.addEventListener('click', (e) => openFile(this.app, t.file, e, t.line)), hoverPreview(this.app, d, t.file, t.line);
-    }
-    if (this.tasks.some((t) => !t.external && /\{\{\s*prefix\s*\}\}/.test(t.raw))) {
-      // made from the plan template outside New project: its ids still read {{prefix}}-1
-      const d = el.createDiv({ cls: 'np-issue', text: '⚠ This plan’s ids still read {{prefix}}: ' });
-      button(d, { icon: 'wand', text: 'Fill in ids', cls: 'np-fill', onClick: () => this.fillPrefix() });
-    }
-  }
   /** The list's Days cell: − days + (click the number to type one); a milestone shows ◆. */
   daysCell(td, t) {
     if (t.milestone) return void tip(td.createSpan({ cls: 'np-ms', text: '◆' }), 'Milestone (#milestone)');
@@ -13902,7 +13969,7 @@ class PlanView extends ItemView {
     step(-1, '−', 'One day less');
     const n = td.createSpan({ cls: `np-days-n${t.days == null ? ' is-unset' : ''}`, text: String(planDays(t)) });
     tip(n, t.days == null ? 'No estimate yet (counts as 1 day): click to set' : 'Click to type a duration');
-    n.addEventListener('click', () => this.askDuration(t));
+    clickable(n).addEventListener('click', () => this.askDuration(t));
     step(1, '+', 'One day more');
   }
   renderList(sched, weeks) {
@@ -13958,7 +14025,7 @@ class PlanView extends ItemView {
       const stepsTd = tr.createEl('td', { cls: `np-num np-steps${planStepsDone(t) ? ' is-all' : ''}`, text: t.steps ? `${t.steps.done}/${t.steps.total}${planStepsDone(t) ? ' ✓' : ''}` : '' });
       if (planStepsDone(t)) {
         tip(stepsTd, 'Every step is done: click to mark the task done');
-        stepsTd.addEventListener('click', () => this.moveTask(t, 'x'));
+        clickable(stepsTd).addEventListener('click', () => this.moveTask(t, 'x'));
       }
       tr.createEl('td', { cls: 'np-id', text: t.id || '' });
       tr.createEl('td', { cls: 'np-id', text: [...t.deps, ...(t.links || []).map((l) => `${planLinkText(l)} (${l.type === 'ss' ? 'starts with' : 'ends with'})`)].join(', ') });
@@ -13973,6 +14040,113 @@ class PlanView extends ItemView {
     }
   }
 }
+/* @src src/tickets/plan-header.js */
+/* ---- Project plans (fork): the Planning view's header (1.12.0, review R8.8) ----------------------------------------
+ * The summary as short chips (counts, markers, the forecast) instead of one long sentence; the problems and
+ * suggestions folded under one line when there are two or more; the colour key. Split from plan-view.js. */
+
+/** The summary's chips (pure): [{ text, cls, title }]. c: planCounts; marks: planMarkText; forecast: forecastSummary. */
+function planSummaryChips(c, marks = '', forecast = '') {
+  const out = [];
+  if (c && c.total) {
+    const add = (n, text, cls = '') => n && out.push({ text: `${n} ${text}`, cls });
+    add(c.overdue, 'overdue', 'is-bad');
+    add(c.week, 'due this week', 'is-warn');
+    add(c.blocked, 'blocked', 'is-bad');
+    add(c.ready, 'ready');
+    add(c.doing, 'in progress');
+    add(c.waiting, 'waiting');
+    add(c.paused, 'paused');
+    out.push({ text: `${c.done}/${c.total} done`, cls: c.done === c.total ? 'is-good' : '' });
+  }
+  for (const m of String(marks || '').split(' · ').filter(Boolean)) out.push({ text: m, cls: 'is-mark' });
+  if (forecast) {
+    // the baseline note in brackets goes to the tooltip: the chip stays short
+    const i = forecast.indexOf(' (');
+    out.push({ text: i > 0 ? forecast.slice(0, i) : forecast, cls: 'is-forecast', title: i > 0 ? forecast.slice(i + 2, -1) : '' });
+  }
+  return out;
+}
+
+Object.assign(PlanView.prototype, {
+  renderSummary(own, sched) {
+    const el = this.sumEl;
+    el.empty();
+    const forecast = own.length ? this.forecastSummary() || `about ${Math.ceil(sched.length / 5)} weeks of work` : '';
+    for (const ch of planSummaryChips(planCounts(this.tasks, this.today), planMarkText(this.tasks), forecast)) {
+      const s = el.createSpan({ cls: ch.cls ? ['np-sum-chip', ch.cls] : 'np-sum-chip', text: ch.text });
+      if (ch.title) tip(s, ch.title);
+    }
+    el.toggleClass('is-late', !!(this.dated && this.dated.late));
+  },
+  /** Colour key for the kinds in this plan; outlined bars are on the critical path. */
+  renderLegend(bars) {
+    const used = new Set(bars.map((b) => b.kind));
+    const el = this.bodyEl.createDiv('np-legend');
+    for (const [kind, label] of PLAN_KINDS) {
+      if (!used.has(kind)) continue;
+      const item = el.createSpan('np-key');
+      const sw = item.createSpan({ cls: PLAN_HATCHED.has(kind) ? ['np-swatch', 'is-hatched'] : 'np-swatch' });
+      sw.style.backgroundColor = planColour(kind);
+      item.createSpan({ text: label });
+    }
+    if (this.mode === 'gantt' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined: critical path' });
+    if (this.mode === 'gantt' && !this.weeks) el.createSpan({ cls: 'np-key np-key-today', text: 'Dashed line: today' });
+    if (this.mode === 'graph' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined, thick arrows: critical path' });
+    for (const [k, sign, label, v, fb] of PLAN_MARKS) {
+      if (!bars.some((b) => b.mark === k)) continue;
+      const item = el.createSpan({ cls: 'np-key np-key-mark', text: `${sign} ${label}` });
+      item.style.borderColor = planCssHex(v, fb);
+    }
+  },
+  renderIssues(sched) {
+    this.issuesEl.empty();
+    let el = this.issuesEl;
+    // each line: its text, and the task to open in its note when clicked (the line to fix)
+    const lines = planProblems(this.tasks, sched).map((p) => ({ text: p.text, task: p.task }));
+    // every step ticked but the task isn't: offer to tick it (never done by itself)
+    for (const t of this.tasks.filter((x) => !x.external && planStepsDone(x)))
+      lines.push({ text: `${planProblemName(t)}: all ${t.steps.total} step${t.steps.total === 1 ? ' is' : 's are'} done. Mark it done?`, act: () => this.moveTask(t, 'x'), title: 'Tick the task (with today’s ✅ date)' });
+    lines.push(...this.loadLines(sched).map((text) => ({ text })));
+    const gap = this.dated ? planHolidayGap(this.dated.end) : ''; // the Public holidays note doesn't reach the plan's end
+    if (gap) lines.push({ text: gap });
+    for (const w of planWeekendDates(this.tasks)) lines.push({ text: `${w.task.id || planClip(planText(w.task.raw), 30)}: ${w.sign} ${planShortDate(w.date)} is not a working day (${w.day})`, task: w.task });
+    // schedule warnings: a handful here, the rest counted (the List shows them on each task)
+    const warn = planWarnings(this.tasks, this.ends, this.today);
+    lines.push(...warn.slice(0, 5).map((w) => ({ text: w.text, task: w.task })));
+    if (warn.length > 5) lines.push({ text: `${warn.length - 5} more schedule warnings: see the List` });
+    this.warnings = new Map();
+    for (const w of warn) this.warnings.set(w.task, [...(this.warnings.get(w.task) || []), w.text]);
+    // review R8.8: two or more fold under one line, so the chart stays near the top; open or shut is remembered
+    if (lines.length > 1) {
+      const fold = el.createEl('details', { cls: 'np-issues-fold' });
+      fold.open = !!this.issuesOpen;
+      const bad = lines.filter((l) => !l.act).length;
+      fold.createEl('summary', { text: bad ? `⚠ ${bad} thing${bad === 1 ? '' : 's'} to look at${lines.length > bad ? ` · ✓ ${lines.length - bad} suggestion${lines.length - bad === 1 ? '' : 's'}` : ''}` : `✓ ${lines.length} suggestions` });
+      fold.addEventListener('toggle', () => (this.issuesOpen = fold.open));
+      el = fold;
+    }
+    for (const l of lines) {
+      const d = el.createDiv({ cls: `np-issue${l.act ? ' is-offer' : ''}`, text: `${l.act ? '✓' : '⚠'} ${l.text}` });
+      if (l.act) {
+        d.addClass('is-link');
+        tip(d, l.title);
+        clickable(d).addEventListener('click', l.act);
+        continue;
+      }
+      const t = l.task;
+      if (!t || !t.file) continue;
+      d.addClass('is-link');
+      tip(d, `Open ${t.file.basename} at this task`);
+      clickable(d).addEventListener('click', (e) => openFile(this.app, t.file, e, t.line)), hoverPreview(this.app, d, t.file, t.line);
+    }
+    if (this.tasks.some((t) => !t.external && /\{\{\s*prefix\s*\}\}/.test(t.raw))) {
+      // made from the plan template outside New project: its ids still read {{prefix}}-1
+      const d = this.issuesEl.createDiv({ cls: 'np-issue', text: '⚠ This plan’s ids still read {{prefix}}: ' });
+      button(d, { icon: 'wand', text: 'Fill in ids', cls: 'np-fill', onClick: () => this.fillPrefix() });
+    }
+  },
+});
 /* @src src/tickets/plan-edit.js */
 /* ---- Project plans (fork): changing a task from the Planning view --------------------------------------------------
  * Pure line edits (tested) and the one place that writes them: the checkbox (board), the duration and the milestone
@@ -14023,14 +14197,33 @@ function planFindLine(lines, t) {
 function planSetBox(text, t, box, today) {
   return planEditLine(text, t, (rest, now) => {
     if (now === box) return { rest, box };
-    if (box === 'x' || box === 'X') return { rest: /✅\s*\d{4}-\d{2}-\d{2}/u.test(rest) ? rest : `${rest} ✅ ${today}`, box };
+    if (box === 'x' || box === 'X') return { rest: /✅\s*\d{4}-\d{2}-\d{2}/u.test(rest) ? rest : beforeBlockId(rest, `✅ ${today}`), box };
     return { rest: rest.replace(/\s*✅\s*\d{4}-\d{2}-\d{2}/gu, ''), box };
   });
 }
 
-/** Where a new field goes: before the first emoji field or tag, else at the end. */
+/**
+ * An open recurring task completed by `recur` (the Tasks plugin: line → the lines that replace it, or null), as
+ * planEditLine's result for the done line; null when it isn't one, is already done, or recur gives nothing (pure).
+ */
+function planCompleteRecurring(text, t, recur) {
+  const lines = text.split('\n');
+  const n = planFindLine(lines, t);
+  if (n < 0) return null;
+  const cr = lines[n].endsWith('\r') ? '\r' : '';
+  const line = lines[n].replace(/\r$/, '');
+  const m = line.match(PLAN_LINE_RE);
+  if (!m || /[xX-]/.test(m[2]) || !taskRecurs(line)) return null;
+  const next = recur(line);
+  if (!next) return null;
+  lines.splice(n, 1, ...next.map((x) => x + cr));
+  const k = Math.max(0, next.findIndex((x) => /^[xX]$/.test((x.match(PLAN_LINE_RE) || [])[2] || '')));
+  const done = next[k].match(PLAN_LINE_RE);
+  return done ? { text: lines.join('\n'), line: n + k, raw: done[4], box: done[2] } : null;
+}
+/** Where a new field goes: before the first emoji field or tag (or a block id at the end), else at the end. */
 function planFieldAt(rest) {
-  const m = rest.match(/\s(?:🆔|⛔|📅|⏳|🛫|✅|➕|❌|🔁|⏫|🔼|🔽|🔺|⏬|#[\w/-])/u);
+  const m = rest.match(/\s(?:🆔|⛔|📅|⏳|🛫|✅|➕|❌|🔁|⏫|🔼|🔽|🔺|⏬|#[\w/-]|\^[\w-]+\s*$)/u);
   return m ? m.index : rest.length;
 }
 
@@ -14099,7 +14292,20 @@ Object.assign(PlanView.prototype, {
     this.render();
   },
   moveTask(t, box) {
-    return this.editTask(t, (text) => planSetBox(text, t, box, moment().format('YYYY-MM-DD')));
+    const today = moment().format('YYYY-MM-DD');
+    if (!/^[xX]$/.test(box) || !taskRecurs(t.raw)) return this.editTask(t, (text) => planSetBox(text, t, box, today));
+    // 1.12.0 (review R4.2): a recurring task is completed by the Tasks plugin, which adds the next one
+    let byTasks = false;
+    const job = this.editTask(t, (text) => {
+      const r = planCompleteRecurring(text, t, (line) => tasksCompleteRecurring(this.app, line, t.file.path));
+      byTasks = !!r;
+      return r || planSetBox(text, t, box, today);
+    });
+    return job.then((v) => {
+      if (!byTasks && !tasksApi(this.app)) new Notice(TASK_RECUR_NOTE, 6000);
+      else if (byTasks) this.refresh(); // the next one is a new line: read the plan again
+      return v;
+    });
   },
   setDuration(t, days) {
     return this.editTask(t, (text) => planSetDuration(text, t, days));
@@ -14212,7 +14418,7 @@ function planSetSign(rest, sign, value) {
   const re = new RegExp(`\\s*${sign}\\uFE0F?\\s*[\\w-]+(?:\\s*,\\s*[\\w-]+)*`, 'u');
   if (re.test(rest)) return value ? rest.replace(re, ` ${sign} ${value}`) : rest.replace(re, '');
   if (!value) return rest;
-  const tags = rest.match(/(?:\s+#[\w/-]+)+\s*$/u);
+  const tags = rest.match(/(?:\s+#[\w/-]+)*(?:\s+\^[\w-]+)?\s*$/u); // the trailing tags and block id (^abc) stay last
   const at = tags ? tags.index : rest.length;
   return `${rest.slice(0, at)} ${sign} ${value}${rest.slice(at)}`;
 }
@@ -14285,10 +14491,10 @@ function planApplyForm(rest, box, f, today) {
   const nb = f.box != null ? f.box : box;
   if (nb === 'x' || nb === 'X') {
     r = planSetSign(r, '❌', null);
-    if (!/✅\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = `${r} ✅ ${today}`;
+    if (!/✅\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = beforeBlockId(r, `✅ ${today}`);
   } else if (nb === '-') {
     r = planSetSign(r, '✅', null);
-    if (!/❌\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = `${r} ❌ ${today}`;
+    if (!/❌\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = beforeBlockId(r, `❌ ${today}`);
   } else r = planSetSign(planSetSign(r, '✅', null), '❌', null);
   return { rest: planTidy(r), box: nb };
 }
@@ -14360,9 +14566,13 @@ function planEditFile(text, { others = [], main = null }, today) {
     let line = r.line;
     cur = r.text;
     if (main.phase != null && main.phase !== (main.task.phase || '')) {
+      // 1.12.0 (review R4.1): the task moves with its steps and notes (the lines under it), its indent taken off
       const lines = cur.split('\n');
-      const [l] = lines.splice(line, 1);
-      line = planPutLine(lines, l.replace(/\r$/, ''), main.phase, cr);
+      const block = lines.splice(line, planBelow(lines, line) - line).map((l) => l.replace(/\r$/, ''));
+      const indent = block[0].match(/^\s*/)[0];
+      const moved = block.map((l) => (l.startsWith(indent) ? l.slice(indent.length) : l.replace(/^\s+/, '')));
+      line = planPutLine(lines, moved[0], main.phase, cr);
+      lines.splice(line + 1, 0, ...moved.slice(1).map((l) => l + cr));
       cur = lines.join('\n');
     }
     return { text: cur, line, raw: r.raw, box: r.box, missing };
@@ -14448,7 +14658,6 @@ function planPlannedDates(tasks, base, today) {
 function planFillPrefix(text, prefix) {
   return text.replace(/\{\{\s*prefix\s*\}\}/g, prefix);
 }
-const PLAN_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** Why a date isn't a working day: "Saturday", "Christmas Day", "a closure day"…; '' for a working day (the settings' calendar). */
 function planWeekend(ymd) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd || '')) return '';
@@ -14715,7 +14924,7 @@ class PlanTaskModal extends Modal {
       const chip = chips.createSpan({ cls: 'np-ed-tag', text: c.label });
       if (extra) extra(chip, c);
       const x = chip.createSpan({ cls: 'np-ed-x', text: '×' });
-      x.addEventListener('click', () => (remove(c), this.update()));
+      clickable(x).addEventListener('click', () => (remove(c), this.update()));
     }
     const q = el.createEl('input', { cls: 'np-ed-search', attr: { type: 'search', placeholder: hint } });
     const list = el.createDiv('np-ed-list');
@@ -14735,7 +14944,7 @@ class PlanTaskModal extends Modal {
         item.createSpan({ text: planClip(planText(x.raw), 60) });
         item.createSpan({ cls: 'np-ed-phase', text: x.phase || '' });
         if (no) tip(item, 'That would make a loop: it already comes after this task');
-        else item.addEventListener('click', () => (add(x), this.update()));
+        else clickable(item).addEventListener('click', () => (add(x), this.update()));
       }
     };
     q.addEventListener('input', draw);
@@ -14768,7 +14977,7 @@ class PlanTaskModal extends Modal {
       list.empty();
       for (const n of hits()) {
         const item = list.createDiv({ cls: 'np-ed-hit', text: n });
-        item.addEventListener('click', () => add(`[[${n}]]`));
+        clickable(item).addEventListener('click', () => add(`[[${n}]]`));
       }
     });
     q.addEventListener('keydown', (e) => {
@@ -14879,6 +15088,9 @@ class PlanTaskModal extends Modal {
     }
     if (res && res.line < 0) return new Notice('That task changed in the note in the meantime: nothing saved. Open it again.');
     if (res && res.missing.length) new Notice(`Saved; ${res.missing.length} other task(s) had changed and were left alone`);
+    const was = this.ctx.task; // 1.12.0 (review R4.2): the editor ticks a recurring task as it is
+    if (was && taskRecurs(was.raw) && /^[xX]$/.test(this.form.box || '') && !/^[xX]$/.test(was.box || ''))
+      new Notice('Saved as done. It repeats (🔁), but the next one isn’t added from here: tick it on the board, from the task menu or in the note for that.', 8000);
     this.close();
     if (this.ctx.onSaved) this.ctx.onSaved(this.lastId);
   }
@@ -15033,7 +15245,7 @@ Object.assign(PlanView.prototype, {
       const g = svg.querySelector(`[data-id="${id}"], g.node[id*="-flowchart-${id}-"], g.node[id^="flowchart-${id}-"]`);
       if (!g) continue;
       g.addClass('np-node');
-      g.addEventListener('click', (e) => this.openTask(e, task));
+      clickable(g).addEventListener('click', (e) => this.openTask(e, task));
       g.addEventListener('contextmenu', (e) => this.taskMenu(e, task));
     }
   },
@@ -15122,7 +15334,7 @@ Object.assign(PlanView.prototype, {
     const why = planBlockedText(t, byId, this.today);
     if (why) c.createDiv({ cls: 'np-card-why', text: why });
     c.addEventListener('pointerdown', (e) => this.dragStart(e, c, t));
-    c.addEventListener('click', (e) => {
+    clickable(c).addEventListener('click', (e) => {
       if (Date.now() - (this.dragEndAt || 0) < 400) return; // the click that ends a drag doesn't open anything
       this.openTask(e, t);
     });
@@ -15140,6 +15352,9 @@ Object.assign(PlanView.prototype, {
     let ghost = null;
     let over = null;
     const stop = new AbortController();
+    // 1.12.0 (review R3.5): the card's own window and document, so dragging works in a tab moved to a window of its own
+    const win = card.win || window;
+    const doc = card.doc || document;
     const end = () => {
       stop.abort();
       this.dragActive = false;
@@ -15153,11 +15368,11 @@ Object.assign(PlanView.prototype, {
     };
     this.register(() => stop.abort());
     const target = (ev) => {
-      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const el = doc.elementFromPoint(ev.clientX, ev.clientY);
       const cell = el && el.closest('.np-cell');
       return cell && this.bodyEl.contains(cell) && cell.dataset.box !== undefined ? cell : null;
     };
-    window.addEventListener(
+    win.addEventListener(
       'pointermove',
       (ev) => {
         if (!ghost) {
@@ -15166,7 +15381,7 @@ Object.assign(PlanView.prototype, {
           ghost = card.cloneNode(true);
           ghost.addClass('np-ghost');
           ghost.style.width = `${box.width}px`;
-          document.body.appendChild(ghost);
+          doc.body.appendChild(ghost);
           card.addClass('is-dragging');
           this.dragActive = true; // the board isn't redrawn under the pointer (see render)
         }
@@ -15181,7 +15396,7 @@ Object.assign(PlanView.prototype, {
       },
       { signal: stop.signal },
     );
-    window.addEventListener(
+    win.addEventListener(
       'pointerup',
       (ev) => {
         const cell = ghost ? target(ev) : null;
@@ -15196,8 +15411,8 @@ Object.assign(PlanView.prototype, {
       },
       { signal: stop.signal },
     );
-    window.addEventListener('pointercancel', end, { signal: stop.signal });
-    window.addEventListener('keydown', (ev) => ev.key === 'Escape' && end(), { signal: stop.signal });
+    win.addEventListener('pointercancel', end, { signal: stop.signal });
+    win.addEventListener('keydown', (ev) => ev.key === 'Escape' && end(), { signal: stop.signal });
   },
 });
 /* @src src/tickets/plan-people.js */
@@ -15943,8 +16158,16 @@ function planDeleteText(text, t) {
 /** A task's line with one id taken out of all its links (⛔, starts-with, ends-with) (pure). */
 const planUnlinkRest = (rest, id) => planLinkRest(planLinkRest(planDepsRest(rest, [], [id]), 'ss', [], [id]), 'ff', [], [id]);
 /** A task's line marked cancelled today: ❌, and no ✅ (pure). */
-const planCancelRest = (rest, today) => `${planSetSign(planSetSign(rest, '✅', null), '❌', null).trim()} ❌ ${today}`;
+const planCancelRest = (rest, today) => beforeBlockId(planSetSign(planSetSign(rest, '✅', null), '❌', null).trim(), `❌ ${today}`);
 
+/** The index of the line equal to `text` nearest to `at` (at itself first), or -1 (pure). */
+function planNearest(lines, text, at) {
+  for (let d = 0; d < lines.length; d++) {
+    if (lines[at + d] === text) return at + d;
+    if (d && lines[at - d] === text) return at - d;
+  }
+  return -1;
+}
 /** What deleting a task would touch: the tasks linked to it, and its steps. */
 function planDeleteImpact(t, tasks) {
   const dependants = t.id ? tasks.filter((x) => x !== t && planLinkIds(x).includes(t.id)) : [];
@@ -16026,16 +16249,8 @@ Object.assign(NeonProjects.prototype, {
     const { dependants } = planDeleteImpact(t, tasks);
     const undo = { lines: null, at: -1, next: null, links: [] };
     try {
-      // the links first, note by note (the task's own note last: its line goes at the end)
-      for (const d of dependants) {
-        const raw = d.raw;
-        let res = null;
-        await writeNote(this.app, d.file, (text) => {
-          res = planEditLine(text, d, (rest, box) => ({ rest: planUnlinkRest(rest, t.id).replace(/\s{2,}/g, ' ').trim(), box }));
-          return res ? res.text : text;
-        });
-        if (res) undo.links.push({ file: d.file, now: res.raw, box: res.box, raw });
-      }
+      // 1.12.0 (review R2.4): the task's own line first, so if it has changed in the meantime nothing at all is touched;
+      // then its id comes out of the tasks linked to it (found again by their text or id, wherever the lines now are)
       let gone = null;
       await writeNote(this.app, t.file, (text) => {
         gone = planDeleteText(text, t);
@@ -16047,10 +16262,25 @@ Object.assign(NeonProjects.prototype, {
       });
       if (!gone) return void new Notice('That task changed in the note: nothing deleted. Open it again.');
       Object.assign(undo, { lines: gone.removed, at: gone.at, file: t.file });
+      for (const d of dependants) {
+        const raw = d.raw;
+        let res = null;
+        await writeNote(this.app, d.file, (text) => {
+          res = planEditLine(text, d, (rest, box) => ({ rest: planUnlinkRest(rest, t.id).replace(/\s{2,}/g, ' ').trim(), box }));
+          return res ? res.text : text;
+        });
+        if (res) undo.links.push({ file: d.file, now: res.raw, box: res.box, raw });
+      }
     } catch (e) {
       if (!(e && e.neonReadOnly)) {
         console.error('Planning: could not delete the task', e);
         new Notice('Could not delete the task. Details in the console.');
+      }
+      if (view && undo.lines) {
+        // part done: Undo still puts back what was changed
+        view.lastChange = { label: `delete “${planClip(planText(t.raw), 30)}”`, restore: () => this.undoDelete(undo) };
+        view.syncUndo();
+        view.refresh();
       }
       return false;
     }
@@ -16066,7 +16296,8 @@ Object.assign(NeonProjects.prototype, {
   async undoDelete(u) {
     await writeNote(this.app, u.file, (text) => {
       const lines = text.split('\n');
-      let at = u.next == null ? lines.length : lines.indexOf(u.next, Math.max(0, u.at - 5));
+      // 1.12.0 (review R2.5): where it was, if the line that followed is still there; else that line nearest to it
+      let at = u.next == null ? lines.length : planNearest(lines, u.next, u.at);
       if (at < 0) at = Math.min(u.at, lines.length);
       lines.splice(at, 0, ...u.lines);
       return lines.join('\n');
@@ -16864,23 +17095,13 @@ const NR_DEFAULTS = {
   newNoteTags: 'research', // fork: tags for notes made from the Research tab (comma-separated)
   noteTemplate: '', // fork: optional template note for new notes; {{title}}, {{date}}, {{time}} are filled in
 }
-const DAY = 86400000;
-/** Short "how long ago": now, 5m, 3h, 2d, then the date. */
-function shortAgo(ms) {
-  const d = Date.now() - ms;
-  if (d < 60000) return 'now';
-  if (d < 3600000) return `${Math.floor(d / 60000)}m ago`;
-  if (d < DAY) return `${Math.floor(d / 3600000)}h ago`;
-  if (d < 7 * DAY) return `${Math.floor(d / DAY)}d ago`;
-  return moment(ms).format(moment(ms).isSame(moment(), 'year') ? 'D MMM' : 'D MMM YYYY');
-}
 const CARD_BLOCK = 'neon-cards'; // old flashcard blocks in notes stay hidden (quizzes were removed in the fork)
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Same length as text, with code, links and frontmatter blanked out: where a plain mention may be linked. */
 function plainMask(text) {
   const blank = (m) => m.replace(/[^\n]/g, ' ');
   return text
-    .replace(/^---\r?\n[\s\S]*?\r?\n---/, blank)
+    .replace(FRONT_MATTER_RE, blank)
     .replace(/```[\s\S]*?```/g, blank)
     .replace(/`[^`\n]*`/g, blank)
     .replace(/!?\[\[[^\]]*\]\]/g, blank)
@@ -16983,7 +17204,7 @@ class ResearchView extends ItemView {
   }
   touchRow(f) {
     const r = this.rows && this.rows.get(f.path);
-    if (r) r.setText(shortAgo(f.stat.mtime));
+    if (r) r.setText(shortAgo(f.stat.mtime, { ago: true }));
   }
   async onClose() {
     this.contentEl.empty();
@@ -17105,7 +17326,7 @@ class ResearchView extends ItemView {
       return box;
     };
     // open/close right here, without redrawing the tree
-    row.addEventListener('click', () => {
+    clickable(row).addEventListener('click', () => {
       const now = !p.isOpen(folder.path);
       p.setOpen(folder.path, now);
       row.toggleClass('is-open', now);
@@ -17130,13 +17351,13 @@ class ResearchView extends ItemView {
     row.createSpan('nr-col nr-c-count');
     const sc = row.createSpan('nr-col nr-c-due');
     if (st) sc.createSpan({ cls: `nr-status-pill is-${statusKind(st, p.doneStatuses())}`, text: st });
-    const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(file.stat.mtime) });
+    const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(file.stat.mtime, { ago: true }) });
     this.rows.set(file.path, when);
     tip(when, `Edited ${moment(file.stat.mtime).format('D MMM YYYY, HH:mm')}`);
     const acts = row.createDiv('nr-row-acts');
     acts.createSpan('nr-act-space'); // notes have one button: keep its column where folders have two
     button(acts, { icon: 'more-horizontal', cls: 'nd-icon-btn', title: 'Rename, delete', onClick: (e) => (e.stopPropagation(), this.noteMenu(file, e)) });
-    row.addEventListener('click', (e) => openFile(this.app, file, e));
+    clickable(row).addEventListener('click', (e) => openFile(this.app, file, e));
     hoverPreview(this.app, row, file);
     row.addEventListener('contextmenu', (e) => (e.preventDefault(), this.noteMenu(file, e)));
   }
@@ -17292,7 +17513,7 @@ class NeonResearch extends Plugin {
     // status bar: "N possible links" for the open research note
     this.linkEl = this.addStatusBarItem();
     this.linkEl.addClass('nd-status', 'nr-status', 'mod-clickable');
-    this.linkEl.addEventListener('click', () => this.showLinkSuggestions(true));
+    clickable(this.linkEl).addEventListener('click', () => this.showLinkSuggestions(true));
     this.linkEl.hide();
     const hint = debounce(() => this.updateLinkHint(), 800, true);
     this.registerEvent(this.app.workspace.on('active-leaf-change', hint));
@@ -17563,7 +17784,7 @@ Object.assign(NeonResearch.prototype, {
       cta: 'Create',
       onSubmit: async (v) => {
         if (!v.trim()) return;
-        const f = await createUnique(this.app, folder.path, v, await this.newNoteBody(v.trim()));
+        const f = await createUnique(this.app, folder.path, v, await this.newNoteBody(v.trim()), { templater: true }); // the research template, if set
         this.toggleOpen(folder.path, true);
         openNewNote(this.app, f);
       },
@@ -17587,18 +17808,24 @@ Object.assign(NeonResearch.prototype, {
   /** Delete a note or a topic (with everything inside) — to the system trash, after asking. */
   remove(item) {
     const isFile = item instanceof TFile;
-    const n = isFile ? 1 : this.notesUnder(item).length;
-    const subs = isFile ? 0 : (() => {
-      let k = 0;
-      const walk = (x) => (x.children || []).forEach((c) => c instanceof TFolder && (k++, walk(c)));
-      walk(item);
-      return k;
-    })();
+    // 1.12.0 (review R2.8): count everything that goes, not only the notes the Research tab shows
+    let n = isFile ? 1 : 0;
+    let other = 0;
+    let subs = 0;
+    const walk = (x) =>
+      (x.children || []).forEach((c) => {
+        if (c instanceof TFolder) {
+          subs++;
+          walk(c);
+        } else if (c.extension === 'md') n++;
+        else other++;
+      });
+    if (!isFile) walk(item);
     new ConfirmModal(this.app, {
       title: isFile ? `Delete “${item.basename}”?` : `Delete topic “${item.name}”?`,
       text: isFile
         ? 'The note goes to the system trash; you can restore it from there.'
-        : `It goes to the system trash with ${n} note${n === 1 ? '' : 's'}${subs ? ` and ${subs} subtopic${subs === 1 ? '' : 's'}` : ''} inside; you can restore it from there.`,
+        : `It goes to the system trash with ${planAnd([`${n} note${n === 1 ? '' : 's'}`, ...(other ? [`${other} other file${other === 1 ? '' : 's'}`] : []), ...(subs ? [`${subs} subtopic${subs === 1 ? '' : 's'}`] : [])])} inside; you can restore it from there.`,
       cta: 'Delete',
       onConfirm: async () => {
         await this.app.vault.trash(item, true);
@@ -17735,9 +17962,9 @@ Object.assign(ResearchView.prototype, {
         const rel = f.parent && base && f.parent.path !== base ? f.parent.path.slice(base.length + 1) : '';
         const where = folder && folder.isPattern ? [patternStar(folder.path, base), rel].filter(Boolean).join(' / ') : rel;
         row.createSpan({ cls: 'nr-col nr-c-count', text: where });
-        const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(f.stat.mtime) });
+        const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(f.stat.mtime, { ago: true }) });
         tip(when, `Edited ${moment(f.stat.mtime).format('D MMM YYYY, HH:mm')}`);
-        row.addEventListener('click', (e) => openFile(this.app, f, e));
+        clickable(row).addEventListener('click', (e) => openFile(this.app, f, e));
         hoverPreview(this.app, row, f);
         row.addEventListener('contextmenu', (e) => (e.preventDefault(), this.noteMenu(f, e)));
       }
@@ -17787,10 +18014,10 @@ Object.assign(NeonResearch.prototype, {
         const r = list.createDiv('nd-inbox-row');
         r.createSpan({ cls: 'nd-inbox-name', text: file.basename });
         if (status) r.createSpan({ cls: `nd-inbox-status nr-card-status is-${kind}`, text: status });
-        const when = r.createSpan({ cls: 'nd-inbox-when', text: shortAgo(file.stat.mtime) });
+        const when = r.createSpan({ cls: 'nd-inbox-when', text: shortAgo(file.stat.mtime, { ago: true }) });
         tip(when, `Edited ${moment(file.stat.mtime).format('D MMM YYYY, HH:mm')}`);
         tip(r.querySelector('.nd-inbox-name'), file.path);
-        r.addEventListener('click', (e) => openFile(this.app, file, e));
+        clickable(r).addEventListener('click', (e) => openFile(this.app, file, e));
         hoverPreview(this.app, r, file);
       }
     };
@@ -17853,7 +18080,9 @@ Object.assign(NeonResearch.prototype, {
       if (!m) return text;
       const at = m.index + m[1].length;
       const as = text.slice(at, at + target.basename.length);
-      const link = as === target.basename ? `[[${target.basename}]]` : `[[${target.basename}|${as}]]`;
+      // 1.12.0 (review R7.1): Obsidian's link text for the note (a path when the name is shared), and an escaped | in a table
+      const to = this.app.metadataCache.fileToLinktext(target, file.path, true);
+      const link = as === to ? `[[${to}]]` : `[[${to}${inTableRow(text, at) ? '\\|' : '|'}${as}]]`;
       return text.slice(0, at) + link + text.slice(at + as.length);
     });
     window.setTimeout(() => this.updateLinkHint(), 600);
@@ -17870,7 +18099,7 @@ const NeonWriteModule = (() => {
  * WRITE — nicer note writing: a rows × columns table picker, styled tables,
  * dividers, locked callouts and a barely-there pattern behind the note.
  * ========================================================================= */
-const { MarkdownView, EditorSuggest } = obsidian;
+const { MarkdownView } = obsidian;
 // fork: the slash menu, the selection toolbar and image moving are removed
 const NW_DEFAULTS = {
   liftedWindow: true,
@@ -17916,13 +18145,6 @@ function inCodeBlock(editor, line) {
   for (let i = 0; i < line; i++) if (/^\s*(```|~~~)/.test(editor.getLine(i))) open = !open;
   return open;
 }
-/** Replace the current line's block marker (heading, list, quote, task) with `prefix`. */
-function setLinePrefix(editor, prefix) {
-  const l = editor.getCursor().line;
-  const body = editor.getLine(l).replace(/^\s*(#{1,6}\s+|[-*+]\s+\[.\]\s+|[-*+]\s+|\d+[.)]\s+|>\s?)?/, '');
-  editor.setLine(l, prefix + body);
-  editor.setCursor({ line: l, ch: (prefix + body).length });
-}
 /** Where the caret is on screen (for placing popovers), or null. */
 function caretRect(editor) {
   try {
@@ -17935,65 +18157,6 @@ function caretRect(editor) {
     /* fall through */
   }
   return null;
-}
-/** Wrap the selection in a mark (or remove it when it's already there, inside or just outside the selection). */
-/**
- * Toggle a symmetric marker (*, **, ~~, ==, `) around line[s..e]. For stars the run length decides
- * the state (1 italic, 2 bold, 3 both), so Italic never eats half of a bold. Returns the new line and selection.
- */
-function toggleMark(line, s, e, mark) {
-  while (s < e && line[s] === ' ') s++;
-  while (e > s && line[e - 1] === ' ') e--;
-  const run = (i, step) => {
-    let n = 0;
-    while (line[i + n * step] === '*') n++;
-    return n;
-  };
-  const put = (k, markStr) => {
-    const m = markStr.repeat(k);
-    const out = line.slice(0, s - cut) + m + line.slice(s, e) + m + line.slice(e + cut);
-    return { line: out, s: s - cut + m.length, e: e - cut + m.length };
-  };
-  let cut;
-  if (mark === '*' || mark === '**') {
-    // markers inside the selection count as outside
-    const inner = Math.min(run(s, 1), run(e - 1, -1), Math.floor((e - s) / 2));
-    s += inner;
-    e -= inner;
-    cut = Math.min(run(s - 1, -1), run(e, 1), 3);
-    let bold = cut >= 2, italic = cut % 2 === 1;
-    if (mark === '**') bold = !bold;
-    else italic = !italic;
-    return put((bold ? 2 : 0) + (italic ? 1 : 0), '*');
-  }
-  const n = mark.length;
-  if (e - s >= 2 * n && line.slice(s, s + n) === mark && line.slice(e - n, e) === mark) (s += n), (e -= n);
-  cut = line.slice(s - n, s) === mark && line.slice(e, e + n) === mark ? n : 0;
-  return put(cut ? 0 : 1, mark);
-}
-function toggleWrap(editor, open, close = open) {
-  const from = editor.getCursor('from');
-  const to = editor.getCursor('to');
-  if (open === close && from.line === to.line) {
-    const r = toggleMark(editor.getLine(from.line), from.ch, to.ch, open);
-    editor.replaceRange(r.line, { line: from.line, ch: 0 }, { line: from.line, ch: editor.getLine(from.line).length });
-    editor.setSelection({ line: from.line, ch: r.s }, { line: from.line, ch: r.e });
-    return;
-  }
-  const sel = editor.getSelection();
-  const before = from.ch >= open.length ? editor.getRange({ line: from.line, ch: from.ch - open.length }, from) : '';
-  const after = editor.getRange(to, { line: to.line, ch: to.ch + close.length });
-  if (before === open && after === close) {
-    editor.replaceRange('', to, { line: to.line, ch: to.ch + close.length });
-    editor.replaceRange('', { line: from.line, ch: from.ch - open.length }, from);
-    editor.setSelection({ line: from.line, ch: from.ch - open.length }, { line: to.line, ch: to.ch - (from.line === to.line ? open.length : 0) });
-  } else if (sel.length >= open.length + close.length && sel.startsWith(open) && sel.endsWith(close)) {
-    editor.replaceSelection(sel.slice(open.length, sel.length - close.length));
-  } else {
-    editor.replaceSelection(open + sel + close);
-    const end = editor.getCursor('to');
-    editor.setSelection({ line: from.line, ch: from.ch + open.length }, { line: end.line, ch: end.ch - close.length });
-  }
 }
 /** A --- divider on its own line, with a blank line above so the text above can't turn into a heading. */
 function insertDivider(ed) {
@@ -18038,29 +18201,6 @@ function insertPageBreak(ed) {
   const post = l + 1 <= ed.lastLine() && !ed.getLine(l + 1).trim() ? '' : '\n\n';
   ed.setLine(l, `${pre}${cur}<div class="nw-pagebreak" style="break-after: page; page-break-after: always;"></div>${post}`);
   ed.setCursor({ line: l + (pre ? 1 : 0) + (cur ? 2 : 0) + 2, ch: 0 });
-}
-/** One flashcard line, or null when a side is empty; " :: " separates the sides, so it can't appear inside one. */
-function cardLine(q, a) {
-  const clean = (v) => String(v || '').replace(/\s+/g, ' ').replace(/\s:::?\s/g, ' : ').trim();
-  const qv = clean(q).replace(/^#+\s*/, '');
-  const av = clean(a);
-  return qv && av ? `${qv} :: ${av}` : null;
-}
-/** "q :: a" -> [q, a, true]; any other line -> [line, '', false]. */
-function splitCard(line) {
-  const i = String(line).indexOf(' :: ');
-  return i < 0 ? [String(line).trim(), '', false] : [line.slice(0, i).trim(), line.slice(i + 4).trim(), true];
-}
-/** Where /flashcard's cards go: over the cursor line when it's blank or became one of the cards, else below it.
- *  now: the line's text at insert time. null = nothing to do (the line's own card came back unchanged). */
-function placeCards(orig, cards, now = orig) {
-  orig = String(orig);
-  const [oq, oa] = splitCard(orig);
-  if (cards.length === 1 && cards[0].fromLine && cards[0].line === cardLine(oq, oa)) return null;
-  const indent = orig.match(/^\s*/)[0]; // an indented card line keeps its indent
-  // the line changed while the popup was open (sync, another plugin): never overwrite it
-  const replace = now === orig && (!orig.trim() || cards.some((k) => k.fromLine));
-  return { replace, text: cards.map((k) => indent + k.line).join('\n') };
 }
 /* @src src/write/table-merge.js */
 /* ---- merged table cells (item 36): a cell that is only "<" joins the cell on its left ---- */
@@ -18161,25 +18301,6 @@ function lockedRanges(doc) {
   for (const [a, b] of mathBlocks(lines)) if (MATH_LOCKED_RE.test(lines[a])) out.push([doc.line(a + 1).from, doc.line(b + 1).to]);
   lockCache.set(doc, out);
   return out;
-}
-/** Heading on the selection's first line: none -> H1 -> H2 -> H3 -> none. */
-function cycleHeading(editor) {
-  const l = editor.getCursor('from').line;
-  const text = editor.getLine(l);
-  const m = text.match(/^(#{1,6})\s+/);
-  const level = m ? m[1].length : 0;
-  const body = m ? text.slice(m[0].length) : text;
-  editor.setLine(l, level >= 3 ? body : `${'#'.repeat(level + 1)} ${body}`);
-}
-/** Turn the selected lines into a callout. */
-function makeCallout(editor, type = 'note') {
-  const a = editor.getCursor('from').line;
-  const b = editor.getCursor('to').line;
-  const lines = [];
-  for (let i = a; i <= b; i++) lines.push(`> ${editor.getLine(i)}`);
-  const text = `> [!${type}]\n${lines.join('\n')}`;
-  editor.replaceRange(text, { line: a, ch: 0 }, { line: b, ch: editor.getLine(b).length });
-  editor.setCursor({ line: a, ch: text.split('\n')[0].length });
 }
 
 /* @src src/write/table-picker.js */
@@ -18452,7 +18573,7 @@ class NeonWrite extends Plugin {
         return lines.join('\n');
       });
     });
-    b.addEventListener('click', (e) => e.stopPropagation());
+    clickable(b).addEventListener('click', (e) => e.stopPropagation());
     // a locked callout in Live Preview: clicks on it don't open its source (links and the lock still work)
     const guard = (e) => {
       if (!c.hasClass('is-locked') || !c.closest('.cm-callout') || e.target.closest('a, .nw-lock')) return;
@@ -18485,7 +18606,7 @@ class NeonWrite extends Plugin {
           return lines.join('\n');
         });
       });
-      b.addEventListener('click', (e) => e.stopPropagation());
+      clickable(b).addEventListener('click', (e) => e.stopPropagation());
       // a locked formula in Live Preview: clicks on it don't open its source (issue 47, same as locked callouts)
       if (cm) {
         const guard = (e) => {
@@ -18515,9 +18636,10 @@ class NeonWrite extends Plugin {
   /** A blocked edit: the locks in view give a short shake. */
   shakeLocks() {
     // the callout's lock when it's drawn; while its source is shown, the line being edited flashes instead
-    const els = [...document.querySelectorAll('.workspace-leaf.mod-active .nw-lock.is-locked')];
+    const doc = typeof activeDocument !== 'undefined' ? activeDocument : document; // the window being typed in (review R3.5)
+    const els = [...doc.querySelectorAll('.workspace-leaf.mod-active .nw-lock.is-locked')];
     // (CodeMirror redraws its own line elements, so the class goes on the scroller around them)
-    const sc = document.querySelector('.workspace-leaf.mod-active .cm-scroller');
+    const sc = doc.querySelector('.workspace-leaf.mod-active .cm-scroller');
     for (const el of els.length ? els : sc ? [sc] : []) {
       el.removeClass('is-shake');
       void el.offsetWidth;
@@ -18689,18 +18811,6 @@ class NeonMother extends Plugin {
     this.setLocal('unfinished', 0);
     this.setLocal('step', null);
     if (this.timing) this.setLocal('timing', `${this.timing.join(' · ')}${this.timing.length ? ' · ' : ''}ready after ${((Date.now() - this.t0) / 1000).toFixed(1)} s (${moment().format('D MMM HH:mm')})`);
-  }
-  /**
-   * fork 1.6: open this plugin's settings at a setting: key is its group ("neon-tickets:Planning", see
-   * settings-groups.js), name a word from the setting's name. The page switches level, opens the group and flashes it.
-   */
-  openSettingsAt(key, name = '') {
-    this.pendingSetting = { key, name };
-    const s = this.app.setting; // Obsidian's settings window (not in the published API, so checked first)
-    if (s && s.open && s.openTabById) {
-      s.open();
-      s.openTabById(this.manifest.id);
-    }
   }
   /* fork: per-device values (Obsidian keeps them per vault on this device; not in .obsidian, so not synced) */
   local(key) {
@@ -18983,14 +19093,19 @@ Object.assign(NeonMother.prototype, {
  * mobile open-files list show their saved title: one saved as the placeholder ("neon-deck-tickets" for Projects) is
  * loaded now, so the tab gets its real name and icon and Obsidian saves those. Other deferred tabs stay deferred. */
 Object.assign(NeonMother.prototype, {
-  /** Wrap a module's registerView: remember the type, mark the views it builds. */
+  /** Wrap a module's registerView: remember the type, mark the views it builds, and give them the module's app. */
   hookViews(child, types) {
     const register = child.registerView;
     child.registerView = (type, make) => {
       types.add(type);
       return register.call(child, type, (leaf) => {
         const view = make(leaf);
-        if (view) view.neonView = true;
+        if (view) {
+          view.neonView = true;
+          // 1.12.0 (review R2.1): Obsidian builds a view with its own app; the module's is the read-only guarded one,
+          // so writes made from a view (and the windows it opens with this.app) are blocked while read-only is on
+          if (child.app) view.app = child.app;
+        }
         return view;
       });
     };
@@ -19374,7 +19489,7 @@ class NeonModulesTab extends PluginSettingTab {
         .addText((t) => suggestPaths(p.app, t.setPlaceholder('e.g. 2.Resources').setValue(p.state.baseFolder || '').onChange(debounce((v) => p.setBaseFolder(v), 500, true)), 'folder'));
       new Setting(first)
         .setName('3. Read-only')
-        .setDesc('On: the plugin only reads your vault. It never creates, changes, moves, renames or deletes notes, folders or images; features that would write show a notice instead. Its own settings are still saved.')
+        .setDesc('On: the plugin only reads your vault. It never creates, changes, moves, renames or deletes notes, folders or images; features that would write show a notice instead. Its own settings are still saved. Editing commands you run in the note you are typing in (Insert table, divider, sub-title, page break) still work, like typing.')
         .addToggle((t) => t.setValue(p.state.readOnly !== false).onChange((v) => p.setReadOnly(v)));
     }
     // every group from every level, so the search can find any setting
@@ -19466,28 +19581,6 @@ class NeonModulesTab extends PluginSettingTab {
     show();
     el.scrollTop = scroll;
     if (this.query) window.setTimeout(() => search.focus(), 0);
-    if (p.pendingSetting) window.setTimeout(() => this.jump(), 0);
-  }
-  /** Open the group holding a setting (p.pendingSetting = { key, name }), scroll to the setting and flash it. */
-  jump() {
-    const p = this.plugin;
-    const want = p.pendingSetting;
-    p.pendingSetting = null;
-    if (!want) return;
-    const [lv] = settingsGroupInfo(want.key);
-    if ((p.local('setLevel') || 'basic') !== lv) {
-      p.setLocal('setLevel', lv);
-      p.pendingSetting = want;
-      return this.display();
-    }
-    const wrap = [...this.containerEl.querySelectorAll('.nd-sg')].find((w) => w.getAttr('data-key') === want.key);
-    if (!wrap) return;
-    wrap.addClass('is-open');
-    const name = String(want.name || '').toLowerCase();
-    const target = (name && [...wrap.querySelectorAll('.setting-item')].find((s) => (s.querySelector('.setting-item-name') || s).textContent.toLowerCase().includes(name))) || wrap;
-    target.scrollIntoView({ block: 'center' });
-    target.addClass('nd-flash');
-    window.setTimeout(() => target.removeClass('nd-flash'), 2000);
   }
   modulesPart(el) {
     const p = this.plugin;
