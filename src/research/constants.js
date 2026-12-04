@@ -20,23 +20,13 @@ const NR_DEFAULTS = {
   newNoteTags: 'research', // fork: tags for notes made from the Research tab (comma-separated)
   noteTemplate: '', // fork: optional template note for new notes; {{title}}, {{date}}, {{time}} are filled in
 }
-const DAY = 86400000;
-/** Short "how long ago": now, 5m, 3h, 2d, then the date. */
-function shortAgo(ms) {
-  const d = Date.now() - ms;
-  if (d < 60000) return 'now';
-  if (d < 3600000) return `${Math.floor(d / 60000)}m ago`;
-  if (d < DAY) return `${Math.floor(d / 3600000)}h ago`;
-  if (d < 7 * DAY) return `${Math.floor(d / DAY)}d ago`;
-  return moment(ms).format(moment(ms).isSame(moment(), 'year') ? 'D MMM' : 'D MMM YYYY');
-}
 const CARD_BLOCK = 'neon-cards'; // old flashcard blocks in notes stay hidden (quizzes were removed in the fork)
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Same length as text, with code, links and frontmatter blanked out: where a plain mention may be linked. */
 function plainMask(text) {
   const blank = (m) => m.replace(/[^\n]/g, ' ');
   return text
-    .replace(/^---\r?\n[\s\S]*?\r?\n---/, blank)
+    .replace(FRONT_MATTER_RE, blank)
     .replace(/```[\s\S]*?```/g, blank)
     .replace(/`[^`\n]*`/g, blank)
     .replace(/!?\[\[[^\]]*\]\]/g, blank)

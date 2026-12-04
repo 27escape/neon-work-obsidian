@@ -70,7 +70,7 @@ Object.assign(NeonDeck.prototype, {
         if (r.tasks) bits.push(`${r.tasks} task${r.tasks === 1 ? '' : 's'}`);
         bits.push(r.recent ? `${r.recent} note${r.recent === 1 ? '' : 's'} this month` : `${r.notes} note${r.notes === 1 ? '' : 's'}`);
         main.createDiv({ cls: 'nd-area-meta', text: bits.join(' · ') });
-        row.createSpan({ cls: 'nd-area-when', text: r.last ? shortAgoDeck(r.last) : 'never' });
+        row.createSpan({ cls: 'nd-area-when', text: r.last ? shortAgo(r.last) : 'never' });
         tip(row, r.quiet ? `Not touched for over ${AREA_QUIET_DAYS} days` : `Last touched ${r.last ? moment(r.last).format('D MMM YYYY') : 'never'}`);
         row.addEventListener('click', (e) => this.openArea(r.label, e));
       }

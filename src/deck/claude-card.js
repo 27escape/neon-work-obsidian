@@ -59,7 +59,7 @@ Object.assign(NeonDeck.prototype, {
           const r = list.createDiv('nd-claude-row');
           r.createSpan({ cls: `nd-claude-v ${cls}`, text: value });
           r.createSpan({ cls: 'nd-claude-name', text: file.basename });
-          const where = r.createSpan({ cls: 'nd-claude-where', text: shortAgoDeck(file.stat.mtime) });
+          const where = r.createSpan({ cls: 'nd-claude-where', text: shortAgo(file.stat.mtime) });
           tip(where, file.path);
           r.addEventListener('click', (e) => openFile(this.app, file, e));
         }
@@ -79,12 +79,3 @@ Object.assign(NeonDeck.prototype, {
     };
   },
 });
-/** "now", "5m", "3h", "2d", then the date. */
-function shortAgoDeck(ms) {
-  const d = Date.now() - ms;
-  if (d < 60000) return 'now';
-  if (d < 3600000) return `${Math.floor(d / 60000)}m`;
-  if (d < 86400000) return `${Math.floor(d / 3600000)}h`;
-  if (d < 7 * 86400000) return `${Math.floor(d / 86400000)}d`;
-  return moment(ms).format('D MMM');
-}

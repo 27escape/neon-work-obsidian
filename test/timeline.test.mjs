@@ -12,6 +12,7 @@ test('dates, windows and safe names', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(G.ganttWindow('12m', '2026-11-13'))), { from: '2026-10-13', to: '2027-10-13' });
   assert.equal(G.ganttWindow('all', '2026-11-13'), null);
   assert.equal(G.mermaidSafe('Project : Plan #1; draft'), 'Project Plan 1 draft');
+  assert.equal(G.mermaidSafe('Fix <b>login</b> > soon'), 'Fix b login /b soon'); // review R3.2: no markup
 });
 
 test('tasks timeline rows: by note, a bar from start to due, else a diamond; colours by urgency', async () => {

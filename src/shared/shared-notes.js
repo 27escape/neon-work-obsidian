@@ -86,7 +86,7 @@ async function openNewNote(app, file, { end = false } = {}) {
   ws.setActiveLeaf(leaf, { focus: true });
   window.setTimeout(() => {
     const ed = leaf.view && leaf.view.editor;
-    if (!ed || ws.activeLeaf !== leaf) return;
+    if (!ed || ws.getMostRecentLeaf(ws.rootSplit) !== leaf) return; // still the tab in front (activeLeaf is deprecated)
     ed.focus();
     if (end) {
       const last = ed.lastLine();

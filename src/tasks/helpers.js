@@ -54,8 +54,7 @@ function hasTaskTag(raw, tag) {
 }
 /** A note's text with a new task line at its head: after the properties, above the first task there. */
 function addTaskAtHead(text, line) {
-  const fm = text.match(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/);
-  const head = fm ? fm[0] : '';
+  const head = text.slice(0, frontMatterEnd(text));
   let rest = text.slice(head.length);
   const blank = rest.match(/^(?:[ \t]*\r?\n)*/)[0];
   rest = rest.slice(blank.length);
@@ -98,7 +97,10 @@ function shake(el) {
   el.addClass('is-shake');
 }
 /** True while the user types in an edit field inside `list`: don't touch the list then. */
-const editingIn = (list) => !!(document.activeElement && document.activeElement.matches('.nt-edit') && list.contains(document.activeElement));
+const editingIn = (list) => {
+  const a = (list.doc || document).activeElement; // the list's own window (review R3.5)
+  return !!(a && a.matches('.nt-edit') && list.contains(a));
+};
 /** Collapse a row out of its list, then remove it. */
 function leaveRow(el) {
   if (prefersReducedMotion() || !el.hasClass('nt-task')) return el.remove();

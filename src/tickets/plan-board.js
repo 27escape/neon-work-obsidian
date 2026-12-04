@@ -99,6 +99,9 @@ Object.assign(PlanView.prototype, {
     let ghost = null;
     let over = null;
     const stop = new AbortController();
+    // 1.11.2 (review R3.5): the card's own window and document, so dragging works in a tab moved to a window of its own
+    const win = card.win || window;
+    const doc = card.doc || document;
     const end = () => {
       stop.abort();
       this.dragActive = false;
@@ -112,11 +115,11 @@ Object.assign(PlanView.prototype, {
     };
     this.register(() => stop.abort());
     const target = (ev) => {
-      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const el = doc.elementFromPoint(ev.clientX, ev.clientY);
       const cell = el && el.closest('.np-cell');
       return cell && this.bodyEl.contains(cell) && cell.dataset.box !== undefined ? cell : null;
     };
-    window.addEventListener(
+    win.addEventListener(
       'pointermove',
       (ev) => {
         if (!ghost) {
@@ -125,7 +128,7 @@ Object.assign(PlanView.prototype, {
           ghost = card.cloneNode(true);
           ghost.addClass('np-ghost');
           ghost.style.width = `${box.width}px`;
-          document.body.appendChild(ghost);
+          doc.body.appendChild(ghost);
           card.addClass('is-dragging');
           this.dragActive = true; // the board isn't redrawn under the pointer (see render)
         }
@@ -140,7 +143,7 @@ Object.assign(PlanView.prototype, {
       },
       { signal: stop.signal },
     );
-    window.addEventListener(
+    win.addEventListener(
       'pointerup',
       (ev) => {
         const cell = ghost ? target(ev) : null;
@@ -155,7 +158,7 @@ Object.assign(PlanView.prototype, {
       },
       { signal: stop.signal },
     );
-    window.addEventListener('pointercancel', end, { signal: stop.signal });
-    window.addEventListener('keydown', (ev) => ev.key === 'Escape' && end(), { signal: stop.signal });
+    win.addEventListener('pointercancel', end, { signal: stop.signal });
+    win.addEventListener('keydown', (ev) => ev.key === 'Escape' && end(), { signal: stop.signal });
   },
 });

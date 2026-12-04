@@ -18,7 +18,7 @@ const weaveSkipped = (path, folders) => folders.some((d) => path === d || path.s
 function weaveMask(text) {
   const blank = (m) => m.replace(/[^\n]/g, ' ');
   return String(text || '')
-    .replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/, blank)
+    .replace(FRONT_MATTER_RE, blank)
     .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, blank)
     .replace(/%%[\s\S]*?%%/g, blank)
     .replace(/`[^`\n]*`/g, blank)

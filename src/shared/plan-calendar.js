@@ -29,11 +29,7 @@ const PLAN_DOW_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', '
 
 const planDow = (ymd) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
 const planYmd = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
-const planNextDay = (ymd, n = 1) => {
-  const t = new Date(`${ymd}T00:00:00Z`);
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
-};
+const planNextDay = (ymd, n = 1) => ymdAdd(ymd, n); // review R6.5: one date adder (src/shared/gantt.js)
 
 /** Easter Sunday in the Gregorian calendar (the anonymous algorithm). */
 function planEaster(y) {

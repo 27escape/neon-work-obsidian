@@ -86,7 +86,7 @@ Object.assign(ResearchView.prototype, {
         const rel = f.parent && base && f.parent.path !== base ? f.parent.path.slice(base.length + 1) : '';
         const where = folder && folder.isPattern ? [patternStar(folder.path, base), rel].filter(Boolean).join(' / ') : rel;
         row.createSpan({ cls: 'nr-col nr-c-count', text: where });
-        const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(f.stat.mtime) });
+        const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(f.stat.mtime, { ago: true }) });
         tip(when, `Edited ${moment(f.stat.mtime).format('D MMM YYYY, HH:mm')}`);
         row.addEventListener('click', (e) => openFile(this.app, f, e));
         hoverPreview(this.app, row, f);

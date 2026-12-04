@@ -214,9 +214,10 @@ class NeonWrite extends Plugin {
   /** A blocked edit: the locks in view give a short shake. */
   shakeLocks() {
     // the callout's lock when it's drawn; while its source is shown, the line being edited flashes instead
-    const els = [...document.querySelectorAll('.workspace-leaf.mod-active .nw-lock.is-locked')];
+    const doc = typeof activeDocument !== 'undefined' ? activeDocument : document; // the window being typed in (review R3.5)
+    const els = [...doc.querySelectorAll('.workspace-leaf.mod-active .nw-lock.is-locked')];
     // (CodeMirror redraws its own line elements, so the class goes on the scroller around them)
-    const sc = document.querySelector('.workspace-leaf.mod-active .cm-scroller');
+    const sc = doc.querySelector('.workspace-leaf.mod-active .cm-scroller');
     for (const el of els.length ? els : sc ? [sc] : []) {
       el.removeClass('is-shake');
       void el.offsetWidth;

@@ -42,7 +42,7 @@ class ResearchView extends ItemView {
   }
   touchRow(f) {
     const r = this.rows && this.rows.get(f.path);
-    if (r) r.setText(shortAgo(f.stat.mtime));
+    if (r) r.setText(shortAgo(f.stat.mtime, { ago: true }));
   }
   async onClose() {
     this.contentEl.empty();
@@ -189,7 +189,7 @@ class ResearchView extends ItemView {
     row.createSpan('nr-col nr-c-count');
     const sc = row.createSpan('nr-col nr-c-due');
     if (st) sc.createSpan({ cls: `nr-status-pill is-${statusKind(st, p.doneStatuses())}`, text: st });
-    const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(file.stat.mtime) });
+    const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(file.stat.mtime, { ago: true }) });
     this.rows.set(file.path, when);
     tip(when, `Edited ${moment(file.stat.mtime).format('D MMM YYYY, HH:mm')}`);
     const acts = row.createDiv('nr-row-acts');

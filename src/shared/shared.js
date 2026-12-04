@@ -202,8 +202,29 @@ function emptyState(parent, text) {
 function safeName(name) {
   return String(name || '').replace(/[\\/:*?"<>|#^[\]]/g, '-').replace(/\s+/g, ' ').trim();
 }
+/* 1.11.2 (review R6.5): one pattern for a note's properties block, used everywhere: from the first line's --- to the
+ * closing --- line (spaces after it allowed), not including that line's break. */
+const FRONT_MATTER_RE = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/;
+/** Where the text after the properties block starts: past the closing line's break; 0 when there is no block. */
+function frontMatterEnd(text) {
+  const s = String(text || '');
+  const m = s.match(FRONT_MATTER_RE);
+  if (!m) return 0;
+  const nl = s.slice(m[0].length).match(/^\r?\n/);
+  return m[0].length + (nl ? nl[0].length : 0);
+}
 function stripFrontmatter(text) {
-  return text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+  return String(text || '').slice(frontMatterEnd(text));
+}
+/** "now", "5m", "3h", "2d", then "4 Dec" (or "4 Dec 2025" in another year); ago: "5m ago" (review R6.5: one for all). */
+function shortAgo(ms, { ago = false } = {}) {
+  const d = Date.now() - ms;
+  const tail = ago ? ' ago' : '';
+  if (d < 60000) return 'now';
+  if (d < 3600000) return `${Math.floor(d / 60000)}m${tail}`;
+  if (d < 86400000) return `${Math.floor(d / 3600000)}h${tail}`;
+  if (d < 7 * 86400000) return `${Math.floor(d / 86400000)}d${tail}`;
+  return moment(ms).format(moment(ms).isSame(moment(), 'year') ? 'D MMM' : 'D MMM YYYY');
 }
 function excerptOf(text, max = 160) {
   const t = stripFrontmatter(text)

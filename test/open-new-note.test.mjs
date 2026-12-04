@@ -11,7 +11,7 @@ function workspace(cur) {
   cur.openFile = async (f) => log.push(`current tab: ${f}`);
   const ws = {
     activeLeaf: null,
-    getMostRecentLeaf: () => cur,
+    getMostRecentLeaf: () => ws.activeLeaf || cur, // as Obsidian: the tab made active is the most recent
     getLeaf: (how) => (log.push(`getLeaf ${how}`), fresh),
     setActiveLeaf: (leaf, o) => ((ws.activeLeaf = leaf), log.push(`active${o && o.focus ? ' + focus' : ''}`)),
   };

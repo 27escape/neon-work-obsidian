@@ -30,7 +30,7 @@ function inboxTitle(text, max = 40) {
 function inboxLabel(content, title, basename) {
   // a title that is just the file name (the Linter's YAML title rule writes one) says nothing: use the text
   if (title != null && typeof title !== 'object' && String(title).trim() && String(title).trim() !== basename) return String(title).trim();
-  const body = String(content || '').replace(/^---\r?\n[\s\S]*?\r?\n---[^\n]*(\n|$)/, '');
+  const body = stripFrontmatter(content);
   return inboxHeadline(body) || basename;
 }
 /** Body of an inbox note without a template (pure). */
@@ -98,7 +98,7 @@ Object.assign(NeonDeck.prototype, {
         const r = list.createDiv('nd-inbox-row');
         const name = r.createSpan({ cls: 'nd-inbox-name', text: inboxLabel('', title, file.basename) });
         if (status) r.createSpan({ cls: 'nd-inbox-status', text: status });
-        r.createSpan({ cls: 'nd-inbox-when', text: shortAgoDeck(file.stat.ctime) });
+        r.createSpan({ cls: 'nd-inbox-when', text: shortAgo(file.stat.ctime) });
         tip(r, file.path);
         // no title (or only the file name): the note's first line, as much as fits (the whole line on hover)
         if (inboxLabel('', title, file.basename) === file.basename)

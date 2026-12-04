@@ -346,11 +346,4 @@ class CardsView extends ItemView {
   }
 
 }
-function shortAgo(t) {
-  const m = Math.max(0, (Date.now() - t) / 60000);
-  if (m < 60) return `${Math.max(1, Math.round(m))}m`;
-  if (m < 1440) return `${Math.round(m / 60)}h`;
-  if (m < 1440 * 60) return `${Math.round(m / 1440)}d`;
-  return moment(t).format('MMM YY');
-}
 

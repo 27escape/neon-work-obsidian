@@ -21,10 +21,11 @@ function ganttWindow(zoom, today) {
   if (zoom === '12m') return { from: ymdAdd(today, 0, -1), to: ymdAdd(today, 0, 11) };
   return null;
 }
-/** Text Mermaid accepts in a task or section name (":" and "#" and ";" end or break a line there). */
+/** Text Mermaid accepts in a task or section name (":" and "#" and ";" end or break a line there; "<" and ">" could
+ *  read as markup, review R3.2). */
 function mermaidSafe(text) {
   return String(text || '')
-    .replace(/[:;#]/g, ' ')
+    .replace(/[:;#<>]/g, ' ')
     .replace(/[\r\n]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim() || 'Untitled';
