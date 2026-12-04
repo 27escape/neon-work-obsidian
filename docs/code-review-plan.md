@@ -19,7 +19,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 - [x] **5. Performance on a large vault**: listeners, redraws, graph and Weave, bundle size.
 - [x] **6. Structure and tech debt** (engineering:tech-debt), against `docs/architecture.md`.
 - [x] **7. Test gaps** (engineering:testing-strategy).
-- [ ] **8. Optional** (next): accessibility, dashboard UX, docs accuracy.
+- [x] **8. Optional**: accessibility, dashboard UX, docs accuracy.
 
 ## Fix batches
 
@@ -264,3 +264,30 @@ The kernel's own tests (`kernel-safe-mode`, `view-guard`) load the code their ow
 **Finished** (`test/write-paths-2.test.mjs`, 6 tests, no new bugs): the kernel copying an older version's settings in (never over settings already there; the old file stays), the time tracker (a session past midnight split between the days; joining the last entry within the idle time; short glances adding up to an entry at a minute; a note set to untracked keeping nothing), and files dropped onto the Dashboard (a taken name gets a number, folders come in whole, nothing is overwritten). `test/load.mjs` gained `utcMoment`, a small moment() on real dates for tests where days matter. Coverage: `time/tracker.js` 22% → 62%, `deck/files.js` 33% → 48%; 293 tests.
 
 **Left on purpose:** R7.5 (tests that open each view): they need a much fuller page stand-in and would only catch errors you'd see the moment you open the view; none turned up in this review. Worth adding only if such errors start to recur.
+
+## Step 8: accessibility, dashboard usability, docs
+
+With the design:accessibility-review (WCAG 2.1 AA) and dashboard-design:dashboard-review skills. **How it was checked:** accessibility from the code and styles (not with a screen reader or keyboard in Obsidian); the dashboard and Planning from the screenshots in `docs/screenshots` (desktop, light mode, the sample vault). Phone, tablet, dark mode and the empty, loading and error states were not seen.
+
+**What holds up well:** buttons are real `<button>`s with tooltips or names (the `button` and `pills` helpers); every palette is contrast-checked by `tools/palettes.mjs` (text 12:1, secondary text and links 4.5:1, accents 3:1); most animations, the count-up numbers and the pin board honour *reduce motion*; inputs keep a visible focus ring; drag actions have a menu or button alternative (Move / Swap / Shorter / Taller in Edit layout, the task menu on the board); the Planning List view is a text version of the Gantt chart.
+
+### Findings
+
+| Id | Severity | Where | Finding | Suggested fix |
+|---|---|---|---|---|
+| R8.1 | Major (WCAG 2.1.1, 4.1.2) | about 55 clickable `div`s and `span`s; only one `tabindex` in `src/` | Many things that act on a click can't be reached or used from the keyboard, and a screen reader doesn't know they do anything: the Tasks card's tick box (no checkbox role or name: a task can't be ticked without a mouse), the Inbox, Research, Projects and Claude rows, board cards, Planning's problem lines, Time entries, the Activity calendar's days, the callout lock. | One shared helper (`clickable(el, onClick, { label, role })`): `tabindex="0"`, a role (`button`, or `checkbox` with `aria-checked` for the tick box), a name, and Enter / Space. Use it in those places. |
+| R8.2 | Major (WCAG 1.4.3) — decision | `--nd-faint` (2.5:1), used as text colour in about 50 rules | Faint text carries information: dates (`.nd-ci-when`, `.nd-inbox-when`), Planning's table headings and ids, folder paths, legends, empty-state messages. Text needs 4.5:1. | Either use `--nd-muted` (4.5:1) for anything that informs and keep faint for borders, disabled and done items; or raise faint to 4.5:1 in `tools/palettes.mjs` (muted to about 6:1 to keep three steps), which changes the theme too. |
+| R8.3 | Medium (WCAG 1.4.1, 1.1.1) | `src/shared/plan-draw.js` (Gantt), `src/time/widget.js` (donut) | A Gantt bar's state (ready, waiting, blocked, due soon, overdue, done) is shown by colour alone; the legend explains it but the bar doesn't say it. The chart SVGs have no name. | Each bar's tooltip and `aria-label` say its task, state and dates; a pattern on blocked and overdue bars; `role="img"` and a one-line summary on each chart. |
+| R8.4 | Low (WCAG 2.2 2.5.8) | `.nt-check` (17 px; 20 px on phones) | The tick box is smaller than the 24 px minimum target. | A 24 px hit area around it (padding or a pseudo-element), the box drawn the same size. |
+| R8.5 | Low (WCAG 2.3.3) | animations in `styles-tracker.css`, `styles-tones.css`, `time/styles.css`, `styles-sidebar.css`, `styles-dashboard.css` | These five files animate without a *reduce motion* rule. | One rule for all of the plugin's views under `prefers-reduced-motion`. |
+| R8.6 | Low | six rules at 8–10.5 px | Very small text (calendar weekday letters, chips). | 11 px at least. |
+| R8.7 | Should fix (dashboard) | Stats card | Numbers without a period: "25m time worked", "1 day worked", "0 tasks done": this month? this week? | The period in the card's subtitle or each tile's label ("this month"). |
+| R8.8 | Should fix (Planning) | `src/tickets/plan-view.js` header | A one-sentence summary of about twelve facts, then up to four warning lines, push the chart down the page and are slow to read. | The summary as a row of short chips; the warnings folded under "4 problems ▾". |
+| R8.9 | Should fix (Planning) | the Gantt's today line | Today is drawn in the same red as overdue bars and the critical-path highlight. | Today in the accent or a neutral colour. |
+| R8.10 | Nice to have (dashboard) | the dashboard's header | Ten buttons repeat the sidebar list; on a narrower window they wrap. | Keep New note, Today, This week and Edit layout; the rest are a click away in the sidebar (or one "Open ▾" menu). |
+| R8.11 | Docs | `FORK.md` | Still describes the *Weekly review template* (replaced by the This week view in 1.8) in the features table and the E2I settings table. | Describe This week instead; drop the template row. |
+| R8.12 | Docs | `docs/screenshots/` | Most screenshots predate recent changes: `dashboard.png` (30 Nov: no This week button or Research card, the old clipped Inbox placeholder); Planning, Tasks, Projects, Research and Time (17–19 Nov, before the darker palettes). | Retake when 1.11.2 is out. |
+
+The README's *Settings → …* paths were checked against the setting names in the code: all exist.
+
+**Verdict:** the plugin is usable with a mouse and reads well, but keyboard and screen-reader use is the weak spot (R8.1), and faint text is too faint for what it carries (R8.2). R8.1, R8.3–R8.5, R8.9 and R8.11 can be fixed without design decisions; R8.2, R8.7, R8.8 and R8.10 need your call; R8.12 is yours (screenshots).
