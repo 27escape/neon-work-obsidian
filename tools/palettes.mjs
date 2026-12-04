@@ -62,10 +62,15 @@ function reach(L, C, h, bg, min, dark) {
 }
 
 // ---- one palette, one mode ---------------------------------------------------------------------------------------
+// "a shade darker" (1.11.2): every starting lightness, in both modes, goes down by SHADE (OKLCH, 0–1); the contrast
+// rules still apply, so reach() lifts or lowers a colour again where darkening would break them
+export const SHADE = 0.02;
+const S = (L) => Math.max(0.05, L - SHADE);
+
 export function build(p, dark) {
   const [nh, nc] = p.n;
   const [ah, ac] = p.a;
-  const N = (L, c = nc) => oklch(L, c, nh);
+  const N = (L, c = nc) => oklch(S(L), c, nh);
   const t = {};
   if (dark) {
     Object.assign(t, { bg: N(0.17), bg2: N(0.15), surface: N(0.205), surface2: N(0.235), line: N(0.29), 'line-strong': N(0.36), text: N(0.94, nc * 0.5) });
@@ -75,31 +80,31 @@ export function build(p, dark) {
     Object.assign(t, { bg: N(0.95, nc * k), bg2: N(0.92, nc * k), surface: N(0.9875, nc * 0.5 * k), surface2: N(0.96, nc * k), line: N(0.87, nc * 0.6), 'line-strong': N(0.785, nc * 0.6), text: N(0.22) });
   }
   const bg = t.bg;
-  t.muted = reach(dark ? 0.7 : 0.47, nc * 1.2, nh, bg, 4.6, dark);
-  t.faint = reach(dark ? 0.54 : 0.64, nc * 1.2, nh, bg, 2.6, dark);
+  t.muted = reach(S(dark ? 0.7 : 0.47), nc * 1.2, nh, bg, 4.6, dark);
+  t.faint = reach(S(dark ? 0.54 : 0.64), nc * 1.2, nh, bg, 2.6, dark);
   // accent: strong enough to see on the background (3:1 for shapes), and a darker / lighter link for text (4.5:1)
-  t.accent = reach(dark ? 0.74 : 0.56, ac, ah, bg, 3.2, dark);
-  t.link = reach(dark ? 0.8 : 0.48, ac * 0.9, ah, bg, 4.8, dark);
-  t.go = reach(dark ? 0.82 : 0.58, Math.max(0.12, ac * 0.85), p.go, bg, 3.2, dark);
-  t.info = reach(dark ? 0.76 : 0.5, 0.09, p.info, bg, 3.2, dark);
-  t.warn = reach(dark ? 0.8 : 0.52, 0.13, p.warn, bg, 3.2, dark);
+  t.accent = reach(S(dark ? 0.74 : 0.56), ac, ah, bg, 3.2, dark);
+  t.link = reach(S(dark ? 0.8 : 0.48), ac * 0.9, ah, bg, 4.8, dark);
+  t.go = reach(S(dark ? 0.82 : 0.58), Math.max(0.12, ac * 0.85), p.go, bg, 3.2, dark);
+  t.info = reach(S(dark ? 0.76 : 0.5), 0.09, p.info, bg, 3.2, dark);
+  t.warn = reach(S(dark ? 0.8 : 0.52), 0.13, p.warn, bg, 3.2, dark);
   // text on accent / go: the background on dark, white on light; the fill moves until it reads at 4.5:1
   const onC = dark ? bg : [1, 1, 1];
-  t.accent = reach(dark ? 0.74 : 0.56, ac, ah, onC, 4.6, !dark ? false : true);
-  t.go = reach(dark ? 0.82 : 0.58, Math.max(0.12, ac * 0.85), p.go, onC, 4.6, dark);
+  t.accent = reach(S(dark ? 0.74 : 0.56), ac, ah, onC, 4.6, !dark ? false : true);
+  t.go = reach(S(dark ? 0.82 : 0.58), Math.max(0.12, ac * 0.85), p.go, onC, 4.6, dark);
   t['on-accent'] = onC;
   t['on-go'] = onC;
   t.pattern = t.accent;
   // categories: projects is the accent; three neighbours told apart by hue and lightness; quiet neutrals; over = brighter accent
-  const cat = (dh, dl, c = ac * 0.8) => oklch((dark ? 0.74 : 0.56) + dl, c, (ah + dh + 360) % 360);
+  const cat = (dh, dl, c = ac * 0.8) => oklch(S((dark ? 0.74 : 0.56) + dl), c, (ah + dh + 360) % 360);
   t['cat-projects'] = t.accent;
   t['cat-school'] = cat(35, dark ? 0.06 : -0.02);
   t['cat-admin'] = cat(-40, dark ? -0.06 : 0.04);
   t['cat-operations'] = cat(75, 0, ac * 0.6);
   t['cat-other'] = N(dark ? 0.5 : 0.68);
-  t['cat-untracked'] = oklch(dark ? 0.42 : 0.78, 0.025, ah);
-  t['cat-break'] = oklch(dark ? 0.6 : 0.85, 0.04, (ah + 180) % 360);
-  t['cat-over'] = oklch(dark ? 0.82 : 0.46, Math.min(0.3, ac * 1.35), ah);
+  t['cat-untracked'] = oklch(S(dark ? 0.42 : 0.78), 0.025, ah);
+  t['cat-break'] = oklch(S(dark ? 0.6 : 0.85), 0.04, (ah + 180) % 360);
+  t['cat-over'] = oklch(S(dark ? 0.82 : 0.46), Math.min(0.3, ac * 1.35), ah);
   return t;
 }
 

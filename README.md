@@ -4,9 +4,9 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
-> **1.11.0:** a dashboard layout and look for each kind of device (desktop, tablet in each orientation, phone) or for one device only; a list editor on phones; Cancel in Edit layout; settings changed on another device are merged, not overwritten. See [the release notes](docs/release-notes/1.11.0.md).
+> **1.11.2:** every palette a shade darker, in light and dark mode (contrast kept), matching the Neon Work theme 1.1.2. See [the release notes](docs/release-notes/1.11.2.md).
 >
-> **1.10.0:** softer light backgrounds in every palette (half the tint, contrast kept), matching the Neon Work theme 1.1.1. See [the release notes](docs/release-notes/1.10.0.md).
+> **1.11.1:** no change to the plugin: a tidier README. What's new in 1.11.0: a dashboard layout and look for each kind of device. See [the release notes](docs/release-notes/1.11.1.md).
 >
 > Earlier releases: see [all the releases on GitHub](https://github.com/27escape/neon-work-obsidian/releases).
 
