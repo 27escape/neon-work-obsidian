@@ -4,6 +4,7 @@
   "shared": [
     "src/shared/shared.js",
     "src/shared/shared-notes.js",
+    "src/shared/task-done.js",
     "src/shared/templater.js",
     "src/shared/shared-ui.js",
     "src/shared/date-picker.js",

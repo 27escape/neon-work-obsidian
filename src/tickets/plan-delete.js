@@ -17,7 +17,7 @@ function planDeleteText(text, t) {
 /** A task's line with one id taken out of all its links (⛔, starts-with, ends-with) (pure). */
 const planUnlinkRest = (rest, id) => planLinkRest(planLinkRest(planDepsRest(rest, [], [id]), 'ss', [], [id]), 'ff', [], [id]);
 /** A task's line marked cancelled today: ❌, and no ✅ (pure). */
-const planCancelRest = (rest, today) => `${planSetSign(planSetSign(rest, '✅', null), '❌', null).trim()} ❌ ${today}`;
+const planCancelRest = (rest, today) => beforeBlockId(planSetSign(planSetSign(rest, '✅', null), '❌', null).trim(), `❌ ${today}`);
 
 /** The index of the line equal to `text` nearest to `at` (at itself first), or -1 (pure). */
 function planNearest(lines, text, at) {

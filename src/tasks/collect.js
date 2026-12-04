@@ -148,8 +148,9 @@ Object.assign(NeonTasks.prototype, {
     return ok;
   },
   async completeTask(t) {
-    const stamp = this.settings.stampDone ? ` ✅ ${moment().format('YYYY-MM-DD')}` : '';
+    const stamp = this.settings.stampDone ? `✅ ${moment().format('YYYY-MM-DD')}` : '';
     let ok = false;
+    let recurNote = false;
     await writeNote(this.app, t.file, (data) => {
       const lines = data.split('\n');
       const l = lines[t.line];
@@ -157,12 +158,19 @@ Object.assign(NeonTasks.prototype, {
       if (l === undefined || !OPEN_BOX_RE.test(l) || !l.includes(t.raw)) return data;
       const cr = l.endsWith('\r') ? '\r' : '';
       const body = cr ? l.slice(0, -1) : l;
-      lines[t.line] = body.replace(OPEN_BOX_RE, '[x]') + stamp + cr;
+      // 1.11.2 (review R4.2): a recurring task goes through the Tasks plugin, which adds the next one
+      const next = tasksCompleteRecurring(this.app, body, t.file.path);
+      if (next) lines.splice(t.line, 1, ...next.map((x) => x + cr));
+      else {
+        lines[t.line] = beforeBlockId(body.replace(OPEN_BOX_RE, '[x]'), stamp) + cr; // R4.3: before a ^block id
+        recurNote = taskRecurs(body);
+      }
       ok = true;
       return lines.join('\n');
     });
     if (ok) this.logDone(t.display, t.file.path, t.due);
     else new Notice('That task changed in the meantime — refreshed');
+    if (recurNote) new Notice(TASK_RECUR_NOTE, 6000);
     return ok;
   },
 });

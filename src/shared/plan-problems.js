@@ -22,7 +22,10 @@ function planProblems(tasks, sched) {
   for (const m of s.missing) if (!m.task.external) missing.set(m.task, [...(missing.get(m.task) || []), m.id]);
   for (const [task, ids] of missing) {
     const uniq = [...new Set(ids)];
-    out.push({ kind: 'missing', task, ids: uniq, text: `${planProblemName(task)} waits for ${planAnd(uniq)}, but no task has ${uniq.length === 1 ? 'that id' : 'those ids'}` });
+    // 1.11.2 (review R4.6): "a-2d" reads as an id; when "a" is one, it was meant as a lag before it, which isn't supported
+    const lead = uniq.filter((id) => /^(.+)-\d+[dw]?$/i.test(id) && s.rows.some((r) => r.task.id === id.replace(/-\d+[dw]?$/i, '')));
+    const hint = lead.length ? `. A lag before another task (${lead[0]}) isn't supported: use a lag of 0 or more (+2d)` : '';
+    out.push({ kind: 'missing', task, ids: uniq, text: `${planProblemName(task)} waits for ${planAnd(uniq)}, but no task has ${uniq.length === 1 ? 'that id' : 'those ids'}${hint}` });
   }
   for (const id of s.dups) {
     const same = tasks.filter((t) => t.id === id);

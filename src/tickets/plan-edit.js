@@ -47,14 +47,33 @@ function planFindLine(lines, t) {
 function planSetBox(text, t, box, today) {
   return planEditLine(text, t, (rest, now) => {
     if (now === box) return { rest, box };
-    if (box === 'x' || box === 'X') return { rest: /✅\s*\d{4}-\d{2}-\d{2}/u.test(rest) ? rest : `${rest} ✅ ${today}`, box };
+    if (box === 'x' || box === 'X') return { rest: /✅\s*\d{4}-\d{2}-\d{2}/u.test(rest) ? rest : beforeBlockId(rest, `✅ ${today}`), box };
     return { rest: rest.replace(/\s*✅\s*\d{4}-\d{2}-\d{2}/gu, ''), box };
   });
 }
 
-/** Where a new field goes: before the first emoji field or tag, else at the end. */
+/**
+ * An open recurring task completed by `recur` (the Tasks plugin: line → the lines that replace it, or null), as
+ * planEditLine's result for the done line; null when it isn't one, is already done, or recur gives nothing (pure).
+ */
+function planCompleteRecurring(text, t, recur) {
+  const lines = text.split('\n');
+  const n = planFindLine(lines, t);
+  if (n < 0) return null;
+  const cr = lines[n].endsWith('\r') ? '\r' : '';
+  const line = lines[n].replace(/\r$/, '');
+  const m = line.match(PLAN_LINE_RE);
+  if (!m || /[xX-]/.test(m[2]) || !taskRecurs(line)) return null;
+  const next = recur(line);
+  if (!next) return null;
+  lines.splice(n, 1, ...next.map((x) => x + cr));
+  const k = Math.max(0, next.findIndex((x) => /^[xX]$/.test((x.match(PLAN_LINE_RE) || [])[2] || '')));
+  const done = next[k].match(PLAN_LINE_RE);
+  return done ? { text: lines.join('\n'), line: n + k, raw: done[4], box: done[2] } : null;
+}
+/** Where a new field goes: before the first emoji field or tag (or a block id at the end), else at the end. */
 function planFieldAt(rest) {
-  const m = rest.match(/\s(?:🆔|⛔|📅|⏳|🛫|✅|➕|❌|🔁|⏫|🔼|🔽|🔺|⏬|#[\w/-])/u);
+  const m = rest.match(/\s(?:🆔|⛔|📅|⏳|🛫|✅|➕|❌|🔁|⏫|🔼|🔽|🔺|⏬|#[\w/-]|\^[\w-]+\s*$)/u);
   return m ? m.index : rest.length;
 }
 
@@ -123,7 +142,20 @@ Object.assign(PlanView.prototype, {
     this.render();
   },
   moveTask(t, box) {
-    return this.editTask(t, (text) => planSetBox(text, t, box, moment().format('YYYY-MM-DD')));
+    const today = moment().format('YYYY-MM-DD');
+    if (!/^[xX]$/.test(box) || !taskRecurs(t.raw)) return this.editTask(t, (text) => planSetBox(text, t, box, today));
+    // 1.11.2 (review R4.2): a recurring task is completed by the Tasks plugin, which adds the next one
+    let byTasks = false;
+    const job = this.editTask(t, (text) => {
+      const r = planCompleteRecurring(text, t, (line) => tasksCompleteRecurring(this.app, line, t.file.path));
+      byTasks = !!r;
+      return r || planSetBox(text, t, box, today);
+    });
+    return job.then((v) => {
+      if (!byTasks && !tasksApi(this.app)) new Notice(TASK_RECUR_NOTE, 6000);
+      else if (byTasks) this.refresh(); // the next one is a new line: read the plan again
+      return v;
+    });
   },
   setDuration(t, days) {
     return this.editTask(t, (text) => planSetDuration(text, t, days));

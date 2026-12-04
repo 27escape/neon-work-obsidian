@@ -104,12 +104,21 @@ Object.assign(NeonTime.prototype, {
       this.saveSoon();
     }
   },
-  /** Idle rule: a running day with no input for workIdleH hours ends at the last activity. */
+  /**
+   * Idle rule: a running day with no input for workIdleH hours ends at the last activity. 1.11.2 (review R4.4): a day
+   * older than yesterday that was never ended (Obsidian closed with it running or paused) ends at its last activity
+   * too, so it doesn't count on to now.
+   */
   workIdleCheck() {
     const limit = this.settings.workIdleH * 3600000;
-    for (const key of [moment().format('YYYY-MM-DD'), moment().subtract(1, 'day').format('YYYY-MM-DD')]) {
+    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+    for (const key of Object.keys(this.days || {})) {
       const w = this.workOf(key);
-      if (w && !w.end && this.workState(key) === 'running' && Date.now() - w.last > limit) {
+      if (!w || w.end) continue;
+      if (key < yesterday) {
+        this.workEnd(key, w.last || w.start);
+        new Notice(`⏱ The workday of ${moment(key).format('ddd D MMM')} was left running: ended at ${moment(w.end).format('HH:mm')}, its last activity`, 8000);
+      } else if (this.workState(key) === 'running' && Date.now() - w.last > limit) {
         this.workEnd(key, w.last);
         new Notice(`⏱ Workday ended at ${moment(w.last).format('HH:mm')} (no activity for ${this.settings.workIdleH} h)`);
       }

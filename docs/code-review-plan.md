@@ -16,7 +16,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 - [x] **2. Safety of writes**: the read-only guard, `writeNote` and front-matter edits, task / plan / report editing, paths built from settings and note names, the settings merge.
 - [x] **3. Security and Obsidian's rules**: local-only, no `eval`, no `innerHTML` with note content, the `obsidian://neon-work` handler, the automated plugin review.
 - [x] **4. Correctness by area**: Planning, Tasks, Time, dashboard layout, Research, Write.
-- [ ] **5. Performance on a large vault**: listeners, redraws, graph and Weave, bundle size.
+- [ ] **5. Performance on a large vault** (next): listeners, redraws, graph and Weave, bundle size.
 - [ ] **6. Structure and tech debt** (engineering:tech-debt), against `docs/architecture.md`.
 - [ ] **7. Test gaps** (engineering:testing-strategy).
 - [ ] **8. Optional**: accessibility, dashboard UX, docs accuracy.
@@ -26,7 +26,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 Agreed batches, done after the review steps they come from.
 
 - [x] **Batch B: writes and Templater** (R2.3, R2.4, R2.5, R3.1): done in 1.11.2, with tests. R2.2: keep replacing today's report (it's an update). R2.7: Write commands stay allowed as typing aids.
-- [ ] **Batch D: correctness** (R4.1–R4.4), next.
+- [x] **Batch D: correctness** (R4.1–R4.4, R4.6, R4.7): done in 1.11.2; R4.5 kept as designed, with tests (`test/review-batch-d.test.mjs`). R4.6 turned out milder than reported: `a-2d` is read as an id, so it already showed as a missing id; the problem now explains it.
 - [ ] **Batch C: Obsidian tidy-ups** (R3.2–R3.5), with Batch A.
 - [ ] **Batch A: dead code** (R1.1–R1.9), to be done after step 3 alongside its fixes. Remove the unused helpers, constants, locals and methods, and the leftover Revisit feature (keeping the `revisitDays` key ignored on load). Run the tests and `check.mjs`, rebuild `MAP.md`. No behaviour change except that the "Revisit first" sort and the `revisit` chip go.
 
@@ -130,12 +130,12 @@ Read with the risk in mind: Planning's calendar, schedule and line edits first, 
 
 | Id | Severity | Where | Finding | Suggested fix |
 |---|---|---|---|---|
-| R4.1 | Medium | `src/tickets/plan-form.js` (`planEditFile`, moving a task to another phase) | Moving a task to another phase in the task editor moves only its own line. Its steps and notes stay behind and end up under the task above it. Confirmed: moving B (with two steps) from Scope to Build leaves the steps under A. | Move the task with everything under it (as delete does with `planBelow`), indented to fit where it lands. Test. |
-| R4.2 | Medium | `src/tasks/collect.js:150` (`completeTask`), `src/tickets/plan-edit.js` (`planSetBox`) | Ticking a recurring task (🔁) on the Tasks card or in Planning only ticks it. The Tasks plugin would add the next one, so the task stops recurring. | When the Tasks plugin is on, complete through its API (`apiV1.executeToggleTaskDoneCommand`, which adds the next occurrence); without it, warn on a 🔁 task. Test with a stand-in. |
-| R4.3 | Low | the same two places | The ✅ date goes at the very end of the line, after a block id (`^abc`), so links to that block stop working. The Tasks plugin puts it before the block id. | Insert before a trailing `^id`. Test. |
-| R4.4 | Medium | `src/time/workday.js` (`workIdleCheck`, `workSeen`) | Only today and yesterday are checked for a workday left running. A day left running when Obsidian closed on Friday is still running on Monday, so Friday's worked time counts up to Monday morning (about 72 hours) on the timesheet. | Check every day that hasn't ended, and on start-up, ending each at its last activity. Test. |
-| R4.5 | Low | `src/tasks/helpers.js:56` (`addTaskAtHead`) | A new task from the Tasks card goes above everything in the Todo note, including a title heading of your own (`# Todo`). | Put it below a first heading when there is one. Test. |
-| R4.6 | Low | `src/shared/plan.js` (`planLinkField`) | A starts-with or ends-with link with a negative lag (`a-2d`) isn't understood and is dropped without a word. | Show it under the plan's problems, as a missing id is. |
-| R4.7 | Low | `src/shared/plan-calendar.js` (`planLeaveFor`) | Time off is matched to an owner by first name as a fallback; two people with the same first name can get each other's time off. | Match by first name only when it is unique among the people listed. |
+| R4.1 ✅ fixed | Medium | `src/tickets/plan-form.js` (`planEditFile`, moving a task to another phase) | Moving a task to another phase in the task editor moves only its own line. Its steps and notes stay behind and end up under the task above it. Confirmed: moving B (with two steps) from Scope to Build leaves the steps under A. | Move the task with everything under it (as delete does with `planBelow`), indented to fit where it lands. Test. |
+| R4.2 ✅ fixed | Medium | `src/tasks/collect.js:150` (`completeTask`), `src/tickets/plan-edit.js` (`planSetBox`) | Ticking a recurring task (🔁) on the Tasks card or in Planning only ticks it. The Tasks plugin would add the next one, so the task stops recurring. | When the Tasks plugin is on, complete through its API (`apiV1.executeToggleTaskDoneCommand`, which adds the next occurrence); without it, warn on a 🔁 task. Test with a stand-in. |
+| R4.3 ✅ fixed | Low | the same two places | The ✅ date goes at the very end of the line, after a block id (`^abc`), so links to that block stop working. The Tasks plugin puts it before the block id. | Insert before a trailing `^id`. Test. |
+| R4.4 ✅ fixed | Medium | `src/time/workday.js` (`workIdleCheck`, `workSeen`) | Only today and yesterday are checked for a workday left running. A day left running when Obsidian closed on Friday is still running on Monday, so Friday's worked time counts up to Monday morning (about 72 hours) on the timesheet. | Check every day that hasn't ended, and on start-up, ending each at its last activity. Test. |
+| R4.5 — no change | Low | `src/tasks/helpers.js:56` (`addTaskAtHead`) | A new task from the Tasks card goes above everything in the Todo note, including a title heading of your own (`# Todo`). | No change: newest first, above everything, is deliberate (pinned by `test/tasks-weekly.test.mjs` since the Todo note was added). |
+| R4.6 ✅ fixed | Low | `src/shared/plan.js` (`planLinkField`) | A starts-with or ends-with link with a negative lag (`a-2d`) is read as an id `a-2d`, so it shows only as a missing id, with no hint why. | Show it under the plan's problems, as a missing id is. |
+| R4.7 ✅ fixed | Low | `src/shared/plan-calendar.js` (`planLeaveFor`) | Time off is matched to an owner by first name as a fallback; two people with the same first name can get each other's time off. | Match by first name only when it is unique among the people listed. |
 
 **Verdict:** the scheduling maths is sound. The issues are at the edges where the plugin writes or keeps state: moved tasks losing their steps, recurring tasks, and a workday left running. R4.1, R4.2 and R4.4 make **Batch D**; R4.3, R4.5 to R4.7 can go with it, as they are small.

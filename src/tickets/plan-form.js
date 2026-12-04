@@ -62,7 +62,7 @@ function planSetSign(rest, sign, value) {
   const re = new RegExp(`\\s*${sign}\\uFE0F?\\s*[\\w-]+(?:\\s*,\\s*[\\w-]+)*`, 'u');
   if (re.test(rest)) return value ? rest.replace(re, ` ${sign} ${value}`) : rest.replace(re, '');
   if (!value) return rest;
-  const tags = rest.match(/(?:\s+#[\w/-]+)+\s*$/u);
+  const tags = rest.match(/(?:\s+#[\w/-]+)*(?:\s+\^[\w-]+)?\s*$/u); // the trailing tags and block id (^abc) stay last
   const at = tags ? tags.index : rest.length;
   return `${rest.slice(0, at)} ${sign} ${value}${rest.slice(at)}`;
 }
@@ -135,10 +135,10 @@ function planApplyForm(rest, box, f, today) {
   const nb = f.box != null ? f.box : box;
   if (nb === 'x' || nb === 'X') {
     r = planSetSign(r, '❌', null);
-    if (!/✅\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = `${r} ✅ ${today}`;
+    if (!/✅\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = beforeBlockId(r, `✅ ${today}`);
   } else if (nb === '-') {
     r = planSetSign(r, '✅', null);
-    if (!/❌\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = `${r} ❌ ${today}`;
+    if (!/❌\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = beforeBlockId(r, `❌ ${today}`);
   } else r = planSetSign(planSetSign(r, '✅', null), '❌', null);
   return { rest: planTidy(r), box: nb };
 }
@@ -210,9 +210,13 @@ function planEditFile(text, { others = [], main = null }, today) {
     let line = r.line;
     cur = r.text;
     if (main.phase != null && main.phase !== (main.task.phase || '')) {
+      // 1.11.2 (review R4.1): the task moves with its steps and notes (the lines under it), its indent taken off
       const lines = cur.split('\n');
-      const [l] = lines.splice(line, 1);
-      line = planPutLine(lines, l.replace(/\r$/, ''), main.phase, cr);
+      const block = lines.splice(line, planBelow(lines, line) - line).map((l) => l.replace(/\r$/, ''));
+      const indent = block[0].match(/^\s*/)[0];
+      const moved = block.map((l) => (l.startsWith(indent) ? l.slice(indent.length) : l.replace(/^\s+/, '')));
+      line = planPutLine(lines, moved[0], main.phase, cr);
+      lines.splice(line + 1, 0, ...moved.slice(1).map((l) => l + cr));
       cur = lines.join('\n');
     }
     return { text: cur, line, raw: r.raw, box: r.box, missing };

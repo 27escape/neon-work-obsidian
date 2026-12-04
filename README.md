@@ -4,7 +4,7 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
-> **1.11.2:** every palette a shade darker, in light and dark mode (contrast kept), matching the Neon Work theme 1.1.2; the Inbox card opens the note it adds; read-only now also covers actions started from a tab; Templater runs only over your templates; fixes for Weave links in tables and for deleting Planning tasks. See [the release notes](docs/release-notes/1.11.2.md).
+> **1.11.2:** every palette a shade darker, in light and dark mode (contrast kept), matching the Neon Work theme 1.1.2; the Inbox card opens the note it adds; read-only now also covers actions started from a tab; Templater runs only over your templates; fixes for Weave links in tables, deleting and moving Planning tasks, recurring tasks and a workday left running. See [the release notes](docs/release-notes/1.11.2.md).
 >
 > **1.11.1:** no change to the plugin: a tidier README. What's new in 1.11.0: a dashboard layout and look for each kind of device. See [the release notes](docs/release-notes/1.11.1.md).
 >

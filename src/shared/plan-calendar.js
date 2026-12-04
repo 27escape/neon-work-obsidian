@@ -346,9 +346,10 @@ function planLeaveMerge(...maps) {
 function planLeaveFor(leave, owner) {
   if (!leave || !leave.size || !owner) return null;
   if (leave.has(owner.key)) return leave.get(owner.key);
+  // 1.11.2 (review R4.7): by first name only when just one person listed matches, so two Sams never share time off
   const first = owner.key.split(/\s+/)[0];
-  for (const [k, e] of leave) if ((!k.includes(' ') && k === first) || (!owner.key.includes(' ') && k.split(/\s+/)[0] === owner.key)) return e;
-  return null;
+  const hits = [...leave].filter(([k]) => (!k.includes(' ') && k === first) || (!owner.key.includes(' ') && k.split(/\s+/)[0] === owner.key));
+  return hits.length === 1 ? hits[0][1] : null;
 }
 const planLeaveOff = (e, ymd) => !!e && (e.dates.has(ymd) || e.weekdays.has(planDow(ymd)));
 
