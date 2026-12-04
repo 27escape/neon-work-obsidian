@@ -8,7 +8,7 @@ By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obs
 >
 > **1.10.0:** softer light backgrounds in every palette (half the tint, contrast kept), matching the Neon Work theme 1.1.1. See [the release notes](docs/release-notes/1.10.0.md).
 >
-> Earlier releases: see [all the release notes](docs/release-notes/).
+> Earlier releases: see [all the releases on GitHub](https://github.com/27escape/neon-work-obsidian/releases).
 
 Neon Work sits on top of a vault you already have:
 
