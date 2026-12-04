@@ -1,4 +1,4 @@
-/* ---------- accessibility (1.11.2, code review step 8) ----------
+/* ---------- accessibility (1.12.0, code review step 8) ----------
  * Shared by every part of the plugin. clickable() (src/shared/shared.js) marks elements that act on a click with
  * .nd-key and makes them focusable; these rules show where the focus is, give small targets room, and calm motion. */
 

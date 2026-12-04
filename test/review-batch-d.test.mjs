@@ -1,4 +1,4 @@
-// Code review batch D (1.11.2): moved tasks keep their steps (R4.1), recurring tasks through the Tasks plugin (R4.2),
+// Code review batch D (1.12.0): moved tasks keep their steps (R4.1), recurring tasks through the Tasks plugin (R4.2),
 // ✅ before a block id (R4.3), a workday left running (R4.4), a lag before a task
 // explained (R4.6), time off by first name only when it is unique (R4.7).
 import test from 'node:test';

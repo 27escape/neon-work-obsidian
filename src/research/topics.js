@@ -51,7 +51,7 @@ Object.assign(NeonResearch.prototype, {
   /** Delete a note or a topic (with everything inside) — to the system trash, after asking. */
   remove(item) {
     const isFile = item instanceof TFile;
-    // 1.11.2 (review R2.8): count everything that goes, not only the notes the Research tab shows
+    // 1.12.0 (review R2.8): count everything that goes, not only the notes the Research tab shows
     let n = isFile ? 1 : 0;
     let other = 0;
     let subs = 0;

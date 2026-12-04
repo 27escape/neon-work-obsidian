@@ -60,7 +60,7 @@ function weaveStart(notes, linked = () => false, ignore = []) {
   // a name more than one note answers to (three README notes) says nothing about which one is meant
   const owners = new Map();
   for (const n of notes) for (const name of new Set(n.names.map((x) => String(x).trim().toLowerCase()))) owners.set(name, (owners.get(name) || 0) + 1);
-  // 1.11.2 (review R5.1): names are looked up by their first two words ("meeting budget"), one-word names by that word,
+  // 1.12.0 (review R5.1): names are looked up by their first two words ("meeting budget"), one-word names by that word,
   // so a common first word ("Meeting …", "Project …") finds only the few names that fit, not hundreds
   const first = new Map(); // "first second" (or "only") → [{ to, words, name }]
   const seenName = new Set();
@@ -145,7 +145,7 @@ function weaveLink(text, name, link) {
     const end = last.at + last.w.length;
     if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
     const as = text.slice(at, end);
-    const pipe = inTableRow(text, at) ? '\\|' : '|'; // 1.11.2 (review R2.3): a bare | would split a table cell
+    const pipe = inTableRow(text, at) ? '\\|' : '|'; // 1.12.0 (review R2.3): a bare | would split a table cell
     return `${text.slice(0, at)}[[${as === link ? link : `${link}${pipe}${as}`}]]${text.slice(end)}`;
   }
   return text;
@@ -168,7 +168,7 @@ Object.assign(GraphView.prototype, {
     const w = weaveStart(notes, (a, b) => !!(rl[a] && rl[a][b]), this.plugin.settings.weaveIgnore || []);
     for (let i = 0; i < files.length; i++) {
       weaveScan(w, { path: files[i].path, text: texts[i] });
-      // 1.11.2 (review R5.1): a breath every 100 notes, so Obsidian stays responsive in a large vault
+      // 1.12.0 (review R5.1): a breath every 100 notes, so Obsidian stays responsive in a large vault
       if (i % 100 === 99) {
         await new Promise((res) => window.setTimeout(res, 0));
         if (token !== this.buildToken) return [];

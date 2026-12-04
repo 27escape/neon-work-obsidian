@@ -21,7 +21,7 @@ function uniquePath(app, folder, name, ext = 'md') {
   while (app.vault.getAbstractFileByPath(normalizePath(`${base}${candidate}.${ext}`))) candidate = `${clean} ${i++}`;
   return normalizePath(`${base}${candidate}.${ext}`);
 }
-/** templater: the content came from one of your templates, so Templater may run over it. 1.11.2 (review R3.1): text
+/** templater: the content came from one of your templates, so Templater may run over it. 1.12.0 (review R3.1): text
  *  from elsewhere (captured text, task text, note names) is never handed to Templater, so <% … %> in it stays text. */
 async function createUnique(app, folder, name, content = '', { templater = false } = {}) {
   await ensureFolder(app, folder);
@@ -76,7 +76,7 @@ function hoverPreview(app, el, file, line = null) {
  * are; only an empty tab is used for it. The editor then takes the focus, after the New note window has handed it
  * back to the button that opened it.
  */
-/** end (1.11.2): the cursor at the end of the note (the Inbox card: after the text you typed), else where Obsidian puts it. */
+/** end (1.12.0): the cursor at the end of the note (the Inbox card: after the text you typed), else where Obsidian puts it. */
 async function openNewNote(app, file, { end = false } = {}) {
   const ws = app.workspace;
   const cur = ws.getMostRecentLeaf(ws.rootSplit);

@@ -130,7 +130,7 @@ Object.assign(NeonDeck.prototype, {
       try {
         const f = await this.createInboxNote('', v);
         new Notice(`✦ Added ${inboxTitle(v) || f.basename} to the inbox`);
-        // 1.11.2: the new note opens, in front, with the cursor after what you typed
+        // 1.12.0: the new note opens, in front, with the cursor after what you typed
         await openNewNote(this.app, f, { end: true });
       } catch (err) {
         if (!(err && err.neonReadOnly)) {
@@ -182,7 +182,7 @@ Object.assign(NeonDeck.prototype, {
     }
     let f;
     if (body != null) {
-      // 1.11.2 (review R3.1): Templater runs over the template only; your text is added after it, as typed
+      // 1.12.0 (review R3.1): Templater runs over the template only; your text is added after it, as typed
       f = await createUnique(this.app, this.inboxFolder(), name, body, { templater: true });
       if (text) await this.app.vault.process(f, (d) => `${d.replace(/\s*$/, '')}\n\n${text}\n`);
     } else f = await createUnique(this.app, this.inboxFolder(), name, inboxBody(title, text, now.format('YYYY-MM-DD')));

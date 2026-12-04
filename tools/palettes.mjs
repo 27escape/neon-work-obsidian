@@ -62,7 +62,7 @@ function reach(L, C, h, bg, min, dark) {
 }
 
 // ---- one palette, one mode ---------------------------------------------------------------------------------------
-// "a shade darker" (1.11.2): every starting lightness, in both modes, goes down by SHADE (OKLCH, 0–1); the contrast
+// "a shade darker" (1.12.0): every starting lightness, in both modes, goes down by SHADE (OKLCH, 0–1); the contrast
 // rules still apply, so reach() lifts or lowers a colour again where darkening would break them
 export const SHADE = 0.02;
 const S = (L) => Math.max(0.05, L - SHADE);
@@ -88,7 +88,7 @@ export function build(p, dark) {
   t.go = reach(S(dark ? 0.82 : 0.58), Math.max(0.12, ac * 0.85), p.go, bg, 3.2, dark);
   t.info = reach(S(dark ? 0.76 : 0.5), 0.09, p.info, bg, 3.2, dark);
   t.warn = reach(S(dark ? 0.8 : 0.52), 0.13, p.warn, bg, 3.2, dark);
-  // danger (1.11.2): a red for errors and alarms, readable as text (the theme uses it for Obsidian's errors and the red checkboxes)
+  // danger (1.12.0): a red for errors and alarms, readable as text (the theme uses it for Obsidian's errors and the red checkboxes)
   t.danger = reach(S(dark ? 0.72 : 0.5), 0.17, 25, bg, 4.6, dark);
   // text on accent / go: the background on dark, white on light; the fill moves until it reads at 4.5:1
   const onC = dark ? bg : [1, 1, 1];

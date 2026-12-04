@@ -23,7 +23,7 @@ test('the Add boxes’ hints are short enough for one line in a narrow card', ()
   }
 });
 
-test('1.11.2: the Inbox card opens the note it adds, in front, cursor at the end', () => {
+test('1.12.0: the Inbox card opens the note it adds, in front, cursor at the end', () => {
   const src = read('deck/inbox.js');
   const add = src.slice(src.indexOf("input.addEventListener('keydown'"), src.indexOf("catch (err)", src.indexOf("input.addEventListener('keydown'")));
   assert.match(add, /createInboxNote\('', v\)[\s\S]*openNewNote\(this\.app, f, \{ end: true \}\)/);

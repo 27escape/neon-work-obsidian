@@ -108,7 +108,7 @@ Object.assign(NeonProjects.prototype, {
     const { dependants } = planDeleteImpact(t, tasks);
     const undo = { lines: null, at: -1, next: null, links: [] };
     try {
-      // 1.11.2 (review R2.4): the task's own line first, so if it has changed in the meantime nothing at all is touched;
+      // 1.12.0 (review R2.4): the task's own line first, so if it has changed in the meantime nothing at all is touched;
       // then its id comes out of the tasks linked to it (found again by their text or id, wherever the lines now are)
       let gone = null;
       await writeNote(this.app, t.file, (text) => {
@@ -155,7 +155,7 @@ Object.assign(NeonProjects.prototype, {
   async undoDelete(u) {
     await writeNote(this.app, u.file, (text) => {
       const lines = text.split('\n');
-      // 1.11.2 (review R2.5): where it was, if the line that followed is still there; else that line nearest to it
+      // 1.12.0 (review R2.5): where it was, if the line that followed is still there; else that line nearest to it
       let at = u.next == null ? lines.length : planNearest(lines, u.next, u.at);
       if (at < 0) at = Math.min(u.at, lines.length);
       lines.splice(at, 0, ...u.lines);

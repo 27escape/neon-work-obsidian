@@ -16,7 +16,7 @@ Object.assign(NeonMother.prototype, {
         const view = make(leaf);
         if (view) {
           view.neonView = true;
-          // 1.11.2 (review R2.1): Obsidian builds a view with its own app; the module's is the read-only guarded one,
+          // 1.12.0 (review R2.1): Obsidian builds a view with its own app; the module's is the read-only guarded one,
           // so writes made from a view (and the windows it opens with this.app) are blocked while read-only is on
           if (child.app) view.app = child.app;
         }

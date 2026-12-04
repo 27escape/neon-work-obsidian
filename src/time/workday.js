@@ -105,7 +105,7 @@ Object.assign(NeonTime.prototype, {
     }
   },
   /**
-   * Idle rule: a running day with no input for workIdleH hours ends at the last activity. 1.11.2 (review R4.4): a day
+   * Idle rule: a running day with no input for workIdleH hours ends at the last activity. 1.12.0 (review R4.4): a day
    * older than yesterday that was never ended (Obsidian closed with it running or paused) ends at its last activity
    * too, so it doesn't count on to now.
    */

@@ -210,7 +210,7 @@ function planEditFile(text, { others = [], main = null }, today) {
     let line = r.line;
     cur = r.text;
     if (main.phase != null && main.phase !== (main.task.phase || '')) {
-      // 1.11.2 (review R4.1): the task moves with its steps and notes (the lines under it), its indent taken off
+      // 1.12.0 (review R4.1): the task moves with its steps and notes (the lines under it), its indent taken off
       const lines = cur.split('\n');
       const block = lines.splice(line, planBelow(lines, line) - line).map((l) => l.replace(/\r$/, ''));
       const indent = block[0].match(/^\s*/)[0];

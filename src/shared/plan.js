@@ -222,7 +222,7 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
 }
 
 /**
- * The working days from a working day on, as far as asked so far: [start, next, …] (1.11.2, review R5.3). Kept per
+ * The working days from a working day on, as far as asked so far: [start, next, …] (1.12.0, review R5.3). Kept per
  * calendar (and per Holidays-note days, which can be swapped in), so dates are looked up rather than walked to again
  * for every bar.
  */

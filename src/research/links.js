@@ -51,7 +51,7 @@ Object.assign(NeonResearch.prototype, {
       if (!m) return text;
       const at = m.index + m[1].length;
       const as = text.slice(at, at + target.basename.length);
-      // 1.11.2 (review R7.1): Obsidian's link text for the note (a path when the name is shared), and an escaped | in a table
+      // 1.12.0 (review R7.1): Obsidian's link text for the note (a path when the name is shared), and an escaped | in a table
       const to = this.app.metadataCache.fileToLinktext(target, file.path, true);
       const link = as === to ? `[[${to}]]` : `[[${to}${inTableRow(text, at) ? '\\|' : '|'}${as}]]`;
       return text.slice(0, at) + link + text.slice(at + as.length);

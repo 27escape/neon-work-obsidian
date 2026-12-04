@@ -1,6 +1,6 @@
 # Code review plan
 
-A review of the whole plugin, by risk, one step at a time. Started 4 December 2026 at 1.11.2-beta.2 (`dfc626a`).
+A review of the whole plugin, by risk, one step at a time. Started 4 December 2026 at 1.12.0-beta.2 (`dfc626a`).
 
 ## Ground rules
 
@@ -25,9 +25,9 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 
 Agreed batches, done after the review steps they come from.
 
-- [x] **Batch B: writes and Templater** (R2.3, R2.4, R2.5, R3.1): done in 1.11.2, with tests. R2.2: keep replacing today's report (it's an update). R2.7: Write commands stay allowed as typing aids.
-- [x] **Batch D: correctness** (R4.1–R4.4, R4.6, R4.7): done in 1.11.2; R4.5 kept as designed, with tests (`test/review-batch-d.test.mjs`). R4.6 turned out milder than reported: `a-2d` is read as an id, so it already showed as a missing id; the problem now explains it.
-- [x] **Batch E: performance** (R5.1, R5.3): done in 1.11.2, with tests. Weave on 1,500 made-up notes 2.0 s → 0.7 s, identical results, with a pause every 100 notes; Planning bar dates for 500 tasks 885 ms → 4 ms. R5.5 (bundle size): decided to keep `main.js` as it is: readable, so anyone can check the local-only promise, and no build dependency; strip comments at build only if start-up on a phone ever feels slow.
+- [x] **Batch B: writes and Templater** (R2.3, R2.4, R2.5, R3.1): done in 1.12.0, with tests. R2.2: keep replacing today's report (it's an update). R2.7: Write commands stay allowed as typing aids.
+- [x] **Batch D: correctness** (R4.1–R4.4, R4.6, R4.7): done in 1.12.0; R4.5 kept as designed, with tests (`test/review-batch-d.test.mjs`). R4.6 turned out milder than reported: `a-2d` is read as an id, so it already showed as a missing id; the problem now explains it.
+- [x] **Batch E: performance** (R5.1, R5.3): done in 1.12.0, with tests. Weave on 1,500 made-up notes 2.0 s → 0.7 s, identical results, with a pause every 100 notes; Planning bar dates for 500 tasks 885 ms → 4 ms. R5.5 (bundle size): decided to keep `main.js` as it is: readable, so anyone can check the local-only promise, and no build dependency; strip comments at build only if start-up on a phone ever feels slow.
 - [x] **Batch F: structure** (R6.1, R6.3 documented, R6.4, R6.5): done. R6.2 (one task-line reader) stays for later, on its own; R6.6 and R6.7 when files are touched.
 - [x] **Batch G: tests** (R7.1, R7.2, R7.3, R7.4, and R2.8 on the way): done; 287 tests, coverage 41% → 43% (the files tested here up 10 to 60 points).
 - [x] **Batch C: Obsidian tidy-ups** (R3.2, R3.4, R3.5): done, with tests where pure. R3.3 (styles set in code) is left for when those files are touched.
@@ -93,7 +93,7 @@ Agreed batches, done after the review steps they come from.
 | R2.8 ✅ fixed | Low | `src/research/topics.js:52–70` | Deleting a topic says "with N notes", but N counts only Markdown notes that aren't ignored; images, PDFs and ignored notes go to the trash too, unmentioned. | Count every file in the confirmation ("N notes and M other files"). |
 | R2.9 | Low | `src/kernel/settings-sync.js` (`beforeSave`) | If the settings file can't be read just before a save (half-written by a sync), the save goes ahead without merging and can undo another device's change. | Skip the merge-less save and retry shortly, as `check` does. |
 
-**Verdict:** the design is careful, and edits to existing lines are well protected. R2.1 is the one that matters: read-only is the plugin's main promise, and some writes from views get past it. R2.1 is fixed (in 1.11.2: `src/kernel/views.js`, test `test/view-guard.test.mjs`). R2.2 to R2.4 make **Batch B**, each with a test.
+**Verdict:** the design is careful, and edits to existing lines are well protected. R2.1 is the one that matters: read-only is the plugin's main promise, and some writes from views get past it. R2.1 is fixed (in 1.12.0: `src/kernel/views.js`, test `test/view-guard.test.mjs`). R2.2 to R2.4 make **Batch B**, each with a test.
 
 ## Step 3: security and Obsidian's rules
 
@@ -286,7 +286,7 @@ With the design:accessibility-review (WCAG 2.1 AA) and dashboard-design:dashboar
 | R8.9 ✅ fixed | Should fix (Planning) | the Gantt's today line | Today is drawn in the same red as overdue bars and the critical-path highlight. | Today in the accent or a neutral colour. |
 | R8.10 — not now (your call) | Nice to have (dashboard) | the dashboard's header | Ten buttons repeat the sidebar list; on a narrower window they wrap. | Keep New note, Today, This week and Edit layout; the rest are a click away in the sidebar (or one "Open ▾" menu). |
 | R8.11 ✅ fixed | Docs | `FORK.md` | Still describes the *Weekly review template* (replaced by the This week view in 1.8) in the features table and the E2I settings table. | Describe This week instead; drop the template row. |
-| R8.12 | Docs | `docs/screenshots/` | Most screenshots predate recent changes: `dashboard.png` (30 Nov: no This week button or Research card, the old clipped Inbox placeholder); Planning, Tasks, Projects, Research and Time (17–19 Nov, before the darker palettes). | Retake when 1.11.2 is out. |
+| R8.12 | Docs | `docs/screenshots/` | Most screenshots predate recent changes: `dashboard.png` (30 Nov: no This week button or Research card, the old clipped Inbox placeholder); Planning, Tasks, Projects, Research and Time (17–19 Nov, before the darker palettes). | Retake when 1.12.0 is out. |
 
 The README's *Settings → …* paths were checked against the setting names in the code: all exist.
 
@@ -306,4 +306,4 @@ Your calls: R8.2 as "muted for text that informs"; R8.7, R8.8 and R8.9 yes; R8.1
 - **R8.11:** `FORK.md` describes This week instead of the weekly review template.
 - Tests: `test/a11y.test.mjs` (keyboard and names, the checkbox, bar labels, summary chips, no faint text that informs, reduce motion, sizes); 298 tests.
 
-**Still open:** R8.10 (fewer header buttons, not now), R8.12 (screenshots, after 1.11.2). Not seen in Obsidian yet: check the focus ring, the folded problems and the hatching look right in both modes.
+**Still open:** R8.10 (fewer header buttons, not now), R8.12 (screenshots, after 1.12.0). Not seen in Obsidian yet: check the focus ring, the folded problems and the hatching look right in both modes.

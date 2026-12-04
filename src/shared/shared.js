@@ -156,7 +156,7 @@ function tip(el, text) {
   else el.setAttr('aria-label', text);
 }
 /**
- * Make an element that acts on a click usable from the keyboard and known to screen readers (1.11.2, review R8.1):
+ * Make an element that acts on a click usable from the keyboard and known to screen readers (1.12.0, review R8.1):
  * it takes the focus (Tab), has a role, and Enter or Space click it. label: its name, when its text doesn't say it;
  * role: 'button' (default), or 'checkbox' (then checked sets aria-checked). Returns the element.
  */
@@ -222,7 +222,7 @@ function emptyState(parent, text) {
 function safeName(name) {
   return String(name || '').replace(/[\\/:*?"<>|#^[\]]/g, '-').replace(/\s+/g, ' ').trim();
 }
-/* 1.11.2 (review R6.5): one pattern for a note's properties block, used everywhere: from the first line's --- to the
+/* 1.12.0 (review R6.5): one pattern for a note's properties block, used everywhere: from the first line's --- to the
  * closing --- line (spaces after it allowed), not including that line's break. */
 const FRONT_MATTER_RE = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/;
 /** Where the text after the properties block starts: past the closing line's break; 0 when there is no block. */

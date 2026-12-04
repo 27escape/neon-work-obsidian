@@ -158,7 +158,7 @@ Object.assign(NeonTasks.prototype, {
       if (l === undefined || !OPEN_BOX_RE.test(l) || !l.includes(t.raw)) return data;
       const cr = l.endsWith('\r') ? '\r' : '';
       const body = cr ? l.slice(0, -1) : l;
-      // 1.11.2 (review R4.2): a recurring task goes through the Tasks plugin, which adds the next one
+      // 1.12.0 (review R4.2): a recurring task goes through the Tasks plugin, which adds the next one
       const next = tasksCompleteRecurring(this.app, body, t.file.path);
       if (next) lines.splice(t.line, 1, ...next.map((x) => x + cr));
       else {

@@ -99,7 +99,7 @@ Object.assign(PlanView.prototype, {
     let ghost = null;
     let over = null;
     const stop = new AbortController();
-    // 1.11.2 (review R3.5): the card's own window and document, so dragging works in a tab moved to a window of its own
+    // 1.12.0 (review R3.5): the card's own window and document, so dragging works in a tab moved to a window of its own
     const win = card.win || window;
     const doc = card.doc || document;
     const end = () => {

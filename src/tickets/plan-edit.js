@@ -144,7 +144,7 @@ Object.assign(PlanView.prototype, {
   moveTask(t, box) {
     const today = moment().format('YYYY-MM-DD');
     if (!/^[xX]$/.test(box) || !taskRecurs(t.raw)) return this.editTask(t, (text) => planSetBox(text, t, box, today));
-    // 1.11.2 (review R4.2): a recurring task is completed by the Tasks plugin, which adds the next one
+    // 1.12.0 (review R4.2): a recurring task is completed by the Tasks plugin, which adds the next one
     let byTasks = false;
     const job = this.editTask(t, (text) => {
       const r = planCompleteRecurring(text, t, (line) => tasksCompleteRecurring(this.app, line, t.file.path));

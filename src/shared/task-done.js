@@ -1,4 +1,4 @@
-/* ---- completing a task line (1.11.2, review R4.2 / R4.3) ------------------------------------------------------
+/* ---- completing a task line (1.12.0, review R4.2 / R4.3) ------------------------------------------------------
  * Shared by the Tasks card and Planning. A ✅ or ❌ date goes before a block id at the end of the line (^abc), so
  * links to that line keep working, as the Tasks plugin does. A recurring task (🔁) is completed by the Tasks plugin
  * itself when it is on (its public API), so it adds the next one exactly as ticking it in a note would; without it,

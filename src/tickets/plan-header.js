@@ -1,4 +1,4 @@
-/* ---- Project plans (fork): the Planning view's header (1.11.2, review R8.8) ----------------------------------------
+/* ---- Project plans (fork): the Planning view's header (1.12.0, review R8.8) ----------------------------------------
  * The summary as short chips (counts, markers, the forecast) instead of one long sentence; the problems and
  * suggestions folded under one line when there are two or more; the colour key. Split from plan-view.js. */
 

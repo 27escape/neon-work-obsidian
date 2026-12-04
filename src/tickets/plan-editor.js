@@ -381,7 +381,7 @@ class PlanTaskModal extends Modal {
     }
     if (res && res.line < 0) return new Notice('That task changed in the note in the meantime: nothing saved. Open it again.');
     if (res && res.missing.length) new Notice(`Saved; ${res.missing.length} other task(s) had changed and were left alone`);
-    const was = this.ctx.task; // 1.11.2 (review R4.2): the editor ticks a recurring task as it is
+    const was = this.ctx.task; // 1.12.0 (review R4.2): the editor ticks a recurring task as it is
     if (was && taskRecurs(was.raw) && /^[xX]$/.test(this.form.box || '') && !/^[xX]$/.test(was.box || ''))
       new Notice('Saved as done. It repeats (🔁), but the next one isn’t added from here: tick it on the board, from the task menu or in the note for that.', 8000);
     this.close();

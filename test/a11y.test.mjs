@@ -1,4 +1,4 @@
-// Code review step 8 (1.11.2): keyboard and screen-reader access, bars that say what they are, the Planning summary.
+// Code review step 8 (1.12.0): keyboard and screen-reader access, bars that say what they are, the Planning summary.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
