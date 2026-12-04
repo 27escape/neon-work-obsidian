@@ -151,7 +151,7 @@ class NeonWrite extends Plugin {
         return lines.join('\n');
       });
     });
-    b.addEventListener('click', (e) => e.stopPropagation());
+    clickable(b).addEventListener('click', (e) => e.stopPropagation());
     // a locked callout in Live Preview: clicks on it don't open its source (links and the lock still work)
     const guard = (e) => {
       if (!c.hasClass('is-locked') || !c.closest('.cm-callout') || e.target.closest('a, .nw-lock')) return;
@@ -184,7 +184,7 @@ class NeonWrite extends Plugin {
           return lines.join('\n');
         });
       });
-      b.addEventListener('click', (e) => e.stopPropagation());
+      clickable(b).addEventListener('click', (e) => e.stopPropagation());
       // a locked formula in Live Preview: clicks on it don't open its source (issue 47, same as locked callouts)
       if (cm) {
         const guard = (e) => {

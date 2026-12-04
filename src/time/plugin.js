@@ -242,7 +242,7 @@ class NeonTime extends Plugin {
     el.addClass('nd-status', 'tm-status', 'mod-clickable');
     setIcon(el.createSpan('nd-status-icon'), 'clock');
     this.statusTxt = el.createSpan('nd-status-text');
-    el.addEventListener('click', () => this.openTab());
+    clickable(el).addEventListener('click', () => this.openTab());
     this.updateStatus();
   }
   updateStatus() {

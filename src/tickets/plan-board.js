@@ -81,7 +81,7 @@ Object.assign(PlanView.prototype, {
     const why = planBlockedText(t, byId, this.today);
     if (why) c.createDiv({ cls: 'np-card-why', text: why });
     c.addEventListener('pointerdown', (e) => this.dragStart(e, c, t));
-    c.addEventListener('click', (e) => {
+    clickable(c).addEventListener('click', (e) => {
       if (Date.now() - (this.dragEndAt || 0) < 400) return; // the click that ends a drag doesn't open anything
       this.openTask(e, t);
     });

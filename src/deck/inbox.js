@@ -107,7 +107,7 @@ Object.assign(NeonDeck.prototype, {
             name.setText(label);
             if (label !== file.basename) tip(r, `${label}\n${file.path}`);
           }, () => {});
-        r.addEventListener('click', (e) => openFile(this.app, file, e));
+        clickable(r).addEventListener('click', (e) => openFile(this.app, file, e));
         hoverPreview(this.app, r, file);
       }
     };

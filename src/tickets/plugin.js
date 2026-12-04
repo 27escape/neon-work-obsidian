@@ -132,7 +132,7 @@ class NeonProjects extends Plugin {
     setIcon(el.createSpan('nd-status-icon'), 'briefcase');
     const txt = el.createSpan('nd-status-text');
     tip(el, 'Projects — click to open the Projects tab');
-    el.addEventListener('click', () => this.openTracker());
+    clickable(el).addEventListener('click', () => this.openTracker());
     const update = () => {
       const act = this.activeProjects();
       const over = act.filter((t) => t.bucket === 'overdue').length;

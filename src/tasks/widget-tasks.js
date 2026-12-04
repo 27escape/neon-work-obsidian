@@ -90,11 +90,17 @@ Object.assign(NeonTasks.prototype, {
     const edit = row.createDiv('nt-del nt-edit-btn');
     setIcon(edit, 'pencil');
     tip(edit, 'Edit');
+    clickable(box, { role: 'checkbox', checked: false, label: `Done: ${t.display || t.raw}` }); // review R8.1: a real checkbox to assistive tech
     box.addEventListener('click', async () => {
       if (row.hasClass('is-done') || row._t.pending) return;
       row.addClass('is-done');
+      box.setAttribute('aria-checked', 'true');
       try {
-        if ((await this.completeTask(row._t)) === false) (row.removeClass('is-done'), this.emit());
+        if ((await this.completeTask(row._t)) === false) {
+          row.removeClass('is-done');
+          box.setAttribute('aria-checked', 'false');
+          this.emit();
+        }
       } catch (e) {
         console.error(`${appName()} – Tasks: could not tick task`, e);
         new Notice('Could not tick the task');
@@ -102,9 +108,10 @@ Object.assign(NeonTasks.prototype, {
       }
     });
     const open = (e) => !row._t.pending && openFile(this.app, row._t.file, e, row._t.line);
-    txt.addEventListener('click', open);
-    src.addEventListener('click', open);
+    clickable(txt).addEventListener('click', open);
+    clickable(src).addEventListener('click', open);
     if (row._t.file) hoverPreview(this.app, src, row._t.file, row._t.line); // the note's name: its page preview
+    clickable(edit, { label: 'Edit' }); // review R8.1: keyboard and screen readers
     edit.addEventListener('click', () => {
       if (row._t.pending || row.querySelector('.nt-edit')) return;
       const inp = createEl('input', { cls: 'nd-input nt-edit', attr: { type: 'text' } });

@@ -97,6 +97,7 @@ Object.assign(NeonTime.prototype, {
       const d = p.donut(top, sum, 112, intro);
       d.addClass('is-clickable');
       tip(d, 'Open the Time tab');
+      clickable(d, { label: 'Open the Time tab' }); // review R8.1: keyboard and screen readers
       d.addEventListener('click', () => p.openTab());
       p.legend(top.createDiv('tm-legend'), sum);
       const sub = card.w.querySelector('.nd-card-sub');
@@ -114,7 +115,7 @@ Object.assign(NeonTime.prototype, {
         r.createSpan({ cls: 'tm-w-at', text: moment(e.start).format('HH:mm') });
         r.createSpan({ cls: 'tm-w-note', text: e.note || (e.path ? e.path.split('/').pop().replace(/\.md$/, '') : CAT_LABEL[e.cat]) });
         r.createSpan({ cls: 'tm-w-min', text: fmtMin(entryMin(e)) });
-        if (!e.live) r.addEventListener('click', () => new EntryModal(p, e, false).open());
+        if (!e.live) clickable(r).addEventListener('click', () => new EntryModal(p, e, false).open());
         {
           button(r, {
             icon: 'trash-2',

@@ -31,7 +31,7 @@ To rename the plugin, change `id` and `name` in `src/kernel/manifest.json`, alon
 | **Customers are the categories** | Colours, card explorer chips and time tracking use the folders in the customers folder. |
 | **New note by customer and kind** | Note, meeting, person (`@Name` with aliases), project or research, filed under `<customer>/<Meetings, People, Research>/` from a template per kind. |
 | **Claude card** | Dashboard card listing notes by their `claude` property: waiting for Claude (`process`, `refine`) and to review (`updated`). Read only. |
-| **Weekly review template** | *Create / open this week's review* starts from a template note you choose (`{{weekLine}}`, `{{weekNotes}}`, `{{date:…}}`, `{{weekEnd:…}}`). |
+| **This week, not a weekly note** | Since 1.8 the week is a view, not a note: done, edited and new notes and time, for this week or an earlier one, with *Save as note* for a copy (plain names) in the review folder. The weekly review template of 1.0–1.7 is no longer used. |
 | **Inbox capture** | Quick capture and the Inbox card save a thought as a new note in your inbox folder, named `YYYYMMDD_HHmmss`, with the text in the note (below your inbox template, if set); the card shows each note's title or first line. Templater's `tp.file.title` and `tp.date.now()` are filled in. |
 | **Trimmed** | Write keeps the table picker, styled tables, dividers, locked callouts and the note pattern; the slash menu, selection toolbar and image moving are gone. The Revisit feature for "school" notes is gone. Time has no Jira field or column. Templates folders and top-level archive folders are left out of stats, tasks and projects. The lifted writing window is full width when *Readable line length* is off. "Fix properties" and the automatic category rename are removed (they deleted empty template properties). |
 | **Dashboard layout** | A card's title opens its tab (Inbox, Tasks, Todo, Projects, Time). The header is one line (greeting, date, clock and buttons, smaller), without the Theme, Pattern and Strength selectors, which are in settings. Task rows put the date and note under the text. The Activity card's week buttons are this week and two either side. |
@@ -59,7 +59,6 @@ Copy the three files from `dist/neon-work/` into `<vault>/.obsidian/plugins/neon
 |---|---|---|
 | Overview | Base folder | `2.Resources` |
 | Dashboard | Inbox folder / Inbox template | `2.Resources/Inbox` / `2.Resources/templates/inbox_template.md` |
-| Dashboard | Weekly review template | `2.Resources/templates/weekly_review_template.md` |
 | Tasks | Folder for notes without a customer | `2.Resources` |
 | Tasks | Note / Meeting / Person / Research template | `2.Resources/templates/note_template.md` / `meeting_template.md` / `person_template.md` / `research_template.md` |
 | Projects | Project template | `2.Resources/templates/project_template.md` |

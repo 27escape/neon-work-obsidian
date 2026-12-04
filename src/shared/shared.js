@@ -155,6 +155,26 @@ function tip(el, text) {
   if (typeof obsidian.setTooltip === 'function') obsidian.setTooltip(el, text);
   else el.setAttr('aria-label', text);
 }
+/**
+ * Make an element that acts on a click usable from the keyboard and known to screen readers (1.11.2, review R8.1):
+ * it takes the focus (Tab), has a role, and Enter or Space click it. label: its name, when its text doesn't say it;
+ * role: 'button' (default), or 'checkbox' (then checked sets aria-checked). Returns the element.
+ */
+function clickable(el, { label = '', role = 'button', checked = null } = {}) {
+  if (!el || !el.setAttribute || el.getAttribute('tabindex') != null) return el;
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('role', role);
+  if (label) el.setAttribute('aria-label', label);
+  if (checked != null) el.setAttribute('aria-checked', String(!!checked));
+  el.classList.add('nd-key');
+  el.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === el && !e.repeat) {
+      e.preventDefault();
+      el.click();
+    }
+  });
+  return el;
+}
 function button(parent, { icon: ic, text, cls = '', title, onClick }) {
   const b = parent.createEl('button', { cls: `nd-btn ${cls}`.trim() });
   if (ic) icon(b, ic);

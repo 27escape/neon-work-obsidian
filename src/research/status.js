@@ -88,7 +88,7 @@ Object.assign(ResearchView.prototype, {
         row.createSpan({ cls: 'nr-col nr-c-count', text: where });
         const when = row.createSpan({ cls: 'nr-col nr-c-when', text: shortAgo(f.stat.mtime, { ago: true }) });
         tip(when, `Edited ${moment(f.stat.mtime).format('D MMM YYYY, HH:mm')}`);
-        row.addEventListener('click', (e) => openFile(this.app, f, e));
+        clickable(row).addEventListener('click', (e) => openFile(this.app, f, e));
         hoverPreview(this.app, row, f);
         row.addEventListener('contextmenu', (e) => (e.preventDefault(), this.noteMenu(f, e)));
       }

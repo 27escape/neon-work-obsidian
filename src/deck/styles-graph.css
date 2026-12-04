@@ -196,9 +196,9 @@ summary.nd-panel-head:hover {
 .nd-div-names {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  font-size: 10px;
+  font-size: 11px;
   text-align: center;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .nd-div-name.is-on {
   color: var(--nd-text);

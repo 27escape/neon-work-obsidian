@@ -25,8 +25,46 @@
   color: var(--nd-text);
 }
 .np-plan .np-sum {
-  color: var(--nd-faint);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  color: var(--nd-muted);
   font-size: 0.9em;
+}
+/* review R8.8: the summary as chips */
+.np-plan .np-sum-chip {
+  padding: 1px 8px;
+  border: 1px solid var(--nd-line);
+  border-radius: var(--nd-radius-pill);
+  white-space: nowrap;
+}
+.np-plan .np-sum-chip.is-bad {
+  color: var(--nd-danger, var(--color-red));
+  border-color: currentColor;
+}
+.np-plan .np-sum-chip.is-warn {
+  color: var(--nd-text);
+  border-color: var(--nd-warn);
+}
+.np-plan .np-sum-chip.is-good {
+  border-color: var(--nd-go);
+}
+.np-plan .np-sum-chip.is-forecast {
+  color: var(--nd-text);
+}
+.np-plan .np-sum.is-late .np-sum-chip.is-forecast {
+  color: var(--nd-danger, var(--color-red));
+  border-color: currentColor;
+}
+/* review R8.8: problems folded under one line */
+.np-plan .np-issues-fold > summary {
+  cursor: pointer;
+  color: var(--nd-link, var(--nd-accent));
+  font-size: 0.9em;
+  margin-bottom: 4px;
+}
+.np-plan .np-issues-fold[open] > summary {
+  margin-bottom: 6px;
 }
 .np-plan .np-tools {
   display: flex;
@@ -39,7 +77,7 @@
   display: none;
 }
 .np-plan .np-issue {
-  color: var(--nd-accent);
+  color: var(--nd-link, var(--nd-accent)); /* review R8.2: text at 4.5:1 (the accent is 3:1, for shapes) */
   font-size: 0.9em;
   margin-bottom: 4px;
 }
@@ -56,7 +94,7 @@
 }
 .np-plan .np-table th {
   text-align: left;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   font-weight: 500;
   border-bottom: 1px solid var(--nd-line);
   padding: 4px 6px;
@@ -78,7 +116,7 @@
 }
 .np-plan .np-id,
 .np-plan .np-file {
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   font-family: var(--font-monospace);
   font-size: 0.9em;
 }
@@ -105,7 +143,6 @@
 .np-plan .np-state.is-doing {
   color: var(--nd-accent);
 }
-.np-plan .np-state.is-blocked,
 .np-plan .np-state.is-paused,
 .np-plan .np-state.is-done {
   color: var(--nd-faint);
@@ -130,7 +167,7 @@
   gap: 6px 14px;
   margin: 0 0 10px;
   font-size: 0.85em;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .np-plan .np-key {
   display: inline-flex;
@@ -167,13 +204,13 @@
   z-index: 1;
 }
 .np-plan .np-col-n {
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   font-weight: 400;
 }
 .np-plan .np-lane {
   grid-column: 1 / -1;
   margin-top: 10px;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   font-size: 0.85em;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -216,7 +253,7 @@
   gap: 8px;
   margin-top: 4px;
   font-size: 0.85em;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .np-plan .np-card-meta .is-overdue {
   color: var(--color-red);
@@ -295,7 +332,7 @@
   border-bottom: 1px dotted var(--nd-faint);
 }
 .np-plan .np-days-n.is-unset {
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   font-style: italic;
 }
 .np-plan .np-ms {
@@ -309,7 +346,7 @@
 
 .np-plan .np-owner {
   white-space: nowrap;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 
 /* a problem that names a task: click to open the note at that line */

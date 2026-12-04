@@ -66,7 +66,7 @@
 }
 .nd-edit-size {
   font: 12px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 /* 1.8: the bar under each row (height, columns), and empty rows to drop a card in */
 .nd-row-bar {
@@ -106,7 +106,7 @@
 }
 .nd-row-size {
   font: 11px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .nd-row-cols {
   display: flex;
@@ -163,7 +163,7 @@
 }
 .nd-edit-note {
   font-size: 12px;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .nd-edit-list {
   flex-basis: 100%;

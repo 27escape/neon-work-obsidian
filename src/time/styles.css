@@ -12,7 +12,7 @@
 }
 .tm-hint {
   font-size: 12px;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 /* donut */
 .tm-donut {
@@ -60,7 +60,7 @@
 }
 .tm-donut-l {
   font: 12px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   white-space: nowrap;
 }
 .tm-donut-l.is-over {
@@ -145,7 +145,7 @@
 .tm-w-min {
   flex: none;
   font: 12px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tm-w-min {
   color: var(--nd-muted);
@@ -298,7 +298,7 @@
 }
 .tm-col-d {
   font: 12px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tm-live {
   font: 600 12px var(--nd-mono);
@@ -349,7 +349,7 @@
 .tm-entry-src {
   flex: none;
   font: 12px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tm-entry-src.s-live {
   color: var(--nd-go);

@@ -164,7 +164,7 @@ class ResearchView extends ItemView {
       return box;
     };
     // open/close right here, without redrawing the tree
-    row.addEventListener('click', () => {
+    clickable(row).addEventListener('click', () => {
       const now = !p.isOpen(folder.path);
       p.setOpen(folder.path, now);
       row.toggleClass('is-open', now);
@@ -195,7 +195,7 @@ class ResearchView extends ItemView {
     const acts = row.createDiv('nr-row-acts');
     acts.createSpan('nr-act-space'); // notes have one button: keep its column where folders have two
     button(acts, { icon: 'more-horizontal', cls: 'nd-icon-btn', title: 'Rename, delete', onClick: (e) => (e.stopPropagation(), this.noteMenu(file, e)) });
-    row.addEventListener('click', (e) => openFile(this.app, file, e));
+    clickable(row).addEventListener('click', (e) => openFile(this.app, file, e));
     hoverPreview(this.app, row, file);
     row.addEventListener('contextmenu', (e) => (e.preventDefault(), this.noteMenu(file, e)));
   }

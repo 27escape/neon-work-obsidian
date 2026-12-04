@@ -68,7 +68,7 @@ body:not(.nd-themed) .nd-modal-row {
 }
 body:not(.nd-themed) .nd-empty {
   padding: 14px 6px;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   text-align: center;
 }
 
@@ -229,7 +229,7 @@ body:not(.nd-themed) .nd-empty {
   gap: 4px 14px;
   margin: 6px 0;
   font-size: 0.85em;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .nt-view-timeline .nt-tl-key .np-key {
   display: inline-flex;

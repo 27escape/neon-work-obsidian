@@ -31,7 +31,7 @@ class NeonResearch extends Plugin {
     // status bar: "N possible links" for the open research note
     this.linkEl = this.addStatusBarItem();
     this.linkEl.addClass('nd-status', 'nr-status', 'mod-clickable');
-    this.linkEl.addEventListener('click', () => this.showLinkSuggestions(true));
+    clickable(this.linkEl).addEventListener('click', () => this.showLinkSuggestions(true));
     this.linkEl.hide();
     const hint = debounce(() => this.updateLinkHint(), 800, true);
     this.registerEvent(this.app.workspace.on('active-leaf-change', hint));

@@ -74,7 +74,7 @@ class WeekView extends ItemView {
         if (x.kind === 'ticket' && x.label) r.createSpan({ cls: `nd-done-chip is-${x.status || 'done'}`, text: x.label });
         if (x.src) r.createSpan({ cls: 'nd-done-src', text: x.src });
         tip(r, x.text);
-        if (x.open) r.addEventListener('click', (e) => x.open(e));
+        if (x.open) clickable(r).addEventListener('click', (e) => x.open(e));
       }
     }
     // Time by customer
@@ -102,7 +102,7 @@ class WeekView extends ItemView {
         txt.createDiv({ cls: 'nd-inbox-name', text: nt.name });
         txt.createDiv({ cls: 'nd-week-note-folder', text: nt.folder || '/' });
         tip(r, nt.file.path);
-        r.addEventListener('click', (e) => openFile(this.app, nt.file, e));
+        clickable(r).addEventListener('click', (e) => openFile(this.app, nt.file, e));
         hoverPreview(this.app, r, nt.file);
       }
       if (list.length > 100) box.createDiv({ cls: 'nd-muted', text: `and ${list.length - 100} more` });

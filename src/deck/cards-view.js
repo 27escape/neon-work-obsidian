@@ -295,7 +295,7 @@ class CardsView extends ItemView {
       if (files.length > this.limit) {
         const more = g.createDiv('nd-ci nd-more');
         more.setText(`Show ${files.length - this.limit} more…`);
-        more.addEventListener('click', () => {
+        clickable(more).addEventListener('click', () => {
           this.limit += 240;
           this.refresh(0, true);
         });

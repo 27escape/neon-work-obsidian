@@ -153,6 +153,7 @@
         "src/tickets/plan-gantt.js",
         "src/tickets/plan-export.js",
         "src/tickets/plan-view.js",
+        "src/tickets/plan-header.js",
         "src/tickets/plan-edit.js",
         "src/tickets/plan-form.js",
         "src/tickets/plan-editor.js",
@@ -227,6 +228,7 @@
   ],
   "css": [
     "src/shared/help.css",
+    "src/shared/a11y.css",
     "src/shared/mobile.css",
     "src/shared/settings.css"
   ]

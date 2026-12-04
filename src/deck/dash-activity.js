@@ -36,7 +36,7 @@ Object.assign(DashboardView.prototype, {
       if (x.src) r.createSpan({ cls: 'nd-done-src', text: x.src });
       if (!x.allDay) r.createSpan({ cls: 'nd-done-at', text: m.format('HH:mm') });
       tip(r, x.text);
-      if (x.open) r.addEventListener('click', (e) => x.open(e));
+      if (x.open) clickable(r).addEventListener('click', (e) => x.open(e));
     }
   },
   /** Activity: a Month view (stats + calendar) and five Week views (each day's entries): this week and two either side (fork). */
@@ -97,7 +97,7 @@ Object.assign(DashboardView.prototype, {
         const dots = c.createDiv('nd-act-dots');
         if (x) for (const [kind, list] of [['task', x.tasks], ['ticket', x.tickets], ['time', x.time], ['note', x.notes]]) if (list.length) dots.createSpan(`nd-act-dot is-${kind}`);
         tip(c, `${m.format('ddd D MMM')} · ${x ? `${x.tasks.length} tasks · ${x.tickets.length} projects · ${x.time.length} time entries · ${x.notes.length} notes` : 'nothing'}`);
-        if (n) c.addEventListener('click', () => new ActivityDayModal(this.plugin, m, x).open());
+        if (n) clickable(c, { label: m.format('D MMMM') }).addEventListener('click', () => new ActivityDayModal(this.plugin, m, x).open());
       }
     });
   },
@@ -111,7 +111,7 @@ Object.assign(DashboardView.prototype, {
       const col = wk.createDiv('nd-act-col' + (k === todayKey ? ' is-today' : ''));
       col.style.setProperty('--i', String(i));
       const head = col.createDiv({ cls: 'nd-act-col-head is-clickable', text: m.format('ddd D') });
-      head.addEventListener('click', () => new ActivityDayModal(this.plugin, m, x).open());
+      clickable(head).addEventListener('click', () => new ActivityDayModal(this.plugin, m, x).open());
       const list = col.createDiv('nd-act-col-list');
       const rows = x ? [...x.tasks, ...x.tickets, ...x.time, ...x.notes].sort((a, b2) => a.t - b2.t) : [];
       if (!rows.length) list.createDiv({ cls: 'nd-act-none', text: '·' });
@@ -120,7 +120,7 @@ Object.assign(DashboardView.prototype, {
         icon(el, { task: 'check', ticket: 'briefcase', time: 'clock', note: 'file-text' }[r.kind], 'nd-ico');
         el.createSpan({ cls: 'nd-act-item-text', text: r.text });
         tip(el, `${moment(r.t).format('HH:mm')} · ${r.text}${r.extra ? ' · ' + r.extra : ''}`);
-        if (r.open) el.addEventListener('click', (e) => r.open(e));
+        if (r.open) clickable(el).addEventListener('click', (e) => r.open(e));
       }
     }
   },

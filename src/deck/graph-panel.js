@@ -133,7 +133,7 @@ Object.assign(GraphView.prototype, {
         this.previewTopic = -1;
         this.requestDraw();
       });
-      row.addEventListener('click', () => this.toggleTopic(k));
+      clickable(row).addEventListener('click', () => this.toggleTopic(k));
     });
 
     const inf = this.section('Most influential', 'zap', 'influential');

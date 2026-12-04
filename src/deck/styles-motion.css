@@ -148,7 +148,7 @@ body.nd-themed .notice {
   font: 600 10.5px var(--nd-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   margin: 6px 0 2px;
 }
 .nd-done-day:first-child {

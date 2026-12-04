@@ -126,7 +126,7 @@ class TimeView extends ItemView {
       col.createDiv({ cls: 'tm-col-v', text: s.total ? fmtMin(s.total) : '·' });
       col.createDiv({ cls: 'tm-col-d', text: d.format('dd D') });
       tip(col, `${d.format('ddd D MMM')} · ${fmtMin(s.total)}${s.over ? ` · +${fmtMin(s.over)} over` : ''}`);
-      col.addEventListener('click', () => ((this.cursor = d.clone()), this.render()));
+      clickable(col).addEventListener('click', () => ((this.cursor = d.clone()), this.render()));
     }
 
     // entries
@@ -145,7 +145,7 @@ class TimeView extends ItemView {
       const t = r.createSpan({ cls: 'tm-entry-note', text: e.note || (e.path ? e.path.split('/').pop().replace(/\.md$/, '') : '—') });
       if (e.path) {
         t.addClass('is-link');
-        t.addEventListener('click', () => {
+        clickable(t).addEventListener('click', () => {
           const f = this.app.vault.getAbstractFileByPath(e.path);
           if (f instanceof TFile) openFile(this.app, f);
         });

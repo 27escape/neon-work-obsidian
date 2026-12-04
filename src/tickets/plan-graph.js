@@ -111,7 +111,7 @@ Object.assign(PlanView.prototype, {
       const g = svg.querySelector(`[data-id="${id}"], g.node[id*="-flowchart-${id}-"], g.node[id^="flowchart-${id}-"]`);
       if (!g) continue;
       g.addClass('np-node');
-      g.addEventListener('click', (e) => this.openTask(e, task));
+      clickable(g).addEventListener('click', (e) => this.openTask(e, task));
       g.addEventListener('contextmenu', (e) => this.taskMenu(e, task));
     }
   },

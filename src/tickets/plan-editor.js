@@ -217,7 +217,7 @@ class PlanTaskModal extends Modal {
       const chip = chips.createSpan({ cls: 'np-ed-tag', text: c.label });
       if (extra) extra(chip, c);
       const x = chip.createSpan({ cls: 'np-ed-x', text: '×' });
-      x.addEventListener('click', () => (remove(c), this.update()));
+      clickable(x).addEventListener('click', () => (remove(c), this.update()));
     }
     const q = el.createEl('input', { cls: 'np-ed-search', attr: { type: 'search', placeholder: hint } });
     const list = el.createDiv('np-ed-list');
@@ -237,7 +237,7 @@ class PlanTaskModal extends Modal {
         item.createSpan({ text: planClip(planText(x.raw), 60) });
         item.createSpan({ cls: 'np-ed-phase', text: x.phase || '' });
         if (no) tip(item, 'That would make a loop: it already comes after this task');
-        else item.addEventListener('click', () => (add(x), this.update()));
+        else clickable(item).addEventListener('click', () => (add(x), this.update()));
       }
     };
     q.addEventListener('input', draw);
@@ -270,7 +270,7 @@ class PlanTaskModal extends Modal {
       list.empty();
       for (const n of hits()) {
         const item = list.createDiv({ cls: 'np-ed-hit', text: n });
-        item.addEventListener('click', () => add(`[[${n}]]`));
+        clickable(item).addEventListener('click', () => add(`[[${n}]]`));
       }
     });
     q.addEventListener('keydown', (e) => {

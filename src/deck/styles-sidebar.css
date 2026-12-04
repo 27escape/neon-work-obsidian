@@ -142,7 +142,7 @@
 .nd-side-count {
   flex: none;
   font: 11px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   max-width: 45%;
   white-space: nowrap;
   overflow: hidden;

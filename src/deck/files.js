@@ -70,6 +70,7 @@ Object.assign(NeonDeck.prototype, {
   },
 
   bindFileMouse(el, file, hoverParent) {
+    if (!/^(BUTTON|A)$/.test(el.tagName || '')) clickable(el); // review R8.1: Enter opens it, the menu key its menu
     el.addEventListener('click', (e) => {
       if (e.button !== 0) return;
       const pop = !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && this.services.get('ticketClick');

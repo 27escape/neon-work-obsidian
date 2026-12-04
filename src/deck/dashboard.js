@@ -42,7 +42,7 @@ class DashboardView extends ItemView {
     this.grid = inner.createDiv('nd-dash-grid is-entering');
     window.setTimeout(() => this.grid && this.grid.removeClass('is-entering'), 900);
     // fork: Vault pulse and Totals are one Stats card: the work figures, then the vault's, in one grid of tiles
-    this.stats = this.place(widget(this.grid, 'nd-w-stats', 'Stats', 'activity', 'your work and your vault'), 'pulse');
+    this.stats = this.place(widget(this.grid, 'nd-w-stats', 'Stats', 'activity', 'totals so far · hover a number for this month'), 'pulse');
     const statsGrid = this.stats.body.createDiv('nd-stats');
     this.totals = { body: statsGrid.createDiv('nd-tiles nd-stats-part') };
     this.pulseEl = statsGrid.createDiv('nd-tiles nd-stats-part');
@@ -168,7 +168,7 @@ class DashboardView extends ItemView {
         const t = card.head.querySelector('.nd-card-title');
         t.addClass('is-link');
         tip(t, def.openTitle || `Open ${def.title} in a tab`);
-        t.addEventListener('click', (e) => def.open(e));
+        clickable(t).addEventListener('click', (e) => def.open(e));
       }
       let handle = null;
       try {
@@ -280,7 +280,7 @@ class DashboardView extends ItemView {
       else v.setText(value);
       t.createDiv({ cls: 'nd-tile-label', text: label });
       if (spark) sparkline(t, spark);
-      if (onClick) t.addEventListener('click', onClick);
+      if (onClick) clickable(t).addEventListener('click', onClick);
       if (hint) tip(t, hint);
       return v;
     };

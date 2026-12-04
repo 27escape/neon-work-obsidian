@@ -91,7 +91,7 @@
   min-width: 0;
   flex: 1 1 200px;
   max-width: 340px;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .nd-search input {
   border: 0;
@@ -232,14 +232,14 @@
 }
 .nd-cat-tag.is-none,
 .nd-cat-tag.is-ext {
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   background: transparent;
   border-color: var(--nd-line);
 }
 .nd-ci-when {
   margin-left: auto;
   font: 12px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   white-space: nowrap;
 }
 .nd-ci-excerpt {
@@ -254,7 +254,7 @@
 }
 .nd-ci-excerpt.is-empty {
   font-style: italic;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .nd-ci-foot {
   display: flex;
@@ -279,7 +279,7 @@
 .nd-ci-links {
   margin-left: auto;
   font: 11px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   white-space: nowrap;
 }
 .nd-ci-cover {

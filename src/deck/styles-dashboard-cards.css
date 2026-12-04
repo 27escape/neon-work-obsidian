@@ -64,7 +64,7 @@
   white-space: nowrap;
 }
 .nd-stats .nd-tile-label {
-  font-size: 9px;
+  font-size: 10px; /* review R8.6: up from 9 px (the tiles are narrow; the rest of the plugin is 11 px or more) */
   letter-spacing: 0.03em;
   white-space: nowrap;
   overflow: hidden;
@@ -85,7 +85,7 @@
     font-size: 15px;
   }
   .nd-stats .nd-tile-label {
-    font-size: 8px;
+    font-size: 9px;
   }
 }
 .nd-spark {
@@ -192,7 +192,7 @@
   font: 600 10px var(--nd-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   text-align: center;
   align-self: end;
 }
@@ -333,7 +333,7 @@
   white-space: nowrap;
 }
 .nd-act-none {
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   text-align: center;
 }
 

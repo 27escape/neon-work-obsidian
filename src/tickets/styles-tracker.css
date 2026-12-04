@@ -15,7 +15,7 @@
 }
 .tk-bar-date {
   font: 12px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tk-counter {
   display: flex;
@@ -52,7 +52,7 @@
 }
 .tk-stat-n {
   font: 700 22px / 1.1 var(--nd-font-display);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tk-stat.has-value .tk-stat-n {
   color: var(--nd-text);
@@ -100,7 +100,7 @@
 }
 .tk-group-count {
   font: 11px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tk-group.is-overdue .tk-group-title,
 .tk-group.is-followup .tk-group-title {
@@ -172,7 +172,7 @@
   gap: 4px 10px;
   margin-top: 3px;
   font-size: 11.5px;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tk-st,
 .tk-pr {
@@ -224,7 +224,7 @@
 }
 .tk-row-due-date {
   font: 11px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tk-row-acts {
   flex: none;

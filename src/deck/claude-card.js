@@ -61,7 +61,7 @@ Object.assign(NeonDeck.prototype, {
           r.createSpan({ cls: 'nd-claude-name', text: file.basename });
           const where = r.createSpan({ cls: 'nd-claude-where', text: shortAgo(file.stat.mtime) });
           tip(where, file.path);
-          r.addEventListener('click', (e) => openFile(this.app, file, e));
+          clickable(r).addEventListener('click', (e) => openFile(this.app, file, e));
         }
       }
     };

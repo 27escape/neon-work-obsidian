@@ -69,7 +69,7 @@ body.nd-themed {
   --h3-color: var(--nd-text);
   --h4-color: var(--nd-muted);
   --h5-color: var(--nd-muted);
-  --h6-color: var(--nd-faint);
+  --h6-color: var(--nd-muted); /* review R8.2: heading text at 4.5:1 */
   --tag-background: color-mix(in srgb, var(--nd-accent) 12%, transparent);
   --tag-background-hover: color-mix(in srgb, var(--nd-accent) 20%, transparent);
   --tag-color: var(--nd-accent);

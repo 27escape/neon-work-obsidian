@@ -61,7 +61,7 @@ class ActivityDayModal extends Modal {
         if (r.extra) el.createSpan({ cls: 'nd-act-pop-extra', text: r.extra });
         el.createSpan({ cls: 'nd-act-pop-at', text: moment(r.t).format('HH:mm') });
         if (r.open)
-          el.addEventListener('click', (e) => {
+          clickable(el).addEventListener('click', (e) => {
             this.close();
             r.open(e);
           });

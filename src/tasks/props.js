@@ -44,7 +44,7 @@ Object.assign(NeonTasks.prototype, {
     setIcon(ic, 'tag');
     const txt = el.createSpan('nd-status-text');
     tip(el, 'New notes without a category — click to list them');
-    el.addEventListener('click', () => new UncategorisedModal(this, this.uncategorised()).open());
+    clickable(el).addEventListener('click', () => new UncategorisedModal(this, this.uncategorised()).open());
     const update = () => {
       const n = this.uncategorised().length;
       el.toggle(n > 0 && this.settings.showNoCategoryBar && !NEON_CATS.customers); // fork: no nagging by default
@@ -80,6 +80,6 @@ Object.assign(NeonTasks.prototype, {
     const x = bar.createDiv('nt-nocat-x');
     setIcon(x, 'x');
     tip(x, 'Hide for now');
-    x.addEventListener('click', () => bar.remove());
+    clickable(x).addEventListener('click', () => bar.remove());
   },
 });

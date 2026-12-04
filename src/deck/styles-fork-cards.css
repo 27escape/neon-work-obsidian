@@ -36,7 +36,7 @@
 }
 .nd-area-meta {
   font: 10px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -92,7 +92,7 @@
 .nd-inbox-when {
   flex: none;
   font: 10px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .nd-inbox-body .nt-add {
   margin-top: 8px;
@@ -180,7 +180,7 @@ body.is-phone .nd-inbox-view-inner {
 }
 .nd-week-dates {
   font: 13px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .nd-week-gap {
   flex: 1;
@@ -261,7 +261,7 @@ body.is-phone .nd-inbox-view-inner {
 }
 .nd-week-bar-min {
   font: 12px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 body.is-phone .nd-week-inner {
   padding: 10px;
@@ -281,7 +281,7 @@ body.is-phone .nd-week-inner {
 }
 .nd-week-note-folder {
   font: 11px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

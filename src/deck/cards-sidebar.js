@@ -37,7 +37,7 @@ Object.assign(CardsView.prototype, {
         row.createSpan({ cls: 'nd-side-name', text: fd.name });
         row.createSpan({ cls: 'nd-side-count', text: String(info.notes.length + info.other) });
         tip(row, `${p} · right-click to unpin`);
-        row.addEventListener('click', () => this.navigate(p, 1));
+        clickable(row).addEventListener('click', () => this.navigate(p, 1));
         row.addEventListener('auxclick', (e) => e.button === 1 && this.plugin.openCardsAt(p, true));
         row.addEventListener('contextmenu', (e) => this.folderMenu(fd, e));
         this.makeDropTarget(row, () => p);
@@ -65,7 +65,7 @@ Object.assign(CardsView.prototype, {
       if (d.name.startsWith('!')) icon(row, 'pin', 'nd-ico nd-side-bang');
       row.createSpan({ cls: 'nd-side-name', text: d.name });
       row.createSpan({ cls: 'nd-side-count', text: String(info.notes.length + info.other) });
-      row.addEventListener('click', () => this.navigate(d.path, 1));
+      clickable(row).addEventListener('click', () => this.navigate(d.path, 1));
       row.addEventListener('contextmenu', (e) => this.folderMenu(d, e));
       this.dragFolder(row, d);
       this.makeDropTarget(row, () => d.path);
@@ -73,7 +73,7 @@ Object.assign(CardsView.prototype, {
     for (const f of files.slice(0, this.limit)) this.sideNote(body, f, false);
     if (files.length > this.limit) {
       const more = body.createDiv({ cls: 'nd-side-more', text: `Show ${files.length - this.limit} more…` });
-      more.addEventListener('click', () => ((this.limit += 240), this.renderSidebar(this.folder())));
+      clickable(more).addEventListener('click', () => ((this.limit += 240), this.renderSidebar(this.folder())));
     }
     if (!dirs.length && !files.length) emptyState(body, 'Empty folder');
     // inside a folder, its contents sit a little indented under it

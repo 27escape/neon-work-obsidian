@@ -72,7 +72,7 @@ Object.assign(NeonDeck.prototype, {
         main.createDiv({ cls: 'nd-area-meta', text: bits.join(' · ') });
         row.createSpan({ cls: 'nd-area-when', text: r.last ? shortAgo(r.last) : 'never' });
         tip(row, r.quiet ? `Not touched for over ${AREA_QUIET_DAYS} days` : `Last touched ${r.last ? moment(r.last).format('D MMM YYYY') : 'never'}`);
-        row.addEventListener('click', (e) => this.openArea(r.label, e));
+        clickable(row).addEventListener('click', (e) => this.openArea(r.label, e));
       }
     };
     const soon = debounce(render, 1500, true);

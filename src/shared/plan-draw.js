@@ -155,9 +155,17 @@ function planGanttLayout(rows, { today = null, relative = false, width = 900, la
     y += rowH;
   }
   const t = !relative && today && today >= from && planDayDiff(from, today) < n ? x(today) + dayW / 2 : null;
-  return { width: labelW + n * dayW + 8, height: y + 6, labelW, dayW, rowH, headH, days, ticks, today: t, items };
+  return { width: labelW + n * dayW + 8, height: y + 6, labelW, dayW, rowH, headH, days, ticks, today: t, items, relative };
 }
 
+/** Kinds drawn hatched as well as coloured, so they don't rest on colour alone (review R8.3). */
+const PLAN_HATCHED = new Set(['blocked', 'overdue']);
+/** What a bar says to a screen reader and in its tooltip: its name, its state and, on a dated chart, its dates (pure). */
+function planBarLabel(name, b, relative = false) {
+  const state = (PLAN_KINDS.find((k) => k[0] === b.kind) || [])[1];
+  const when = !relative && b.start ? (b.end && b.end !== b.start ? `${planShortDate(b.start)} to ${planShortDate(b.end)}` : planShortDate(b.start)) : '';
+  return [name, state, when, b.crit ? 'critical path' : ''].filter(Boolean).join(' · ');
+}
 /** "b waits for a", "b starts with a (+2d)", "b ends with a". */
 function planLinkSentence(l) {
   const to = l.to.id || planClip(planText(l.to.raw), 30);
@@ -247,6 +255,14 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
   const svg = el.createSvg('svg', { cls: 'np-gantt', attr: { width: lay.width, height: lay.height, viewBox: `0 0 ${lay.width} ${lay.height}`, xmlns: 'http://www.w3.org/2000/svg' } });
   svg.style.fontFamily = 'var(--font-interface)';
   svg.style.fontSize = '12px';
+  // review R8.3: the chart has a name; its bars are named one by one (planBarLabel)
+  const tasks = lay.items.filter((it) => it.type !== 'section').length;
+  svg.setAttr('role', 'group');
+  svg.setAttr('aria-label', `Timeline of ${tasks} task${tasks === 1 ? '' : 's'}${lay.relative ? ', in weeks' : ''}`);
+  // a hatch for kinds that must not rest on colour alone (blocked, overdue)
+  const hatchId = `np-hatch-${(planDrawGantt.n = (planDrawGantt.n || 0) + 1)}`;
+  const pat = svg.createSvg('defs').createSvg('pattern', { attr: { id: hatchId, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' } });
+  pat.createSvg('rect', { attr: { width: 2.5, height: 6 } }).setAttr('style', 'fill: rgba(255, 255, 255, 0.45)');
   const add = (tag, attr, style) => {
     const e = svg.createSvg(tag, { attr });
     if (style) e.setAttr('style', style);
@@ -301,7 +317,7 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
     const label = g.createSvg('text', { attr: { x: 18, y: mid, 'dominant-baseline': 'middle' } });
     label.setAttr('style', `fill: var(--text-normal)${strong ? '; font-weight: 700' : ''}${b.kind === 'done' ? '; fill: var(--text-muted)' : ''}`);
     label.textContent = planClip(name, maxChars);
-    g.createSvg('title').textContent = name;
+    g.createSvg('title').textContent = planBarLabel(name, b, lay.relative);
     const fill = colours[b.kind] || '#888888';
     const mark = b.mark ? colours[`mark-${b.mark}`] : null;
     const stroke = mark || (b.crit ? colours.edge : fill);
@@ -312,6 +328,7 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
       g.createSvg('polygon', { attr: { points: `${cx},${mid - s} ${cx + s},${mid} ${cx},${mid + s} ${cx - s},${mid}` } }).setAttr('style', `fill: ${fill}; ${outline}`);
     } else {
       g.createSvg('rect', { cls: 'np-g-bar', attr: { x: labelW + it.x + 1, y: it.y + 5, width: Math.max(2, it.w - 2), height: rowH - 10, rx: 3 } }).setAttr('style', `fill: ${fill}; ${outline}`);
+      if (PLAN_HATCHED.has(b.kind)) g.createSvg('rect', { attr: { x: labelW + it.x + 1, y: it.y + 5, width: Math.max(2, it.w - 2), height: rowH - 10, rx: 3 } }).setAttr('style', `fill: url(#${hatchId}); pointer-events: none`);
       // how far through its steps: the left part of the bar, darker
       if (r.steps && r.steps.done && b.kind !== 'done' && /^#[0-9a-f]{6}$/i.test(fill)) {
         const pw = Math.max(2, ((it.w - 2) * r.steps.done) / r.steps.total);
@@ -332,6 +349,7 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
     }
     if ((b.task || b.project) && onBar) {
       g.addClass('is-task');
+      clickable(g, { label: planBarLabel(name, b, lay.relative) }); // review R8.1, R8.3: keyboard, and the bar says what it is
       g.addEventListener('click', (e) => onBar(e, b));
       if (onMenu)
         g.addEventListener('contextmenu', (e) => {
@@ -346,11 +364,12 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
       const hit = svg.createSvg('path', { cls: 'np-g-link-hit', attr: { d: l.d, fill: 'none' } });
       hit.setAttr('style', 'stroke: transparent; stroke-width: 9; cursor: pointer');
       hit.createSvg('title').textContent = `${planLinkSentence(l)}: click to remove the link`;
-      hit.addEventListener('click', (e) => {
+      clickable(hit).addEventListener('click', (e) => {
         e.stopPropagation();
         onLink(e, l);
       });
     }
-  if (lay.today != null) add('line', { x1: labelW + lay.today, y1: headH - 4, x2: labelW + lay.today, y2: lay.height }, `stroke: ${colours.overdue || '#d93b3b'}; stroke-width: 2`);
+  // today in the accent, not the overdue red (review R8.9)
+  if (lay.today != null) add('line', { x1: labelW + lay.today, y1: headH - 4, x2: labelW + lay.today, y2: lay.height }, 'stroke: var(--interactive-accent); stroke-width: 2; stroke-dasharray: 4 3');
   return svg;
 }

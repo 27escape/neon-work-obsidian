@@ -120,7 +120,7 @@ Object.assign(DashboardView.prototype, {
     } else {
       const ts = neonPlugin(this.app, 'neon-tasks');
       const done = ts && ts.doneTasks; // fork: ✅ dates in your notes
-      if (done) tile(done.length, 'tasks done', 'var(--nd-go)', `${done.filter((x) => thisMonth(moment(x.date, 'YYYY-MM-DD').valueOf())).length} in ${month}`, 'Tasks ticked in the last 6 weeks, by their ✅ date');
+      if (done) tile(done.length, 'tasks done, 6 wk', 'var(--nd-go)', `${done.filter((x) => thisMonth(moment(x.date, 'YYYY-MM-DD').valueOf())).length} in ${month}`, 'Tasks ticked in the last 6 weeks, by their ✅ date');
     }
 
     // projects (Projects)

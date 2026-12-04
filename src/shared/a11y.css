@@ -1,0 +1,63 @@
+/* ---------- accessibility (1.11.2, code review step 8) ----------
+ * Shared by every part of the plugin. clickable() (src/shared/shared.js) marks elements that act on a click with
+ * .nd-key and makes them focusable; these rules show where the focus is, give small targets room, and calm motion. */
+
+/* R8.1: a visible focus ring on everything clickable() made reachable, only for keyboard focus */
+.nd-key:focus {
+  outline: none;
+}
+.nd-key:focus-visible {
+  outline: 2px solid var(--nd-accent, var(--interactive-accent));
+  outline-offset: 2px;
+  border-radius: var(--nd-radius-xs, 4px);
+}
+svg .nd-key:focus-visible {
+  outline: none;
+}
+svg .nd-key:focus-visible .np-g-hit {
+  stroke: var(--interactive-accent);
+  stroke-width: 2;
+}
+
+/* R8.4: the Tasks card's tick box keeps its size but gets a 24 px target around it */
+.nt-check {
+  position: relative;
+}
+.nt-check::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+/* R8.3: blocked and overdue are hatched in the legend too, as on the bars */
+.np-swatch.is-hatched {
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.45) 0 2px, transparent 2px 6px);
+}
+.np-key-today::before {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border-left: 2px dashed var(--interactive-accent);
+}
+
+/* R8.5: with "reduce motion" on, nothing in the plugin's views moves on its own */
+@media (prefers-reduced-motion: reduce) {
+  .nd-root *,
+  .nd-root *::before,
+  .nd-root *::after,
+  .np-plan *,
+  .tk-tracker *,
+  .nt-view *,
+  .nr-view *,
+  .tm-view *,
+  .nd-status,
+  .nd-key {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

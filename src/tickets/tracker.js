@@ -124,7 +124,7 @@ class ProjectsView extends ItemView {
       s.style.setProperty('--i', String(si++));
       countTo(s.createDiv({ cls: 'tk-stat-n' }), `stat:${label}`, n);
       s.createDiv({ cls: 'tk-stat-l', text: label });
-      if (onClick) s.addEventListener('click', onClick);
+      if (onClick) clickable(s).addEventListener('click', onClick);
     };
     stat(count('overdue'), 'overdue', 'is-overdue');
     stat(count('today'), 'due today', 'is-today');
@@ -184,7 +184,7 @@ class ProjectsView extends ItemView {
     const meta = main.createDiv('tk-row-meta');
     const st = meta.createSpan({ cls: `tk-st s-${t.status}`, text: t.statusRaw || PROJECT_KIND_LABEL[t.status] });
     tip(st, 'Click to choose a status');
-    st.addEventListener('click', (e) => {
+    clickable(st).addEventListener('click', (e) => {
       e.stopPropagation();
       const m = new Menu();
       for (const v of p.statusChoices()) m.addItem((it) => it.setTitle(v).setChecked((t.statusRaw || '').toLowerCase() === v.toLowerCase()).onClick(() => p.setStatus(t, v)));
@@ -213,7 +213,7 @@ class ProjectsView extends ItemView {
       m.showAtMouseEvent(e);
     };
     button(acts, { icon: 'more-horizontal', cls: 'nd-icon-btn', title: 'More', onClick: menu });
-    row.addEventListener('click', (e) => p.openProject(t.file, e));
+    clickable(row).addEventListener('click', (e) => p.openProject(t.file, e));
     hoverPreview(this.app, row, t.file); // page preview on hover
     row.addEventListener('contextmenu', menu);
   }

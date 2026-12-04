@@ -43,7 +43,7 @@ Object.assign(NeonResearch.prototype, {
         const when = r.createSpan({ cls: 'nd-inbox-when', text: shortAgo(file.stat.mtime, { ago: true }) });
         tip(when, `Edited ${moment(file.stat.mtime).format('D MMM YYYY, HH:mm')}`);
         tip(r.querySelector('.nd-inbox-name'), file.path);
-        r.addEventListener('click', (e) => openFile(this.app, file, e));
+        clickable(r).addEventListener('click', (e) => openFile(this.app, file, e));
         hoverPreview(this.app, r, file);
       }
     };

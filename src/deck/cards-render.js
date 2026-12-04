@@ -61,7 +61,7 @@ Object.assign(CardsView.prototype, {
     const wk = info.notes.filter((f) => f.stat.mtime >= weekAgo).length;
     if (wk) meta += ` · ${wk} edited this week`;
     main.createDiv({ cls: 'nd-ci-meta', text: meta });
-    card.addEventListener('click', () => this.navigate(folder.path, 1));
+    clickable(card).addEventListener('click', () => this.navigate(folder.path, 1));
     card.addEventListener('mousedown', (e) => {
       if (e.button === 1) e.preventDefault();
     });

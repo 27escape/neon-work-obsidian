@@ -112,7 +112,7 @@
 }
 .tm-fact-l {
   font-size: 12px;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
 }
 .tm-wrap .tm-label {
   margin-bottom: 6px;
@@ -194,7 +194,7 @@ body:not(.nd-themed) .nd-modal-row {
 }
 body:not(.nd-themed) .nd-empty {
   padding: 14px 6px;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   text-align: center;
 }
 /* ---- motion (all of it switches off with reduced motion, see the Dashboard's styles) ---- */

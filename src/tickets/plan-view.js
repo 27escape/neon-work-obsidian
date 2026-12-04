@@ -221,8 +221,7 @@ class PlanView extends ItemView {
     this.sched = sched;
     this.kinds = new Map(bars.filter((b) => b.task).map((b) => [b.task, b.kind]));
     const own = this.tasks.filter((t) => !t.external);
-    this.sumEl.setText([planSummaryText(planCounts(this.tasks, this.today)), planMarkText(this.tasks), own.length ? this.forecastSummary() || `about ${Math.ceil(sched.length / 5)} weeks of work` : ''].filter(Boolean).join(' · '));
-    this.sumEl.toggleClass('is-late', !!(this.dated && this.dated.late));
+    this.renderSummary(own, sched); // plan-header.js
     this.weeksEl.el.toggleClass('is-hidden', this.mode !== 'gantt' && this.mode !== 'list');
     this.weeksEl.set(weeks ? 'weeks' : 'dates');
     this.weeksEl.btns.get('dates').disabled = !this.base;
@@ -259,62 +258,6 @@ class PlanView extends ItemView {
     });
     if (tasksDrawn) this.attachGanttDrag(svg, lay, g.bars); // drag to change dates and lengths, Alt-drag to link (plan-gantt-drag.js)
   }
-  /** Colour key for the kinds in this plan; outlined bars are on the critical path. */
-  renderLegend(bars) {
-    const used = new Set(bars.map((b) => b.kind));
-    const el = this.bodyEl.createDiv('np-legend');
-    for (const [kind, label] of PLAN_KINDS) {
-      if (!used.has(kind)) continue;
-      const item = el.createSpan('np-key');
-      item.createSpan({ cls: 'np-swatch' }).style.backgroundColor = planColour(kind);
-      item.createSpan({ text: label });
-    }
-    if (this.mode === 'gantt' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined: critical path' });
-    if (this.mode === 'graph' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined, thick arrows: critical path' });
-    for (const [k, sign, label, v, fb] of PLAN_MARKS) {
-      if (!bars.some((b) => b.mark === k)) continue;
-      const item = el.createSpan({ cls: 'np-key np-key-mark', text: `${sign} ${label}` });
-      item.style.borderColor = planCssHex(v, fb);
-    }
-  }
-  renderIssues(sched) {
-    const el = this.issuesEl;
-    el.empty();
-    // each line: its text, and the task to open in its note when clicked (the line to fix)
-    const lines = planProblems(this.tasks, sched).map((p) => ({ text: p.text, task: p.task }));
-    // every step ticked but the task isn't: offer to tick it (never done by itself)
-    for (const t of this.tasks.filter((x) => !x.external && planStepsDone(x)))
-      lines.push({ text: `${planProblemName(t)}: all ${t.steps.total} step${t.steps.total === 1 ? ' is' : 's are'} done. Mark it done?`, act: () => this.moveTask(t, 'x'), title: 'Tick the task (with today’s ✅ date)' });
-    lines.push(...this.loadLines(sched).map((text) => ({ text })));
-    const gap = this.dated ? planHolidayGap(this.dated.end) : ''; // the Public holidays note doesn't reach the plan's end
-    if (gap) lines.push({ text: gap });
-    for (const w of planWeekendDates(this.tasks)) lines.push({ text: `${w.task.id || planClip(planText(w.task.raw), 30)}: ${w.sign} ${planShortDate(w.date)} is not a working day (${w.day})`, task: w.task });
-    // schedule warnings: a handful here, the rest counted (the List shows them on each task)
-    const warn = planWarnings(this.tasks, this.ends, this.today);
-    lines.push(...warn.slice(0, 5).map((w) => ({ text: w.text, task: w.task })));
-    if (warn.length > 5) lines.push({ text: `${warn.length - 5} more schedule warnings: see the List` });
-    this.warnings = new Map();
-    for (const w of warn) this.warnings.set(w.task, [...(this.warnings.get(w.task) || []), w.text]);
-    for (const l of lines) {
-      const d = el.createDiv({ cls: `np-issue${l.act ? ' is-offer' : ''}`, text: `${l.act ? '✓' : '⚠'} ${l.text}` });
-      if (l.act) {
-        d.addClass('is-link');
-        tip(d, l.title);
-        d.addEventListener('click', l.act);
-        continue;
-      }
-      const t = l.task;
-      if (!t || !t.file) continue;
-      d.addClass('is-link');
-      tip(d, `Open ${t.file.basename} at this task`);
-      d.addEventListener('click', (e) => openFile(this.app, t.file, e, t.line)), hoverPreview(this.app, d, t.file, t.line);
-    }
-    if (this.tasks.some((t) => !t.external && /\{\{\s*prefix\s*\}\}/.test(t.raw))) {
-      // made from the plan template outside New project: its ids still read {{prefix}}-1
-      const d = el.createDiv({ cls: 'np-issue', text: '⚠ This plan’s ids still read {{prefix}}: ' });
-      button(d, { icon: 'wand', text: 'Fill in ids', cls: 'np-fill', onClick: () => this.fillPrefix() });
-    }
-  }
   /** The list's Days cell: − days + (click the number to type one); a milestone shows ◆. */
   daysCell(td, t) {
     if (t.milestone) return void tip(td.createSpan({ cls: 'np-ms', text: '◆' }), 'Milestone (#milestone)');
@@ -326,7 +269,7 @@ class PlanView extends ItemView {
     step(-1, '−', 'One day less');
     const n = td.createSpan({ cls: `np-days-n${t.days == null ? ' is-unset' : ''}`, text: String(planDays(t)) });
     tip(n, t.days == null ? 'No estimate yet (counts as 1 day): click to set' : 'Click to type a duration');
-    n.addEventListener('click', () => this.askDuration(t));
+    clickable(n).addEventListener('click', () => this.askDuration(t));
     step(1, '+', 'One day more');
   }
   renderList(sched, weeks) {
@@ -382,7 +325,7 @@ class PlanView extends ItemView {
       const stepsTd = tr.createEl('td', { cls: `np-num np-steps${planStepsDone(t) ? ' is-all' : ''}`, text: t.steps ? `${t.steps.done}/${t.steps.total}${planStepsDone(t) ? ' ✓' : ''}` : '' });
       if (planStepsDone(t)) {
         tip(stepsTd, 'Every step is done: click to mark the task done');
-        stepsTd.addEventListener('click', () => this.moveTask(t, 'x'));
+        clickable(stepsTd).addEventListener('click', () => this.moveTask(t, 'x'));
       }
       tr.createEl('td', { cls: 'np-id', text: t.id || '' });
       tr.createEl('td', { cls: 'np-id', text: [...t.deps, ...(t.links || []).map((l) => `${planLinkText(l)} (${l.type === 'ss' ? 'starts with' : 'ends with'})`)].join(', ') });

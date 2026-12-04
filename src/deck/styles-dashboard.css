@@ -246,7 +246,7 @@
 }
 .nd-card-sub {
   font: 500 11px var(--nd-mono);
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
@@ -286,7 +286,7 @@
   font: 500 10.5px var(--nd-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--nd-faint);
+  color: var(--nd-muted);
   padding: 0 4px;
 }
 /* Edit layout and the row bars: styles-dash-edit.css */
