@@ -88,6 +88,8 @@ export function build(p, dark) {
   t.go = reach(S(dark ? 0.82 : 0.58), Math.max(0.12, ac * 0.85), p.go, bg, 3.2, dark);
   t.info = reach(S(dark ? 0.76 : 0.5), 0.09, p.info, bg, 3.2, dark);
   t.warn = reach(S(dark ? 0.8 : 0.52), 0.13, p.warn, bg, 3.2, dark);
+  // danger (1.11.2): a red for errors and alarms, readable as text (the theme uses it for Obsidian's errors and the red checkboxes)
+  t.danger = reach(S(dark ? 0.72 : 0.5), 0.17, 25, bg, 4.6, dark);
   // text on accent / go: the background on dark, white on light; the fill moves until it reads at 4.5:1
   const onC = dark ? bg : [1, 1, 1];
   t.accent = reach(S(dark ? 0.74 : 0.56), ac, ah, onC, 4.6, !dark ? false : true);
@@ -108,10 +110,10 @@ export function build(p, dark) {
   return t;
 }
 
-const ORDER = ['bg', 'bg2', 'surface', 'surface2', 'line', 'line-strong', 'text', 'muted', 'faint', 'accent', 'on-accent', 'go', 'on-go', 'link', 'info', 'warn', 'pattern', 'cat-projects', 'cat-school', 'cat-admin', 'cat-operations', 'cat-other', 'cat-untracked', 'cat-break', 'cat-over'];
+const ORDER = ['bg', 'bg2', 'surface', 'surface2', 'line', 'line-strong', 'text', 'muted', 'faint', 'accent', 'on-accent', 'go', 'on-go', 'link', 'info', 'warn', 'pattern', 'cat-projects', 'cat-school', 'cat-admin', 'cat-operations', 'cat-other', 'cat-untracked', 'cat-break', 'cat-over', 'danger'];
 
 /** The contrast rules: [token, against, minimum]. */
-export const RULES = [['text', 'bg', 12], ['muted', 'bg', 4.5], ['faint', 'bg', 2.5], ['accent', 'bg', 3], ['link', 'bg', 4.5], ['go', 'bg', 3], ['info', 'bg', 3], ['warn', 'bg', 3], ['on-accent', 'accent', 4.5], ['on-go', 'go', 4.5], ['text', 'surface', 12]];
+export const RULES = [['text', 'bg', 12], ['muted', 'bg', 4.5], ['faint', 'bg', 2.5], ['accent', 'bg', 3], ['link', 'bg', 4.5], ['go', 'bg', 3], ['info', 'bg', 3], ['warn', 'bg', 3], ['danger', 'bg', 4.5], ['on-accent', 'accent', 4.5], ['on-go', 'go', 4.5], ['text', 'surface', 12]];
 
 export function check() {
   const bad = [];
@@ -126,8 +128,32 @@ export function check() {
   return bad;
 }
 
-/** The CSS blocks. sel(id, mode) gives the selector for a palette. */
-export function css(sel) {
+/** A colour as Obsidian's hue, saturation and lightness numbers (its --accent-h / -s / -l). */
+function hsl(rgb) {
+  const [r, g, b] = rgb;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  return [Math.round(((h * 60) + 360) % 360), Math.round(s * 100), Math.round(l * 100)];
+}
+const rgbList = (rgb) => rgb.map((v) => Math.round(v * 255)).join(', ');
+
+/**
+ * Theme-only lines (the plugin leaves Obsidian's own accent alone): the accent as Obsidian's --accent-h/-s/-l, from which
+ * it works out its other accent shades, and the status colours as "r, g, b" for Obsidian's callouts (--color-*-rgb).
+ */
+export function themeExtras(t) {
+  const [h, s, l] = hsl(t.accent);
+  const rgb = ['accent', 'danger', 'warn', 'go', 'info'].map((k) => `--nwt-${k}-rgb: ${rgbList(t[k])};`);
+  return [`  --accent-h: ${h}; --accent-s: ${s}%; --accent-l: ${l}%;`, `  ${rgb.join(' ')}`];
+}
+
+/** The CSS blocks. sel(id, mode) gives the selector for a palette; extras(t) adds lines to each block (the theme's). */
+export function css(sel, extras) {
   const out = [];
   for (const p of PALETTES) {
     out.push(`/* ${p.name}: ${p.note} */`);
@@ -139,6 +165,7 @@ export function css(sel) {
       for (let i = 0; i < vars.length; i += 5) lines.push('  ' + vars.slice(i, i + 5).join(' '));
       const shade = hex(build(p, true).bg).slice(1);
       const rgb = fromHex('#' + shade).map((v) => Math.round(v * 255)).join(', ');
+      if (extras) lines.push(...extras(t));
       lines.push(dark ? `  --nd-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);` : `  --nd-shadow: 0 8px 22px -16px rgba(${rgb}, 0.35); --nd-hi: inset 0 1px 0 rgba(255, 255, 255, 0.75);`);
       out.push(`${sel(p.id, dark ? '.theme-dark' : '.theme-light')} {\n${lines.join('\n')}\n}`);
     }
@@ -163,7 +190,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '
     // and the first palette when neither chooses (no plugin, Style Settings on "Follow")
     // (:not(#nwt) lifts a palette chosen in Style Settings above the plugin's own, which loads after the theme)
     const sel = (id, mode) => `body.nwt-palette-${id}${mode}:not(#nwt), body.nd-theme-${id}${mode}:not([class*="nwt-palette-"])` + (id === PALETTES[0].id ? `, body${mode}:not([class*="nd-theme-"]):not([class*="nwt-palette-"])` : '');
-    fs.writeFileSync(args[args.indexOf('--theme') + 1], head('for the Neon Work theme') + css(sel) + '\n');
+    fs.writeFileSync(args[args.indexOf('--theme') + 1], head('for the Neon Work theme') + css(sel, themeExtras) + '\n');
   }
   if (args.includes('--table')) for (const p of PALETTES) for (const dark of [true, false]) { const t = build(p, dark); console.log(p.id.padEnd(10), dark ? 'dark ' : 'light', ORDER.map((k) => `${k}=${hex(t[k])}`).join(' ')); }
 }
