@@ -14,7 +14,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 
 - [x] **1. Baseline**: tests, `tools/check.mjs`, a lint pass over the built bundle, unused code from `MAP.md`.
 - [x] **2. Safety of writes**: the read-only guard, `writeNote` and front-matter edits, task / plan / report editing, paths built from settings and note names, the settings merge.
-- [ ] **3. Security and Obsidian's rules** (in progress): local-only, no `eval`, no `innerHTML` with note content, the `obsidian://neon-work` handler, the automated plugin review.
+- [x] **3. Security and Obsidian's rules**: local-only, no `eval`, no `innerHTML` with note content, the `obsidian://neon-work` handler, the automated plugin review.
 - [ ] **4. Correctness by area**: Planning, Tasks, Time, dashboard layout, Research, Write.
 - [ ] **5. Performance on a large vault**: listeners, redraws, graph and Weave, bundle size.
 - [ ] **6. Structure and tech debt** (engineering:tech-debt), against `docs/architecture.md`.
@@ -25,7 +25,8 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 
 Agreed batches, done after the review steps they come from.
 
-- [ ] **Batch B: writes** (R2.2–R2.4; R2.2 waits for a decision), after step 3.
+- [ ] **Batch B: writes and Templater** (R2.2–R2.4, R3.1; R2.2 and R2.7 wait for a decision), next.
+- [ ] **Batch C: Obsidian tidy-ups** (R3.2–R3.5), with Batch A.
 - [ ] **Batch A: dead code** (R1.1–R1.9), to be done after step 3 alongside its fixes. Remove the unused helpers, constants, locals and methods, and the leftover Revisit feature (keeping the `revisitDays` key ignored on load). Run the tests and `check.mjs`, rebuild `MAP.md`. No behaviour change except that the "Revisit first" sort and the `revisit` chip go.
 
 ## Step 1: baseline
@@ -89,3 +90,26 @@ Agreed batches, done after the review steps they come from.
 | R2.9 | Low | `src/kernel/settings-sync.js` (`beforeSave`) | If the settings file can't be read just before a save (half-written by a sync), the save goes ahead without merging and can undo another device's change. | Skip the merge-less save and retry shortly, as `check` does. |
 
 **Verdict:** the design is careful, and edits to existing lines are well protected. R2.1 is the one that matters: read-only is the plugin's main promise, and some writes from views get past it. R2.1 is fixed (in 1.11.2: `src/kernel/views.js`, test `test/view-guard.test.mjs`). R2.2 to R2.4 make **Batch B**, each with a test.
+
+## Step 3: security and Obsidian's rules
+
+**What holds up well**
+
+- No `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, `new Function`, string timers, `fetch`, `requestUrl`, sockets, dynamic `import()`, `child_process` or system notifications anywhere in `src/`. The only `require`s are `obsidian` and CodeMirror, which Obsidian provides.
+- The `obsidian://neon-work` link only opens tabs: the tab name is checked against a fixed list, the mode against another, and the project is looked up, never created. Nothing it does writes.
+- Text from notes and settings put into regular expressions is escaped (`escRe`, `escTag`) or reduced to letters, digits, `-` and `_` first (plan prefix, ids).
+- Window and document listeners are registered with Obsidian or removed on close (an abort signal on the board's drag); dashboard cards remove theirs in `destroy`.
+- The SVG pattern tiles are generated from numbers and URL-encoded.
+- No default hotkeys; commands have no plugin name in them; settings use `setHeading`.
+
+### Findings
+
+| Id | Severity | Where | Finding | Suggested fix |
+|---|---|---|---|---|
+| R3.1 | Medium | `src/shared/templater.js` (`runTemplater`), called by `createUnique` and `ensureToday`; reached from `src/deck/inbox.js:183`, `src/deck/week-view.js:164`, `src/deck/graph-panel.js:282` | Every note the plugin creates is handed to Templater if it contains `<%`, not only notes made from a template. Text you capture to the Inbox (pasted from a web page, say), the This week note (task text, note names) and a bridge note (note names) can therefore run Templater commands, including `<%* … %>` JavaScript, that came from that text rather than from one of your templates. | Run Templater only on text that came from a template: an option on `createUnique` set by the callers that use a template; for an Inbox note with a template, run Templater on the template and add the captured text afterwards. Test: captured text with `<%` is left as text. |
+| R3.2 | Low | `src/shared/gantt.js` (`mermaidSafe`) | Task and project names go into Mermaid timelines with `:`, `;` and `#` removed, but `<` and `>` kept. Obsidian's Mermaid settings should stop HTML in labels, but the plugin relies on that. | Remove or replace `<` and `>` too. Test. |
+| R3.3 | Low | 52 places, most in `src/shared/plan-draw.js`, `src/time/time-view.js`, `src/deck/cards-view.js` | Styles set directly (`el.style.width = …`). Obsidian's plugin review asks for CSS classes, or `setCssStyles` / `setCssProps` for values worked out at run time. | Change when those files are next touched; most are positions and widths, so `setCssStyles` / CSS variables. |
+| R3.4 | Low | `src/shared/shared-notes.js:86` | `workspace.activeLeaf` is deprecated. | Use `getActiveViewOfType` or `getMostRecentLeaf`. |
+| R3.5 | Low | `src/tasks/helpers.js:101`, `src/deck/island.js:140`, `src/write/plugin.js:217`, the board's drag (`elementFromPoint`) and others | Uses of the main window's `document` (focus, element under the pointer, look-ups) misbehave when a tab is moved to a window of its own. | Use the element's own document (`el.doc`) or `activeDocument`. |
+
+**Verdict:** clean against the plugin's local-only rules and Obsidian's main review points. R3.1 is the one to fix: it lets text that isn't a template run as one. It joins **Batch B**.
