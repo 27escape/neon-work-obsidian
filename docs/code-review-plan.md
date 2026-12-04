@@ -261,4 +261,6 @@ The kernel's own tests (`kernel-safe-mode`, `view-guard`) load the code their ow
 | `research/links.js` | 20% | 40% |
 | `tickets/plan-dates.js` | 26% | 39% |
 
-**Still open:** R7.5 (view smoke tests, optional); more of the Dashboard's file actions (`importFiles`), the tracker, `adoptData`.
+**Finished** (`test/write-paths-2.test.mjs`, 6 tests, no new bugs): the kernel copying an older version's settings in (never over settings already there; the old file stays), the time tracker (a session past midnight split between the days; joining the last entry within the idle time; short glances adding up to an entry at a minute; a note set to untracked keeping nothing), and files dropped onto the Dashboard (a taken name gets a number, folders come in whole, nothing is overwritten). `test/load.mjs` gained `utcMoment`, a small moment() on real dates for tests where days matter. Coverage: `time/tracker.js` 22% → 62%, `deck/files.js` 33% → 48%; 293 tests.
+
+**Left on purpose:** R7.5 (tests that open each view): they need a much fuller page stand-in and would only catch errors you'd see the moment you open the view; none turned up in this review. Worth adding only if such errors start to recur.

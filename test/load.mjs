@@ -11,9 +11,10 @@ const normalizePath = (p) => p.replace(/[\\/]+/g, '/').replace(/^\/+|\/+$/g, '')
 const obsidian = new Proxy({ TFile: class TFile {}, TFolder: class TFolder {}, moment, debounce: (f) => f, normalizePath, getAllTags: (c) => (c && c.tags ? c.tags.map((t) => t.tag) : []) }, { get: (t, k) => (k in t ? t[k] : Stub) });
 
 /** Run source files as scripts in one fresh context (each under its own file name) and return the named top-level values. */
-function run(files, names, after = '') {
+function run(files, names, after = '', over = null) {
+  const ob = over ? new Proxy(over, { get: (t, k) => (k in t ? t[k] : obsidian[k]) }) : obsidian;
   const require = (r) => {
-    if (r === 'obsidian') return obsidian;
+    if (r === 'obsidian') return ob;
     throw new Error('no ' + r);
   };
   // Obsidian's DOM globals, enough for code that builds a notice's text
@@ -34,10 +35,28 @@ function run(files, names, after = '') {
 }
 
 /** id: module id, e.g. 'neon-write'. Loads the shared helpers plus that module's files. */
-export function load(id, names) {
+export function load(id, names, { obsidian: over = null } = {}) {
   const m = o.modules.find((x) => x.id === id);
   // fork: the read-only guard is on by default; unit tests of write logic run with it off (test/guard.test.mjs turns it on)
-  return run([...o.shared, ...m.files], names);
+  return run([...o.shared, ...m.files], names, '', over);
+}
+/**
+ * A small moment() on real dates, in UTC, for tests where days matter (midnight, day keys): load(id, names,
+ * { obsidian: { moment: utcMoment } }). Covers format (YYYY-MM-DD, HH:mm), add / subtract days, startOf('day'), valueOf.
+ */
+export function utcMoment(t = Date.now()) {
+  const d = new Date(typeof t === 'number' ? t : t && t.valueOf ? t.valueOf() : Date.parse(t));
+  const pad = (n) => String(n).padStart(2, '0');
+  const m = {
+    valueOf: () => d.getTime(),
+    clone: () => utcMoment(d.getTime()),
+    isValid: () => !Number.isNaN(d.getTime()),
+    format: (f = 'YYYY-MM-DD') => f.replace('YYYY', d.getUTCFullYear()).replace('MM', pad(d.getUTCMonth() + 1)).replace('DD', pad(d.getUTCDate())).replace('HH', pad(d.getUTCHours())).replace('mm', pad(d.getUTCMinutes())),
+    add: (n, unit) => (/^d/.test(unit) ? d.setUTCDate(d.getUTCDate() + n) : d.setTime(d.getTime() + n * { minutes: 60000, minute: 60000, hours: 3600000, hour: 3600000 }[unit]), m),
+    subtract: (n, unit) => m.add(-n, unit),
+    startOf: (unit) => (unit === 'day' && d.setUTCHours(0, 0, 0, 0), m),
+  };
+  return m;
 }
 /** The kernel (src/kernel) with the shared helpers, no modules (review R7.2: counted in coverage like the rest). */
 export function loadKernel(names) {
