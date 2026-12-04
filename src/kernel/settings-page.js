@@ -44,7 +44,7 @@ class NeonModulesTab extends PluginSettingTab {
         .addText((t) => suggestPaths(p.app, t.setPlaceholder('e.g. 2.Resources').setValue(p.state.baseFolder || '').onChange(debounce((v) => p.setBaseFolder(v), 500, true)), 'folder'));
       new Setting(first)
         .setName('3. Read-only')
-        .setDesc('On: the plugin only reads your vault. It never creates, changes, moves, renames or deletes notes, folders or images; features that would write show a notice instead. Its own settings are still saved.')
+        .setDesc('On: the plugin only reads your vault. It never creates, changes, moves, renames or deletes notes, folders or images; features that would write show a notice instead. Its own settings are still saved. Editing commands you run in the note you are typing in (Insert table, divider, sub-title, page break) still work, like typing.')
         .addToggle((t) => t.setValue(p.state.readOnly !== false).onChange((v) => p.setReadOnly(v)));
     }
     // every group from every level, so the search can find any setting

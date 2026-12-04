@@ -19,6 +19,14 @@ const planUnlinkRest = (rest, id) => planLinkRest(planLinkRest(planDepsRest(rest
 /** A task's line marked cancelled today: ❌, and no ✅ (pure). */
 const planCancelRest = (rest, today) => `${planSetSign(planSetSign(rest, '✅', null), '❌', null).trim()} ❌ ${today}`;
 
+/** The index of the line equal to `text` nearest to `at` (at itself first), or -1 (pure). */
+function planNearest(lines, text, at) {
+  for (let d = 0; d < lines.length; d++) {
+    if (lines[at + d] === text) return at + d;
+    if (d && lines[at - d] === text) return at - d;
+  }
+  return -1;
+}
 /** What deleting a task would touch: the tasks linked to it, and its steps. */
 function planDeleteImpact(t, tasks) {
   const dependants = t.id ? tasks.filter((x) => x !== t && planLinkIds(x).includes(t.id)) : [];
@@ -100,16 +108,8 @@ Object.assign(NeonProjects.prototype, {
     const { dependants } = planDeleteImpact(t, tasks);
     const undo = { lines: null, at: -1, next: null, links: [] };
     try {
-      // the links first, note by note (the task's own note last: its line goes at the end)
-      for (const d of dependants) {
-        const raw = d.raw;
-        let res = null;
-        await writeNote(this.app, d.file, (text) => {
-          res = planEditLine(text, d, (rest, box) => ({ rest: planUnlinkRest(rest, t.id).replace(/\s{2,}/g, ' ').trim(), box }));
-          return res ? res.text : text;
-        });
-        if (res) undo.links.push({ file: d.file, now: res.raw, box: res.box, raw });
-      }
+      // 1.11.2 (review R2.4): the task's own line first, so if it has changed in the meantime nothing at all is touched;
+      // then its id comes out of the tasks linked to it (found again by their text or id, wherever the lines now are)
       let gone = null;
       await writeNote(this.app, t.file, (text) => {
         gone = planDeleteText(text, t);
@@ -121,10 +121,25 @@ Object.assign(NeonProjects.prototype, {
       });
       if (!gone) return void new Notice('That task changed in the note: nothing deleted. Open it again.');
       Object.assign(undo, { lines: gone.removed, at: gone.at, file: t.file });
+      for (const d of dependants) {
+        const raw = d.raw;
+        let res = null;
+        await writeNote(this.app, d.file, (text) => {
+          res = planEditLine(text, d, (rest, box) => ({ rest: planUnlinkRest(rest, t.id).replace(/\s{2,}/g, ' ').trim(), box }));
+          return res ? res.text : text;
+        });
+        if (res) undo.links.push({ file: d.file, now: res.raw, box: res.box, raw });
+      }
     } catch (e) {
       if (!(e && e.neonReadOnly)) {
         console.error('Planning: could not delete the task', e);
         new Notice('Could not delete the task. Details in the console.');
+      }
+      if (view && undo.lines) {
+        // part done: Undo still puts back what was changed
+        view.lastChange = { label: `delete “${planClip(planText(t.raw), 30)}”`, restore: () => this.undoDelete(undo) };
+        view.syncUndo();
+        view.refresh();
       }
       return false;
     }
@@ -140,7 +155,8 @@ Object.assign(NeonProjects.prototype, {
   async undoDelete(u) {
     await writeNote(this.app, u.file, (text) => {
       const lines = text.split('\n');
-      let at = u.next == null ? lines.length : lines.indexOf(u.next, Math.max(0, u.at - 5));
+      // 1.11.2 (review R2.5): where it was, if the line that followed is still there; else that line nearest to it
+      let at = u.next == null ? lines.length : planNearest(lines, u.next, u.at);
       if (at < 0) at = Math.min(u.at, lines.length);
       lines.splice(at, 0, ...u.lines);
       return lines.join('\n');

@@ -143,16 +143,19 @@ Object.assign(NeonProjects.prototype, {
     const day = moment();
     const folder = inFolder || (customer ? normalizePath(`${s.customersFolder}/${customer}/${s.projectsFolderName || 'Projects'}`) : this.projectFolder());
     let body = '';
+    let fromTemplate = false;
     if (s.projectTemplate) {
       const tf = this.app.metadataCache.getFirstLinkpathDest(s.projectTemplate.replace(/\.md$/, ''), '') || this.app.vault.getAbstractFileByPath(normalizePath(s.projectTemplate));
-      if (tf instanceof TFile) body = applyTemplate(await this.app.vault.read(tf), day, title);
-      else new Notice(`Project template “${s.projectTemplate}” not found: using the standard properties`);
+      if (tf instanceof TFile) {
+        body = applyTemplate(await this.app.vault.read(tf), day, title);
+        fromTemplate = true;
+      } else new Notice(`Project template “${s.projectTemplate}” not found: using the standard properties`);
     }
     if (!body) {
       const first = this.statusChoices('open')[0] || 'init';
       body = ['---', `title: ${JSON.stringify(title)}`, 'tags:', `  - ${NEON_PROJECTS.tag || 'project'}`, `started: ${day.format('YYYY-MM-DD')}`, 'due:', 'completed:', `status: ${first}`, '---', '', `# ${title}`, ''].join('\n');
     }
-    const f = await createUnique(this.app, folder, title, body);
+    const f = await createUnique(this.app, folder, title, body, { templater: fromTemplate });
     await openNewNote(this.app, f);
     return f;
   },

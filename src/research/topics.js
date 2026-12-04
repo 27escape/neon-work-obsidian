@@ -27,7 +27,7 @@ Object.assign(NeonResearch.prototype, {
       cta: 'Create',
       onSubmit: async (v) => {
         if (!v.trim()) return;
-        const f = await createUnique(this.app, folder.path, v, await this.newNoteBody(v.trim()));
+        const f = await createUnique(this.app, folder.path, v, await this.newNoteBody(v.trim()), { templater: true }); // the research template, if set
         this.toggleOpen(folder.path, true);
         openNewNote(this.app, f);
       },

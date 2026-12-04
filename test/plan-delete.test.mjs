@@ -43,3 +43,43 @@ test('cancel: ❌ today, no ✅', () => {
   assert.equal(P.planCancelRest('Budget 🆔 p-2 ✅ 2026-11-10 #task', '2026-11-17'), 'Budget 🆔 p-2 #task ❌ 2026-11-17');
   assert.equal(P.planCancelRest('Budget ❌ 2026-11-01', '2026-11-17'), 'Budget ❌ 2026-11-17');
 });
+
+// Review R2.4 / R2.5: deleting through the plugin, with a stand-in vault
+const Q = load('neon-tickets', ['NeonProjects', 'planTextTasks', 'planNearest', 'NEON_PLAN']);
+Q.NEON_PLAN.taskTag = '#task';
+const vaultOf = (files) => ({
+  workspace: { getLeavesOfType: () => [] },
+  vault: { process: async (f, fn) => files.set(f.path, fn(files.get(f.path))) },
+});
+
+test('delete: when the task has changed in its note, nothing at all is touched, not even its links (R2.4)', async () => {
+  const files = new Map([['P.md', note]]);
+  const tasks = Q.planTextTasks(note.split('\n'), { path: 'P.md' });
+  const t = tasks.find((x) => x.id === 'p-1');
+  // changed since the plan was drawn: new text and no id, so the task can't be found
+  files.set('P.md', note.replace('Outline scope [duration:: 2d] 🆔 p-1 #task', 'Outline the scope #task'));
+  const before = files.get('P.md');
+  const ok = await Q.NeonProjects.prototype.deletePlanTask.call({ app: vaultOf(files) }, t, tasks);
+  assert.ok(!ok);
+  assert.equal(files.get('P.md'), before, 'the links in p-2 and p-4 are still there');
+});
+
+test('delete then undo puts everything back exactly, links included', async () => {
+  const files = new Map([['P.md', note]]);
+  const tasks = Q.planTextTasks(note.split('\n'), { path: 'P.md' });
+  const t = tasks.find((x) => x.id === 'p-1');
+  const view = { syncUndo() {}, refresh() {} };
+  const self = { app: vaultOf(files) };
+  self.undoDelete = Q.NeonProjects.prototype.undoDelete;
+  assert.ok(await Q.NeonProjects.prototype.deletePlanTask.call(self, t, tasks, view));
+  assert.ok(!files.get('P.md').includes('p-1'), 'the task and its links are gone');
+  await view.lastChange.restore();
+  assert.equal(files.get('P.md'), note);
+});
+
+test('undo finds its place by the nearest matching line, not an earlier blank one (R2.5)', () => {
+  const lines = ['a', '', 'b', 'c', '', 'd'];
+  assert.equal(Q.planNearest(lines, '', 4), 4);
+  assert.equal(Q.planNearest(lines, '', 3), 4); // 1 step on beats 2 steps back
+  assert.equal(Q.planNearest(lines, 'zz', 3), -1);
+});

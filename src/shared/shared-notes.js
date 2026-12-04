@@ -21,9 +21,12 @@ function uniquePath(app, folder, name, ext = 'md') {
   while (app.vault.getAbstractFileByPath(normalizePath(`${base}${candidate}.${ext}`))) candidate = `${clean} ${i++}`;
   return normalizePath(`${base}${candidate}.${ext}`);
 }
-async function createUnique(app, folder, name, content = '') {
+/** templater: the content came from one of your templates, so Templater may run over it. 1.11.2 (review R3.1): text
+ *  from elsewhere (captured text, task text, note names) is never handed to Templater, so <% … %> in it stays text. */
+async function createUnique(app, folder, name, content = '', { templater = false } = {}) {
   await ensureFolder(app, folder);
-  return runTemplater(app, await app.vault.create(uniquePath(app, folder, name), content));
+  const f = await app.vault.create(uniquePath(app, folder, name), content);
+  return templater ? runTemplater(app, f) : f;
 }
 /**
  * The main pane: the most recently used tab in the main area, Neon views included, so the

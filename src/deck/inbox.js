@@ -177,10 +177,15 @@ Object.assign(NeonDeck.prototype, {
     let body = null;
     if (s.inboxTemplate) {
       const tf = this.app.metadataCache.getFirstLinkpathDest(s.inboxTemplate.replace(/\.md$/, ''), '') || this.app.vault.getAbstractFileByPath(normalizePath(s.inboxTemplate));
-      if (tf instanceof TFile) body = `${applyTemplate(await this.app.vault.read(tf), now, title).replace(/\s*$/, '')}\n${text ? `\n${text}\n` : ''}`;
+      if (tf instanceof TFile) body = `${applyTemplate(await this.app.vault.read(tf), now, title).replace(/\s*$/, '')}\n`;
       else new Notice(`Inbox template “${s.inboxTemplate}” not found: using standard properties`);
     }
-    const f = await createUnique(this.app, this.inboxFolder(), name, body != null ? body : inboxBody(title, text, now.format('YYYY-MM-DD')));
+    let f;
+    if (body != null) {
+      // 1.11.2 (review R3.1): Templater runs over the template only; your text is added after it, as typed
+      f = await createUnique(this.app, this.inboxFolder(), name, body, { templater: true });
+      if (text) await this.app.vault.process(f, (d) => `${d.replace(/\s*$/, '')}\n\n${text}\n`);
+    } else f = await createUnique(this.app, this.inboxFolder(), name, inboxBody(title, text, now.format('YYYY-MM-DD')));
     await this.app.fileManager.processFrontMatter(f, (fm) => inboxProps(fm, s.inboxTag, s.inboxStatus));
     return f;
   },

@@ -164,7 +164,7 @@ class CustomerNoteModal extends Modal {
       p.selfCreated.add('pending');
       let target;
       try {
-        target = await createUnique(this.app, folder, fname, body);
+        target = await createUnique(this.app, folder, fname, body, { templater: tpl != null });
       } finally {
         p.selfCreated.delete('pending');
       }

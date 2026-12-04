@@ -94,3 +94,15 @@ test('Weave: folders left out (1.9)', () => {
   assert.equal(S.weaveSkipped('Daily notes/x.md', f), false, 'a folder whose name only starts the same');
   assert.equal(S.weaveSkipped('2.Resources/Dashboard.md', f), false);
 });
+
+test('weaveLink escapes the pipe in a table row, so the cell is not split (review R2.3)', () => {
+  const t = '| Item | Owner |\n| --- | --- |\n| The wiki refresh | Sam |\n\nThe wiki refresh again.';
+  assert.equal(W.weaveLink(t, 'Wiki refresh', 'Wiki refresh'), '| Item | Owner |\n| --- | --- |\n| The [[Wiki refresh\\|wiki refresh]] | Sam |\n\nThe wiki refresh again.');
+  // a table without outer pipes
+  const u = 'Item | Owner\n--- | ---\nThe wiki refresh | Sam';
+  assert.equal(W.weaveLink(u, 'Wiki refresh', 'Wiki refresh'), 'Item | Owner\n--- | ---\nThe [[Wiki refresh\\|wiki refresh]] | Sam');
+  // a | in ordinary text is not a table
+  assert.equal(W.weaveLink('Either | or: the wiki refresh', 'Wiki refresh', 'Wiki refresh'), 'Either | or: the [[Wiki refresh|wiki refresh]]');
+  // the same name as the link needs no pipe at all
+  assert.equal(W.weaveLink('| Wiki refresh | x |\n|---|---|', 'Wiki refresh', 'Wiki refresh'), '| [[Wiki refresh]] | x |\n|---|---|');
+});

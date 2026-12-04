@@ -113,6 +113,19 @@ function weaveSnippet(text, at, end) {
 }
 
 /** The note with its first plain mention of a name made into a link: [[link]] or [[link|as written]]. */
+/** Is offset `at` on a table row (pure)? A line with a | that starts with one, or sits in a block with a |---| row. */
+const WEAVE_TABLE_RULE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+function weaveInTable(text, at) {
+  const lines = String(text || '').split('\n');
+  const n = String(text || '').slice(0, at).split('\n').length - 1;
+  const row = (lines[n] || '').replace(/\r$/, '');
+  if (!row.includes('|')) return false;
+  if (/^\s*\|/.test(row)) return true;
+  const isRule = (l) => WEAVE_TABLE_RULE.test(l.replace(/\r$/, '')) && l.includes('-') && l.includes('|');
+  for (let k = n; k >= 0 && lines[k].trim() && lines[k].includes('|'); k--) if (isRule(lines[k])) return true;
+  for (let k = n + 1; k < lines.length && lines[k].trim() && lines[k].includes('|'); k++) if (isRule(lines[k])) return true;
+  return false;
+}
 function weaveLink(text, name, link) {
   const words = weaveName(name);
   if (!words) return text;
@@ -127,7 +140,8 @@ function weaveLink(text, name, link) {
     const end = last.at + last.w.length;
     if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
     const as = text.slice(at, end);
-    return `${text.slice(0, at)}[[${as === link ? link : `${link}|${as}`}]]${text.slice(end)}`;
+    const pipe = weaveInTable(text, at) ? '\\|' : '|'; // 1.11.2 (review R2.3): a bare | would split a table cell
+    return `${text.slice(0, at)}[[${as === link ? link : `${link}${pipe}${as}`}]]${text.slice(end)}`;
   }
   return text;
 }

@@ -21,11 +21,11 @@ function fakeApp(templater) {
   return { app, files, runs };
 }
 
-test('a new note with Templater commands left is handed to Templater', async () => {
+test('a new note made from a template, with Templater commands left, is handed to Templater', async () => {
   const { app, files, runs } = fakeApp(true);
   const text = T.applyTemplate("previous: \"[[<% tp.date.now('GGGG-WW', 'P-1W', tp.file.title, 'GGGG-WW') %>]]\"\n# <% tp.file.title %>", null, '2026-48');
   assert.match(text, /<% tp\.date\.now\('GGGG-WW', 'P-1W'/); // applyTemplate leaves the offset form alone
-  const f = await T.createUnique(app, 'Daily', '2026-48', text);
+  const f = await T.createUnique(app, 'Daily', '2026-48', text, { templater: true }); // from a template (review R3.1)
   assert.deepEqual(runs, [f.path]);
   assert.equal(files.get(f.path), 'previous: "[[X]]"\n# 2026-48');
 });
