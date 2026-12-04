@@ -12,7 +12,7 @@ test('minutes and plain text', () => {
   assert.equal(W.weekMin(45), '45m');
   assert.equal(W.weekMin(120), '2h');
   assert.equal(W.weekMin(750.4), '12h 30m');
-  assert.equal(W.weekPlain('#task Ring [[1.Customers/E2I/@Sam Taylor|Sam]] about [[Pilot - Local AI]] and [the doc](https://x.y) #urgent'), 'Ring Sam about Pilot - Local AI and the doc');
+  assert.equal(W.weekPlain('#task Ring [[1.Customers/Contoso/@Sam Taylor|Sam]] about [[Pilot - Live Analytics]] and [the doc](https://x.y) #urgent'), 'Ring Sam about Pilot - Live Analytics and the doc');
   assert.equal(W.weekPlain('see [[Plan#Risks]]'), 'see Plan');
 });
 
@@ -26,18 +26,18 @@ test('the saved copy: no [[links]], every part present', () => {
   const md = W.weekMarkdown({
     id: '2026-W49',
     title: '30 Nov – 6 Dec 2026',
-    line: '5 tasks done, mostly E2I.',
-    days: [{ label: 'Monday 30 Nov', items: [{ kind: 'task', text: 'Ring [[@Sam Taylor|Sam]] #task', src: '[[Todo]]' }, { kind: 'ticket', text: 'Pilot - Local AI', src: 'E2I' }] }],
-    time: { total: 750, rows: [{ label: 'E2I', min: 600 }, { label: 'Other', min: 150 }] },
-    created: [{ name: 'Meeting notes', folder: '1.Customers/E2I/Meetings' }],
+    line: '5 tasks done, mostly Contoso.',
+    days: [{ label: 'Monday 30 Nov', items: [{ kind: 'task', text: 'Ring [[@Sam Taylor|Sam]] #task', src: '[[Todo]]' }, { kind: 'ticket', text: 'Pilot - Live Analytics', src: 'Contoso' }] }],
+    time: { total: 750, rows: [{ label: 'Contoso', min: 600 }, { label: 'Other', min: 150 }] },
+    created: [{ name: 'Meeting notes', folder: '1.Customers/Contoso/Meetings' }],
     edited: [],
     editedNote: 'Edited notes',
   });
   assert.ok(!/\[\[|\]\]/.test(md), md);
-  assert.match(md, /^---\nweek: 2026-W49\n---\n# Week 49 · 30 Nov – 6 Dec 2026\n\n> 5 tasks done, mostly E2I\.\n/);
-  assert.match(md, /### Monday 30 Nov\n\n- Ring Sam \(Todo\)\n- Project: Pilot - Local AI \(E2I\)\n/);
-  assert.match(md, /## Time · 12h 30m\n\n- E2I: 10h\n- Other: 2h 30m\n/);
-  assert.match(md, /## New notes \(1\)\n\n- Meeting notes · 1\.Customers\/E2I\/Meetings\n/);
+  assert.match(md, /^---\nweek: 2026-W49\n---\n# Week 49 · 30 Nov – 6 Dec 2026\n\n> 5 tasks done, mostly Contoso\.\n/);
+  assert.match(md, /### Monday 30 Nov\n\n- Ring Sam \(Todo\)\n- Project: Pilot - Live Analytics \(Contoso\)\n/);
+  assert.match(md, /## Time · 12h 30m\n\n- Contoso: 10h\n- Other: 2h 30m\n/);
+  assert.match(md, /## New notes \(1\)\n\n- Meeting notes · 1\.Customers\/Contoso\/Meetings\n/);
   assert.match(md, /## Edited notes \(0\)\n\nNone\.\n$/);
   assert.match(W.weekMarkdown({ id: '2026-W01', title: 'x', line: 'y', days: [], time: null, created: [], edited: [] }), /## Done\n\nNothing finished\./);
 });

@@ -8,7 +8,7 @@ const now = { format: (f) => (f === 'YYYYMMDD_HHmmss' ? '20261113_101503' : '202
 
 test('inbox note name: the time it was captured; the text goes in the note', () => {
   assert.equal(I.inboxName(now), '20261113_101503');
-  assert.equal(I.inboxHeadline('\n  # Look at [[Local AI|local AI]] costs\nmore detail'), 'Look at local AI costs');
+  assert.equal(I.inboxHeadline('\n  # Look at [[Live Analytics|live analytics]] costs\nmore detail'), 'Look at live analytics costs');
   assert.equal(I.inboxHeadline('- [ ] ring [Steve](https://x.y)\n'), 'ring Steve');
   assert.equal(I.inboxHeadline('   '), '');
 });

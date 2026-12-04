@@ -79,7 +79,7 @@ function planReportDetails(text, { note, lastLine = null, taskTags = '' } = {}) 
         break;
       }
   }
-  // fork: the note's own title heading ("# Pilot - Local AI") goes: the report already names the project. The
+  // fork: the note's own title heading ("# Pilot - Live Analytics") goes: the report already names the project. The
   // rest move down so the highest is ### (under the report's "## Project details"), no further than ######.
   const same = (a, b) => a.trim().toLowerCase() === String(b || '').trim().toLowerCase();
   let titleAt = -1;

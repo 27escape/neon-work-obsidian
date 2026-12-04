@@ -10,7 +10,7 @@ const PLAN_DATE_SIGNS = [
   ['due', '📅'],
 ];
 
-/** "Pilot - Local AI" → "pla". */
+/** "Pilot - Live Analytics" → "pla". */
 function planInitials(title) {
   const words = String(title || '').split(/[^A-Za-z0-9]+/).filter(Boolean);
   return words.map((w) => w[0]).join('').toLowerCase().slice(0, 5) || 'task';

@@ -34,10 +34,10 @@ test('search: every word, any order, any case', () => {
 
 test('detect: a customer vault', () => {
   const snap = {
-    folders: ['1.Customers', '1.Customers/E2I', '1.Customers/E2I/Projects', '1.Customers/SYMCA', '1.Customers/SYMCA/Projects', '2.Resources', '2.Resources/templates', '2.Resources/Inbox', '4.Archive'],
+    folders: ['1.Customers', '1.Customers/Contoso', '1.Customers/Contoso/Projects', '1.Customers/Globex', '1.Customers/Globex/Projects', '2.Resources', '2.Resources/templates', '2.Resources/Inbox', '4.Archive'],
     notes: [
-      { path: 'a.md', tags: ['project'], fm: { status: 'inprogress', customer: 'e2i' } },
-      { path: 'b.md', tags: ['project'], fm: { status: 'init', customer: 'symca' } },
+      { path: 'a.md', tags: ['project'], fm: { status: 'inprogress', customer: 'contoso' } },
+      { path: 'b.md', tags: ['project'], fm: { status: 'init', customer: 'globex' } },
       { path: '2.Resources/templates/project_template.md', tags: [], fm: {} },
       { path: '2.Resources/templates/inbox_template.md', tags: [], fm: {} },
     ],

@@ -9,12 +9,12 @@ const S = vm.runInNewContext(code, { NeonMother: class {}, normalizePath: (p) =>
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 test('three-way merge: this device’s changes win, the rest comes from the file', () => {
-  const base = { theme: 'harbour', name: 'Kevin', dashByKind: { tablet: null, phone: null }, days: { a: 1 } };
-  const ours = { theme: 'sandstone', name: 'Kevin', dashByKind: { tablet: null, phone: null }, days: { a: 1, b: 2 } };
-  const theirs = { theme: 'harbour', name: 'Kevin', dashByKind: { tablet: { rows: ['T'] }, phone: null }, days: { a: 1, c: 3 } };
+  const base = { theme: 'harbour', name: 'Jordan', dashByKind: { tablet: null, phone: null }, days: { a: 1 } };
+  const ours = { theme: 'sandstone', name: 'Jordan', dashByKind: { tablet: null, phone: null }, days: { a: 1, b: 2 } };
+  const theirs = { theme: 'harbour', name: 'Jordan', dashByKind: { tablet: { rows: ['T'] }, phone: null }, days: { a: 1, c: 3 } };
   assert.deepEqual(plain(S.settingsMerge(base, ours, theirs)), {
     theme: 'sandstone', // ours changed it
-    name: 'Kevin',
+    name: 'Jordan',
     dashByKind: { tablet: { rows: ['T'] }, phone: null }, // the tablet's layout survives the desktop's save
     days: { a: 1, b: 2, c: 3 }, // both devices logged a different day
   });
@@ -68,10 +68,10 @@ test('two devices: a check takes the other device’s change in, keeping unsaved
   const phone = await device(disk);
   phone.settings.theme = 'terminal';
   await phone.save();
-  desktop.settings.name = 'Kevin'; // not saved yet
+  desktop.settings.name = 'Jordan'; // not saved yet
   assert.equal(await desktop.check(), true);
-  assert.deepEqual(plain(desktop.settings), { theme: 'terminal', name: 'Kevin' });
+  assert.deepEqual(plain(desktop.settings), { theme: 'terminal', name: 'Jordan' });
   assert.equal(await desktop.check(), false, 'nothing new');
   await desktop.save();
-  assert.deepEqual(plain(JSON.parse(await disk.read())), { theme: 'terminal', name: 'Kevin' });
+  assert.deepEqual(plain(JSON.parse(await disk.read())), { theme: 'terminal', name: 'Jordan' });
 });

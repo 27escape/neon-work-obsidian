@@ -53,7 +53,7 @@ node tools/check.mjs dist         # project checks
 
 Copy the three files from `dist/neon-work/` into `<vault>/.obsidian/plugins/neon-work/`, then enable **Neon Work** in Community plugins (or reload it). Before turning read-only off, commit the vault so `git status` shows exactly what changed.
 
-## Settings for the E2I vault
+## Settings for a vault laid out like the sample vault
 
 | Section | Setting | Value |
 |---|---|---|

@@ -7,10 +7,10 @@ const T = (l, at = {}) => P.planTask(l, at);
 const form = (o) => Object.assign({ desc: '', box: ' ', days: null, milestone: false, flagged: false, start: null, scheduled: null, due: null, id: null, deps: [] }, o);
 
 test('ids: plan-prefix property, else the title’s initials; the next free number', () => {
-  assert.equal(P.planInitials('Pilot - Local AI'), 'pla');
+  assert.equal(P.planInitials('Pilot - Live Analytics'), 'pla');
   assert.equal(P.planInitials('Service Desk Rollout'), 'sdr');
-  assert.equal(P.planPrefix({ 'plan-prefix': 'pilot' }, 'Pilot - Local AI'), 'pilot');
-  assert.equal(P.planPrefix({}, 'Pilot - Local AI'), 'pla');
+  assert.equal(P.planPrefix({ 'plan-prefix': 'pilot' }, 'Pilot - Live Analytics'), 'pilot');
+  assert.equal(P.planPrefix({}, 'Pilot - Live Analytics'), 'pla');
   assert.equal(P.planNextId(['pla-sc1', 'pla-3', 'pla-12', 'other-40'], 'pla'), 'pla-13');
   assert.equal(P.planNextId([], 'sdr'), 'sdr-1');
 });

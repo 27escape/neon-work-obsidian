@@ -43,8 +43,8 @@ test('report details: without a task line the whole note is kept', () => {
 
 test('report details: headings start at ### (under "## Project details"), whatever level the note starts at', () => {
   // bug: a note with "# Title" and "## Sections" came out as "## Title" and "### …", the title beside "Project details"
-  const note = '# Pilot - Local AI\nIntro\n## 1. Scope\n- [ ] A #task\n### Detail\n#### Deep\n##### Deeper\n###### Deepest';
-  assert.equal(R.planReportDetails(note, { note: 'Pilot - Local AI', taskTags: '#task' }), 'Intro\n### 1. Scope\n- ☐ A\n#### Detail\n##### Deep\n###### Deeper\n###### Deepest');
+  const note = '# Pilot - Live Analytics\nIntro\n## 1. Scope\n- [ ] A #task\n### Detail\n#### Deep\n##### Deeper\n###### Deepest';
+  assert.equal(R.planReportDetails(note, { note: 'Pilot - Live Analytics', taskTags: '#task' }), 'Intro\n### 1. Scope\n- ☐ A\n#### Detail\n##### Deep\n###### Deeper\n###### Deepest');
   // a top heading that isn't the title stays, at ###
   assert.equal(R.planReportDetails('# Overview\ntext\n## Part\nmore', { note: 'Other' }), '### Overview\ntext\n#### Part\nmore');
   // already deep enough: unchanged

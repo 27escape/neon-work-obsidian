@@ -13,15 +13,15 @@ test('no customers folder: the upstream four stay', () => {
 });
 
 test('customers folder: one category per customer, from the property or the folder', () => {
-  const root = folder('1.Customers', [folder('SYMCA'), folder('E2I'), folder('Sheffield City Council')]);
+  const root = folder('1.Customers', [folder('Globex'), folder('Contoso'), folder('Northwind Traders')]);
   D.refreshCategories({ vault: { getAbstractFileByPath: (p) => (p === '1.Customers' ? root : null) } }, '1.Customers');
-  assert.deepEqual([...D.CATS], ['e2i', 'sheffield city council', 'symca']);
-  assert.equal(D.CAT_LABEL['sheffield city council'], 'Sheffield City Council');
-  assert.equal(D.noteCategory({ frontmatter: {} }, '1.Customers/SYMCA/Meetings/m.md'), 'symca');
-  assert.equal(D.noteCategory({ frontmatter: { customer: 'E2I' } }, '2.Resources/x.md'), 'e2i');
+  assert.deepEqual([...D.CATS], ['contoso', 'globex', 'northwind traders']);
+  assert.equal(D.CAT_LABEL['northwind traders'], 'Northwind Traders');
+  assert.equal(D.noteCategory({ frontmatter: {} }, '1.Customers/Globex/Meetings/m.md'), 'globex');
+  assert.equal(D.noteCategory({ frontmatter: { customer: 'Contoso' } }, '2.Resources/x.md'), 'contoso');
   assert.equal(D.noteCategory({ frontmatter: {} }, '2.Resources/x.md'), null);
-  assert.equal(D.noteCategory({ frontmatter: { untracked: true } }, '1.Customers/SYMCA/x.md'), 'untracked');
-  assert.deepEqual([...D.timeCats()], ['e2i', 'sheffield city council', 'symca', 'other']);
-  assert.equal(D.catColor('e2i'), 'var(--nd-cat-projects)');
+  assert.equal(D.noteCategory({ frontmatter: { untracked: true } }, '1.Customers/Globex/x.md'), 'untracked');
+  assert.deepEqual([...D.timeCats()], ['contoso', 'globex', 'northwind traders', 'other']);
+  assert.equal(D.catColor('contoso'), 'var(--nd-cat-projects)');
   assert.equal(D.catColor('nobody'), 'var(--nd-cat-other)');
 });

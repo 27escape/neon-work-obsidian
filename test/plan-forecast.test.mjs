@@ -77,9 +77,9 @@ const R = load('neon-tickets', ['planReportText']);
 
 test('report note: summary first (chart, phases, people, attention, markers, workload), then the project details', () => {
   const md = R.planReportText({
-    title: 'Pilot - Local AI', note: 'Pilot - Local AI', today: '2026-11-16',
+    title: 'Pilot - Live Analytics', note: 'Pilot - Live Analytics', today: '2026-11-16',
     summary: '1 overdue · 3 ready · 0/5 done', forecast: 'forecast finish 27 Nov, 2 working days after the due date', baseline: '(+2 since the baseline of 10 Nov)',
-    svg: 'Pilot - Local AI – plan 2026-11-16.svg',
+    svg: 'Pilot - Live Analytics – plan 2026-11-16.svg',
     phases: [{ name: '1. Scope', total: 2, done: 1, start: '2026-11-16', end: '2026-11-18', state: 'Overdue' }],
     attention: ['**Overdue:** A (📅 13 Nov)'],
     marks: [{ sign: '⚠', label: 'Risk', text: 'Vendor | late', owner: 'Sam', state: 'Ready' }],
@@ -89,11 +89,11 @@ test('report note: summary first (chart, phases, people, attention, markers, wor
     details: '### 1. Scope\n\n- ☐ A (Sam)',
   });
   const has = (s) => assert.ok(md.includes(s), s);
-  has('title: "Plan report: Pilot - Local AI"');
-  has('project: "[[Pilot - Local AI]]"');
+  has('title: "Plan report: Pilot - Live Analytics"');
+  has('project: "[[Pilot - Live Analytics]]"');
   has('- **Forecast:** forecast finish 27 Nov, 2 working days after the due date (+2 since the baseline of 10 Nov)');
   has('- **Critical path:** 2 tasks, 16 Nov to 27 Nov');
-  has('![[Pilot - Local AI – plan 2026-11-16.svg]]');
+  has('![[Pilot - Live Analytics – plan 2026-11-16.svg]]');
   has('| 1. Scope | 1/2 | 16 Nov | 18 Nov | Overdue |');
   has('| Sam | 2 | 1 | 5 | 1. Scope, 2. Build |');
   has('- **Overdue:** A (📅 13 Nov)');
@@ -106,7 +106,7 @@ test('report note: summary first (chart, phases, people, attention, markers, wor
   assert.ok(md.indexOf('## People') < md.indexOf('## Needs attention') && md.indexOf('## Workload') < md.indexOf('## Project details'));
   assert.ok(md.includes('## Project details\n\n### 1. Scope'), 'details straight after the heading');
   assert.ok(!md.includes('as it stood on'));
-  has('# Plan report: Pilot - Local AI\n\nSnapshot report generated on 16 Nov\n');
+  has('# Plan report: Pilot - Live Analytics\n\nSnapshot report generated on 16 Nov\n');
   assert.ok(!md.includes('Made on'));
 });
 

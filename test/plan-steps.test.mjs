@@ -19,7 +19,7 @@ const note = [
   '\t- [ ] Write the tasks 🆔 p-9 #task', // 8  a task inside a task
   '- [ ] Budget 🆔 p-2 ⛔ p-1 #task', // 9
   '\t- [x] Ask Steve', // 10
-  '\t- (x) Ask Andrew', // 11
+  '\t- (x) Ask Priya', // 11
   'Some text', // 12
   '- [x] Done already 🆔 p-3 #task', // 13
   '\t- [x] the only step', // 14

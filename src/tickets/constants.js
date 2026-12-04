@@ -22,7 +22,7 @@ const PROJECTS_DEFAULTS = {
   planReportsSubfolder: 'Reports', // fork: the folder name used next to a project
   planReportProps: 'cssclasses', // fork: project properties copied into its reports (plan-report-props.js), besides the group
   planHolidayName: 'Holidays',
-  planMe: '', // fork: you, as in a task's owners ([[@Kevin Mulholland]]): your own time off is striped in the calendar // fork: the name of the Holidays notes Planning looks for (plan-calendar.js)
+  planMe: '', // fork: you, as in a task's owners ([[@Sam Taylor]]): your own time off is striped in the calendar // fork: the name of the Holidays notes Planning looks for (plan-calendar.js)
   planMarks: true, // fork: underline plan problems (unknown ids, ids used twice, loops) in project notes
   planBaselines: {}, // fork: Planning baselines per project: { path: { saved, end, tasks: { id: finish } } }
   // which notes are projects, and their status values (comma lists, in the order offered)

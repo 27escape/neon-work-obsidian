@@ -1,6 +1,6 @@
 # Project plans: durations, dependencies, Gantt and kanban (design, not built)
 
-Status: agreed 16 Nov 2026; step 1 built. First used on the E2I note *Pilot - Local AI*.
+Status: agreed 16 Nov 2026; step 1 built. First used on a real project plan.
 
 ## Decisions (16 Nov 2026)
 
@@ -114,7 +114,7 @@ Does it meet the need on its own? Mostly for viewing one plan, not for Neon Work
 | Kanban over the same lines | Yes; dragging in the Status grouping writes the checkbox (due date, people, tags groupings write those fields) | — |
 | Neon Work Tasks card showing only actionable project tasks | No | Neon Work must do this |
 | Plan summary on the Projects list | No | Neon Work |
-| Local-only, writes only on user action | README: no Node or Electron APIs; inferred dates never written silently; network use not stated | audit `src/` before use in the E2I vault |
+| Local-only, writes only on user action | README: no Node or Electron APIs; inferred dates never written silently; network use not stated | audit `src/` before use in a work vault |
 | Embedding in a note | `project-planner` code block, graph view only | — |
 | Maturity | 1.0.1, about 1k downloads; React, TypeScript, logic kept in `src/lib/` | young; keep our data format plugin-neutral |
 

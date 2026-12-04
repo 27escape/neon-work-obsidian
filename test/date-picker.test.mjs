@@ -20,7 +20,7 @@ test('calendar month: six weeks from Monday, other months’ days marked', () =>
 });
 
 test('calendar month: days off greyed with their reason, the owners’ time off and the plan’s dates marked', () => {
-  const info = (d) => (d === '2026-12-25' ? { off: true, text: 'Christmas Day' } : d === '2026-12-23' ? { away: true, text: 'Kevin off' } : d === '2026-12-21' ? { mark: true, text: 'planned start' } : null);
+  const info = (d) => (d === '2026-12-25' ? { off: true, text: 'Christmas Day' } : d === '2026-12-23' ? { away: true, text: 'Jordan off' } : d === '2026-12-21' ? { mark: true, text: 'planned start' } : null);
   const m = plain(datePickerMonth('2026-12', { dayInfo: info }));
   const day = (d) => m.weeks.flat().find((c) => c.date === d);
   assert.deepEqual([day('2026-12-25').off, day('2026-12-25').text], [true, 'Christmas Day']);
@@ -40,28 +40,28 @@ test('task editor calendar: holidays, your time off striped on your tasks, anyon
   const T = load('neon-tickets', ['planDayInfo', 'planCalendar', 'planLeaveParse', 'NEON_PLAN']);
   const tasks = [];
   tasks.calendar = T.planCalendar({ region: 'england-wales' });
-  tasks.leave = T.planLeaveParse('- [[@Kevin Mulholland]]\n    - 2027-02-08 to 2027-02-12\n- [[@Kieran DeMonte|Kieran]]\n    - 2027-02-10\n- [[@Steve Cotton]]\n    - 2027-02-15');
-  const kevin = ['[[@Kevin Mulholland]]'];
+  tasks.leave = T.planLeaveParse('- [[@Jordan Lee]]\n    - 2027-02-08 to 2027-02-12\n- [[@Alex Morgan|Alex]]\n    - 2027-02-10\n- [[@Sam Taylor]]\n    - 2027-02-15');
+  const jordan = ['[[@Jordan Lee]]'];
   const planned = { start: '2026-12-21', due: '2026-12-29' };
   const d = (owners, ymd) => JSON.parse(JSON.stringify(T.planDayInfo(tasks, owners, planned, ymd)));
-  assert.deepEqual(d(kevin, '2026-12-25'), { off: true, away: false, event: false, mark: false, text: 'Christmas Day' });
-  assert.deepEqual(d(kevin, '2026-12-21'), { off: false, away: false, event: false, mark: true, text: 'planned start' });
+  assert.deepEqual(d(jordan, '2026-12-25'), { off: true, away: false, event: false, mark: false, text: 'Christmas Day' });
+  assert.deepEqual(d(jordan, '2026-12-21'), { off: false, away: false, event: false, mark: true, text: 'planned start' });
   assert.equal(T.planDayInfo(null, [], null, '2026-12-26').text, 'Saturday'); // no plan yet: weekends still greyed
   // without "You": everyone's time off is an orange line, owners named as such
   T.NEON_PLAN.me = '';
-  assert.deepEqual(d(kevin, '2027-02-09'), { off: false, away: false, event: true, mark: false, text: 'Kevin Mulholland off (owner)' });
-  assert.deepEqual(d([], '2027-02-10'), { off: false, away: false, event: true, mark: false, text: 'Kevin Mulholland off · Kieran off' });
+  assert.deepEqual(d(jordan, '2027-02-09'), { off: false, away: false, event: true, mark: false, text: 'Jordan Lee off (owner)' });
+  assert.deepEqual(d([], '2027-02-10'), { off: false, away: false, event: true, mark: false, text: 'Jordan Lee off · Alex off' });
   try {
-    T.NEON_PLAN.me = '[[@Kevin Mulholland]]';
+    T.NEON_PLAN.me = '[[@Jordan Lee]]';
     // your task: your time off striped, someone else's an orange line
-    assert.deepEqual(d(kevin, '2027-02-09'), { off: false, away: true, event: false, mark: false, text: 'you are off' });
-    assert.deepEqual(d(kevin, '2027-02-10'), { off: false, away: true, event: true, mark: false, text: 'you are off · Kieran off' });
+    assert.deepEqual(d(jordan, '2027-02-09'), { off: false, away: true, event: false, mark: false, text: 'you are off' });
+    assert.deepEqual(d(jordan, '2027-02-10'), { off: false, away: true, event: true, mark: false, text: 'you are off · Alex off' });
     // someone else's task (or none): everything is an orange line, you included
-    assert.deepEqual(d(['[[@Steve Cotton]]'], '2027-02-09'), { off: false, away: false, event: true, mark: false, text: 'you off' });
-    assert.deepEqual(d(['[[@Steve Cotton]]'], '2027-02-15'), { off: false, away: false, event: true, mark: false, text: 'Steve Cotton off (owner)' });
+    assert.deepEqual(d(['[[@Sam Taylor]]'], '2027-02-09'), { off: false, away: false, event: true, mark: false, text: 'you off' });
+    assert.deepEqual(d(['[[@Sam Taylor]]'], '2027-02-15'), { off: false, away: false, event: true, mark: false, text: 'Sam Taylor off (owner)' });
     assert.equal(d([], '2027-02-11').event, true);
-    T.NEON_PLAN.me = 'Kevin'; // a first name matches too
-    assert.equal(d(kevin, '2027-02-09').away, true);
+    T.NEON_PLAN.me = 'Jordan'; // a first name matches too
+    assert.equal(d(jordan, '2027-02-09').away, true);
   } finally {
     T.NEON_PLAN.me = '';
   }

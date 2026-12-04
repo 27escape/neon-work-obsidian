@@ -7,8 +7,8 @@ const T = (line, at) => P.planTask(line, at);
 
 test('plan text: fields, dates, tags and link brackets taken out', () => {
   assert.equal(P.planText('Select the GPU provider [duration:: 1d] 🆔 pla-gp4 ⛔ pla-gp2,pla-gp3 📅 2026-12-01 ⏫ #task'), 'Select the GPU provider');
-  assert.equal(P.planText('Check [[Local AI#OneDrive|OneDrive findings]] and [docs](https://x.y) #task'), 'Check OneDrive findings and docs');
-  assert.equal(P.planText('Update [[Local AI]] #task'), 'Update Local AI');
+  assert.equal(P.planText('Check [[Live Analytics#OneDrive|OneDrive findings]] and [docs](https://x.y) #task'), 'Check OneDrive findings and docs');
+  assert.equal(P.planText('Update [[Live Analytics]] #task'), 'Update Live Analytics');
 });
 
 test('gantt: phases as sections, weeks from a fixed Monday, critical path, done, milestones, outside last', () => {
@@ -113,7 +113,7 @@ test('all projects in one view: a bar from start to the plan’s forecast (else 
   const m = (d) => ({ format: () => d });
   const f = (path) => ({ path, basename: path });
   const items = [
-    { title: 'Pilot', file: f('a'), customer: 'E2I', status: 'in-progress', bucket: 'later', startedOn: m('2026-11-16'), due: m('2026-12-04') },
+    { title: 'Pilot', file: f('a'), customer: 'Contoso', status: 'in-progress', bucket: 'later', startedOn: m('2026-11-16'), due: m('2026-12-04') },
     { title: 'Rollout', file: f('b'), customer: 'Globex', status: 'open', bucket: 'later', startedOn: m('2026-11-02'), due: m('2027-01-29') },
     { title: 'Old', file: f('c'), customer: 'Globex', status: 'done', bucket: 'done', startedOn: m('2026-09-01'), completed: m('2026-10-01'), statusRaw: 'completed' },
   ];

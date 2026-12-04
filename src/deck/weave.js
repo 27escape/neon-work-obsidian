@@ -9,7 +9,7 @@
 const WEAVE_STOP = new Set(STOPWORDS);
 const WEAVE_GAP = /^[ \t\-–—_.,&'’]*$/; // what may sit between the words of a name ("Q4 plan – draft")
 
-/** The folders in a weaveSkip setting: '2.Resources/ClaudeLogs, Daily' → ['2.Resources/ClaudeLogs', 'Daily'] (pure). */
+/** The folders in a weaveSkip setting: '2.Resources/Logs, Daily' → ['2.Resources/Logs', 'Daily'] (pure). */
 const weaveFolders = (setting) => String(setting || '').split(',').map((x) => x.trim().replace(/^\/+|\/+$/g, '')).filter(Boolean);
 /** Is a note in one of those folders (or below)? (pure) */
 const weaveSkipped = (path, folders) => folders.some((d) => path === d || path.startsWith(`${d}/`));

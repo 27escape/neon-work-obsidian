@@ -59,44 +59,44 @@ const NOTE = `# Pilot
 
 ## Holidays
 
-- [[@Kevin Mulholland]]
+- [[@Jordan Lee]]
     - 2026-12-24 to 2027-01-02
     - every Tuesday
-- @kieran: 2027-02-15
+- @alex: 2027-02-15
 - not a person line with 2027-03-01
 
 ## Next section
-- [[@Andrew Rogers]]
+- [[@Priya Shah]]
     - 2027-01-04
 `;
 
 test('time off: a Holidays section, people by link or name, ranges, weekly days', () => {
   const sec = C.planHolidaySection(NOTE);
-  assert.ok(sec.includes('@kieran') && !sec.includes('Andrew'));
+  assert.ok(sec.includes('@alex') && !sec.includes('Priya'));
   const leave = C.planLeaveParse(sec);
   const p = plain(leave);
-  assert.equal(p[0][0], 'kevin mulholland');
+  assert.equal(p[0][0], 'jordan lee');
   assert.equal(p[0][2].length, 10);
   assert.deepEqual(p[0][3], [2]);
-  assert.deepEqual(p[1].slice(0, 3), ['kieran', 'kieran', ['2027-02-15']]);
+  assert.deepEqual(p[1].slice(0, 3), ['alex', 'alex', ['2027-02-15']]);
   assert.equal(p.length, 3); // "not a person line …" is read as a person named "not a person line with"; harmless
-  const both = C.planLeaveMerge(leave, C.planLeaveParse('- Kieran\n    - 2027-02-16'));
-  assert.equal(both.get('kieran').dates.size, 2);
+  const both = C.planLeaveMerge(leave, C.planLeaveParse('- Alex\n    - 2027-02-16'));
+  assert.equal(both.get('alex').dates.size, 2);
   // matching owners: the same name, or by first name
-  assert.ok(C.planLeaveFor(leave, { key: 'kevin mulholland' }));
-  assert.ok(C.planLeaveFor(leave, { key: 'kieran demonte' }));
-  assert.ok(C.planLeaveFor(leave, { key: 'kevin' }));
-  assert.equal(C.planLeaveFor(leave, { key: 'steve cotton' }), null);
-  assert.equal(C.planLeaveText(leave.get('kevin mulholland'), '2026-12-14', '2027-01-15', C.planCalendar({ region: 'england-wales' })), '24 Dec to 31 Dec; every Tuesday');
+  assert.ok(C.planLeaveFor(leave, { key: 'jordan lee' }));
+  assert.ok(C.planLeaveFor(leave, { key: 'alex morgan' }));
+  assert.ok(C.planLeaveFor(leave, { key: 'jordan' }));
+  assert.equal(C.planLeaveFor(leave, { key: 'sam taylor' }), null);
+  assert.equal(C.planLeaveText(leave.get('jordan lee'), '2026-12-14', '2027-01-15', C.planCalendar({ region: 'england-wales' })), '24 Dec to 31 Dec; every Tuesday');
 });
 
 test('schedule: a task stretches over its owner’s time off; others are unaffected', () => {
   const tasks = [
-    C.planTask('- [ ] A [duration:: 3d] [owner:: [[@Kevin Mulholland]]] 🆔 a #task'),
+    C.planTask('- [ ] A [duration:: 3d] [owner:: [[@Jordan Lee]]] 🆔 a #task'),
     C.planTask('- [ ] B [duration:: 2d] 🆔 b ⛔ a #task'),
     C.planTask('- [ ] C [duration:: 3d] [owner:: Steve] 🆔 c #task'),
   ];
-  tasks.leave = C.planLeaveParse('- [[@Kevin Mulholland]]\n    - 2026-11-24\n    - 2026-11-26');
+  tasks.leave = C.planLeaveParse('- [[@Jordan Lee]]\n    - 2026-11-24\n    - 2026-11-26');
   const g = C.planGanttText(tasks, { base: '2026-11-23' });
   const bar = (k) => JSON.parse(JSON.stringify(g.bars.find((b) => b.task && b.task.id === k)));
   assert.deepEqual([bar('a').start, bar('a').end], ['2026-11-23', '2026-11-27']); // 3 days of work over 5 (off Tue and Thu)
@@ -122,7 +122,7 @@ test('schedule: public holidays move dates once the settings set a region', () =
 });
 
 test('workload: a person’s week has fewer days available when they are off', () => {
-  const tasks = [C.planTask('- [ ] A [duration:: 4d] [owner:: Kevin] 🆔 a #task')];
+  const tasks = [C.planTask('- [ ] A [duration:: 4d] [owner:: Jordan] 🆔 a #task')];
   const rows = C.planSchedule(tasks).rows;
   assert.equal(C.planOverloads(rows).length, 0);
   // 3 days available that week: 4 days of work is too much
@@ -147,13 +147,13 @@ test('dated days off: dates and ranges with names, used by the calendar; a warni
 
 test('Holidays note: an All section (region, working days, dated days) and people', () => {
   const H = load('neon-tickets', ['planHolidayFile', 'planHolidayGap', 'planCalendar']);
-  const note = H.planHolidayFile(['# Holidays', '', '## All', '- public holidays: England and Wales', '- working days: Mon-Thu', '- 2026-12-29 to 2026-12-31 Office closed', '', '## People', '- [[@Kevin Mulholland]]', '    - 2026-12-24 to 2027-01-02', '- @kieran: every Friday'].join('\n'));
+  const note = H.planHolidayFile(['# Holidays', '', '## All', '- public holidays: England and Wales', '- working days: Mon-Thu', '- 2026-12-29 to 2026-12-31 Office closed', '', '## People', '- [[@Jordan Lee]]', '    - 2026-12-24 to 2027-01-02', '- @alex: every Friday'].join('\n'));
   assert.equal(note.all, true);
   assert.equal(note.region, 'england-wales');
   assert.equal(note.weekdays, 'Mon-Thu');
   assert.deepEqual(JSON.parse(JSON.stringify([...note.days.keys()])), ['2026-12-29', '2026-12-30', '2026-12-31']);
   assert.equal(note.days.get('2026-12-30'), 'Office closed');
-  assert.deepEqual(JSON.parse(JSON.stringify([...note.people.keys()])), ['kevin mulholland', 'kieran']);
+  assert.deepEqual(JSON.parse(JSON.stringify([...note.people.keys()])), ['jordan lee', 'alex']);
   // a calendar from it
   const cal = H.planCalendar({ region: note.region, weekdays: note.weekdays });
   cal.extra = note.days;
@@ -181,7 +181,7 @@ test('Holidays notes: the project folder, each folder above it, then the base fo
   assert.deepEqual(JSON.parse(JSON.stringify(H.planHolidayPaths('1.Projects/Website.md', 'note', 'Holidays', '3.Resources', '2.Areas/Work'))), [
     '1.Projects/Holidays.md', 'Holidays.md', '2.Areas/Work/Holidays.md', '3.Resources/Holidays.md',
   ]);
-  // E2I: the customer folder is already on the way up, so it isn't listed twice
+  // Contoso: the customer folder is already on the way up, so it isn't listed twice
   assert.deepEqual(JSON.parse(JSON.stringify(H.planHolidayPaths('1.Customers/Acme/Projects/Pilot.md', 'note', 'Holidays', '2.Resources', '1.Customers/Acme'))), [
     '1.Customers/Acme/Projects/Holidays.md', '1.Customers/Acme/Holidays.md', '1.Customers/Holidays.md', 'Holidays.md', '2.Resources/Holidays.md',
   ]);
@@ -199,9 +199,9 @@ test('"1 working day", not "1 working days"', () => {
 test('report Holidays line: days in a row with the same name are one range', () => {
   const T = load('neon-tickets', ['planCalendar', 'planDaysOff', 'planDaysOffText']);
   const cal = T.planCalendar({ region: 'england-wales' });
-  cal.extra.set('2026-12-29', 'E2I closed').set('2026-12-30', 'E2I closed').set('2026-12-31', 'E2I closed');
+  cal.extra.set('2026-12-29', 'Office closed').set('2026-12-30', 'Office closed').set('2026-12-31', 'Office closed');
   const off = T.planDaysOff('2026-12-01', '2027-01-08', cal);
-  assert.equal(T.planDaysOffText(off, cal), '25 Dec Christmas Day, 28 Dec Boxing Day (substitute day), 29 Dec – 31 Dec E2I closed, 1 Jan New Year’s Day');
+  assert.equal(T.planDaysOffText(off, cal), '25 Dec Christmas Day, 28 Dec Boxing Day (substitute day), 29 Dec – 31 Dec Office closed, 1 Jan New Year’s Day');
   // a run over a weekend stays one range
   const fri = [{ date: '2027-02-05', name: 'Office move' }, { date: '2027-02-08', name: 'Office move' }];
   assert.equal(T.planDaysOffText(fri, cal), '5 Feb – 8 Feb Office move');

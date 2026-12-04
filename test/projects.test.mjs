@@ -28,11 +28,11 @@ test('project notes are found by their tags property only', () => {
 });
 
 test('customer: property first, else the customer folder', () => {
-  assert.equal(P.projectCustomer('1.Customers/SYMCA/Projects/X.md', {}, '1.Customers'), 'SYMCA');
-  assert.equal(P.projectCustomer('1.Customers/E2I/Projects/X.md', { customer: 'e2i' }, '1.Customers'), 'e2i');
+  assert.equal(P.projectCustomer('1.Customers/Globex/Projects/X.md', {}, '1.Customers'), 'Globex');
+  assert.equal(P.projectCustomer('1.Customers/Contoso/Projects/X.md', { customer: 'contoso' }, '1.Customers'), 'contoso');
   assert.equal(P.projectCustomer('2.Resources/X.md', {}, '1.Customers'), '');
   assert.equal(P.projectCustomer('1.Customers/loose.md', {}, '1.Customers'), '');
-  assert.equal(P.projectTitle('Project : E2I as code factory'), 'E2I as code factory');
+  assert.equal(P.projectTitle('Project : Contoso wiki refresh'), 'Contoso wiki refresh');
 });
 
 test('status changes write only the right properties', () => {
@@ -54,8 +54,8 @@ test('status changes write only the right properties', () => {
 
 test('group by customer and by status', () => {
   const tk = (title, customer, status) => ({ title, customer, status, bucket: 'nodate', due: null, created: { valueOf: () => 0 }, file: { stat: { mtime: 0 } } });
-  const g = P.projectGroups([tk('a', 'SYMCA', 'done'), tk('b', 'E2I', 'open'), tk('c', '', 'open'), tk('d', 'SYMCA', 'open')], 'customer');
-  assert.deepEqual(plain(g.map(([, l, items]) => [l, items.map((t) => t.title).join('')])), [['E2I', 'b'], ['SYMCA', 'da'], ['No customer', 'c']]);
+  const g = P.projectGroups([tk('a', 'Globex', 'done'), tk('b', 'Contoso', 'open'), tk('c', '', 'open'), tk('d', 'Globex', 'open')], 'customer');
+  assert.deepEqual(plain(g.map(([, l, items]) => [l, items.map((t) => t.title).join('')])), [['Contoso', 'b'], ['Globex', 'da'], ['No customer', 'c']]);
   const s = P.projectGroups([tk('a', '', 'done'), tk('b', '', 'waiting'), tk('c', '', 'in-progress')], 'status');
   assert.deepEqual(plain(s.map(([, l, items]) => [l, items.length])), [['Not started', 0], ['Active', 1], ['On hold', 1], ['Closed', 1]]);
 });

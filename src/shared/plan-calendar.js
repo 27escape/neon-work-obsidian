@@ -6,7 +6,7 @@
  *   - 2026-12-29 to 2026-12-31 Office closed  (any dated day off for everyone, with its name: closures, one-off bank
  *   - 2027-01-01 New Year's Day                holidays, or another country's public holidays, kept up to date yearly)
  *   ## People (any other heading, or none)
- *   - [[@Kevin Mulholland]]
+ *   - [[@Sam Taylor]]
  *       - 2026-12-24 to 2027-01-02
  *       - every Tuesday
  * Which Holidays note a plan uses (planHolidayPaths): the one in the project's folder, else in each folder above it,
@@ -342,7 +342,7 @@ function planLeaveMerge(...maps) {
     }
   return out;
 }
-/** An owner's time off: the same name, else the same first name ("@kevin" for [[@Kevin Mulholland]]); or null. */
+/** An owner's time off: the same name, else the same first name ("@sam" for [[@Sam Taylor]]); or null. */
 function planLeaveFor(leave, owner) {
   if (!leave || !leave.size || !owner) return null;
   if (leave.has(owner.key)) return leave.get(owner.key);

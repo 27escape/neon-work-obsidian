@@ -98,7 +98,7 @@ const DEFAULT_SETTINGS = {
   graphWindow: 4,
   extraStopwords: '',
   weaveIgnore: [], // 1.7: Weave pairs set aside, 'path → path'
-  weaveSkip: '', // 1.9: folders the Weave leaves out (comma-separated), e.g. 2.Resources/ClaudeLogs
+  weaveSkip: '', // 1.9: folders the Weave leaves out (comma-separated), e.g. 2.Resources/Logs
 };
 /** Upstream 1.2 keys that moved to the Tickets module (now Projects) or were removed; dropped after migration. */
 const OLD_KEYS = ['glass', 'intensity', 'styleVersion', 'stampDone'];

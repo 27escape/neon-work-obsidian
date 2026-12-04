@@ -4,7 +4,7 @@ Obsidian plugin: a kernel and six modules (Dashboard, Tasks, Projects, Research,
 
 ## Read first
 - `docs/architecture.md`: the design (kernel, modules, shared configuration, what notes the plugin reads, how it writes, rules).
-- `FORK.md`: what differs from upstream, and the settings for the E2I vault.
+- `FORK.md`: what differs from upstream, and the settings for a vault laid out like the sample vault.
 - `MAP.md`: every source file with its functions, classes and methods (regenerate: `node tools/map.mjs`). Find code there first, then open only that file.
 - If a Graphify graph exists for this repo, query it before reading code.
 

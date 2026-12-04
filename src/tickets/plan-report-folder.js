@@ -2,7 +2,7 @@
  * Setting "Save Planning reports" (planReportsWhere): 'folder' (the default) saves every report in the reports
  * folder (planReportsFolder; empty: <base folder>/Reports); 'project' saves it next to the project, in a folder named
  * by planReportsSubfolder (default Reports): beside the note for a single-note project (e.g.
- * 1.Customers/E2I/Projects/Reports), inside the folder for a project folder (e.g. 1.Projects/Website/Reports). So a
+ * 1.Customers/Contoso/Projects/Reports), inside the folder for a project folder (e.g. 1.Projects/Website/Reports). So a
  * customer's reports stay with that customer and move with it when it is archived.
  * Falls back to the reports folder when the place next to the project is unsuitable: a note at the vault root, a
  * note sitting directly in the Project folders root (a Reports folder there would itself count as a project), or a

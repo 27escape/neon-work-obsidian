@@ -7,12 +7,12 @@ R.NEON_BASE.folder = '2.Resources';
 const note = (path) => ({ kind: 'note', path });
 
 test('report folder: the reports folder by default, or when set', () => {
-  assert.equal(R.planReportFolder({ scope: note('1.Customers/E2I/Projects/Pilot.md') }), '2.Resources/Reports');
-  assert.equal(R.planReportFolder({ where: 'folder', folder: 'Out/Plans', scope: note('1.Customers/E2I/Projects/Pilot.md') }), 'Out/Plans');
+  assert.equal(R.planReportFolder({ scope: note('1.Customers/Contoso/Projects/Pilot.md') }), '2.Resources/Reports');
+  assert.equal(R.planReportFolder({ where: 'folder', folder: 'Out/Plans', scope: note('1.Customers/Contoso/Projects/Pilot.md') }), 'Out/Plans');
 });
 
 test('report folder: next to a project note, or inside a project folder', () => {
-  assert.equal(R.planReportFolder({ where: 'project', scope: note('1.Customers/E2I/Projects/Pilot - Local AI.md') }), '1.Customers/E2I/Projects/Reports');
+  assert.equal(R.planReportFolder({ where: 'project', scope: note('1.Customers/Contoso/Projects/Pilot - Live Analytics.md') }), '1.Customers/Contoso/Projects/Reports');
   assert.equal(R.planReportFolder({ where: 'project', sub: 'Plan reports', scope: note('1.Customers/SCC/Projects/Portal.md') }), '1.Customers/SCC/Projects/Plan reports');
   assert.equal(R.planReportFolder({ where: 'project', scope: { kind: 'folder', path: '1.Projects/Website' }, projectFolders: '1.Projects' }), '1.Projects/Website/Reports');
 });
