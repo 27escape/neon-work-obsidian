@@ -17,7 +17,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 - [x] **3. Security and Obsidian's rules**: local-only, no `eval`, no `innerHTML` with note content, the `obsidian://neon-work` handler, the automated plugin review.
 - [x] **4. Correctness by area**: Planning, Tasks, Time, dashboard layout, Research, Write.
 - [x] **5. Performance on a large vault**: listeners, redraws, graph and Weave, bundle size.
-- [ ] **6. Structure and tech debt** (next) (engineering:tech-debt), against `docs/architecture.md`.
+- [x] **6. Structure and tech debt** (engineering:tech-debt), against `docs/architecture.md`.
 - [ ] **7. Test gaps** (engineering:testing-strategy).
 - [ ] **8. Optional**: accessibility, dashboard UX, docs accuracy.
 
@@ -28,6 +28,7 @@ Agreed batches, done after the review steps they come from.
 - [x] **Batch B: writes and Templater** (R2.3, R2.4, R2.5, R3.1): done in 1.11.2, with tests. R2.2: keep replacing today's report (it's an update). R2.7: Write commands stay allowed as typing aids.
 - [x] **Batch D: correctness** (R4.1–R4.4, R4.6, R4.7): done in 1.11.2; R4.5 kept as designed, with tests (`test/review-batch-d.test.mjs`). R4.6 turned out milder than reported: `a-2d` is read as an id, so it already showed as a missing id; the problem now explains it.
 - [x] **Batch E: performance** (R5.1, R5.3): done in 1.11.2, with tests. Weave on 1,500 made-up notes 2.0 s → 0.7 s, identical results, with a pause every 100 notes; Planning bar dates for 500 tasks 885 ms → 4 ms. R5.5 (bundle size) waits for a decision.
+- [ ] **Batch F: structure** (R6.1, R6.3–R6.5 with Batches A and C; R6.2 on its own, later).
 - [ ] **Batch C: Obsidian tidy-ups** (R3.2–R3.5), with Batch A.
 - [ ] **Batch A: dead code** (R1.1–R1.9), to be done after step 3 alongside its fixes. Remove the unused helpers, constants, locals and methods, and the leftover Revisit feature (keeping the `revisitDays` key ignored on load). Run the tests and `check.mjs`, rebuild `MAP.md`. No behaviour change except that the "Revisit first" sort and the `revisit` chip go.
 
@@ -165,3 +166,35 @@ Measured with the real code on made-up vaults (Node 22 on the review machine, so
 | R5.5 | Low (decision) | `tools/build.mjs`, `dist/neon-work/main.js` | The bundle is 1.0 MB, a third of it comments; minified it would be 580 KB, without comments 670 KB. Obsidian reads it once at start (a few tens of ms on a desktop, more on a phone). | Decide: keep it as is (readable, so anyone can check the local-only promise), or drop comments at build (still readable, a third smaller). |
 
 **Verdict:** no problems at the E2I vault's size. Weave (R5.1) is the one that would hurt a large vault; R5.3 is a cheap improvement. R5.1 and R5.3 make **Batch E**.
+
+## Step 6: structure and tech debt
+
+Compared with `docs/architecture.md`, and scored as the engineering:tech-debt skill suggests: priority = (impact + risk) × (6 − effort), each 1 to 5.
+
+**What holds up well**
+
+- **The shape matches the design.** A kernel runs six modules as child plugins, each with its own settings and clean-up; every module gets the guarded app; shared helpers load once, before the modules.
+- **File sizes are under control:** no file over 400 lines (Planning's task editor sits right at it), and one job per file is mostly kept.
+- **Upstream formats are respected:** module ids, view types, settings keys and command ids are unchanged, with migrations where defaults moved.
+- **Colours** outside the generated palettes are only fallbacks for Obsidian's own colour variables.
+
+### Findings
+
+| Id | Type | Priority | Where | Finding | Suggested fix |
+|---|---|---|---|---|---|
+| R6.1 | Documentation | 25 (impact 3, risk 2, effort 1) | `docs/architecture.md` | Out of date in places. "The dashboard grid" still describes the 1.6 fixed slots (`DASH_LAYOUT`, `SLOT_FALLBACK`), replaced in 1.8 by rows of 2 to 4 columns; nothing on per-device layouts and looks or the settings merge (1.11); the guard section doesn't say views now get the guarded app (R2.1), nor that Templater runs only over templates (R3.1); the shared-configuration table misses `NEON_PLAN`, `NEON_MOBILE` and `NEON_IGNORE`; Weave, This week and `task-done.js` aren't mentioned. | Bring it up to date (an hour's work). |
+| R6.2 | Code | 18 (3, 3, 3) | `src/tasks/helpers.js` (`taskGroup`, `doneTaskOf`, `taskDisplay`) and `src/shared/plan.js` (`planTask`, `planText`) | Two readers of the same task-line format (the Tasks plugin's emoji dates, ids, priorities). R4.2 and R4.3 had to be fixed in both; the next change to the format will too. | One shared task-line reader in `src/shared/` that both use, moved over behind the existing tests. Worth doing on its own, not mixed with other changes. |
+| R6.3 | Architecture | 20 (2, 3, 2) | 14 calls of `neonPlugin(app, …)`: `src/deck/areas-card.js`, `dash-ticker.js`, `src/tasks/props.js`, `plugin.js`, `new-note.js`, `collect.js`, `done.js`, `src/tickets/model.js`, `src/shared/plan-scope.js` | The design says modules never reach into each other and meet through the Dashboard API and events. In practice they call each other's methods directly: the Dashboard reads Time's raw `days` data and Projects' `collectProjects`; Tasks calls Projects' `newTicket` and three modules' folder methods; several ask the Dashboard's `isExcluded`. All handle a missing module, but each call ties one module to another's insides. | Either give each module a small, listed public surface (`provide` on the Dashboard API already exists: `inboxNote`, `newNote`) and use it; or keep `neonPlugin` and list in `architecture.md` which methods other modules may call. The second is cheap and honest; the first is cleaner. |
+| R6.4 | Code | 12 (2, 1, 2) | `src/deck/cards-view.js:7`, `src/shared/shared.js:26`, `src/research/constants.js:16, 33`, `src/research/plugin.js:19`, plus R1.5 | Neon Deck leftovers for features the fork removed: the Revisit feature (R1.5), the upstream "school" category chip and categories, the Research flashcard block and its `cards` setting. "Ticket" naming remains in 116 places across 39 files (the `tickets` folder, `newTicket`, `ticketService`, legacy ticket notes). | Remove the dead features with Batch A, keeping saved keys readable. Leave the "ticket" names that are ids or formats; rename internal ones only when a file is touched anyway, not in one sweep. |
+| R6.5 | Code | 20 (2, 2, 1) | `src/research/constants.js:25`, `src/deck/claude-card.js:83`, `src/deck/cards-view.js:358`; five front-matter regular expressions; `ymdAdd` (`src/shared/gantt.js`) and `planNextDay` (`plan-calendar.js`) | Small helpers written more than once: three "time ago" functions that show the same thing differently ("5m", "5m ago", "Dec 26"); five slightly different patterns for front matter (with and without a trailing line break, spaces after the closing `---`); two "add days to a date" functions. | One of each in `src/shared/`, with a test, and the UI's "time ago" made consistent. |
+| R6.6 | Code | 8 (1, 1, 2) | `src/tickets/plan-*.js` (25 files), `src/shared/plan*.js` (7) | Planning is now about 4,900 lines, a module in all but name, spread between the Projects folder and `src/shared/`. | Move it into `src/tickets/plan/` (and keep the shared parts shared) when it is next worked on; no behaviour change. |
+| R6.7 | Documentation | 10 (1, 1, 1) | 325 "fork" comments | Comments marking what differs from Neon Deck. The fork is now the product, and `FORK.md` records the differences; many of the comments are useful design notes, the label isn't. | Drop the "fork:" label when a file is touched; keep the explanation. |
+
+**Phased plan**
+
+1. **With Batches A and C** (one clean-up pass, no behaviour change): R6.1 (the doc), R6.4 (dead features), R6.5 (shared helpers).
+2. **Next:** R6.3, at least the cheap half (list the methods modules call on each other in `architecture.md`).
+3. **On its own, later:** R6.2 (one task-line reader), with the tests run before and after.
+4. **When files are touched anyway:** R6.6 and R6.7.
+
+**Verdict:** the debt is modest and well contained. The one item that will cost real time if left is R6.2 (two parsers of the same format); the rest is housekeeping.
