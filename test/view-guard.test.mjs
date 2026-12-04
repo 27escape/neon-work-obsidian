@@ -2,18 +2,9 @@
 // so a write made from a view (a Planning report, a graph "Create note") is blocked while read-only is on.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
+import { loadKernel } from './load.mjs';
 
-const o = JSON.parse(fs.readFileSync(new URL('../tools/files.json', import.meta.url), 'utf8'));
-const src = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-class Stub {}
-const obsidian = new Proxy({ Notice: class {}, normalizePath: (p) => p, debounce: (f) => f, moment: () => ({}), Platform: {} }, { get: (t, k) => (k in t ? t[k] : Stub) });
-const code = [...o.shared, ...o.kernel].map(src).join('\n') + '\n;const NEON_MODULES = [];\n;({ NeonMother, guardApp, NEON_GUARD })';
-const { NeonMother, guardApp, NEON_GUARD } = vm.runInNewContext(code, {
-  require: (r) => (r === 'obsidian' ? obsidian : {}), module: {}, console: { info() {}, log() {}, error() {} },
-  window: { setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {} }, document: {},
-});
+const { NeonMother, guardApp, NEON_GUARD } = loadKernel(['NeonMother', 'guardApp', 'NEON_GUARD']);
 
 test('a view built through the kernel gets the module’s guarded app, so its writes are blocked while read-only', async () => {
   const written = [];

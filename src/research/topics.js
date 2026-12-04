@@ -51,18 +51,24 @@ Object.assign(NeonResearch.prototype, {
   /** Delete a note or a topic (with everything inside) — to the system trash, after asking. */
   remove(item) {
     const isFile = item instanceof TFile;
-    const n = isFile ? 1 : this.notesUnder(item).length;
-    const subs = isFile ? 0 : (() => {
-      let k = 0;
-      const walk = (x) => (x.children || []).forEach((c) => c instanceof TFolder && (k++, walk(c)));
-      walk(item);
-      return k;
-    })();
+    // 1.11.2 (review R2.8): count everything that goes, not only the notes the Research tab shows
+    let n = isFile ? 1 : 0;
+    let other = 0;
+    let subs = 0;
+    const walk = (x) =>
+      (x.children || []).forEach((c) => {
+        if (c instanceof TFolder) {
+          subs++;
+          walk(c);
+        } else if (c.extension === 'md') n++;
+        else other++;
+      });
+    if (!isFile) walk(item);
     new ConfirmModal(this.app, {
       title: isFile ? `Delete “${item.basename}”?` : `Delete topic “${item.name}”?`,
       text: isFile
         ? 'The note goes to the system trash; you can restore it from there.'
-        : `It goes to the system trash with ${n} note${n === 1 ? '' : 's'}${subs ? ` and ${subs} subtopic${subs === 1 ? '' : 's'}` : ''} inside; you can restore it from there.`,
+        : `It goes to the system trash with ${planAnd([`${n} note${n === 1 ? '' : 's'}`, ...(other ? [`${other} other file${other === 1 ? '' : 's'}`] : []), ...(subs ? [`${subs} subtopic${subs === 1 ? '' : 's'}`] : [])])} inside; you can restore it from there.`,
       cta: 'Delete',
       onConfirm: async () => {
         await this.app.vault.trash(item, true);

@@ -19,7 +19,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 - [x] **5. Performance on a large vault**: listeners, redraws, graph and Weave, bundle size.
 - [x] **6. Structure and tech debt** (engineering:tech-debt), against `docs/architecture.md`.
 - [x] **7. Test gaps** (engineering:testing-strategy).
-- [ ] **8. Optional**: accessibility, dashboard UX, docs accuracy.
+- [ ] **8. Optional** (next): accessibility, dashboard UX, docs accuracy.
 
 ## Fix batches
 
@@ -29,7 +29,7 @@ Agreed batches, done after the review steps they come from.
 - [x] **Batch D: correctness** (R4.1–R4.4, R4.6, R4.7): done in 1.11.2; R4.5 kept as designed, with tests (`test/review-batch-d.test.mjs`). R4.6 turned out milder than reported: `a-2d` is read as an id, so it already showed as a missing id; the problem now explains it.
 - [x] **Batch E: performance** (R5.1, R5.3): done in 1.11.2, with tests. Weave on 1,500 made-up notes 2.0 s → 0.7 s, identical results, with a pause every 100 notes; Planning bar dates for 500 tasks 885 ms → 4 ms. R5.5 (bundle size) waits for a decision.
 - [x] **Batch F: structure** (R6.1, R6.3 documented, R6.4, R6.5): done. R6.2 (one task-line reader) stays for later, on its own; R6.6 and R6.7 when files are touched.
-- [ ] **Batch G: tests** (R7.1 fix, then the R7.3 write-path tests), next.
+- [x] **Batch G: tests** (R7.1, R7.2, R7.3, R7.4, and R2.8 on the way): done; 287 tests, coverage 41% → 43% (the files tested here up 10 to 60 points).
 - [x] **Batch C: Obsidian tidy-ups** (R3.2, R3.4, R3.5): done, with tests where pure. R3.3 (styles set in code) is left for when those files are touched.
 - [x] **Batch A: dead code** (R1.1–R1.9), to be done after step 3 alongside its fixes. Remove the unused helpers, constants, locals and methods, and the leftover Revisit feature (keeping the `revisitDays` key ignored on load). Run the tests and `check.mjs`, rebuild `MAP.md`. No behaviour change except that the "Revisit first" sort and the `revisit` chip go.
 
@@ -90,7 +90,7 @@ Agreed batches, done after the review steps they come from.
 | R2.5 ✅ fixed | Low | `src/tickets/plan-delete.js:125–131` (`undoDelete`) | Undo puts the lines back before "the line that followed them". That line is often blank, and the search starts 5 lines earlier, so an earlier blank line can win and the task comes back in the wrong place. | Use the original position when the line there still matches; search outward from it otherwise. Test. |
 | R2.6 | Low | `src/shared/shared-notes.js:238–251` (`writeNote`) | Through the editor, a change function that returns something other than text is ignored; through the vault (note not open), it would be written as is. | Same check on both paths. Test. |
 | R2.7 ✅ decided: allow (described in the read-only setting and README) | Low | `src/write/plugin.js` (commands) | The Write commands (insert table, merge cell, divider, sub-title, page break) change the note while read-only is on, though the callout lock and the automatic divider are blocked. | Decide: they are typing aids for the note you're in, so either say so in the read-only description, or block them too. |
-| R2.8 | Low | `src/research/topics.js:52–70` | Deleting a topic says "with N notes", but N counts only Markdown notes that aren't ignored; images, PDFs and ignored notes go to the trash too, unmentioned. | Count every file in the confirmation ("N notes and M other files"). |
+| R2.8 ✅ fixed | Low | `src/research/topics.js:52–70` | Deleting a topic says "with N notes", but N counts only Markdown notes that aren't ignored; images, PDFs and ignored notes go to the trash too, unmentioned. | Count every file in the confirmation ("N notes and M other files"). |
 | R2.9 | Low | `src/kernel/settings-sync.js` (`beforeSave`) | If the settings file can't be read just before a save (half-written by a sync), the save goes ahead without merging and can undo another device's change. | Skip the merge-less save and retry shortly, as `check` does. |
 
 **Verdict:** the design is careful, and edits to existing lines are well protected. R2.1 is the one that matters: read-only is the plugin's main promise, and some writes from views get past it. R2.1 is fixed (in 1.11.2: `src/kernel/views.js`, test `test/view-guard.test.mjs`). R2.2 to R2.4 make **Batch B**, each with a test.
@@ -234,12 +234,31 @@ The kernel's own tests (`kernel-safe-mode`, `view-guard`) load the code their ow
 
 | Id | Severity | Where | Finding | Suggested fix |
 |---|---|---|---|---|
-| R7.1 | Medium (a bug, found while looking at untested code) | `src/research/links.js:46` (`linkMention`, 20% covered) | Research's "link this mention" has the two faults Weave had: a mention in a table row gets a link with a bare pipe, which splits the cell (as R2.3); and the link is written with the bare file name, so where two notes share that name it can point at the other one (Weave uses `fileToLinktext`). | Share Weave's table-aware link writing (`weaveInTable`) and use `fileToLinktext`. Tests for both. |
-| R7.2 | Low | `test/kernel-safe-mode.test.mjs`, `test/view-guard.test.mjs` | The kernel's tests build their own sandbox, so the kernel (mother, settings merge, views, links) is missing from the coverage figures. | A `loadKernel()` in `load.mjs` that runs the kernel files the same way. |
-| R7.3 | Medium | the methods that write, by area (coverage of their file) | No test drives these with a stand-in vault, so a change that breaks them would pass the tests: **Tasks** `editTask` and `writeQuickTask` (35%), New note's submit, which can rename your note and bin an empty one (`helpers.js` 43%); **Research** topic rename and delete, `addSection` (24–30%); **Dashboard** `moveTo`, `renamePins` and folder colours after a rename, the pin board's `addPins` / `unpin` (`files.js` 28%, `island.js` 18%); **Planning** the edit queue (`writeEdit`), Write dates (`plan-dates.js` 26%), `fillPrefix`, `toggleScheduled`, the report's folder and replace; **Kernel** `adoptData` (moves an older version's data), `readState` with a damaged `modules.json`; **Time** adding, editing and deleting entries (`entries.js` 36%), the tracker's session (22%). | One test per method with a stand-in vault, as batch D did for `completeTask` and `deletePlanTask`: what the note says after, and that nothing else changed. Start with Tasks, New note and Research (they write your notes most), then Dashboard moves, then the rest. |
-| R7.4 | Low | `src/deck/text-network.js` (12%) | The graph's maths has no tests: word splitting, the topic grouping (Louvain), bridges (betweenness). | A few small graphs with known answers. |
+| R7.1 ✅ fixed | Medium (a bug, found while looking at untested code) | `src/research/links.js:46` (`linkMention`, 20% covered) | Research's "link this mention" has the two faults Weave had: a mention in a table row gets a link with a bare pipe, which splits the cell (as R2.3); and the link is written with the bare file name, so where two notes share that name it can point at the other one (Weave uses `fileToLinktext`). | Share Weave's table-aware link writing (`weaveInTable`) and use `fileToLinktext`. Tests for both. |
+| R7.2 ✅ fixed | Low | `test/kernel-safe-mode.test.mjs`, `test/view-guard.test.mjs` | The kernel's tests build their own sandbox, so the kernel (mother, settings merge, views, links) is missing from the coverage figures. | A `loadKernel()` in `load.mjs` that runs the kernel files the same way. |
+| R7.3 ✅ fixed | Medium | the methods that write, by area (coverage of their file) | No test drives these with a stand-in vault, so a change that breaks them would pass the tests: **Tasks** `editTask` and `writeQuickTask` (35%), New note's submit, which can rename your note and bin an empty one (`helpers.js` 43%); **Research** topic rename and delete, `addSection` (24–30%); **Dashboard** `moveTo`, `renamePins` and folder colours after a rename, the pin board's `addPins` / `unpin` (`files.js` 28%, `island.js` 18%); **Planning** the edit queue (`writeEdit`), Write dates (`plan-dates.js` 26%), `fillPrefix`, `toggleScheduled`, the report's folder and replace; **Kernel** `adoptData` (moves an older version's data), `readState` with a damaged `modules.json`; **Time** adding, editing and deleting entries (`entries.js` 36%), the tracker's session (22%). | One test per method with a stand-in vault, as batch D did for `completeTask` and `deletePlanTask`: what the note says after, and that nothing else changed. Start with Tasks, New note and Research (they write your notes most), then Dashboard moves, then the rest. |
+| R7.4 ✅ fixed | Low | `src/deck/text-network.js` (12%) | The graph's maths has no tests: word splitting, the topic grouping (Louvain), bridges (betweenness). | A few small graphs with known answers. |
 | R7.5 | Low | views and settings pages (3–12%) | No test opens a view, so an error that only appears when drawing (a missing method, a bad name) is found by hand. | Optional: smoke tests that build each view against a small element stand-in and check it draws without throwing. Worth it only if such errors keep turning up. |
 
 **Targets:** every method that writes a note has at least one test (R7.3); shared helpers stay above 75%; pure logic files above 80%; views by hand, or smoke tests (R7.5).
 
 **Verdict:** the foundations are well tested; the gap is the layer that turns them into writes. R7.1 and R7.3 make **Batch G**.
+
+### Batch G: what was done
+
+- **R7.1:** Research's link uses Obsidian's link text and escapes the pipe in a table; the table check is now shared by Weave and Research (`inTableRow` in `src/shared/shared.js`).
+- **R2.8** (found again while testing topics): deleting a research topic now counts its notes, other files and subtopics.
+- **R7.2:** `test/load.mjs` gained `loadKernel()`; the kernel is now in the coverage figures (27%; its start-up test keeps its own richer stand-in). The stand-in also has distinct `TFile` and `TFolder` classes and Obsidian's `createFragment` / `createDiv` / `createEl`.
+- **R7.3:** `test/write-paths.test.mjs`, 11 tests with a stand-in vault: Research's link (table and shared name), Tasks' edit and quick task (Todo made if missing), Research rename (never overwrites) and delete (what goes), Dashboard moves (never overwrites) and pins and colours after a folder rename, the pin board, New note's rename and bin (only an empty note), Planning's edit queue (three quick edits in order) and Write dates, Time entries, the kernel's state file (a damaged one keeps read-only on; per-device keys never saved).
+- **R7.4:** `test/text-network.test.mjs`: words, topics (two groups found), bridges (the joining nodes), the whole analysis.
+
+| File | Before | After |
+|---|---|---|
+| `research/topics.js` | 30% | 61% |
+| `time/entries.js` | 36% | 63% |
+| `deck/text-network.js` | 12% | 72% |
+| `tasks/collect.js` | 35% | 51% |
+| `research/links.js` | 20% | 40% |
+| `tickets/plan-dates.js` | 26% | 39% |
+
+**Still open:** R7.5 (view smoke tests, optional); more of the Dashboard's file actions (`importFiles`), the tracker, `adoptData`.

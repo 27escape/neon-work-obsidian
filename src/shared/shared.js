@@ -213,6 +213,19 @@ function frontMatterEnd(text) {
   const nl = s.slice(m[0].length).match(/^\r?\n/);
   return m[0].length + (nl ? nl[0].length : 0);
 }
+/** Is offset `at` on a Markdown table row (pure; Weave and Research's links, where a link's | must be escaped)? A line with a | that starts with one, or sits in a block with a |---| row. */
+const TABLE_RULE_RE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+function inTableRow(text, at) {
+  const lines = String(text || '').split('\n');
+  const n = String(text || '').slice(0, at).split('\n').length - 1;
+  const row = (lines[n] || '').replace(/\r$/, '');
+  if (!row.includes('|')) return false;
+  if (/^\s*\|/.test(row)) return true;
+  const isRule = (l) => TABLE_RULE_RE.test(l.replace(/\r$/, '')) && l.includes('-') && l.includes('|');
+  for (let k = n; k >= 0 && lines[k].trim() && lines[k].includes('|'); k--) if (isRule(lines[k])) return true;
+  for (let k = n + 1; k < lines.length && lines[k].trim() && lines[k].includes('|'); k++) if (isRule(lines[k])) return true;
+  return false;
+}
 function stripFrontmatter(text) {
   return String(text || '').slice(frontMatterEnd(text));
 }
