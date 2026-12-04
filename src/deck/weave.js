@@ -50,50 +50,67 @@ function weaveName(name) {
  * → [{ from, to, name, count, snippet, mutual }] by pair, mutual pairs first, then the most mentions.
  */
 function weaveFind(docs, notes, linked = () => false, ignore = []) {
-  const skip = new Set(ignore);
+  const w = weaveStart(notes, linked, ignore);
+  for (const d of docs) weaveScan(w, d);
+  return weaveResult(w);
+}
+/** The names to look for, indexed (pure; the first step of weaveFind, split so the view can pause between notes). */
+function weaveStart(notes, linked = () => false, ignore = []) {
   // a name more than one note answers to (three README notes) says nothing about which one is meant
   const owners = new Map();
   for (const n of notes) for (const name of new Set(n.names.map((x) => String(x).trim().toLowerCase()))) owners.set(name, (owners.get(name) || 0) + 1);
-  const first = new Map(); // first word → [{ to, words, name }]
+  // 1.11.2 (review R5.1): names are looked up by their first two words ("meeting budget"), one-word names by that word,
+  // so a common first word ("Meeting …", "Project …") finds only the few names that fit, not hundreds
+  const first = new Map(); // "first second" (or "only") → [{ to, words, name }]
+  const seenName = new Set();
   for (const n of notes)
     for (const name of /^@/.test(n.names[0] || '') ? [] : n.names) { // person notes (@Name) are Planning's owners, not the Weave's
       const words = weaveName(name);
       if (!words || owners.get(String(name).trim().toLowerCase()) > 1) continue;
-      const list = first.get(words[0]) || first.set(words[0], []).get(words[0]);
-      if (!list.some((x) => x.to === n.path && x.words.join(' ') === words.join(' '))) list.push({ to: n.path, words, name, raw: weaveWords(name)[0].w });
+      const id = `${n.path}\u0001${words.join(' ')}`;
+      if (seenName.has(id)) continue;
+      seenName.add(id);
+      const key = words.slice(0, 2).join(' ');
+      (first.get(key) || first.set(key, []).get(key)).push({ to: n.path, words, name, raw: weaveWords(name)[0].w });
     }
-  const found = new Map(); // 'from\u0001to' → { from, to, name, count, at, text }
-  for (const d of docs) {
-    const masked = weaveMask(d.text);
-    const toks = weaveWords(masked);
-    for (let i = 0; i < toks.length; i++) {
-      const cands = first.get(toks[i].w.toLowerCase());
-      if (!cands) continue;
-      for (const c of cands) {
-        if (c.to === d.path) continue;
-        let ok = i + c.words.length <= toks.length;
-        for (let k = 1; ok && k < c.words.length; k++) {
-          const a = toks[i + k - 1];
-          ok = toks[i + k].w.toLowerCase() === c.words[k] && WEAVE_GAP.test(masked.slice(a.at + a.w.length, toks[i + k].at));
-        }
-        if (!ok) continue;
-        if (c.words.length === 1 && !weaveOneWord(toks[i].w, c.raw)) continue; // a one-word name: as written, capitalised
-        const last = toks[i + c.words.length - 1];
-        const end = last.at + last.w.length;
-        if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
-        const key = `${d.path}\u0001${c.to}`;
-        if (skip.has(`${d.path} → ${c.to}`) || linked(d.path, c.to)) continue;
-        const hit = found.get(key);
-        if (hit) hit.count++;
-        else found.set(key, { from: d.path, to: c.to, name: c.name, count: 1, at: toks[i].at, end, text: d.text });
+  return { first, linked, skip: new Set(ignore), found: new Map() }; // found: 'from\u0001to' → { from, to, name, count, at, text }
+}
+/** Look for the names in one note (adds to w.found). */
+function weaveScan(w, d) {
+  const { first, found, skip, linked } = w;
+  const masked = weaveMask(d.text);
+  const toks = weaveWords(masked);
+  const low = toks.map((t) => t.w.toLowerCase());
+  for (let i = 0; i < toks.length; i++) {
+    const one = first.get(low[i]);
+    const two = i + 1 < toks.length ? first.get(`${low[i]} ${low[i + 1]}`) : null;
+    if (!one && !two) continue;
+    for (const c of one && two ? [...one, ...two] : one || two) {
+      if (c.to === d.path) continue;
+      let ok = i + c.words.length <= toks.length;
+      for (let k = 1; ok && k < c.words.length; k++) {
+        const a = toks[i + k - 1];
+        ok = low[i + k] === c.words[k] && WEAVE_GAP.test(masked.slice(a.at + a.w.length, toks[i + k].at));
       }
+      if (!ok) continue;
+      if (c.words.length === 1 && !weaveOneWord(toks[i].w, c.raw)) continue; // a one-word name: as written, capitalised
+      const last = toks[i + c.words.length - 1];
+      const end = last.at + last.w.length;
+      if (/[\p{L}\p{N}]/u.test(masked[end] || '')) continue;
+      const key = `${d.path}\u0001${c.to}`;
+      const hit = found.get(key);
+      if (hit) hit.count++;
+      else if (!skip.has(`${d.path} → ${c.to}`) && !linked(d.path, c.to)) found.set(key, { from: d.path, to: c.to, name: c.name, count: 1, at: toks[i].at, end, text: d.text });
     }
   }
+}
+/** The pairs found, mutual ones joined (pure). */
+function weaveResult(w) {
   const out = [];
   const done = new Set();
-  for (const [key, h] of found) {
+  for (const [key, h] of w.found) {
     if (done.has(key)) continue;
-    const back = found.get(`${h.to}\u0001${h.from}`);
+    const back = w.found.get(`${h.to}\u0001${h.from}`);
     done.add(key);
     if (back) done.add(`${h.to}\u0001${h.from}`);
     out.push({ from: h.from, to: h.to, name: h.name, count: h.count + (back ? back.count : 0), snippet: weaveSnippet(h.text, h.at, h.end), mutual: !!back });
@@ -160,12 +177,16 @@ Object.assign(GraphView.prototype, {
       return { path: f.path, names: [f.basename, ...(Array.isArray(al) ? al : [al]).filter((x) => typeof x === 'string')] };
     });
     const rl = mc.resolvedLinks;
-    const list = weaveFind(
-      files.map((f, i) => ({ path: f.path, text: texts[i] })),
-      notes,
-      (a, b) => !!(rl[a] && rl[a][b]),
-      this.plugin.settings.weaveIgnore || [],
-    );
+    const w = weaveStart(notes, (a, b) => !!(rl[a] && rl[a][b]), this.plugin.settings.weaveIgnore || []);
+    for (let i = 0; i < files.length; i++) {
+      weaveScan(w, { path: files[i].path, text: texts[i] });
+      // 1.11.2 (review R5.1): a breath every 100 notes, so Obsidian stays responsive in a large vault
+      if (i % 100 === 99) {
+        await new Promise((res) => window.setTimeout(res, 0));
+        if (token !== this.buildToken) return [];
+      }
+    }
+    const list = weaveResult(w);
     this.weave = { token, list };
     return list;
   },

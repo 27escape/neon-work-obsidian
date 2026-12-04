@@ -222,6 +222,33 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
 }
 
 /**
+ * The working days from a working day on, as far as asked so far: [start, next, …] (1.11.2, review R5.3). Kept per
+ * calendar (and per Holidays-note days, which can be swapped in), so dates are looked up rather than walked to again
+ * for every bar.
+ */
+function planWorkdayList(cal, start) {
+  let c = cal.wdCache;
+  if (!c || c.extra !== cal.extra) c = cal.wdCache = { extra: cal.extra, by: new Map() };
+  let list = c.by.get(start);
+  if (!list) {
+    if (c.by.size > 300) c.by.clear();
+    c.by.set(start, (list = [start]));
+  }
+  return list;
+}
+/** Grow a working-day list until it has index n, or its last day is on or after `until`; false when it can't (no working days). */
+function planWorkdayGrow(list, cal, n, until = null, max = 100001) {
+  let steps = 0;
+  while ((list.length <= n || (until && list[list.length - 1] < until)) && list.length < max) {
+    let d = list[list.length - 1];
+    do d = planNextDay(d);
+    while (!cal.isWorkday(d) && ++steps < 100000);
+    if (steps >= 100000) return false;
+    list.push(d);
+  }
+  return true;
+}
+/**
  * The date `n` working days after a date (a day off first moves to the next working day). Working days follow the
  * calendar in the settings (plan-calendar.js: working week, public holidays, closure days); cal overrides it.
  */
@@ -229,20 +256,28 @@ function planWorkdays(ymd, n = 0, cal = planCal()) {
   let d = ymd;
   let guard = 0;
   while (!cal.isWorkday(d) && guard++ < 400) d = planNextDay(d);
-  for (let k = n; k > 0 && guard++ < 100000; ) {
-    d = planNextDay(d);
-    if (cal.isWorkday(d)) k--;
-  }
-  return d;
+  if (!(n > 0)) return d;
+  const list = planWorkdayList(cal, d);
+  planWorkdayGrow(list, cal, Math.min(n, 100000));
+  return list[Math.min(n, list.length - 1)];
 }
 
 /** "1 working day" / "3 working days". */
 const planWorkingDays = (n) => `${n} working day${n === 1 ? '' : 's'}`;
 /** Working days from one date to a later one (0 when b is not after a). */
 function planWorkdaysBetween(a, b, cal = planCal()) {
-  let n = 0;
-  for (let d = planWorkdays(a, 0, cal); d < b && n < 5000; d = planWorkdays(d, 1, cal)) n++;
-  return n;
+  const d = planWorkdays(a, 0, cal);
+  if (!(b > d)) return 0;
+  const list = planWorkdayList(cal, d);
+  planWorkdayGrow(list, cal, 0, b, 5001);
+  let lo = 0;
+  let hi = Math.min(list.length, 5000); // the working days before b (at most 5000, as before)
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (list[mid] < b) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }
 
 /** Counts for a project's own tasks (outside ones left out): total, ready, doing, blocked, done, overdue, week. */

@@ -106,3 +106,20 @@ test('weaveLink escapes the pipe in a table row, so the cell is not split (revie
   // the same name as the link needs no pipe at all
   assert.equal(W.weaveLink('| Wiki refresh | x |\n|---|---|', 'Wiki refresh', 'Wiki refresh'), '| [[Wiki refresh]] | x |\n|---|---|');
 });
+
+test('names sharing a first word are each found (looked up by their first two words, review R5.1)', () => {
+  const { weaveFind, weaveStart, weaveScan, weaveResult } = load('neon-deck', ['weaveFind', 'weaveStart', 'weaveScan', 'weaveResult']);
+  const notes = [
+    { path: 'm1.md', names: ['Meeting budget review'] },
+    { path: 'm2.md', names: ['Meeting design review'] },
+    { path: 'k.md', names: ['Kubernetes'] },
+    { path: 'a.md', names: ['A'] },
+  ];
+  const docs = [{ path: 'a.md', text: 'After the meeting budget review and the Meeting – design review, Kubernetes came up. A meeting about nothing.' }];
+  const r = weaveFind(docs, notes);
+  assert.deepEqual([...r.map((x) => x.to)].sort(), ['k.md', 'm1.md', 'm2.md']);
+  // the view's step-by-step use gives the same
+  const w = weaveStart(notes);
+  for (const d of docs) weaveScan(w, d);
+  assert.equal(JSON.stringify(weaveResult(w)), JSON.stringify(r));
+});

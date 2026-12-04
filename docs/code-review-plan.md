@@ -17,7 +17,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 - [x] **3. Security and Obsidian's rules**: local-only, no `eval`, no `innerHTML` with note content, the `obsidian://neon-work` handler, the automated plugin review.
 - [x] **4. Correctness by area**: Planning, Tasks, Time, dashboard layout, Research, Write.
 - [x] **5. Performance on a large vault**: listeners, redraws, graph and Weave, bundle size.
-- [ ] **6. Structure and tech debt** (engineering:tech-debt), against `docs/architecture.md`.
+- [ ] **6. Structure and tech debt** (next) (engineering:tech-debt), against `docs/architecture.md`.
 - [ ] **7. Test gaps** (engineering:testing-strategy).
 - [ ] **8. Optional**: accessibility, dashboard UX, docs accuracy.
 
@@ -27,7 +27,7 @@ Agreed batches, done after the review steps they come from.
 
 - [x] **Batch B: writes and Templater** (R2.3, R2.4, R2.5, R3.1): done in 1.11.2, with tests. R2.2: keep replacing today's report (it's an update). R2.7: Write commands stay allowed as typing aids.
 - [x] **Batch D: correctness** (R4.1–R4.4, R4.6, R4.7): done in 1.11.2; R4.5 kept as designed, with tests (`test/review-batch-d.test.mjs`). R4.6 turned out milder than reported: `a-2d` is read as an id, so it already showed as a missing id; the problem now explains it.
-- [ ] **Batch E: performance** (R5.1, R5.3; R5.5 waits for a decision).
+- [x] **Batch E: performance** (R5.1, R5.3): done in 1.11.2, with tests. Weave on 1,500 made-up notes 2.0 s → 0.7 s, identical results, with a pause every 100 notes; Planning bar dates for 500 tasks 885 ms → 4 ms. R5.5 (bundle size) waits for a decision.
 - [ ] **Batch C: Obsidian tidy-ups** (R3.2–R3.5), with Batch A.
 - [ ] **Batch A: dead code** (R1.1–R1.9), to be done after step 3 alongside its fixes. Remove the unused helpers, constants, locals and methods, and the leftover Revisit feature (keeping the `revisitDays` key ignored on load). Run the tests and `check.mjs`, rebuild `MAP.md`. No behaviour change except that the "Revisit first" sort and the `revisit` chip go.
 
@@ -158,9 +158,9 @@ Measured with the real code on made-up vaults (Node 22 on the review machine, so
 
 | Id | Severity | Where | Finding | Suggested fix |
 |---|---|---|---|---|
-| R5.1 | Medium | `src/deck/weave.js` (`weaveFind`, `weaveFor`) | Weave checks every word of every note against all note names starting with that word. Names that start with common words ("Meeting …", "Project …") make it slow: 1,500 notes of 800 words took 1.6 to 2.3 s, with Obsidian frozen meanwhile. The E2I vault (167 notes) is about 0.2 s. | Index names by their first two words, so a common first word finds only the few names that fit; and pause every 100 notes so Obsidian stays responsive. Test that the results are unchanged. |
+| R5.1 ✅ fixed | Medium | `src/deck/weave.js` (`weaveFind`, `weaveFor`) | Weave checks every word of every note against all note names starting with that word. Names that start with common words ("Meeting …", "Project …") make it slow: 1,500 notes of 800 words took 1.6 to 2.3 s, with Obsidian frozen meanwhile. The E2I vault (167 notes) is about 0.2 s. | Index names by their first two words, so a common first word finds only the few names that fit; and pause every 100 notes so Obsidian stays responsive. Test that the results are unchanged. |
 | R5.2 | Low | `src/deck/graph-view.js` (concepts), `src/deck/weave.js` | The concept graph reads and splits 1,500 notes in about 1.2 s in one go; Weave then reads the same notes again. | Read once for both, and pause between batches. |
-| R5.3 | Low | Planning dates (`planWorkdays` from the plan's start for each bar; `planWorkdaysBetween` per 🛫) | Each bar's date is found by walking day by day from the plan's start, so the cost grows with tasks × plan length: 100 tasks over 420 working days 41 ms; 500 tasks over 2,000 days 0.9 s. Typical projects are far below this. | Keep a list of the plan's working days (day n → date) per calendar and look dates up. Test that the dates are unchanged. |
+| R5.3 ✅ fixed | Low | Planning dates (`planWorkdays` from the plan's start for each bar; `planWorkdaysBetween` per 🛫) | Each bar's date is found by walking day by day from the plan's start, so the cost grows with tasks × plan length: 100 tasks over 420 working days 41 ms; 500 tasks over 2,000 days 0.9 s. Typical projects are far below this. | Keep a list of the plan's working days (day n → date) per calendar and look dates up. Test that the dates are unchanged. |
 | R5.4 | Low | `src/write/callout-lock.js` (`lockedRanges`) | The callout lock reads the whole note on each keystroke: 0.35 ms at 1,000 lines, 3 ms at 10,000, 23 ms at 50,000. Fine for notes; only very long ones would feel it. | Leave; or skip the scan when the note has no `locked` callout or math block, kept up to date from the changed lines. |
 | R5.5 | Low (decision) | `tools/build.mjs`, `dist/neon-work/main.js` | The bundle is 1.0 MB, a third of it comments; minified it would be 580 KB, without comments 670 KB. Obsidian reads it once at start (a few tens of ms on a desktop, more on a phone). | Decide: keep it as is (readable, so anyone can check the local-only promise), or drop comments at build (still readable, a third smaller). |
 
