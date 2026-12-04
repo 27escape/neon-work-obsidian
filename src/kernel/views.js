@@ -7,14 +7,19 @@
  * mobile open-files list show their saved title: one saved as the placeholder ("neon-deck-tickets" for Projects) is
  * loaded now, so the tab gets its real name and icon and Obsidian saves those. Other deferred tabs stay deferred. */
 Object.assign(NeonMother.prototype, {
-  /** Wrap a module's registerView: remember the type, mark the views it builds. */
+  /** Wrap a module's registerView: remember the type, mark the views it builds, and give them the module's app. */
   hookViews(child, types) {
     const register = child.registerView;
     child.registerView = (type, make) => {
       types.add(type);
       return register.call(child, type, (leaf) => {
         const view = make(leaf);
-        if (view) view.neonView = true;
+        if (view) {
+          view.neonView = true;
+          // 1.11.2 (review R2.1): Obsidian builds a view with its own app; the module's is the read-only guarded one,
+          // so writes made from a view (and the windows it opens with this.app) are blocked while read-only is on
+          if (child.app) view.app = child.app;
+        }
         return view;
       });
     };
