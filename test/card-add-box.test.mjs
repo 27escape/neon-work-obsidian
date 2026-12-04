@@ -22,3 +22,12 @@ test('the Add boxes’ hints are short enough for one line in a narrow card', ()
     assert.ok(m[1].length <= 24, `${file}: “${m[1]}” is ${m[1].length} characters`);
   }
 });
+
+test('1.11.2: the Inbox card opens the note it adds, in front, cursor at the end', () => {
+  const src = read('deck/inbox.js');
+  const add = src.slice(src.indexOf("input.addEventListener('keydown'"), src.indexOf("catch (err)", src.indexOf("input.addEventListener('keydown'")));
+  assert.match(add, /createInboxNote\('', v\)[\s\S]*openNewNote\(this\.app, f, \{ end: true \}\)/);
+  const open = read('shared/shared-notes.js');
+  assert.match(open, /async function openNewNote\(app, file, \{ end = false \} = \{\}\)/);
+  assert.match(open, /setActiveLeaf\(leaf, \{ focus: true \}\)/);
+});

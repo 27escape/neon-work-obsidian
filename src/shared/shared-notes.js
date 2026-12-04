@@ -73,7 +73,8 @@ function hoverPreview(app, el, file, line = null) {
  * are; only an empty tab is used for it. The editor then takes the focus, after the New note window has handed it
  * back to the button that opened it.
  */
-async function openNewNote(app, file) {
+/** end (1.11.2): the cursor at the end of the note (the Inbox card: after the text you typed), else where Obsidian puts it. */
+async function openNewNote(app, file, { end = false } = {}) {
   const ws = app.workspace;
   const cur = ws.getMostRecentLeaf(ws.rootSplit);
   const empty = !!cur && !cur.pinned && !!cur.view && cur.view.getViewType() === 'empty';
@@ -82,7 +83,12 @@ async function openNewNote(app, file) {
   ws.setActiveLeaf(leaf, { focus: true });
   window.setTimeout(() => {
     const ed = leaf.view && leaf.view.editor;
-    if (ed && ws.activeLeaf === leaf) ed.focus();
+    if (!ed || ws.activeLeaf !== leaf) return;
+    ed.focus();
+    if (end) {
+      const last = ed.lastLine();
+      ed.setCursor({ line: last, ch: ed.getLine(last).length });
+    }
   }, 50);
   return leaf;
 }

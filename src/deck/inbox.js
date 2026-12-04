@@ -130,6 +130,8 @@ Object.assign(NeonDeck.prototype, {
       try {
         const f = await this.createInboxNote('', v);
         new Notice(`✦ Added ${inboxTitle(v) || f.basename} to the inbox`);
+        // 1.11.2: the new note opens, in front, with the cursor after what you typed
+        await openNewNote(this.app, f, { end: true });
       } catch (err) {
         if (!(err && err.neonReadOnly)) {
           console.error(`${appName()} – Dashboard: inbox`, err);
