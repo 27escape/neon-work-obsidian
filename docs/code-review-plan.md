@@ -16,7 +16,7 @@ A review of the whole plugin, by risk, one step at a time. Started 4 December 20
 - [x] **2. Safety of writes**: the read-only guard, `writeNote` and front-matter edits, task / plan / report editing, paths built from settings and note names, the settings merge.
 - [x] **3. Security and Obsidian's rules**: local-only, no `eval`, no `innerHTML` with note content, the `obsidian://neon-work` handler, the automated plugin review.
 - [x] **4. Correctness by area**: Planning, Tasks, Time, dashboard layout, Research, Write.
-- [ ] **5. Performance on a large vault** (next): listeners, redraws, graph and Weave, bundle size.
+- [x] **5. Performance on a large vault**: listeners, redraws, graph and Weave, bundle size.
 - [ ] **6. Structure and tech debt** (engineering:tech-debt), against `docs/architecture.md`.
 - [ ] **7. Test gaps** (engineering:testing-strategy).
 - [ ] **8. Optional**: accessibility, dashboard UX, docs accuracy.
@@ -27,6 +27,7 @@ Agreed batches, done after the review steps they come from.
 
 - [x] **Batch B: writes and Templater** (R2.3, R2.4, R2.5, R3.1): done in 1.11.2, with tests. R2.2: keep replacing today's report (it's an update). R2.7: Write commands stay allowed as typing aids.
 - [x] **Batch D: correctness** (R4.1–R4.4, R4.6, R4.7): done in 1.11.2; R4.5 kept as designed, with tests (`test/review-batch-d.test.mjs`). R4.6 turned out milder than reported: `a-2d` is read as an id, so it already showed as a missing id; the problem now explains it.
+- [ ] **Batch E: performance** (R5.1, R5.3; R5.5 waits for a decision).
 - [ ] **Batch C: Obsidian tidy-ups** (R3.2–R3.5), with Batch A.
 - [ ] **Batch A: dead code** (R1.1–R1.9), to be done after step 3 alongside its fixes. Remove the unused helpers, constants, locals and methods, and the leftover Revisit feature (keeping the `revisitDays` key ignored on load). Run the tests and `check.mjs`, rebuild `MAP.md`. No behaviour change except that the "Revisit first" sort and the `revisit` chip go.
 
@@ -139,3 +140,28 @@ Read with the risk in mind: Planning's calendar, schedule and line edits first, 
 | R4.7 ✅ fixed | Low | `src/shared/plan-calendar.js` (`planLeaveFor`) | Time off is matched to an owner by first name as a fallback; two people with the same first name can get each other's time off. | Match by first name only when it is unique among the people listed. |
 
 **Verdict:** the scheduling maths is sound. The issues are at the edges where the plugin writes or keeps state: moved tasks losing their steps, recurring tasks, and a workday left running. R4.1, R4.2 and R4.4 make **Batch D**; R4.3, R4.5 to R4.7 can go with it, as they are small.
+
+## Step 5: performance on a large vault
+
+Measured with the real code on made-up vaults (Node 22 on the review machine, so a phone will be several times slower), and compared with the E2I vault (167 notes, about 138,000 words).
+
+**What holds up well**
+
+- **Listeners:** the `layout-change` handlers are cheap or debounced: Cards marks the nav and rebuilds only when moved between sidebar and main area; Planning's header buttons are debounced 300 ms; Write's note pattern returns at once when nothing changed. The two `modify` listeners are debounced (1.5 s) and filtered (the graph only for its own note).
+- **The dashboard** redraws only while visible, 1.2 s after changes stop; a hidden dashboard catches up when shown. Word counts are cached per note by modified time.
+- **One shared note index** (kernel) answers "notes with open tasks / done tasks / projects" without each module walking the vault.
+- **The graph's** animation stops once the layout settles; the concept graph is capped at 120 nodes, so its analysis takes about 15 ms.
+- **The schedule** itself is fast: 500 tasks in 13 ms.
+- **Timers** are modest: the clock each second (text only), the rest every 10 s to 15 min.
+
+### Findings
+
+| Id | Severity | Where | Finding | Suggested fix |
+|---|---|---|---|---|
+| R5.1 | Medium | `src/deck/weave.js` (`weaveFind`, `weaveFor`) | Weave checks every word of every note against all note names starting with that word. Names that start with common words ("Meeting …", "Project …") make it slow: 1,500 notes of 800 words took 1.6 to 2.3 s, with Obsidian frozen meanwhile. The E2I vault (167 notes) is about 0.2 s. | Index names by their first two words, so a common first word finds only the few names that fit; and pause every 100 notes so Obsidian stays responsive. Test that the results are unchanged. |
+| R5.2 | Low | `src/deck/graph-view.js` (concepts), `src/deck/weave.js` | The concept graph reads and splits 1,500 notes in about 1.2 s in one go; Weave then reads the same notes again. | Read once for both, and pause between batches. |
+| R5.3 | Low | Planning dates (`planWorkdays` from the plan's start for each bar; `planWorkdaysBetween` per 🛫) | Each bar's date is found by walking day by day from the plan's start, so the cost grows with tasks × plan length: 100 tasks over 420 working days 41 ms; 500 tasks over 2,000 days 0.9 s. Typical projects are far below this. | Keep a list of the plan's working days (day n → date) per calendar and look dates up. Test that the dates are unchanged. |
+| R5.4 | Low | `src/write/callout-lock.js` (`lockedRanges`) | The callout lock reads the whole note on each keystroke: 0.35 ms at 1,000 lines, 3 ms at 10,000, 23 ms at 50,000. Fine for notes; only very long ones would feel it. | Leave; or skip the scan when the note has no `locked` callout or math block, kept up to date from the changed lines. |
+| R5.5 | Low (decision) | `tools/build.mjs`, `dist/neon-work/main.js` | The bundle is 1.0 MB, a third of it comments; minified it would be 580 KB, without comments 670 KB. Obsidian reads it once at start (a few tens of ms on a desktop, more on a phone). | Decide: keep it as is (readable, so anyone can check the local-only promise), or drop comments at build (still readable, a third smaller). |
+
+**Verdict:** no problems at the E2I vault's size. Weave (R5.1) is the one that would hurt a large vault; R5.3 is a cheap improvement. R5.1 and R5.3 make **Batch E**.
