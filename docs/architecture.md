@@ -22,7 +22,9 @@ flowchart TB
   - gives every module a **guarded `app`** (see *Read-only guard*);
   - keeps the kernel state in `modules.json`: module switches, safe mode, read-only, the base folder and the open settings section;
   - names each module `<plugin name> – <section>` (command palette, notices) and sets `NEON_APP.name`, so the UI always uses the plugin's manifest name;
-  - refuses to start when the original Neon Deck is also enabled (same views and commands).
+  - refuses to start when the original Neon Deck is also enabled (same views and commands);
+  - gives every **view** a module builds the module's guarded `app` too (`hookViews` in `src/kernel/views.js`; Obsidian would build it with its own);
+  - **merges settings changed on another device** (`src/kernel/settings-sync.js`, 1.11): before a module saves, its `data.json` is read and, if another device changed it, merged three ways (what this device changed wins, the rest comes from the file); every 30 s, on window focus and when Obsidian reports a change, the files are checked and the module is told (`onExternalSettingsChange`).
 - **Settings page** (`src/kernel/settings-page.js`): the plugin's only page in Settings. Sections: Overview (read-only, base folder, module switches, safe mode) and one per module. Modules still build their own `PluginSettingTab`; the kernel captures it (it overrides `child.addSettingTab`) and draws it inside the section, so modules add no sidebar pages. `BaseFolderModal` asks for the base folder on first start.
 - **Modules** (`src/<module>/`). Each has `plugin.js` (the Plugin class: load, settings, events) and job files that add methods with `Object.assign(Class.prototype, { ... })`. Module ids and folders keep upstream's names, so saved data and layouts carry on:
 
@@ -35,13 +37,16 @@ flowchart TB
 | Time | `neon-time` | `src/time` | `NeonTime` | `neon-time` |
 | Write | `neon-write` | `src/write` | `NeonWrite` | — |
 
-- **Shared** (`src/shared/shared.js`: format, DOM, categories, mobile; `shared-notes.js`: files, daily notes, `writeNote`, the base folder, ignored tags; `shared-ui.js`: modals, path suggestions, long press; plus `guard.js`, `note-index.js` and the `plan*.js` planning helpers): helpers every module uses, the read-only guard and the note index. One copy, loaded before the modules.
+- **Shared** (`src/shared/shared.js`: format, DOM, categories, mobile; `shared-notes.js`: files, daily notes, `writeNote`, the base folder, ignored tags; `shared-ui.js`: modals, path suggestions, long press; plus `guard.js`, `note-index.js`, `task-done.js` (completing a task line: ✅ before a block id, recurring tasks through the Tasks plugin's API) and the `plan*.js` planning helpers): helpers every module uses, the read-only guard and the note index. One copy, loaded before the modules.
 - **Recently done** (`src/tasks/done.js`, `closedActivity` in `src/tickets/actions.js`): finished work is read from the notes, not logged. The index flags notes with ticked tasks (`withDoneTasks(since)` uses the note's modified time to skip old ones); the Tasks module reads their ✅ dates (six weeks), the Projects module their closed dates, and both hand rows to the Dashboard.
 - **Help** (`src/shared/help.js`, `help.css`; `tools/help.mjs`): the build cuts the README into topics (`NEON_HELP` in main.js); a ? button in every tab's header opens that part's topic in a modal. Pictures and relative links become links to the files on GitHub at the version's tag; nothing is loaded from the network.
 - **Mobile** (`NEON_MOBILE`, `DESKTOP_ONLY_MODULES` and `installLongPress` in `src/shared/shared.js` and `shared-ui.js`, styles in `src/shared/mobile.css`, built last): Obsidian's `Platform` decides at start-up. The kernel skips the Time and Write modules on mobile without changing the saved switches; the Dashboard drops the card explorer and graph; a long press inside Neon Work's views sends a `contextmenu` event. Every mobile rule is scoped to `body.is-mobile` / `.is-phone` / `.is-tablet`.
 - **Planning** (`src/shared/plan.js`, `plan-scope.js`; `src/tickets/plan-*.js`): a project's task lines read as a plan (ids, dependencies, durations, owners, markers), scheduled in working days with the critical path; the Planning view (Gantt drawn by the plugin as SVG, board, graph, list), the task editor and the project rows' summaries. Design and decisions: `docs/project-plans.md`.
 - **Timelines** (`src/shared/gantt.js`): builds Mermaid Gantt text from sections of dated items (`ganttText`, window clipping, safe names, today marker) and draws it with Obsidian's own Markdown renderer, so no chart library is bundled. `timelinePanel` adds the zoom pills and *Copy as Mermaid*. Projects (`src/tickets/timeline.js`) and Tasks (`src/tasks/timeline.js`) only turn their items into sections.
 - **Note index** (`src/shared/note-index.js`): one list of the vault's notes with their metadata, tags and whether they hold open tasks. The kernel keeps it current from Obsidian's events (`changed`, `delete`, `rename`, the first `resolved`); modules ask `noteIndex(app)` for `projects()`, `withOpenTasks()` and `withProperty(key)` instead of each walking every note. Each module still caches its own results (for example the project list until a project note changes).
+- **Weave** (`src/deck/weave.js`, 1.7): in the Graph tab's panel, pairs of notes that name each other (file name or alias) in plain text without a link. Names are indexed by their first two words; the view works through the notes in batches of 100, pausing between them. *Link* writes the first mention as a link through `writeNote`; *Ignore* and *Skip folder* are settings (`weaveIgnore`, `weaveSkip`).
+- **This week** (`src/deck/week.js`, `week-view.js`, 1.8): a view, not a note: done, edited and new notes, and time, for the current or an earlier week (`WEEK_BACK`); *Save as note* writes a copy with plain names into the review folder.
+- **Per device** (`src/deck/device.js`, 1.11): the dashboard's layout and look can differ by kind of device (desktop, tablet, phone; settings `dashByKind`, `lookByKind`, synced) or for this device only (Obsidian's local storage: `neon-work-layout`, `neon-work-look`, not synced). A tablet keeps one layout per orientation; a phone edits a simple list. `devicePick` chooses: this device, else its kind, else the desktop's.
 
 ## Shared configuration
 
@@ -56,12 +61,25 @@ Settings that several modules need live in small shared objects, filled by which
 | `NEON_CATS` + `CATS`, `CAT_LABEL` | Projects / Dashboard (`refreshCategories`) | customers as categories, from the folders in the customers folder; the upstream four categories when there is none |
 | `NEON_DAILY_FALLBACK` | Dashboard | daily-note folder, format and template used while the core Daily notes plugin is off |
 | `neonIndex` | kernel | the shared note index (`noteIndex(app)`) |
+| `NEON_PLAN` | Tasks, Projects | Planning's task tags, project folders, Holidays note name, "me", and the plan's working calendar while one is drawn |
+| `NEON_MOBILE` | shared (start-up) | phone or tablet, and which modules and views are desktop only |
+| `NEON_IGNORE` | Dashboard (`setIgnoredTags`) | tags whose notes every module leaves out (`isIgnoredNote`) |
 
 ## How the parts meet
 
 - **Modules never import each other.** They meet through the Deck API (`deckApi(app)`: widgets, capture targets, sidebar actions, facts, week lines, recently done, exclusions, services) and workspace events (`neon:task-done`, `neon:project-changed`, `neon:time-entry`). A module that is off is simply absent; every caller handles `null`.
+- **Calls between modules.** Besides the Deck API's services (`provide` / `service`: `newNote` from Tasks, `inboxNote` from the Dashboard, `timeDay` and `timeRange` from Time), modules call a few of each other's methods through `neonPlugin(app, id)`, always checking for `null` (the module is off). These are the methods other modules may rely on; keep them stable or change their callers too:
+
+| Module | Methods other modules call | Called from |
+|---|---|---|
+| Dashboard (`neon-deck`) | `isExcluded(file)`, `inboxFolder()`, `reviewFolder()` | Tasks (`collect.js`, `done.js`, `new-note.js`, `props.js`), Projects (`model.js`), Planning (`plan-scope.js`) |
+| Tasks (`neon-tasks`) | `openTasks`, `doneTasks` (lists it keeps) | Dashboard (`areas-card.js`, `dash-ticker.js`) |
+| Projects (`neon-tickets`) | `activeProjects()`, `collectProjects()`, `newTicket(…)`, `projectFolder()` | Dashboard (`areas-card.js`, `dash-ticker.js`), Tasks (`plugin.js`, `props.js`) |
+| Time (`neon-time`) | `days` (its saved day records), `logFolder()` | Dashboard (`dash-ticker.js`), Tasks (`props.js`) |
+
+  Reading another module's data directly (`days`, `openTasks`) ties the reader to its shape; a service is the better route for anything new (review R6.3).
 - **The sidebar list** (Dashboard, Cards, then each module's action by `order`, then Graph) opens views in one main pane; `MAIN_VIEWS` lists the views that share it.
-- **The dashboard grid** is a fixed layout of named slots (`DASH_LAYOUT`); a module fills a slot with `registerWidget`, and an empty slot falls back to a neighbour (`SLOT_FALLBACK`). The Claude card and Quick capture share one slot.
+- **The dashboard** (1.8) is a stack of rows (`dashRows`, `src/deck/dash-layout.js`): each row has 2 to 4 columns and its own height (dragged in pixels, at least `DASH_MIN_ROW`, or a share of the window) and holds cards side by side, drawn on one 12-column CSS grid. Hidden cards go to hidden rows under the rest. A module provides a card with `registerWidget`; *Edit layout* (`dash-edit.js`) moves, widens, hides and sizes them, with Cancel. Layouts saved by 1.6–1.7 (a 4 × 4 grid of named areas) are turned into rows on load (`dashFromGrid`).
 - **Exclusions:** stats, the graph, tasks and projects skip the excluded folders: the setting, the templates folders (core Templates and Templater), top-level archive folders, and any a module registers.
 
 ## Notes the plugin reads
@@ -77,9 +95,10 @@ Settings that several modules need live in small shared objects, filled by which
 
 ## Writing
 
-- **Read-only guard** (`src/shared/guard.js`): while read-only is on (the default), the guarded `app` given to every module refuses `vault` (create, modify, process, append, delete, trash, rename, copy), `fileManager` (renameFile, processFrontMatter, trashFile) and `vault.adapter` writes, apart from the plugin's own folder under `.obsidian/plugins/`. `writeNote` checks it too. A refused write after a click or key press shows a notice; background jobs are refused quietly. Obsidian's real `app` is never changed.
+- **Read-only guard** (`src/shared/guard.js`): while read-only is on (the default), the guarded `app` given to every module refuses `vault` (create, modify, process, append, delete, trash, rename, copy), `fileManager` (renameFile, processFrontMatter, trashFile) and `vault.adapter` writes, apart from the plugin's own folder under `.obsidian/plugins/`. `writeNote` checks it too. A refused write after a click or key press shows a notice; background jobs are refused quietly. Obsidian's real `app` is never changed. Views get the guarded `app` too (1.11.2), so a write started from a tab (a Planning report, a graph's *Create note*) is refused like any other. Editing commands run in the note being typed in (Write's Insert table, divider and the like) are typing aids and work either way.
 - **When writes are allowed**, the plugin writes only for an action you take (tick or add a task, change a project's status, create a note, pin something) or for its own notes (time log, weekly review, pin board). It never moves or renames notes on its own.
 - **One write path:** text changes go through `writeNote(app, file, fn)`: one write at a time per note; when the note is open in an editor, the change is applied there as a minimal edit, so the cursor and undo stay. Property changes go through `processFrontMatter`.
+- **Templater** runs only over text that came from one of your templates (`createUnique(…, { templater: true })`, `ensureToday`), never over captured text, task text or note names (1.11.2), so `<% … %>` in those stays text. An Inbox note from the Inbox template gets Templater first; the captured text is added after.
 - **Templates** are filled by `applyTemplate`: `{{title}}`, `{{date}}`, `{{date:FORMAT}}`, `{{time}}`, `<% tp.file.title %>` and `<% tp.date.now("FORMAT") %>`.
 
 ## Rules the code relies on
@@ -98,4 +117,5 @@ Settings that several modules need live in small shared objects, filled by which
 
 ## Open
 
+- **One task-line reader** (review R6.2): the Tasks module (`src/tasks/helpers.js`) and Planning (`src/shared/plan.js`) each read the Tasks plugin's line format.
 - **Note index for the rest of the dashboard:** stats, the graph and the card explorer still list notes themselves (cheap, but they could use the index too).
