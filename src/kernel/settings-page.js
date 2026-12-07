@@ -194,7 +194,11 @@ class BaseFolderModal extends Modal {
     const row = c.createDiv('modal-button-container');
     button(row, { text: 'Use the vault root', onClick: () => this.save('') });
     button(row, { text: 'Use this folder', cls: 'mod-cta', onClick: () => this.save(input.value) });
-    input.addEventListener('keydown', (e) => e.key === 'Enter' && !e.isComposing && this.save(input.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault(); // or the button behind the dialog gets the Enter too
+      this.save(input.value);
+    });
     window.setTimeout(() => input.focus(), 20);
   }
   async save(v) {

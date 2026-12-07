@@ -202,7 +202,12 @@ class NewProjectModal extends Modal {
         }
       }
     };
-    name.addEventListener('keydown', (e) => e.key === 'Enter' && !e.isComposing && go());
+    // cancel the Enter: closing puts the focus back on the button that opened New project, which Enter would press again
+    name.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      go();
+    });
     const foot = el.createDiv('modal-button-container');
     button(foot, { text: 'Create project', cls: 'mod-cta', onClick: go });
     window.setTimeout(() => name.focus(), 0);

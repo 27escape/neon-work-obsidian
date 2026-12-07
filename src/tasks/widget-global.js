@@ -35,6 +35,7 @@ Object.assign(NeonTasks.prototype, {
     const input = add.createEl('input', { cls: 'nd-input', attr: { type: 'text', placeholder: 'Add to Todo… (Enter)' } });
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
       if (!input.value.trim()) return shake(add);
       const v = input.value;
       input.value = '';

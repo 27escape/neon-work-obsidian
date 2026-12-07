@@ -135,7 +135,10 @@ Object.assign(NeonTasks.prototype, {
         this.emit();
       };
       inp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.isComposing) done(true);
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          done(true);
+        }
         else if (e.key === 'Escape') {
           e.stopPropagation();
           done(false);
