@@ -213,3 +213,31 @@ test('Planning: Write dates writes each task’s dates into its own note, and co
   assert.equal(app.files.get('B.md'), '- [ ] Two 🆔 b 📅 2026-12-11 #task\n');
   assert.equal(refreshed, 1);
 });
+
+test('New note by customer: the empty note Obsidian just made is filled in, not copied as "… 1"', async () => {
+  const { CustomerNoteModal, TFile, TFolder, newNoteHint } = load('neon-tasks', ['CustomerNoteModal', 'TFile', 'TFolder', 'newNoteHint']);
+  const app = vaultOf(TFile, TFolder, new Map([['Inbox/Kick-off.md', ''], ['Inbox/Untitled.md', ''], ['Notes/Plan.md', 'taken']]), ['Inbox', 'Notes']);
+  app.workspace = { getLeavesOfType: () => [], rootSplit: {}, getMostRecentLeaf: () => null, getLeaf: () => ({ openFile: async () => {} }), setActiveLeaf() {} };
+  const modal = (file, here) => Object.assign(Object.create(CustomerNoteModal.prototype), {
+    app,
+    close() {},
+    opts: { file },
+    kind: { get: () => '0' },
+    types: [{ name: 'Note', folder: '', tag: '' }],
+    here: () => here,
+    plugin: { settings: { noCustomerFolder: '' }, selfCreated: new Set(), templateText: async () => null },
+  });
+  // a link or Ctrl+N made Inbox/Kick-off.md; New note keeps its name and folder ("Put it in this folder")
+  const kick = app.fileAt('Inbox/Kick-off.md');
+  assert.deepEqual(plain(newNoteHint(app, 'Inbox', 'Kick-off', kick)), { path: 'Inbox/Kick-off.md', taken: false });
+  await modal(kick, 'Inbox').submit('Kick-off', '');
+  assert.ok(!app.files.has('Inbox/Kick-off 1.md'), 'no copy with a number');
+  assert.match(app.files.get('Inbox/Kick-off.md'), /title: "Kick-off"/, 'the empty note is filled in');
+  assert.ok(!app.log.some(([op, p]) => op === 'trash' && p === 'Inbox/Kick-off.md'), 'and kept');
+  // another note already has the name: the hint says so, a number is added, and the empty note goes
+  const untitled = app.fileAt('Inbox/Untitled.md');
+  assert.deepEqual(plain(newNoteHint(app, 'Notes', 'Plan', untitled)), { path: 'Notes/Plan 1.md', taken: true });
+  await modal(untitled, 'Notes').submit('Plan', '');
+  assert.equal(app.files.get('Notes/Plan.md'), 'taken');
+  assert.ok(app.files.has('Notes/Plan 1.md') && !app.files.has('Inbox/Untitled.md'));
+});

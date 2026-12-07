@@ -60,6 +60,17 @@ async function openNewInbox(p, file, title) {
   await openNewNote(p.app, f);
 }
 
+/**
+ * Where New note will put a note called name in folder: { path, taken }. placeholder: the empty note Obsidian just made
+ * (a link, Ctrl+N), which New note fills in when it has the same path, so it doesn't count as taken. taken: another
+ * note has the name, so a number is added (the hint shows it).
+ */
+function newNoteHint(app, folder, name, placeholder = null) {
+  const path = notePathIn(folder, name);
+  const other = app.vault.getAbstractFileByPath(path);
+  const taken = !!other && !(placeholder && other.path === placeholder.path);
+  return { path: taken ? uniquePath(app, folder, name) : path, taken };
+}
 class CustomerNoteModal extends Modal {
   /** opts: { folder, file (an existing empty note), name } */
   constructor(plugin, opts = {}) {
@@ -116,7 +127,8 @@ class CustomerNoteModal extends Modal {
       else {
         const type = this.types[Number(kind)] || this.types[0];
         const { folder, file: fname } = newNotePath(type, NEON_CATS.customersFolder, sel.value ? label(sel.value) : '', safeName(name.value) || 'Untitled', s.noCustomerFolder, this.here());
-        where.setText(`Creates ${folder === '/' ? '' : folder + '/'}${fname}.md${(type.template || '').trim() ? ` from ${type.template.trim()}` : ''}`);
+        const { path, taken } = newNoteHint(this.app, folder, fname, file);
+        where.setText(`Creates ${path}${(type.template || '').trim() ? ` from ${type.template.trim()}` : ''}${taken ? ` (a note called ${fname} is already there)` : ''}`);
       }
       go.querySelector('.nd-btn-label').setText(kind === 'project' ? 'Continue' : 'Create');
       hereField.toggle(kind !== 'project' && kind !== 'inbox');
@@ -163,7 +175,13 @@ class CustomerNoteModal extends Modal {
       p.selfCreated.add('pending');
       let target;
       try {
-        target = await createUnique(this.app, folder, fname, body, { templater: tpl != null });
+        // the empty note Obsidian made (a link, Ctrl+N) already has this name and folder: fill it in, rather than make
+        // a second note that gets " 1" (and bin the first)
+        const fill = file && notePathIn(folder, fname) === file.path && !(await this.app.vault.read(file)).trim();
+        if (fill) {
+          await this.app.vault.process(file, () => body);
+          target = tpl != null ? await runTemplater(this.app, file) : file;
+        } else target = await createUnique(this.app, folder, fname, body, { templater: tpl != null });
       } finally {
         p.selfCreated.delete('pending');
       }

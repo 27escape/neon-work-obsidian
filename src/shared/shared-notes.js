@@ -13,6 +13,11 @@ async function ensureFolder(app, path) {
     if (!app.vault.getAbstractFileByPath(acc)) await app.vault.createFolder(acc);
   }
 }
+/** The path a note called name gets in folder, before uniquePath adds a number (pure). */
+function notePathIn(folder, name, ext = 'md') {
+  const base = folder && folder !== '/' ? normalizePath(folder) + '/' : '';
+  return normalizePath(`${base}${safeName(name) || 'Untitled'}.${ext}`);
+}
 function uniquePath(app, folder, name, ext = 'md') {
   const base = folder && folder !== '/' ? normalizePath(folder) + '/' : '';
   const clean = safeName(name) || 'Untitled';
