@@ -114,13 +114,15 @@ const planOverdue = (t, today) => !!(today && t.due && t.due < today && !planClo
  */
 function planBlockers(t, byId, today, seen = new Set()) {
   const out = [];
-  for (const d of t.deps) {
-    const x = byId.get(d);
-    if (!x || planClosed(x) || seen.has(x)) continue;
-    seen.add(x);
-    if (planOverdue(x, today) || x.flagged) out.push(x);
-    else out.push(...planBlockers(x, byId, today, seen));
-  }
+  // a subtask is held by what its parents wait for too (1.13.0)
+  for (const a of [t, ...planAncestors(t)])
+    for (const d of a.deps) {
+      const x = byId.get(d);
+      if (!x || planFinished(x) || seen.has(x) || planRelated(t, x)) continue;
+      seen.add(x);
+      if (planOverdue(x, today) || x.flagged) out.push(x);
+      else out.push(...planBlockers(x, byId, today, seen));
+    }
   return [...new Set(out)];
 }
 
@@ -131,13 +133,20 @@ function planBlockers(t, byId, today, seen = new Set()) {
  */
 function planState(t, byId, today = null) {
   if (planClosed(t)) return 'done';
+  // a summary task: its subtasks' states rolled up (1.13.0), the cancelled ones left out; #blocked on it still blocks it
+  if (planIsParent(t)) {
+    if (t.flagged) return 'blocked';
+    const kids = t.children.filter((c) => c.status !== 'cancelled');
+    return kids.length ? planRollupState(kids.map((c) => planState(c, byId, today))) : 'done';
+  }
   if (t.status === 'paused') return 'paused';
   if (t.status === 'doing') return 'doing';
   if (t.flagged || planBlockers(t, byId, today).length) return 'blocked';
   // waiting: something it follows (⛔) is still open, or something it starts with hasn't started
-  const open = (d) => byId.has(d) && !planClosed(byId.get(d));
+  const up = [t, ...planAncestors(t)]; // what its parents wait for, it waits for too
+  const open = (d) => byId.has(d) && !planFinished(byId.get(d)) && !planRelated(t, byId.get(d));
   const unstarted = (l) => l.type === 'ss' && byId.has(l.id) && byId.get(l.id).status === 'todo';
-  return t.deps.some(open) || (t.links || []).some(unstarted) ? 'waiting' : 'ready';
+  return up.some((a) => a.deps.some(open) || (a.links || []).some(unstarted)) ? 'waiting' : 'ready';
 }
 
 /** Working days a task takes: its duration, else 1 (as Project Planner draws undated tasks); milestones, cancelled and paused: 0. */
@@ -157,11 +166,20 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
   const { byId, dups } = planIndex(tasks);
   const n = tasks.length;
   const pos = new Map(tasks.map((t, i) => [t, i]));
-  // what each task is held by: ⛔ (fs: after it finishes), starts-with (ss) and ends-with (ff), with a lag
-  const preds = tasks.map((t) => [
-    ...t.deps.filter((d) => byId.has(d)).map((d) => ({ p: pos.get(byId.get(d)), type: 'fs', lag: 0 })),
-    ...(t.links || []).filter((l) => byId.has(l.id)).map((l) => ({ p: pos.get(byId.get(l.id)), type: l.type, lag: l.lag })),
-  ]);
+  // what each task is held by: ⛔ (fs: after it finishes), starts-with (ss) and ends-with (ff), with a lag. Subtasks
+  // (1.13.0): a summary isn't scheduled itself (it spans its subtasks); a subtask is held by its parents' links too,
+  // and a link to a summary means a link to each task at its lowest level
+  const sum = tasks.map((t) => planIsParent(t));
+  const ends = (x) => planLeaves(x).map((l) => pos.get(l)).filter((i) => i != null);
+  const preds = tasks.map((t, i) => {
+    if (sum[i]) return [];
+    const out = [];
+    for (const a of [t, ...planAncestors(t)]) {
+      for (const d of a.deps) if (byId.has(d) && !planRelated(t, byId.get(d))) for (const p of ends(byId.get(d))) out.push({ p, type: 'fs', lag: 0 });
+      for (const l of a.links || []) if (byId.has(l.id) && !planRelated(t, byId.get(l.id))) for (const p of ends(byId.get(l.id))) out.push({ p, type: l.type, lag: l.lag });
+    }
+    return out;
+  });
   const succs = tasks.map(() => []);
   preds.forEach((ps, i) => ps.forEach((x) => succs[x.p].push({ s: i, type: x.type, lag: x.lag })));
   const missing = [];
@@ -187,17 +205,18 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
     }
     if (tasks[i].status === 'todo') s = Math.max(s, notBefore);
     const t0 = tasks[i];
-    if (from && t0.start && !planClosed(t0)) s = Math.max(s, planWorkdaysBetween(from, t0.start));
+    // its own 🛫, and its parents' (not before)
+    for (const a of [t0, ...planAncestors(t0)]) if (from && a.start && !planClosed(t0) && !planClosed(a)) s = Math.max(s, planWorkdaysBetween(from, a.start));
     es[i] = s;
     len[i] = span ? Math.max(d, span(t0, s, d)) : d;
-    // a done task with real dates sits where it really was, so what follows starts after its real finish (1.12.2)
+    // a done task with real dates sits where it really was, so what follows starts after its real finish (1.13.0)
     const real = from ? planActualSpan(t0, from, d) : null;
     if (real) [es[i], len[i]] = [real.es, real.len];
     seen[i] = 2;
     return es[i] + len[i];
   };
   let length = 0;
-  for (let i = 0; i < n; i++) length = Math.max(length, finish(i));
+  for (let i = 0; i < n; i++) if (!sum[i]) length = Math.max(length, finish(i));
   const lf = new Array(n).fill(null);
   const late = (i, path = new Set()) => {
     if (lf[i] != null) return lf[i] - len[i];
@@ -215,11 +234,21 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
     lf[i] = f;
     return f - len[i];
   };
-  for (let i = 0; i < n; i++) late(i);
+  for (let i = 0; i < n; i++) if (!sum[i]) late(i);
   const rows = tasks.map((task, i) => {
     const ef = es[i] + len[i];
     const slack = Math.max(0, lf[i] - ef);
     return { task, es: es[i], ef, slack, crit: slack === 0 && n > 0 };
+  });
+  // a summary spans its subtasks: first start to last finish, its least slack, critical if any of them is
+  rows.forEach((r, i) => {
+    if (!sum[i]) return;
+    const kids = ends(r.task).map((k) => rows[k]);
+    if (!kids.length) return;
+    r.es = Math.min(...kids.map((k) => k.es));
+    r.ef = Math.max(...kids.map((k) => k.ef));
+    r.slack = Math.min(...kids.map((k) => k.slack));
+    r.crit = kids.some((k) => k.crit);
   });
   return { rows, length, cycles: [...cycles].map((i) => tasks[i]), missing, dups: [...dups] };
 }
@@ -289,7 +318,7 @@ function planCounts(tasks, today) {
   const week = ymdAdd(today, 7);
   const c = { total: 0, ready: 0, waiting: 0, doing: 0, blocked: 0, paused: 0, done: 0, overdue: 0, week: 0 };
   for (const t of tasks) {
-    if (t.external) continue;
+    if (t.external || planIsParent(t)) continue; // summary tasks are counted through their subtasks (1.13.0)
     c.total++;
     const s = planState(t, byId, today);
     c[s]++;

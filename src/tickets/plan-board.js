@@ -25,7 +25,7 @@ function planBlockedText(t, byId, today) {
 Object.assign(PlanView.prototype, {
   renderBoard() {
     const { byId } = planIndex(this.tasks);
-    const own = this.tasks.filter((t) => !t.external && this.shows(t));
+    const own = this.tasks.filter((t) => !t.external && this.shows(t) && !planIsParent(t)); // summaries aren't cards: their state is their subtasks' (1.13.0)
     const lanes = new Map();
     const byPerson = this.lanes === 'person' && planPeople(this.tasks).length;
     for (const t of own) {
@@ -69,6 +69,7 @@ Object.assign(PlanView.prototype, {
     const late = this.lates.get(t) || null;
     const c = cell.createDiv({ cls: `np-card is-${kind}${t.status === 'cancelled' ? ' is-cancelled' : ''}`, attr: { 'data-key': planKey(t) } });
     planFill(c, kind, late); // same colours and lateness marks as the Gantt bars and graph boxes
+    if (t.parent) c.createDiv({ cls: 'np-card-parent', text: planAncestors(t).reverse().map((a) => planClip(planText(a.raw), 28)).join(' › ') });
     c.createDiv({ cls: 'np-card-text', text: planText(t.raw) });
     const meta = c.createDiv('np-card-meta');
     if (planPrioritySign(t.priority ?? 2)) tip(meta.createSpan({ cls: 'np-pri', text: planPrioritySign(t.priority) }), `${PLAN_PRIORITIES.find((p) => p[0] === t.priority)[2]} priority`);

@@ -1,4 +1,4 @@
-// Fork (1.12.2): the project's status decides what Planning forecasts and marks late, and how the timeline shows it.
+// Fork (1.13.0): the project's status decides what Planning forecasts and marks late, and how the timeline shows it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';

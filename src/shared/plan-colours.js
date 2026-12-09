@@ -1,4 +1,4 @@
-/* ---- Planning's colours (fork, 1.12.2): fixed, never the theme's ------------------------------------------------
+/* ---- Planning's colours (fork, 1.13.0): fixed, never the theme's ------------------------------------------------
  * A theme's colours carry no meaning for a plan, so Planning keeps its own. The fill says what state a task is in;
  * lateness is drawn on top as a mark (an amber flag for a late start, a red tick for "will be late", a red outline and
  * hatching for overdue), so a late task still shows its state, and red only ever means late. Risk, issue and decision

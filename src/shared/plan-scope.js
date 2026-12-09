@@ -44,8 +44,9 @@ async function planReadFile(app, f) {
     const h = heads.filter((x) => x.line < n).pop();
     const t = planTask(lines[n], { file: f, line: n, phase: h ? h.text : '' });
     if (t && (t.id || planHasTag(t.raw, NEON_PLAN.taskTag))) out.push(t);
+    else if (t && /^\s/.test(lines[n]) && planHasPlanField(t.raw)) out.push(Object.assign(t, { maybe: true })); // a subtask, if under a task (1.13.0)
   }
-  return planAddSteps(lines, out); // fork: each task's steps (the checkboxes under it), and tasks inside tasks
+  return planAddSteps(lines, out); // fork: each task's steps (the checkboxes under it), and its subtasks (1.13.0)
 }
 /**
  * The folder of a plan's group (customer, or PARA Area), whether the folder it sits in or a property (area: [[Work]])

@@ -35,7 +35,14 @@ function planGraphText(tasks, sched, { kinds = new Map(), lates = new Map(), col
   let g = 0;
   for (const [name, list] of groups) {
     if (phases) lines.push(`  subgraph s${++g}["${planNodeLabel({ raw: name }, 60)}"]`);
-    for (const t of list) lines.push(`${phases ? '    ' : '  '}${ids.get(t)}["${planNodeLabel(t)}"]`);
+    // a summary (1.13.0) is a box round its subtasks (a subgraph with the task's own id, so arrows can reach it)
+    const put = (t, pad) => {
+      if (!planIsParent(t)) return void lines.push(`${pad}${ids.get(t)}["${planNodeLabel(t)}"]`);
+      lines.push(`${pad}subgraph ${ids.get(t)}["${planNodeLabel(t)}"]`);
+      for (const c of t.children) if (list.includes(c)) put(c, `${pad}  `);
+      lines.push(`${pad}end`);
+    };
+    for (const t of list) if (!t.parent || !list.includes(t.parent)) put(t, phases ? '    ' : '  ');
     if (phases) lines.push('  end');
   }
   const onPath = (a, b) => {
@@ -46,16 +53,18 @@ function planGraphText(tasks, sched, { kinds = new Map(), lates = new Map(), col
   for (const t of tasks)
     for (const d of t.deps) {
       const from = byId.get(d);
-      if (from) lines.push(`  ${ids.get(from)} ${onPath(from, t) ? '==>' : '-->'} ${ids.get(t)}`);
+      if (from && !planRelated(from, t)) lines.push(`  ${ids.get(from)} ${onPath(from, t) ? '==>' : '-->'} ${ids.get(t)}`);
     }
   // run-alongside links: dotted, labelled
   for (const t of tasks)
     for (const l of t.links || []) {
       const from = byId.get(l.id);
-      if (from) lines.push(`  ${ids.get(from)} -.->|${l.type === 'ss' ? 'starts with' : 'ends with'}${l.lag ? ` +${l.lag}d` : ''}| ${ids.get(t)}`);
+      if (from && !planRelated(from, t)) lines.push(`  ${ids.get(from)} -.->|${l.type === 'ss' ? 'starts with' : 'ends with'}${l.lag ? ` +${l.lag}d` : ''}| ${ids.get(t)}`);
     }
+  // colours and outlines go on the task boxes; a summary's box is a group, drawn plainly
+  const boxes = tasks.filter((t) => !planIsParent(t));
   const byKind = new Map();
-  for (const t of tasks) {
+  for (const t of boxes) {
     const k = kinds.get(t) || 'ready';
     if (!byKind.has(k)) byKind.set(k, []);
     byKind.get(k).push(ids.get(t));
@@ -65,12 +74,12 @@ function planGraphText(tasks, sched, { kinds = new Map(), lates = new Map(), col
     // cancelled: an outline only, in the text colour
     lines.push(k === 'cancelled' ? `  classDef ${k} fill:none,stroke:${fill},color:${edge}` : `  classDef ${k} fill:${fill},stroke:${fill},color:${planInk(k)}`, `  class ${list.join(',')} ${k}`);
   }
-  const critIds = sched.rows.filter((r) => r.crit && !r.task.external && !planClosed(r.task)).map((r) => ids.get(r.task));
+  const critIds = sched.rows.filter((r) => r.crit && !r.task.external && !planClosed(r.task) && !planIsParent(r.task)).map((r) => ids.get(r.task));
   if (critIds.length) lines.push(`  classDef crit stroke:${edge},stroke-width:3px`, `  class ${critIds.join(',')} crit`);
   // markers in ink, dashed; then lateness, which wins the outline: overdue and will be late red (will be late
   // dotted), a late start amber
   for (const [k] of PLAN_MARKS) {
-    const list = tasks.filter((t) => (t.marks || []).includes(k)).map((t) => ids.get(t));
+    const list = boxes.filter((t) => (t.marks || []).includes(k)).map((t) => ids.get(t));
     if (list.length) lines.push(`  classDef ${k} stroke:${edge},stroke-width:3px,stroke-dasharray:6 3`, `  class ${list.join(',')} ${k}`);
   }
   const lateOf = (t) => lates.get(t) || {};
@@ -79,12 +88,12 @@ function planGraphText(tasks, sched, { kinds = new Map(), lates = new Map(), col
     ['lateForecast', (x) => x.late === 'forecast', `stroke:${colours['late-forecast'] || '#d93b3b'},stroke-width:3px,stroke-dasharray:3 3`],
     ['lateOverdue', (x) => x.late === 'overdue', `stroke:${colours['late-overdue'] || '#d93b3b'},stroke-width:3px`],
   ]) {
-    const list = tasks.filter((t) => pick(lateOf(t))).map((t) => ids.get(t));
+    const list = boxes.filter((t) => pick(lateOf(t))).map((t) => ids.get(t));
     if (list.length) lines.push(`  classDef ${cls} ${style}`, `  class ${list.join(',')} ${cls}`);
   }
-  const dim = show ? tasks.filter((t) => !show(t)).map((t) => ids.get(t)) : [];
+  const dim = show ? boxes.filter((t) => !show(t)).map((t) => ids.get(t)) : [];
   if (dim.length) lines.push('  classDef dim opacity:0.25', `  class ${dim.join(',')} dim`); // not this person's: greyed
-  return { text: tasks.length ? lines.join('\n') : '', nodes: tasks.map((t) => ({ id: ids.get(t), task: t })) };
+  return { text: tasks.length ? lines.join('\n') : '', nodes: boxes.map((t) => ({ id: ids.get(t), task: t })) };
 }
 
 /** Graph layout saved with the tab: Down / Across and phase groups. Older tabs also saved `fit` (the Fit / Full size

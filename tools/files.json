@@ -19,7 +19,8 @@
     "src/shared/plan-colours.js",
     "src/shared/plan-draw.js",
     "src/shared/plan-problems.js",
-    "src/shared/plan-steps.js"
+    "src/shared/plan-steps.js",
+    "src/shared/plan-tree.js"
   ],
   "kernel": [
     "src/kernel/mother.js",
@@ -156,6 +157,7 @@
         "src/tickets/plan-export.js",
         "src/tickets/plan-view.js",
         "src/tickets/plan-header.js",
+        "src/tickets/plan-levels.js",
         "src/tickets/plan-edit.js",
         "src/tickets/plan-form.js",
         "src/tickets/plan-editor.js",

@@ -65,7 +65,7 @@ Object.assign(PlanView.prototype, {
   attachGanttDrag(svg, lay, bars) {
     if (!svg || NEON_MOBILE.phone) return;
     const dated = !!this.base && !this.weeks;
-    const items = lay.items.filter((it) => it.type === 'bar' && it.row.bar.task && !it.row.bar.task.external);
+    const items = lay.items.filter((it) => it.type === 'bar' && it.row.bar.task && !it.row.bar.task.external && !it.row.summary); // a summary's dates come from its subtasks (1.13.0)
     const scale = () => svg.getBoundingClientRect().width / lay.width || 1;
     const at = (e) => {
       const r = svg.getBoundingClientRect();

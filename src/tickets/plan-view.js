@@ -43,6 +43,8 @@ class PlanView extends ItemView {
     this.selKey = null; // the selected task (planKey): New task follows it
     this.tasks = [];
     this.paths = new Set();
+    this.levels = 'fit'; // subtasks: how many levels show (plan-levels.js)
+    this.folds = new Map(); // subtasks opened or folded by hand: task key -> open
   }
   getViewType() {
     return VIEW_PLAN;
@@ -54,7 +56,7 @@ class PlanView extends ItemView {
     return 'calendar-range';
   }
   getState() {
-    return Object.assign(super.getState(), this.plan ? { kind: this.plan.kind, path: this.plan.path, mode: this.mode, weeks: this.weeks, graph: this.graph, who: this.who, lanes: this.lanes, ganttPhases: this.ganttPhases } : {});
+    return Object.assign(super.getState(), this.plan ? { kind: this.plan.kind, path: this.plan.path, mode: this.mode, weeks: this.weeks, graph: this.graph, who: this.who, lanes: this.lanes, ganttPhases: this.ganttPhases, levels: this.levels, folds: [...(this.folds || new Map())] } : {});
   }
   async setState(state, result) {
     if (state && state.path) this.plan = { kind: state.kind === 'folder' ? 'folder' : 'note', path: state.path };
@@ -64,6 +66,8 @@ class PlanView extends ItemView {
     if (state && 'who' in state) this.who = state.who || null;
     if (state && (state.lanes === 'phase' || state.lanes === 'person')) this.lanes = state.lanes;
     if (state && typeof state.ganttPhases === 'boolean') this.ganttPhases = state.ganttPhases;
+    if (state && PLAN_LEVELS.some(([k]) => k === state.levels)) this.levels = state.levels;
+    if (state && Array.isArray(state.folds)) this.folds = new Map(state.folds.filter((x) => Array.isArray(x) && typeof x[0] === 'string').map(([k, v]) => [k, !!v]));
     await super.setState(state, result);
     this.build();
     await this.refresh();
@@ -113,6 +117,8 @@ class PlanView extends ItemView {
       this.render();
     });
     this.newBtn = button(tools, { icon: 'plus', text: 'New task', cls: 'np-new', title: 'Add a task: after the selected task (the last one you opened), depending on it', onClick: () => this.newTask() });
+    this.levelsEl = pills(tools, PLAN_LEVELS, this.levels, (v) => this.setLevels(v));
+    tip(this.levelsEl.el, 'Levels of subtasks to show; ▸ / ▾ on a task opens or folds just that one');
     this.orderEl = pills(tools, [['plan', 'Plan order'], ['priority', 'By priority']], this.listOrder, (v) => ((this.listOrder = v || 'plan'), this.render()));
     tip(this.orderEl.el, 'List: the plan’s order, or highest priority first within each phase');
     this.markEl = pills(tools, PLAN_MARKS.map(([k, sign, label]) => [k, `${sign} ${label}s`]), this.markFilter, (v) => ((this.markFilter = v || null), this.render()), 'can-clear');
@@ -219,9 +225,12 @@ class PlanView extends ItemView {
     const weeks = this.weeks || !this.base;
     planUseCalendar(this.tasks); // this plan's working days (another plan's view may have drawn since)
     this.today = moment().format('YYYY-MM-DD');
-    const g = planGanttText(this.tasks, { base: this.base, weeks, today: this.today, show: (t) => this.shows(t), phases: this.mode === 'gantt' && this.ganttPhases, due: this.due, stage: this.stage });
-    const { sched, bars } = g;
     this.dated = this.datedPlan(); // real dates whatever the switch: forecast, baseline, slip
+    // subtasks: what Fit keeps open depends on each summary's state and lateness (plan-levels.js)
+    this.byIdNow = planIndex(this.tasks).byId;
+    this.barMap = new Map(((this.dated && this.dated.bars) || []).filter((b) => b.task).map((b) => [b.task, b]));
+    const g = planGanttText(this.tasks, { base: this.base, weeks, today: this.today, show: (t) => this.shows(t), phases: this.mode === 'gantt' && this.ganttPhases, due: this.due, stage: this.stage, open: (t) => this.isOpen(t) });
+    const { sched, bars } = g;
     this.ends = new Map(((this.dated && this.dated.bars) || []).filter((b) => b.task).map((b) => [b.task, b.end]));
     this.sched = sched;
     this.kinds = new Map(bars.filter((b) => b.task).map((b) => [b.task, b.kind]));
@@ -235,6 +244,7 @@ class PlanView extends ItemView {
     if (!this.base) tip(this.weeksEl.btns.get('dates'), 'Set the project’s started date to see dates');
     for (const p of [this.dirEl, this.phaseEl]) p.el.toggleClass('is-hidden', this.mode !== 'graph');
     this.syncPeopleTools();
+    this.syncLevels();
     this.syncForecastTools();
     this.renderIssues(sched);
     this.bodyEl.empty();
@@ -262,11 +272,19 @@ class PlanView extends ItemView {
       selKey: this.selKey,
       links: tasksDrawn, // always: the arrows are part of the plan (Kevin, 17 Nov)
       onLink: (e, l) => this.linkMenu(e, l),
+      onFold: (t) => this.toggleFold(t),
     });
     if (tasksDrawn) this.attachGanttDrag(svg, lay, g.bars); // drag to change dates and lengths, Alt-drag to link (plan-gantt-drag.js)
   }
   /** The list's Days cell: − days + (click the number to type one); a milestone shows ◆. */
   daysCell(td, t) {
+    if (planIsParent(t)) {
+      // a summary: the days of the tasks under it; its own duration is the estimate they are compared with
+      const sum = planLeaves(t).reduce((n, x) => n + planDays(x), 0);
+      tip(td.createSpan({ cls: 'np-days-n', text: `Σ ${sum}` }), 'Working days of the tasks under it');
+      if (t.days != null) tip(td.createSpan({ cls: `np-actual${sum > t.days ? ' is-over' : ''}`, text: `est. ${t.days}` }), `Estimated ${planWorkingDays(t.days)}; the tasks under it add up to ${sum}`);
+      return;
+    }
     if (t.milestone) return void tip(td.createSpan({ cls: 'np-ms', text: '◆' }), 'Milestone (#milestone)');
     if (t.external) return void td.setText(String(planDays(t)));
     const step = (d, label, title) => {
@@ -278,7 +296,7 @@ class PlanView extends ItemView {
     tip(n, t.days == null ? 'No estimate yet (counts as 1 day): click to set' : 'Click to type a duration');
     clickable(n).addEventListener('click', () => this.askDuration(t));
     step(1, '+', 'One day more');
-    // done: how long it really took, beside the estimate (1.12.2)
+    // done: how long it really took, beside the estimate (1.13.0)
     const took = planActualDays(t, this.tasks.calendar || planCal(), this.tasks.leave);
     if (took != null) tip(td.createSpan({ cls: `np-actual${took > planDays(t) ? ' is-over' : ''}`, text: `→ ${took}` }), planActualText(took, t.days));
   }
@@ -298,9 +316,11 @@ class PlanView extends ItemView {
     }
     const ph = (r) => phaseAt.get(r.task.external ? PLAN_OUTSIDE : r.task.phase || 'Tasks');
     const ordered = this.listOrder === 'priority' ? sched.rows.map((r, i) => [r, i]).sort((a, b) => ph(a[0]) - ph(b[0]) || (b[0].task.priority ?? 2) - (a[0].task.priority ?? 2) || a[1] - b[1]).map(([r]) => r) : sched.rows;
+    const tree = this.listOrder !== 'priority'; // in plan order, subtasks sit indented under their parent (1.13.0)
     for (const r of ordered) {
       const t = r.task;
-      if (!this.shows(t)) continue;
+      if (!(planIsParent(t) ? planLeaves(t).some((x) => this.shows(x)) : this.shows(t))) continue;
+      if (tree && planAncestors(t).some((a) => !this.isOpen(a))) continue; // folded away
       if (this.markFilter && !(t.marks || []).includes(this.markFilter)) continue;
       const ph = t.external ? PLAN_OUTSIDE : t.phase || 'Tasks';
       if (ph !== phase) {
@@ -308,10 +328,21 @@ class PlanView extends ItemView {
         body.createEl('tr', { cls: 'np-phase' }).createEl('td', { text: ph, attr: { colspan: slips ? '13' : '12' } });
       }
       const st = planState(t, byId, this.today);
-      const tr = body.createEl('tr', { cls: `np-row is-${st}${r.crit && st !== 'done' && !t.external ? ' is-crit' : ''}${t.external ? ' is-external' : ''}`, attr: { 'data-key': planKey(t) } });
+      const tr = body.createEl('tr', { cls: `np-row is-${st}${r.crit && st !== 'done' && !t.external ? ' is-crit' : ''}${t.external ? ' is-external' : ''}${planIsParent(t) ? ' is-summary' : ''}`, attr: { 'data-key': planKey(t) } });
       tr.addEventListener('contextmenu', (e) => this.taskMenu(e, t));
       tip(tr.createEl('td', { cls: 'np-crit', text: r.crit && st !== 'done' && !t.external ? '●' : '' }), 'On the critical path');
       const name = tr.createEl('td', { cls: 'np-name' });
+      if (tree && t.depth) name.style.paddingLeft = `${Math.min(t.depth, 6) * 1.2}em`;
+      if (tree && planIsParent(t)) {
+        const open = this.isOpen(t);
+        const c = name.createSpan({ cls: 'np-fold', text: open ? '▾ ' : '▸ ' });
+        tip(c, open ? 'Fold what is under it' : 'Show what is under it');
+        clickable(c).addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.toggleFold(t);
+        });
+      }
       const mark = planMark(t);
       if (mark) tip(name.createSpan({ cls: `np-mark-sign is-${mark[0]}`, text: `${mark[1]} ` }), mark[2]);
       const ws = this.warnings && this.warnings.get(t);

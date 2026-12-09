@@ -365,7 +365,7 @@ class PlanTaskModal extends Modal {
     if (st) this.alsoEl.createDiv({ text: `Steps: ${st.done} of ${st.total} done${st.done === st.total ? ': tick Done above to close the task' : ''}` });
     const ft = { status: f0.box === 'x' ? 'done' : 'open', start: f0.start, done: f0.doneOn, owners: (this.ctx.task && this.ctx.task.owners) || [] };
     const took = planActualDays(ft, this.ctx.tasks.calendar || planCal(), this.ctx.tasks.leave);
-    if (took != null) this.alsoEl.createDiv({ text: `It ${planActualText(took, f0.milestone ? null : f0.days)}` }); // 1.12.2: estimate against reality
+    if (took != null) this.alsoEl.createDiv({ text: `It ${planActualText(took, f0.milestone ? null : f0.days)}` }); // 1.13.0: estimate against reality
     for (const n of notes) this.alsoEl.createDiv({ text: `Also ${n}` });
     const where = this.phase ? `under “${this.phase}”` : 'at the end of the note';
     const here = this.phase === this.phase0;

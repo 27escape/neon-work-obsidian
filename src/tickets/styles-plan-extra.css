@@ -21,7 +21,7 @@
   color: var(--text-normal);
   display: inline-block;
 }
-/* risk, issue and decision markers in ink, so colour stays for state and lateness (1.12.2) */
+/* risk, issue and decision markers in ink, so colour stays for state and lateness (1.13.0) */
 .np-plan .np-mark {
   border: 1px dashed var(--text-normal);
 }
@@ -189,4 +189,37 @@ svg.np-gantt .np-g-link.is-hot {
 }
 .np-plan .np-issue.is-offer {
   color: var(--np-done);
+}
+
+/* subtasks (1.13.0): indented in the List with ▸ / ▾, summaries in bold; a card says which task it sits under */
+.np-plan .np-fold {
+  cursor: pointer;
+  color: var(--nd-muted);
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 2px 3px;
+  margin-right: 2px;
+  font-size: 1.15em;
+  line-height: 1;
+  text-align: center;
+  border-radius: var(--radius-s);
+}
+.np-plan .np-fold:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.np-plan .np-row.is-summary .np-name a {
+  font-weight: 700;
+}
+.np-plan .np-card-parent {
+  font-size: 0.8em;
+  opacity: 0.8;
+  margin-bottom: 2px;
+}
+/* the Gantt's ▸ / ▾: a clear target, shaded on hover */
+.np-gantt .np-g-fold:hover .np-g-fold-hit {
+  fill: var(--background-modifier-hover) !important;
+}
+.np-gantt .np-g-fold:hover text {
+  fill: var(--text-normal) !important;
 }

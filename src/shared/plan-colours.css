@@ -1,4 +1,4 @@
-/* Planning's colours (1.12.2): fixed, never the theme's; the values match plan-colours.js. The fill is the state;
+/* Planning's colours (1.13.0): fixed, never the theme's; the values match plan-colours.js. The fill is the state;
  * lateness is drawn on top: an amber edge at the start for a late start, a red edge at the end for "will be late", a
  * red outline and red hatching for overdue. Used by the Planning view and the Projects and Tasks timelines. */
 body {

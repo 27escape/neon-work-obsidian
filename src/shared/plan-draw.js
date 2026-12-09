@@ -110,15 +110,29 @@ function planBarEnds(lay, it) {
  * starts before this one ends); crit: both on the critical path; late: the task waited for is overdue.
  */
 function planGanttLinks(lay) {
+  // a folded summary (1.13.0) stands for the tasks under it: links to and from them are drawn to and from it, once
   const byId = new Map();
-  for (const it of lay.items) if (it.type === 'bar' && it.row.bar.task && it.row.bar.task.id) byId.set(it.row.bar.task.id, it);
+  for (const it of lay.items) {
+    if (it.type !== 'bar' || !it.row.bar.task) continue;
+    for (const x of [it.row.bar.task, ...(it.row.hidden || [])]) if (x.id) byId.set(x.id, it);
+  }
   const out = [];
+  const seen = new Set();
+  const skip = (p, it, type) => {
+    const a = p.row.bar.task;
+    const b = it.row.bar.task;
+    const key = `${planKey(a)}>${planKey(b)}>${type}`;
+    if (p === it || (typeof planRelated === 'function' && planRelated(a, b)) || seen.has(key)) return true; // the indent links a parent and its subtasks: no arrow
+    seen.add(key);
+    return false;
+  };
   for (const it of lay.items) {
     const t = it.type === 'bar' && it.row.bar.task;
     if (!t) continue;
-    for (const id of t.deps || []) {
+    const from = [t, ...(it.row.hidden || [])];
+    for (const id of from.flatMap((x) => x.deps || [])) {
       const p = byId.get(id);
-      if (!p || p === it) continue;
+      if (!p || skip(p, it, 'fs')) continue;
       const a = planBarEnds(lay, p);
       const b = planBarEnds(lay, it);
       const gap = 6;
@@ -145,9 +159,9 @@ function planGanttLinks(lay) {
       out.push({ from: p.row.bar.task, to: t, type: 'fs', d, end, crit: !!(p.row.bar.crit && it.row.bar.crit), late: p.row.bar.late === 'overdue' });
     }
     // run alongside: start to start (round the left of both bars), end to end (round the right)
-    for (const l of t.links || []) {
+    for (const l of from.flatMap((x) => x.links || [])) {
       const p = byId.get(l.id);
-      if (!p || p === it) continue;
+      if (!p || skip(p, it, l.type)) continue;
       const a = planBarEnds(lay, p);
       const b = planBarEnds(lay, it);
       const gap = 6;
@@ -193,9 +207,10 @@ function planDrawLate(g, lay, it, colours) {
 
 /**
  * Draw a layout into `el` as SVG. colours: planColourMap(); onBar(e, bar) for task rows; selKey: the selected task;
- * links: draw the dependency arrows (planGanttLinks); onLink(e, link) when one is clicked; onMenu(e, bar): right-click.
+ * links: draw the dependency arrows (planGanttLinks); onLink(e, link) when one is clicked; onMenu(e, bar): right-click;
+ * onFold(task): a summary's ▸ / ▾ was clicked (1.13.0: rows are indented by depth, summaries drawn as brackets).
  */
-function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = false, onLink = null, onMenu = null }) {
+function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = false, onLink = null, onMenu = null, onFold = null }) {
   const { labelW, dayW, rowH, headH } = lay;
   const svg = el.createSvg('svg', { cls: 'np-gantt', attr: { width: lay.width, height: lay.height, viewBox: `0 0 ${lay.width} ${lay.height}`, xmlns: 'http://www.w3.org/2000/svg' } });
   svg.style.fontFamily = 'var(--font-interface)';
@@ -262,9 +277,28 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
     const steps = r.steps ? ` · ${r.steps.done}/${r.steps.total}${r.stepsDone ? ' ✓' : ''}` : '';
     const name = `${r.label}${r.who ? ` · ${r.who}` : ''}${steps}`;
     const strong = b.mark === 'risk' || b.mark === 'issue';
-    const label = g.createSvg('text', { attr: { x: 18, y: mid, 'dominant-baseline': 'middle' } });
-    label.setAttr('style', `fill: var(--text-normal)${strong ? '; font-weight: 700' : ''}${b.kind === 'done' || b.kind === 'cancelled' ? '; fill: var(--text-muted)' : ''}`);
-    label.textContent = planClip(name, maxChars);
+    // subtasks indented, 14 px a level; a summary has ▾ (open) or ▸ (folded) before its name, with a click area of
+    // its own the full height of the row, so folding doesn't open the task by mistake
+    const ind = Math.min(r.depth || 0, 6) * 14;
+    const label = g.createSvg('text', { attr: { x: 24 + ind, y: mid, 'dominant-baseline': 'middle' } });
+    label.setAttr('style', `fill: var(--text-normal)${strong || r.summary ? '; font-weight: 700' : ''}${b.kind === 'done' || b.kind === 'cancelled' ? '; fill: var(--text-muted)' : ''}`);
+    label.textContent = planClip(name, maxChars - Math.round((ind + 6) / 6.4));
+    if (r.summary) {
+      const fold = g.createSvg('g', { cls: 'np-g-fold' });
+      fold.createSvg('rect', { cls: 'np-g-fold-hit', attr: { x: ind, y: it.y + 1, width: 22, height: rowH - 2, rx: 4 } }).setAttr('style', 'fill: transparent');
+      const chev = fold.createSvg('text', { attr: { x: ind + 11, y: mid + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle' } });
+      chev.setAttr('style', 'fill: var(--text-muted); font-size: 15px');
+      chev.textContent = r.folded ? '▸' : '▾';
+      fold.createSvg('title').textContent = r.folded ? 'Show what is under it' : 'Fold it into one bar';
+      if (onFold) {
+        fold.setAttr('style', 'cursor: pointer');
+        clickable(fold, { label: r.folded ? 'Open' : 'Fold' }).addEventListener('click', (e) => {
+          e.stopPropagation();
+          onFold(b.task);
+        });
+        for (const ev of ['pointerdown', 'mousedown', 'contextmenu']) fold.addEventListener(ev, (e) => e.stopPropagation());
+      }
+    }
     g.createSvg('title').textContent = planBarLabel(name, b, lay.relative);
     // the fill: the state; the outline, strongest first: overdue (red), a marker (ink, dashed), the critical path (ink)
     const cancelled = b.kind === 'cancelled';
@@ -276,6 +310,13 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
       const cx = labelW + it.x + dayW / 2;
       const s = Math.min(rowH / 2 - 3, 9);
       g.createSvg('polygon', { attr: { points: `${cx},${mid - s} ${cx + s},${mid} ${cx},${mid + s} ${cx - s},${mid}` } }).setAttr('style', `fill: ${fill}; ${outline}`);
+    } else if (r.summary && !r.folded) {
+      // an open summary: a bracket over what is under it (a thin bar with a hook at each end)
+      const x0 = labelW + it.x + 1;
+      const x1 = labelW + it.x + Math.max(2, it.w - 1);
+      const y = it.y + 7;
+      g.createSvg('rect', { cls: 'np-g-bar', attr: { x: x0, y, width: Math.max(2, x1 - x0), height: 5, rx: 1 } }).setAttr('style', `fill: ${fill}; ${outline}`);
+      for (const [a, dir] of [[x0, 1], [x1, -1]]) g.createSvg('polygon', { attr: { points: `${a},${y + 5} ${a + 6 * dir},${y + 5} ${a},${y + 11}` } }).setAttr('style', `fill: ${overdue ? colours['late-overdue'] : fill}; pointer-events: none`);
     } else {
       g.createSvg('rect', { cls: 'np-g-bar', attr: { x: labelW + it.x + 1, y: it.y + 5, width: Math.max(2, it.w - 2), height: rowH - 10, rx: 3 } }).setAttr('style', `fill: ${fill}; ${outline}`);
       const hatch = overdue ? `${hatchId}-late` : PLAN_HATCHED.has(b.kind) ? hatchId : null;

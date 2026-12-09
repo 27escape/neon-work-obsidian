@@ -1,4 +1,4 @@
-/* ---- Project plans (fork, 1.12.2): how long a finished task really took -------------------------------------------
+/* ---- Project plans (fork, 1.13.0): how long a finished task really took -------------------------------------------
  * A task's duration is its estimate and is never changed by the plugin. Once a task is done, its 🛫 start and ✅ done
  * dates say how long it really took: working days on the plan's calendar, both ends counted, less the days its
  * owners were off (as the schedule counts them, planLeaveSpan). The schedule then places a done task where it really

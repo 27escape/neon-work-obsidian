@@ -7,7 +7,7 @@ const PLAN_STAGE_KIND = { notStarted: 'ready', active: 'doing', hold: 'paused', 
 
 /**
  * The summary's chips (pure): [{ text, cls, title }]. c: planCounts; marks: planMarkText; forecast: forecastSummary;
- * lates: { forecast, start }, how many tasks will be late or started late (1.12.2: in place of "due this week").
+ * lates: { forecast, start }, how many tasks will be late or started late (1.13.0: in place of "due this week").
  */
 function planSummaryChips(c, marks = '', forecast = '', lates = null) {
   const out = [];
@@ -83,6 +83,8 @@ Object.assign(PlanView.prototype, {
     // each line: its text, and the task to open in its note when clicked (the line to fix)
     const lines = planProblems(this.tasks, sched).map((p) => ({ text: p.text, task: p.task }));
     // every step ticked but the task isn't: offer to tick it (never done by itself)
+    for (const t of this.tasks.filter((x) => !x.external && planChildrenDone(x)))
+      lines.push({ text: `${planProblemName(t)}: everything under it is done. Mark it done?`, act: () => this.moveTask(t, 'x'), title: 'Tick the task (with today’s ✅ date)' });
     for (const t of this.tasks.filter((x) => !x.external && planStepsDone(x)))
       lines.push({ text: `${planProblemName(t)}: all ${t.steps.total} step${t.steps.total === 1 ? ' is' : 's are'} done. Mark it done?`, act: () => this.moveTask(t, 'x'), title: 'Tick the task (with today’s ✅ date)' });
     lines.push(...this.loadLines(sched).map((text) => ({ text })));

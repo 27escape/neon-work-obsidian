@@ -49,7 +49,7 @@ test('day labels in weeks', () => {
   assert.equal(P.planDayLabel(5, '2026-11-16', true), 'Wk 2');
 });
 
-test('bar kinds are states only (1.12.2): done, cancelled, paused, in progress, blocked, waiting, ready, outside', () => {
+test('bar kinds are states only (1.13.0): done, cancelled, paused, in progress, blocked, waiting, ready, outside', () => {
   const k = (line, state, extra = {}) => P.planBarKind(Object.assign(T(line), extra), state);
   assert.equal(k('- [x] a', 'done'), 'done');
   assert.equal(k('- [-] a', 'done'), 'cancelled');

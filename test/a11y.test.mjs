@@ -73,7 +73,7 @@ test('R8.8: the Planning summary is short chips; the baseline note goes to a too
   const chips = plain(P.planSummaryChips(c, '1 risk · 1 issue', 'forecast finish 18 Dec, 24 working days to spare (provisional baseline: it follows the plan until every task has a duration)'));
   assert.deepEqual(chips.map((x) => x.text), ['1 overdue', '1 due this week', '5 blocked', '3 ready', '1 in progress', '7 waiting', '3/19 done', '1 risk', '1 issue', 'forecast finish 18 Dec, 24 working days to spare']);
   assert.equal(chips[0].cls, 'is-late');
-  // with the plan's lateness (1.12.2): "will be late" and "late start" in place of "due this week"
+  // with the plan's lateness (1.13.0): "will be late" and "late start" in place of "due this week"
   const late = plain(P.planSummaryChips(c, '', '', { forecast: 2, start: 1 }));
   assert.deepEqual(late.slice(0, 4).map((x) => [x.text, x.cls]), [['1 overdue', 'is-late'], ['2 will be late', 'is-late'], ['1 late start', 'is-start'], ['5 blocked', 'is-blocked']]);
   assert.equal(chips.at(-1).title, 'provisional baseline: it follows the plan until every task has a duration');

@@ -68,6 +68,7 @@ Object.assign(PlanView.prototype, {
     const label = (st) => PLAN_STATE_LABEL[st] || st;
     const phases = [];
     for (const t of own) {
+      if (planIsParent(t)) continue; // counted through its subtasks (1.13.0)
       const name = t.phase || 'Tasks';
       let p = phases.find((x) => x.name === name);
       if (!p) phases.push((p = { name, total: 0, done: 0, start: null, end: null, kinds: [] }));
@@ -81,6 +82,7 @@ Object.assign(PlanView.prototype, {
     const worst = (kinds) => PLAN_KINDS.find(([k]) => k === (PLAN_WORST.find((w) => kinds.includes(w)) || 'ready'))[1];
     const attention = [];
     for (const t of own) {
+      if (planIsParent(t)) continue; // its subtasks say what needs attention
       const st = planState(t, byId, today);
       const name = planText(t.raw);
       const b = bars.get(t);

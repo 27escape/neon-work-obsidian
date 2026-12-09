@@ -1,4 +1,4 @@
-// 1.12.2: a done task's real length from its 🛫 start and ✅ done dates; the duration stays the estimate, and the
+// 1.13.0: a done task's real length from its 🛫 start and ✅ done dates; the duration stays the estimate, and the
 // schedule places a done task where it really was, so what follows it starts after its real finish.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -72,7 +72,7 @@ function projectKind(v) {
   return 'open'; // draft, init, new, planned… and anything else: not started
 }
 /**
- * How a project stands, for Planning and the Projects timeline (pure, 1.12.2): 'notStarted', 'active', 'hold',
+ * How a project stands, for Planning and the Projects timeline (pure, 1.13.0): 'notStarted', 'active', 'hold',
  * 'blocked' (an on-hold value spelt "blocked": drawn blocked, planned as on hold), 'done' or 'cancelled' (a closed
  * value that is the Cancelled setting, or "cancelled"). No project: 'active' (a plan in a note that isn't one).
  */
