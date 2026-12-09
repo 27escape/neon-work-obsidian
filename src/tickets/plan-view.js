@@ -271,6 +271,9 @@ class PlanView extends ItemView {
     tip(n, t.days == null ? 'No estimate yet (counts as 1 day): click to set' : 'Click to type a duration');
     clickable(n).addEventListener('click', () => this.askDuration(t));
     step(1, '+', 'One day more');
+    // done: how long it really took, beside the estimate (1.12.2)
+    const took = planActualDays(t, this.tasks.calendar || planCal(), this.tasks.leave);
+    if (took != null) tip(td.createSpan({ cls: `np-actual${took > planDays(t) ? ' is-over' : ''}`, text: `→ ${took}` }), planActualText(took, t.days));
   }
   renderList(sched, weeks) {
     const { byId } = planIndex(this.tasks);

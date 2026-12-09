@@ -335,6 +335,15 @@
   color: var(--nd-muted);
   font-style: italic;
 }
+/* done: how long it really took (1.12.2); over the estimate in the warning colour */
+.np-plan .np-actual {
+  margin-left: 4px;
+  color: var(--nd-muted);
+  white-space: nowrap;
+}
+.np-plan .np-actual.is-over {
+  color: var(--nd-warn);
+}
 .np-plan .np-ms {
   color: var(--nd-accent);
 }

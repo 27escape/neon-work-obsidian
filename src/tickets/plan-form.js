@@ -116,7 +116,8 @@ const planTidy = (r) => r.replace(/[ \t]{2,}/g, ' ').trim();
 
 /**
  * A task's text after the editor (pure): { rest, box }. f: { desc, box, days (null: no estimate), milestone, flagged,
- * start, scheduled, due, id, deps: [ids], links: { ss, ff: [{ id, lag }] } (run alongside), tag (new tasks: the task tag) }. Done adds ✅ today, cancelled ❌ today.
+ * start, scheduled, due, id, deps: [ids], links: { ss, ff: [{ id, lag }] } (run alongside), tag (new tasks: the task tag), doneOn,
+ * cancelledOn }. Done sets ✅ doneOn, else keeps its date, else adds today; cancelled the same with ❌ and cancelledOn.
  */
 function planApplyForm(rest, box, f, today) {
   const p = planSplit(rest);
@@ -133,13 +134,16 @@ function planApplyForm(rest, box, f, today) {
   if (f.priority != null) r = planSetPriority(r, f.priority);
   if (f.tag) r = planSetTag(r, f.tag.replace(/^#/, ''), true);
   const nb = f.box != null ? f.box : box;
-  if (nb === 'x' || nb === 'X') {
-    r = planSetSign(r, '❌', null);
-    if (!/✅\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = beforeBlockId(r, `✅ ${today}`);
-  } else if (nb === '-') {
-    r = planSetSign(r, '✅', null);
-    if (!/❌\s*\d{4}-\d{2}-\d{2}/u.test(r)) r = beforeBlockId(r, `❌ ${today}`);
-  } else r = planSetSign(planSetSign(r, '✅', null), '❌', null);
+  // the date a task was done or cancelled: the one chosen in the editor, else the one it has, else today
+  const closed = (sign, other, on) => {
+    r = planSetSign(r, other, null);
+    const has = new RegExp(`${sign}\\s*\\d{4}-\\d{2}-\\d{2}`, 'u').test(r);
+    if (has && on) r = r.replace(new RegExp(`${sign}\\s*\\d{4}-\\d{2}-\\d{2}`, 'u'), `${sign} ${on}`);
+    else if (!has) r = beforeBlockId(r, `${sign} ${on || today}`);
+  };
+  if (nb === 'x' || nb === 'X') closed('✅', '❌', f.doneOn);
+  else if (nb === '-') closed('❌', '✅', f.cancelledOn);
+  else r = planSetSign(planSetSign(r, '✅', null), '❌', null);
   return { rest: planTidy(r), box: nb };
 }
 

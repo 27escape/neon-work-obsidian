@@ -164,7 +164,7 @@ const PLAN_HATCHED = new Set(['blocked', 'overdue']);
 function planBarLabel(name, b, relative = false) {
   const state = (PLAN_KINDS.find((k) => k[0] === b.kind) || [])[1];
   const when = !relative && b.start ? (b.end && b.end !== b.start ? `${planShortDate(b.start)} to ${planShortDate(b.end)}` : planShortDate(b.start)) : '';
-  return [name, state, when, b.crit ? 'critical path' : ''].filter(Boolean).join(' · ');
+  return [name, state, when, b.actual || '', b.crit ? 'critical path' : ''].filter(Boolean).join(' · ');
 }
 /** "b waits for a", "b starts with a (+2d)", "b ends with a". */
 function planLinkSentence(l) {

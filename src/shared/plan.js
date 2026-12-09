@@ -60,7 +60,7 @@ function planTask(line, at = {}) {
   const milestone = /(^|\s)#milestone(?=\s|$)/iu.test(raw); // fork: a milestone is tagged, not just 0 days
   const flagged = /(^|\s)#blocked(?=\s|$)/iu.test(raw); // blocked by something outside the plan (a supplier, an approval)
   const marks = ['risk', 'issue', 'decision'].filter((k) => new RegExp(`(^|\\s)#${k}(?=\\s|$)`, 'iu').test(raw)); // markers
-  return { status: PLAN_STATES[m[1]], box: m[1], raw, id, deps, links, days, milestone, flagged, marks, owners: planOwners(raw), priority: planPriority(raw), due: date('📅'), scheduled: date('⏳'), start: date('🛫'), done: date('✅'), ...at };
+  return { status: PLAN_STATES[m[1]], box: m[1], raw, id, deps, links, days, milestone, flagged, marks, owners: planOwners(raw), priority: planPriority(raw), due: date('📅'), scheduled: date('⏳'), start: date('🛫'), done: date('✅'), cancelled: date('❌'), ...at };
 }
 
 /**
@@ -190,8 +190,11 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
     if (from && t0.start && !planClosed(t0)) s = Math.max(s, planWorkdaysBetween(from, t0.start));
     es[i] = s;
     len[i] = span ? Math.max(d, span(t0, s, d)) : d;
+    // a done task with real dates sits where it really was, so what follows starts after its real finish (1.12.2)
+    const real = from ? planActualSpan(t0, from, d) : null;
+    if (real) [es[i], len[i]] = [real.es, real.len];
     seen[i] = 2;
-    return s + len[i];
+    return es[i] + len[i];
   };
   let length = 0;
   for (let i = 0; i < n; i++) length = Math.max(length, finish(i));

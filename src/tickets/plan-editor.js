@@ -34,6 +34,8 @@ class PlanTaskModal extends Modal {
       scheduled: (t && t.scheduled) || null,
       due: (t && t.due) || null,
       id: (t && t.id) || null,
+      doneOn: (t && t.done) || null,
+      cancelledOn: (t && t.cancelled) || null,
     };
     // the note's other tasks: what the pickers offer
     this.mine = ctx.tasks.filter((x) => !x.external && x.file.path === ctx.file.path && x !== t);
@@ -151,8 +153,10 @@ class PlanTaskModal extends Modal {
     // dates
     const dt = row('Dates');
     const fields = dt.createDiv('np-ed-dates');
-    for (const [key, sign, label] of [['start', '🛫', 'Start'], ['scheduled', '⏳', 'Scheduled'], ['due', '📅', 'Due']]) {
+    // done and cancelled: shown with that status only, so a date ticked by mistake (today) can be put right
+    for (const [key, sign, label] of [['start', '🛫', 'Start'], ['scheduled', '⏳', 'Scheduled'], ['due', '📅', 'Due'], ['doneOn', '✅', 'Done'], ['cancelledOn', '❌', 'Cancelled']]) {
       const w = fields.createDiv('np-ed-date');
+      if (key === 'doneOn' || key === 'cancelledOn') this[`${key}Wrap`] = w;
       w.createSpan({ text: `${sign} ${label}` });
       // a date field with the plugin's calendar (date-picker.js), opening under the three fields
       const day = (ymd) => planDayInfo(this.ctx.tasks, this.owners, this.planned, ymd);
@@ -327,6 +331,12 @@ class PlanTaskModal extends Modal {
   update() {
     this.drawOwners();
     const f0 = this.form;
+    for (const [key, box] of [['doneOn', 'x'], ['cancelledOn', '-']]) {
+      const on = f0.box === box;
+      if (!this[`${key}Wrap`]) continue;
+      this[`${key}Wrap`].toggle(on);
+      if (on && !f0[key]) f0[key] = this[`${key}El`].value = this.today; // the date it will get, shown and changeable
+    }
     const weekend = PLAN_DATE_SIGNS.map(([k, sign]) => (planWeekend(f0[k]) ? `${sign} ${planWeekend(f0[k])}` : '')).filter(Boolean);
     if (this.weekendEl) this.weekendEl.setText(weekend.length ? `⚠ Not a working day: ${weekend.join(', ')}. Working days skip weekends and holidays; move it to a working day?` : '');
     const bad = this.forbidden();
@@ -353,6 +363,9 @@ class PlanTaskModal extends Modal {
     this.alsoEl.empty();
     const st = this.ctx.task && this.ctx.task.steps;
     if (st) this.alsoEl.createDiv({ text: `Steps: ${st.done} of ${st.total} done${st.done === st.total ? ': tick Done above to close the task' : ''}` });
+    const ft = { status: f0.box === 'x' ? 'done' : 'open', start: f0.start, done: f0.doneOn, owners: (this.ctx.task && this.ctx.task.owners) || [] };
+    const took = planActualDays(ft, this.ctx.tasks.calendar || planCal(), this.ctx.tasks.leave);
+    if (took != null) this.alsoEl.createDiv({ text: `It ${planActualText(took, f0.milestone ? null : f0.days)}` }); // 1.12.2: estimate against reality
     for (const n of notes) this.alsoEl.createDiv({ text: `Also ${n}` });
     const where = this.phase ? `under “${this.phase}”` : 'at the end of the note';
     const here = this.phase === this.phase0;

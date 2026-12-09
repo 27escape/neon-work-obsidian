@@ -205,3 +205,23 @@ test('new tasks: at the cursor, after a task below its sub-items, and a phase st
   assert.match(r.lines[6], /Scope agreed/);
   assert.ok(r.lines.indexOf('- [ ] Wipe 🆔 p-9 #task') < r.lines.length - 1 || !/Scope agreed/.test(r.lines[r.lines.length - 1]));
 });
+
+test('task editor: the done and cancelled dates can be set and changed', () => {
+  const form = (o) => ({ desc: 'Set up Claude', days: 1, milestone: false, flagged: false, marks: [], start: null, scheduled: null, due: null, id: 'acs-2', deps: [], ...o });
+  // ticked in the note by hand, today's date added: the editor puts the right day in its place
+  const done = '- [x] Set up Claude [duration:: 1d] 🆔 acs-2 #task ✅ 2026-12-08';
+  const t = P.planTask(done);
+  assert.equal(t && t.done, '2026-12-08');
+  assert.equal(P.planApplyForm(done.slice(6), 'x', form({ box: 'x', doneOn: '2026-11-20' }), '2026-12-08').rest, 'Set up Claude [duration:: 1d] 🆔 acs-2 #task ✅ 2026-11-20');
+  // no date chosen: an existing one stays, a missing one is today
+  assert.equal(P.planApplyForm(done.slice(6), 'x', form({ box: 'x' }), '2026-12-09').rest, 'Set up Claude [duration:: 1d] 🆔 acs-2 #task ✅ 2026-12-08');
+  assert.equal(P.planApplyForm('Set up Claude ^b1', ' ', form({ box: 'x', id: null, days: null }), '2026-12-09').rest, 'Set up Claude ✅ 2026-12-09 ^b1');
+  // a chosen date goes before a block id too
+  assert.equal(P.planApplyForm('Set up Claude ^b1', ' ', form({ box: 'x', id: null, days: null, doneOn: '2026-11-20' }), '2026-12-09').rest, 'Set up Claude ✅ 2026-11-20 ^b1');
+  // cancelled: the same with ❌
+  const cancelled = 'Set up Claude ❌ 2026-12-08';
+  assert.equal(P.planTask(`- [-] ${cancelled}`).cancelled, '2026-12-08');
+  assert.equal(P.planApplyForm(cancelled, '-', form({ box: '-', id: null, days: null, cancelledOn: '2026-12-01' }), '2026-12-08').rest, 'Set up Claude ❌ 2026-12-01');
+  // open again: both go, whatever was chosen
+  assert.equal(P.planApplyForm(done.slice(6), 'x', form({ box: ' ', doneOn: '2026-11-20' }), '2026-12-08').rest, 'Set up Claude [duration:: 1d] 🆔 acs-2 #task');
+});

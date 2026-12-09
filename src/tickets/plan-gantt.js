@@ -94,6 +94,7 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
       }
       const mark = planMark(t);
       const bar = { id: `np${bars.length + 1}`, task: t, kind: planBarKind(t, state, today, relative ? null : last), crit, mark: mark ? mark[0] : null, start, end: last };
+      if (!relative) bar.actual = planActualText(planActualDays(t, cal, leave), t.milestone ? null : t.days); // done: took N; estimated M
       bars.push(bar);
       if (!t.external && !relative && (!end || last > end)) end = last;
       if (show && !show(t)) continue; // filtered out (one person): still in the schedule, not drawn
