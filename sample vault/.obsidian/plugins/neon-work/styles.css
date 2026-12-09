@@ -5346,22 +5346,24 @@ body:not(.nd-themed) .nd-empty {
   border-radius: var(--nd-radius-pill);
   white-space: nowrap;
 }
-.np-plan .np-sum-chip.is-bad {
-  color: var(--nd-danger, var(--color-red));
+.np-plan .np-sum-chip.is-late {
+  color: var(--np-late);
   border-color: currentColor;
 }
-.np-plan .np-sum-chip.is-warn {
-  color: var(--nd-text);
-  border-color: var(--nd-warn);
+.np-plan .np-sum-chip.is-start {
+  border-color: var(--np-late-start);
 }
-.np-plan .np-sum-chip.is-good {
-  border-color: var(--nd-go);
+.np-plan .np-sum-chip.is-blocked {
+  border-color: var(--np-blocked);
+}
+.np-plan .np-sum-chip.is-done {
+  border-color: var(--np-done);
 }
 .np-plan .np-sum-chip.is-forecast {
   color: var(--nd-text);
 }
 .np-plan .np-sum.is-late .np-sum-chip.is-forecast {
-  color: var(--nd-danger, var(--color-red));
+  color: var(--np-late);
   border-color: currentColor;
 }
 /* review R8.8: problems folded under one line */
@@ -5563,12 +5565,6 @@ body:not(.nd-themed) .nd-empty {
   font-size: 0.85em;
   color: var(--nd-muted);
 }
-.np-plan .np-card-meta .is-overdue {
-  color: var(--color-red);
-}
-.np-plan .np-card-meta .is-soon {
-  color: var(--color-orange);
-}
 
 /* graph: boxes open their task */
 .np-plan .np-graph .np-node {
@@ -5588,8 +5584,7 @@ body:not(.nd-themed) .nd-empty {
 .np-plan .np-card.is-cancelled .np-card-text {
   color: inherit;
 }
-.np-plan .np-card-meta .is-overdue,
-.np-plan .np-card-meta .is-soon {
+.np-plan .np-card-meta .is-late {
   color: inherit;
   font-weight: 600;
 }
@@ -5642,6 +5637,15 @@ body:not(.nd-themed) .nd-empty {
 .np-plan .np-days-n.is-unset {
   color: var(--nd-muted);
   font-style: italic;
+}
+/* done: how long it really took (1.12.2); over the estimate in the warning colour */
+.np-plan .np-actual {
+  margin-left: 4px;
+  color: var(--nd-muted);
+  white-space: nowrap;
+}
+.np-plan .np-actual.is-over {
+  color: var(--nd-warn);
 }
 .np-plan .np-ms {
   color: var(--nd-accent);
@@ -6016,11 +6020,11 @@ body:not(.nd-themed) .nd-empty {
   color: var(--nd-muted);
 }
 .np-plan .np-num.is-late {
-  color: var(--color-red);
+  color: var(--np-late);
   font-weight: 600;
 }
 .np-plan .np-key-mark {
-  border: 2px dashed var(--nd-line);
+  border: 2px dashed var(--text-normal);
   border-radius: var(--radius-s);
   padding: 0 5px;
 }
@@ -6034,23 +6038,9 @@ body:not(.nd-themed) .nd-empty {
   color: var(--text-normal);
   display: inline-block;
 }
-.np-plan .np-mark.is-risk {
-  border: 1px dashed var(--color-orange);
-}
-.np-plan .np-mark.is-issue {
-  border: 1px dashed var(--color-red);
-}
-.np-plan .np-mark.is-decision {
-  border: 1px dashed var(--color-green);
-}
-.np-plan .np-mark-sign.is-risk {
-  color: var(--color-orange);
-}
-.np-plan .np-mark-sign.is-issue {
-  color: var(--color-red);
-}
-.np-plan .np-mark-sign.is-decision {
-  color: var(--color-green);
+/* risk, issue and decision markers in ink, so colour stays for state and lateness (1.12.2) */
+.np-plan .np-mark {
+  border: 1px dashed var(--text-normal);
 }
 .np-plan .np-strong {
   font-weight: 700;
@@ -6164,21 +6154,19 @@ body:not(.nd-themed) .nd-empty {
 }
 .tk-pill.is-late,
 .tk-pill.is-overdue {
-  color: var(--color-red);
+  color: var(--np-late);
 }
 /* broken links in the plan (ids no task has, an id used twice, a loop): dashed, so it reads as "fix the plan" */
 .tk-pill.is-problem {
-  color: var(--color-red);
+  color: var(--np-late);
   border-style: dashed;
 }
+/* due soon: a count, not a colour (Planning shows "will be late" instead) */
 .tk-pill.is-soon {
-  color: var(--color-orange);
+  color: var(--text-muted);
 }
 .tk-pill.is-blocked {
-  color: var(--color-purple);
-}
-.np-plan .np-warn-sign {
-  color: var(--color-orange);
+  color: var(--np-blocked);
 }
 /* plan problems in a project note (plan-marks.js): a wavy underline, the reason on hover */
 .markdown-source-view .np-bad-ref {
@@ -6212,12 +6200,12 @@ svg.np-gantt .np-g-link.is-hot {
 }
 /* steps: the checkboxes under a task (plan-steps.js) */
 .np-plan .np-steps.is-all {
-  color: var(--color-green);
+  color: var(--np-done);
   font-weight: 600;
   cursor: pointer;
 }
 .np-plan .np-issue.is-offer {
-  color: var(--color-green);
+  color: var(--np-done);
 }
 /* @src neon-research/styles.css */
 /* @css src/research/styles.css */
@@ -7087,6 +7075,53 @@ svg .nd-key:focus-visible .np-g-hit {
     transition-duration: 0.01ms;
     scroll-behavior: auto;
   }
+}
+/* @css src/shared/plan-colours.css */
+/* Planning's colours (1.12.2): fixed, never the theme's; the values match plan-colours.js. The fill is the state;
+ * lateness is drawn on top: an amber edge at the start for a late start, a red edge at the end for "will be late", a
+ * red outline and red hatching for overdue. Used by the Planning view and the Projects and Tasks timelines. */
+body {
+  --np-late: #d93b3b;
+  --np-late-start: #e0a100;
+  --np-blocked: #e8871e;
+  --np-done: #2e9e5b;
+}
+
+/* filled cards and chips (planFill): blocked hatched pale, as on the bars */
+.np-fill.np-k-blocked {
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.45) 0 2px, transparent 2px 6px);
+}
+.np-fill.np-late-overdue {
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--np-late) 55%, transparent) 0 2px, transparent 2px 6px);
+  box-shadow: inset 0 0 0 2px var(--np-late);
+}
+.np-fill.np-late-forecast {
+  box-shadow: inset -5px 0 0 var(--np-late);
+}
+.np-fill.np-late-start {
+  box-shadow: inset 5px 0 0 var(--np-late-start);
+}
+.np-fill.np-late-overdue.np-late-start {
+  box-shadow: inset 0 0 0 2px var(--np-late), inset 7px 0 0 var(--np-late-start);
+}
+.np-fill.np-late-forecast.np-late-start {
+  box-shadow: inset -5px 0 0 var(--np-late), inset 5px 0 0 var(--np-late-start);
+}
+
+/* the colour key's lateness swatches: a neutral bar with the mark on it */
+.np-swatch.np-swatch-late {
+  box-sizing: border-box;
+  background-color: var(--background-modifier-border);
+}
+.np-swatch.np-swatch-late.is-overdue {
+  background-image: repeating-linear-gradient(45deg, var(--np-late) 0 2px, transparent 2px 6px);
+  border: 2px solid var(--np-late);
+}
+.np-swatch.np-swatch-late.is-forecast {
+  border-right: 4px solid var(--np-late);
+}
+.np-swatch.np-swatch-late.is-start {
+  background-image: linear-gradient(135deg, var(--np-late-start) 0 45%, transparent 45%);
 }
 /* @css src/shared/mobile.css */
 /* ---------- phones and tablets (fork) ----------
