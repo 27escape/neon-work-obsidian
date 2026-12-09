@@ -81,6 +81,7 @@ class PlanTaskModal extends Modal {
     for (const [b, label] of choices) status.createEl('option', { text: label, attr: { value: b } });
     status.value = f.box;
     status.addEventListener('change', () => ((f.box = status.value), this.update()));
+    this.statusEl = status;
     sp.createSpan({ cls: 'np-ed-sub', text: 'Priority' });
     const pri = sp.createEl('select', { cls: 'dropdown' });
     for (const [n, e, label] of PLAN_PRIORITIES) pri.createEl('option', { text: e ? `${e} ${label}` : label, attr: { value: String(n) } });
@@ -153,14 +154,20 @@ class PlanTaskModal extends Modal {
     // dates
     const dt = row('Dates');
     const fields = dt.createDiv('np-ed-dates');
-    // done and cancelled: shown with that status only, so a date ticked by mistake (today) can be put right
+    // ✅ done: always shown, so the dates of work already finished can be filled in; a done date marks the task done
+    // (1.13.1). ❌ cancelled: shown when the task is cancelled, so a date set by mistake (today) can be put right
     for (const [key, sign, label] of [['start', '🛫', 'Start'], ['scheduled', '⏳', 'Scheduled'], ['due', '📅', 'Due'], ['doneOn', '✅', 'Done'], ['cancelledOn', '❌', 'Cancelled']]) {
       const w = fields.createDiv('np-ed-date');
       if (key === 'doneOn' || key === 'cancelledOn') this[`${key}Wrap`] = w;
       w.createSpan({ text: `${sign} ${label}` });
       // a date field with the plugin's calendar (date-picker.js), opening under the three fields
       const day = (ymd) => planDayInfo(this.ctx.tasks, this.owners, this.planned, ymd);
-      this[`${key}El`] = dateField(w, { value: f[key], label: `${label.toLowerCase()} date`, dayInfo: day, panelIn: dt, onChange: (v) => ((f[key] = v), this.update()) });
+      const set = (v) => {
+        f[key] = v;
+        if (key === 'doneOn' && v && !/^[xX]$/.test(f.box || '')) f.box = this.statusEl.value = 'x'; // a done date: it's done
+        this.update();
+      };
+      this[`${key}El`] = dateField(w, { value: f[key], label: `${label.toLowerCase()} date`, dayInfo: day, panelIn: dt, onChange: set });
     }
     this.weekendEl = dt.createDiv('np-ed-warn-line');
     if (this.planned) {
@@ -334,8 +341,9 @@ class PlanTaskModal extends Modal {
     for (const [key, box] of [['doneOn', 'x'], ['cancelledOn', '-']]) {
       const on = f0.box === box;
       if (!this[`${key}Wrap`]) continue;
-      this[`${key}Wrap`].toggle(on);
+      this[`${key}Wrap`].toggle(on || key === 'doneOn');
       if (on && !f0[key]) f0[key] = this[`${key}El`].value = this.today; // the date it will get, shown and changeable
+      else if (!on && f0[key]) f0[key] = this[`${key}El`].value = ''; // not done (or cancelled) any more: no date for it
     }
     const weekend = PLAN_DATE_SIGNS.map(([k, sign]) => (planWeekend(f0[k]) ? `${sign} ${planWeekend(f0[k])}` : '')).filter(Boolean);
     if (this.weekendEl) this.weekendEl.setText(weekend.length ? `⚠ Not a working day: ${weekend.join(', ')}. Working days skip weekends and holidays; move it to a working day?` : '');

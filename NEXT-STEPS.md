@@ -5,9 +5,9 @@ fictional names only.
 
 ## Now
 
-- **1.13.0 ready to release** (9 Dec): everything since 1.12.1 (1.12.2 was never released and is folded in):
-  subtasks, fixed Planning colours, the project's status, done/cancelled dates, real task lengths, the New project
-  fix. Kevin runs `tools/release.sh 1.13.0` in WSL (this session can't push: no GitHub sign-in here).
+- **1.13.0 released** (9 Dec). **1.13.1 ready** (committed): the ✅ Done date is always in the task editor (a date
+  marks the task done); Fit no longer folds a ticked parent whose subtask is still open. Kevin runs
+  `tools/release.sh patch` in WSL (this session can't push).
 
 ## Subtasks: still to do or decide
 

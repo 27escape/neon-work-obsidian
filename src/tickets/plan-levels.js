@@ -22,7 +22,8 @@ function planOpenAt(t, level, bar = null) {
   if (level === 'all') return true;
   if (/^\d$/.test(level)) return depth + 1 < Number(level);
   if (bar && (bar.late || bar.kind === 'blocked')) return true;
-  return !planFinished(t) && depth < 2;
+  // finished means everything under it is done: a parent ticked with a subtask still open stays open, so it shows
+  return !(planIsParent(t) && planLeaves(t).every(planClosed)) && depth < 2;
 }
 
 Object.assign(PlanView.prototype, {

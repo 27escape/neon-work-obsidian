@@ -104,6 +104,8 @@ test('levels: 1 shows the top only, 2 one level under it, All everything, Fit fo
   assert.equal(G.planOpenAt(open, 'fit'), true);
   assert.equal(G.planOpenAt({ ...open, depth: 2 }, 'fit'), false, 'not below the third level');
   assert.equal(G.planOpenAt({ ...open, depth: 2 }, 'fit', { late: 'overdue' }), true, 'unless something under it is late');
+  // a parent ticked done with a subtask still open: not finished, so Fit keeps it open and the open subtask shows
+  assert.equal(G.planOpenAt({ depth: 0, status: 'done', children: [{ status: 'done' }, { status: 'todo' }] }, 'fit'), true);
 });
 
 test('the graph: a summary is a box round its subtasks; no arrows for the indent', () => {
