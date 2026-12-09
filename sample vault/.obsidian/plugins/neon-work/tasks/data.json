@@ -1,6 +1,7 @@
 {
   "quickTasksPath": "",
   "taskTag": "#task",
+  "projectTasks": "none",
   "askOnCreate": false,
   "stampDone": true,
   "showTimeline": true,
@@ -11,6 +12,7 @@
   "peopleFolder": "People",
   "researchFolder": "Research",
   "noCustomerFolder": "2.Resources",
+  "newNoteHere": false,
   "noteTemplate": "2.Resources/templates/note_template.md",
   "meetingTemplate": "2.Resources/templates/meeting_template.md",
   "personTemplate": "2.Resources/templates/person_template.md",
@@ -48,5 +50,6 @@
   "installedAt": 1794584248351,
   "globalTasks": [],
   "doneLog": [],
-  "lastBackup": ""
+  "lastBackup": "",
+  "noCatBarOff": true
 }

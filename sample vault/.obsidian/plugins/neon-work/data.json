@@ -26,6 +26,15 @@
   "excludeTemplates": true,
   "claudeCard": true,
   "dashLayout": null,
+  "dashRows": null,
+  "dashByKind": {
+    "tablet": null,
+    "phone": null
+  },
+  "lookByKind": {
+    "tablet": null,
+    "phone": null
+  },
   "dashHidden": [],
   "areasCard": false,
   "claudeProperty": "claude",
@@ -40,7 +49,6 @@
   "replaceFileExplorer": false,
   "cardSort": "created-prop",
   "cardMode": "cards",
-  "revisitDays": 14,
   "seen": {
     "1.Customers/Globex Corporation/Meetings/2026-11-10 Portal Discovery Workshop.md": 1794584312561,
     "1.Customers/Acme Widgets/Meetings/2026-11-12 ERP Steering Group.md": 1794831516260,
@@ -48,11 +56,16 @@
     "1.Customers/Acme Widgets/People/@Lena Novak.md": 1794584361198,
     "4.Archive/Printer Fleet Replacement.md": 1794584376460,
     "2.Resources/Bridges/Bridge – 2026-11-05 ERP Kick-off × 2026-11-10 Portal Discovery Workshop.md": 1794831616187,
-    "2.Resources/Theme showcase.md": 1796045953768
+    "2.Resources/Theme showcase.md": 1796045953768,
+    "1.Customers/Contoso/Projects/AI Assistant Pilot.md": 1796834563579,
+    "1.Customers/Contoso/Projects/Office Move.md": 1796834587835
   },
   "graphMaxNodes": 120,
   "graphWindow": 4,
   "extraStopwords": "",
+  "weaveIgnore": [],
+  "weaveSkip": "",
+  "revisitDays": 14,
   "showCapture": false,
   "sortRule": 1,
   "singlePane": true
