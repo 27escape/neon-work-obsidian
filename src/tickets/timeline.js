@@ -1,18 +1,13 @@
 /* ---- All projects in one view (fork): the Projects tab's timeline, drawn by the plugin --------------------------
  * One row per project, grouped by customer: a bar from its start to its plan's forecast finish (else its due date, or
- * its closing date once closed), a hollow diamond on its due date, coloured by how it stands. Drawn with the Planning
+ * its closing date once closed), a hollow diamond on its due date, filled by how it stands, lateness marked on top
+ * (Planning's fixed colours: past due, a red outline; forecast after due, a red tick). Drawn with the Planning
  * view's Gantt (planGanttLayout / planDrawGantt), since Obsidian's chart engine takes no colours per bar. A click
  * opens the project's Planning view (Ctrl/Cmd-click: its note). */
 
-// colours by how a project stands (the kinds reuse the plan colours)
-const PROJECT_KEY = [
-  ['overdue', 'Late (forecast after due, or past due)'],
-  ['soon', 'Needs attention (overdue or blocked tasks)'],
-  ['doing', 'In progress'],
-  ['ready', 'Not started'],
-  ['waiting', 'On hold'],
-  ['done', 'Closed'],
-];
+// how a project stands, in Planning's colours: the states shown and what each is called here
+const PROJECT_TL_KINDS = ['ready', 'blocked', 'doing', 'paused', 'done', 'cancelled'];
+const PROJECT_TL_LABELS = { ready: 'Not started', blocked: 'Blocked, or has blocked tasks', doing: 'In progress', paused: 'On hold', done: 'Completed', cancelled: 'Cancelled', 'late-overdue': 'Past due', 'late-forecast': 'Forecast after due' };
 
 /**
  * Rows for the drawn timeline (pure). sums: Map note path → the project's plan summary (planCounts + end, late), or
@@ -38,9 +33,13 @@ function projectTimelineRows(items, sums, win) {
         if (end > win.to) end = win.to;
         if (end < start) end = start;
       }
-      const kind = closed ? 'done' : (c && c.late) || t.bucket === 'overdue' ? 'overdue' : c && (c.overdue || c.blocked) ? 'soon' : t.status === 'waiting' ? 'waiting' : t.status === 'in-progress' ? 'doing' : 'ready';
+      // its status (projectStage) in Planning's colours; open projects (not started or active) with blocked tasks
+      // show blocked too. On hold: no forecast, so only past due; closed: never late
+      const stage = projectStage(t);
+      const kind = (stage === 'active' || stage === 'notStarted') && c && c.blocked ? 'blocked' : PLAN_STAGE_KIND[stage] || 'ready';
+      const late = closed ? null : t.bucket === 'overdue' ? 'overdue' : c && c.late ? 'forecast' : null;
       const note = closed ? t.statusRaw || 'closed' : [c && c.late ? `${c.late} working day${c.late === 1 ? '' : 's'} late` : '', c ? planSummaryText(c, true) : ''].filter(Boolean).join(' · ');
-      const bar = { id: '', task: null, project: t, hasPlan: !!(c && c.total), kind, crit: false, mark: null, start, end, due: due && inWin(due) ? due : null };
+      const bar = { id: '', task: null, project: t, hasPlan: !!(c && c.total), kind, late, lateStart: false, crit: false, mark: null, start, end, due: due && inWin(due) ? due : null };
       sec.push({ bar, label: t.title, who: note, milestone: false, thin: false });
     }
     if (sec.length) rows.push({ section: name || 'No customer' }, ...sec);
@@ -63,11 +62,7 @@ Object.assign(ProjectsView.prototype, {
         this.drawTimeline();
       }, 'nd-timeline-zoom');
       const key = el.createDiv('np-legend tk-tl-key');
-      for (const [kind, label] of PROJECT_KEY) {
-        const k = key.createSpan('np-key');
-        k.createSpan({ cls: 'np-swatch' }).style.backgroundColor = planColour(kind);
-        k.createSpan({ text: label });
-      }
+      planLegend(key, PROJECT_TL_KINDS, ['forecast', 'overdue'], PROJECT_TL_LABELS);
       key.createSpan({ cls: 'np-key', text: '◇ due date' });
       this.tl = { zoom, chart: el.createDiv('np-chart tk-tl-chart'), sums: new Map() };
     }

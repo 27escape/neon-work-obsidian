@@ -203,6 +203,11 @@ class PlanView extends ItemView {
     this.paths = new Set(this.tasks.map((t) => t.file.path));
     this.base = planBaseDate(this.app, this.plan);
     this.due = planDueDate(this.app, this.plan);
+    // the project's status: what the plan forecasts and marks late (projectStage); null for a plan in a plain note
+    let pf = this.app.vault.getAbstractFileByPath(this.plan.path);
+    if (pf instanceof TFolder) pf = (projectFolderNote(this.app, pf) || {}).file;
+    this.project = pf instanceof TFile && this.plugin.projectFor ? this.plugin.projectFor(pf) : null;
+    this.stage = projectStage(this.project);
     this.planTitleEl.setText(planScopeTitle(this.plan));
     this.leaf.updateHeader && this.leaf.updateHeader();
     this.render();
@@ -214,12 +219,14 @@ class PlanView extends ItemView {
     const weeks = this.weeks || !this.base;
     planUseCalendar(this.tasks); // this plan's working days (another plan's view may have drawn since)
     this.today = moment().format('YYYY-MM-DD');
-    const g = planGanttText(this.tasks, { base: this.base, weeks, today: this.today, show: (t) => this.shows(t), phases: this.mode === 'gantt' && this.ganttPhases, due: this.due });
+    const g = planGanttText(this.tasks, { base: this.base, weeks, today: this.today, show: (t) => this.shows(t), phases: this.mode === 'gantt' && this.ganttPhases, due: this.due, stage: this.stage });
     const { sched, bars } = g;
     this.dated = this.datedPlan(); // real dates whatever the switch: forecast, baseline, slip
     this.ends = new Map(((this.dated && this.dated.bars) || []).filter((b) => b.task).map((b) => [b.task, b.end]));
     this.sched = sched;
     this.kinds = new Map(bars.filter((b) => b.task).map((b) => [b.task, b.kind]));
+    // how late each task is: from the real dates when the plan has them (a forecast needs them), else from this chart
+    this.lates = new Map(((this.dated && this.dated.bars) || bars).filter((b) => b.task).map((b) => [b.task, { late: b.late, lateStart: b.lateStart }]));
     const own = this.tasks.filter((t) => !t.external);
     this.renderSummary(own, sched); // plan-header.js
     this.weeksEl.el.toggleClass('is-hidden', this.mode !== 'gantt' && this.mode !== 'list');
@@ -318,12 +325,12 @@ class PlanView extends ItemView {
       tr.createEl('td', { cls: 'np-owner', text: (t.owners || []).map((o) => o.name).join(', ') });
       const pr = PLAN_PRIORITIES.find((p) => p[0] === (t.priority ?? 2));
       tr.createEl('td', { cls: 'np-owner', text: pr[0] === 2 ? '' : `${pr[1]} ${pr[2]}` });
-      const kind = this.kinds.get(t) || st;
-      const chip = tr.createEl('td').createSpan({ cls: `np-state is-${st}`, text: PLAN_STATE_LABEL[st] });
-      planFill(chip, st === 'blocked' || st === 'waiting' ? st : kind);
-      const why = planBlockedText(t, byId, this.today);
+      const kind = this.kinds.get(t) || planBarKind(t, st);
+      const late = this.lates.get(t) || null;
+      const chip = tr.createEl('td').createSpan({ cls: `np-state is-${st}`, text: kind === 'cancelled' ? 'Cancelled' : PLAN_STATE_LABEL[st] });
+      planFill(chip, kind, late);
+      const why = [planBlockedText(t, byId, this.today), late ? planLateText(late) : ''].filter(Boolean).join('; ');
       if (why) tip(chip, why);
-      if (kind === 'overdue' || kind === 'soon') tip(chip, PLAN_KINDS.find(([k]) => k === kind)[1]);
       // the checkboxes under the task: 2/4; all done but the task open: ✓, click to tick it
       const stepsTd = tr.createEl('td', { cls: `np-num np-steps${planStepsDone(t) ? ' is-all' : ''}`, text: t.steps ? `${t.steps.done}/${t.steps.total}${planStepsDone(t) ? ' ✓' : ''}` : '' });
       if (planStepsDone(t)) {

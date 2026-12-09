@@ -3,31 +3,28 @@
  * axis shows dates; without one (or with weeks chosen) it counts weeks from a fixed Monday, so it reads Wk 01, Wk 02…
  * In date mode a task's own 🛫 start / 📅 due dates win over the schedule. One section per phase (the heading the
  * task sits under), in note order; tasks outside the project last. The text keeps Mermaid's own tags (done, active,
- * crit) for when it is pasted into a note; the Plan view colours each bar by its kind (planBarKind). */
+ * crit) for when it is pasted into a note; the Plan view fills each bar by its state (planBarKind) and marks how
+ * late it is on top (planBarLate, planLateStart: plan-colours.js). */
 
 const PLAN_OUTSIDE = 'Outside this project';
-const PLAN_SOON_DAYS = 7; // due within this many days: "due soon"
-
 /**
- * Kind of a task's bar: outside, done, overdue (its 📅 date has passed, or work in progress was planned to finish
- * before today), soon (📅 within a week), doing, blocked, waiting or ready. finish: the bar's last day (date mode) or null.
+ * Kind of a task's bar: its state, which its fill shows (1.12.2: lateness no longer takes its place, see planBarLate):
+ * outside, cancelled, done, paused, doing, blocked, waiting or ready.
  */
-function planBarKind(t, state, today, finish = null) {
+function planBarKind(t, state) {
   if (t.external) return 'outside';
+  if (t.status === 'cancelled') return 'cancelled';
   if (state === 'done') return 'done';
-  if (state === 'paused') return 'paused'; // never overdue or due soon
-  if (today && ((t.due && t.due < today) || (state === 'doing' && finish && finish < today))) return 'overdue';
-  if (today && t.due && t.due <= ymdAdd(today, PLAN_SOON_DAYS)) return 'soon';
-  return state === 'doing' || state === 'blocked' || state === 'waiting' ? state : 'ready';
+  return state === 'paused' || state === 'doing' || state === 'blocked' || state === 'waiting' ? state : 'ready';
 }
 
 /** The marker of a task (#risk, #issue, #decision; the first one if several), or null. */
 const planMark = (t) => PLAN_MARKS.find(([k]) => (t.marks || []).includes(k)) || null;
-// how bad a state is, for a phase's colour (its worst task)
-const PLAN_WORST = ['overdue', 'blocked', 'soon', 'doing', 'waiting', 'ready', 'paused', 'outside', 'done'];
+// how bad a state is, for a phase's colour (its worst task); its lateness is its worst task's too
+const PLAN_WORST = ['blocked', 'doing', 'waiting', 'ready', 'paused', 'outside', 'done', 'cancelled'];
 
 /**
- * { text, sched, bars: [{ id, task, kind, crit, mark, start, end }], end, late }: Mermaid gantt text. base: the
+ * { text, sched, bars: [{ id, task, kind, late, lateStart, crit, mark, start, end }], end, late }: Mermaid gantt text. base: the
  * project's start date or null. phases: one bar per phase (its first start to its last finish, coloured by its worst
  * task). due: the project's due date; with real dates the plan's forecast finish and the due date are drawn as two
  * milestones, and late says how many working days the forecast is past the due date (0: on time).
@@ -43,7 +40,15 @@ function planWorkdaysBefore(ymd, n, cal = planCal()) {
   }
   return d;
 }
-function planGanttText(tasks, { base = null, weeks = false, today = null, maxName = 45, show = null, phases = false, due = null, leave = tasks.leave } = {}) {
+function planGanttText(tasks, { base = null, weeks = false, today = null, maxName = 45, show = null, phases = false, due = null, leave = tasks.leave, stage = 'active' } = {}) {
+  // the project's status (projectStage, 1.12.2): on hold or blocked, nothing is forecast (no "will be late", no late
+  // start, no forecast finish), only what is overdue; closed, nothing is late; not started, no late starts yet
+  const held = stage === 'hold' || stage === 'blocked';
+  const closed = stage === 'done' || stage === 'cancelled';
+  const lateOf = (t, state, finish) => {
+    const l = closed ? null : planBarLate(t, state, today, finish);
+    return held && l === 'forecast' ? null : l;
+  };
   const relative = weeks || !base;
   const cal = relative ? PLAN_PLAIN_CAL : tasks.calendar || planCal();
   const W = (d, n) => planWorkdays(d, n, cal);
@@ -93,7 +98,7 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
         }
       }
       const mark = planMark(t);
-      const bar = { id: `np${bars.length + 1}`, task: t, kind: planBarKind(t, state, today, relative ? null : last), crit, mark: mark ? mark[0] : null, start, end: last };
+      const bar = { id: `np${bars.length + 1}`, task: t, kind: planBarKind(t, state), late: lateOf(t, state, relative ? null : last), lateStart: stage === 'active' && planLateStart(t, state, today), crit, mark: mark ? mark[0] : null, start, end: last };
       if (!relative) bar.actual = planActualText(planActualDays(t, cal, leave), t.milestone ? null : t.days); // done: took N; estimated M
       bars.push(bar);
       if (!t.external && !relative && (!end || last > end)) end = last;
@@ -117,7 +122,8 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
       const crit = mine.some((b) => b.crit);
       const marks = PLAN_MARKS.filter(([k]) => mine.some((b) => b.mark === k)).map((m) => m[1]).join('');
       const done = mine.filter((b) => b.kind === 'done').length;
-      const bar = { id: `np${bars.length + 1}`, task: null, phase: name, kind, crit, mark: null, start: first, end: last };
+      const late = mine.some((b) => b.late === 'overdue') ? 'overdue' : mine.some((b) => b.late === 'forecast') ? 'forecast' : null;
+      const bar = { id: `np${bars.length + 1}`, task: null, phase: name, kind, late, lateStart: mine.some((b) => b.lateStart), crit, mark: null, start: first, end: last };
       bars.push(bar);
       const label = planClip(mermaidSafe(`${marks ? `${marks} ` : ''}${name} (${done}/${mine.length} done)`), maxName + 10);
       lines.push(`  ${label} :${[...(kind === 'done' ? ['done'] : crit ? ['crit'] : []), bar.id].join(', ')}, ${first}, ${ymdAdd(last, 1)}`);
@@ -126,16 +132,21 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
   }
   let late = 0;
   if (!relative && end) {
-    // the project: its forecast finish, and its due date if it has one
-    late = due && end > due ? planWorkdaysBetween(due, end, cal) : 0;
+    // the project: its forecast finish (not while on hold or once closed), and its due date if it has one
+    late = due && end > due && !held && !closed ? planWorkdaysBetween(due, end, cal) : 0;
     lines.push('  section Project');
     drawn.push({ section: 'Project' });
-    const fin = { id: `np${bars.length + 1}`, task: null, kind: late ? 'overdue' : 'ready', crit: false, mark: null, start: end, end };
-    bars.push(fin);
-    lines.push(`  Forecast finish ${planShortDate(end)} :milestone, ${fin.id}, ${end}, 0d`);
-    drawn.push({ bar: fin, label: `Forecast finish ${planShortDate(end)}`, who: '', milestone: true, thin: false });
+    // project dates: their own colour; late when the forecast is after the due date, overdue once that has passed
+    const pastDue = !closed && due && today && due < today;
+    const lateness = pastDue && (late || held) ? 'overdue' : late ? 'forecast' : null;
+    if (!held && !closed) {
+      const fin = { id: `np${bars.length + 1}`, task: null, kind: 'date', late: lateness, lateStart: false, crit: false, mark: null, start: end, end };
+      bars.push(fin);
+      lines.push(`  Forecast finish ${planShortDate(end)} :milestone, ${fin.id}, ${end}, 0d`);
+      drawn.push({ bar: fin, label: `Forecast finish ${planShortDate(end)}`, who: '', milestone: true, thin: false });
+    }
     if (due) {
-      const d = { id: `np${bars.length + 1}`, task: null, kind: late ? 'overdue' : 'done', crit: false, mark: null, start: due, end: due };
+      const d = { id: `np${bars.length + 1}`, task: null, kind: 'date', late: lateness, lateStart: false, crit: false, mark: null, start: due, end: due };
       bars.push(d);
       lines.push(`  Due ${planShortDate(due)}${late ? ` (${planWorkingDays(late)} late)` : ''} :milestone, ${d.id}, ${due}, 0d`);
       drawn.push({ bar: d, label: `Due ${planShortDate(due)}${late ? ` (${planWorkingDays(late)} late)` : ''}`, who: '', milestone: true, thin: false });

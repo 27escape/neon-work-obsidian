@@ -31,7 +31,8 @@ test('phase bars: first start to last finish, worst colour, done count', () => {
   assert.ok(g.text.includes('  One (1/2 done) :crit, np3, 2026-01-05, 2026-01-10'));
   assert.ok(g.text.includes('  ⚠ Two (0/1 done) :crit, np5, 2026-01-12, 2026-01-13'));
   assert.ok(!g.text.includes(' B :'));
-  assert.equal(g.bars.find((b) => b.phase === 'One').kind, 'overdue'); // its worst task
+  const one = g.bars.find((b) => b.phase === 'One');
+  assert.deepEqual([one.kind, one.late], ['ready', 'overdue']); // its worst task's state, and its lateness on top
 });
 
 test('markers: #risk, #issue, #decision on tasks, bars, graph and the editor', () => {
@@ -43,7 +44,7 @@ test('markers: #risk, #issue, #decision on tasks, bars, graph and the editor', (
   assert.equal(g.bars[0].mark, 'risk');
   const gr = P.planGraphText([t], P.planSchedule([t]), {}).text;
   assert.ok(gr.includes('n1["⚠ Vendor may be late"]'));
-  assert.ok(gr.includes('  classDef risk stroke:#e8871e,stroke-width:3px,stroke-dasharray:6 3'));
+  assert.ok(gr.includes('  classDef risk stroke:#222222,stroke-width:3px,stroke-dasharray:6 3')); // in ink, not a colour
   const f = { desc: 'Vendor may be late', box: ' ', days: null, id: 'v', deps: [], marks: ['issue'] };
   assert.equal(P.planApplyForm(t.raw, ' ', f, 'x').rest, 'Vendor may be late 🆔 v #task #issue');
   assert.equal(P.planMarkText([t, T('- [ ] x #issue'), T('- [ ] y #issue'), T('- [x] z #decision')]), '1 risk · 2 issues');

@@ -54,7 +54,7 @@ test('graph: groups per phase, arrows from dependency to task, thick on the crit
   assert.ok(lines.includes('  n1 ==> n2'));
   assert.ok(lines.includes('  n1 --> n3'));
   assert.ok(lines.includes('  n2 --> n4'));
-  assert.ok(lines.includes('  classDef blocked fill:#800080,stroke:#800080,color:#ffffff'));
+  assert.ok(lines.includes('  classDef blocked fill:#800080,stroke:#800080,color:#1a1a1a')); // dark text on the orange
   assert.ok(lines.includes('  class n2,n3 blocked'));
   assert.ok(lines.includes('  class n1,n2 crit'));
   assert.equal(nodes.length, 4);

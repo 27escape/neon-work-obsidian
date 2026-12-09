@@ -69,7 +69,19 @@ function projectKind(v) {
   if (/^(done|closed|resolved|completed?|cancell?ed)$/.test(s)) return 'done';
   if (/^(in-?progress|doing|active|wip|started|ongoing)$/.test(s)) return 'in-progress';
   if (/^(waiting|blocked|on-?hold|paused|pending)$/.test(s)) return 'waiting';
-  return 'open';
+  return 'open'; // draft, init, new, planned… and anything else: not started
+}
+/**
+ * How a project stands, for Planning and the Projects timeline (pure, 1.12.2): 'notStarted', 'active', 'hold',
+ * 'blocked' (an on-hold value spelt "blocked": drawn blocked, planned as on hold), 'done' or 'cancelled' (a closed
+ * value that is the Cancelled setting, or "cancelled"). No project: 'active' (a plan in a note that isn't one).
+ */
+function projectStage(t, cfg = NEON_PROJECTS) {
+  if (!t) return 'active';
+  const raw = String(t.statusRaw || '').trim().toLowerCase();
+  if (t.status === 'done') return (cfg.cancelled && raw === String(cfg.cancelled).toLowerCase()) || /^cancell?ed$/.test(raw) ? 'cancelled' : 'done';
+  if (t.status === 'waiting') return raw === 'blocked' ? 'blocked' : 'hold';
+  return t.status === 'in-progress' ? 'active' : 'notStarted';
 }
 const daysFromToday = (m) => m.clone().startOf('day').diff(moment().startOf('day'), 'days');
 /** Short due text for a project row. */

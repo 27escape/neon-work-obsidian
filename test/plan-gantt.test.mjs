@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const P = load('neon-tickets', ['planTask', 'planText', 'planGanttText', 'planDayLabel', 'planBarKind', 'PlanView']);
+const P = load('neon-tickets', ['planTask', 'planText', 'planGanttText', 'planDayLabel', 'planBarKind', 'planBarLate', 'planLateStart', 'PlanView']);
 const T = (line, at) => P.planTask(line, at);
 
 test('plan text: fields, dates, tags and link brackets taken out', () => {
@@ -49,19 +49,44 @@ test('day labels in weeks', () => {
   assert.equal(P.planDayLabel(5, '2026-11-16', true), 'Wk 2');
 });
 
-test('bar kinds: done, overdue, due soon, in progress, blocked, ready, outside', () => {
-  const k = (line, state, finish = null, extra = {}) => P.planBarKind(Object.assign(T(line), extra), state, '2026-11-16', finish);
+test('bar kinds are states only (1.12.2): done, cancelled, paused, in progress, blocked, waiting, ready, outside', () => {
+  const k = (line, state, extra = {}) => P.planBarKind(Object.assign(T(line), extra), state);
   assert.equal(k('- [x] a', 'done'), 'done');
-  assert.equal(k('- [ ] a 📅 2026-11-13', 'ready'), 'overdue');
-  assert.equal(k('- [/] a', 'doing', '2026-11-13'), 'overdue'); // in progress, planned to finish before today
-  assert.equal(k('- [ ] a', 'ready', '2026-11-18'), 'ready'); // a forecast finish alone is not a due date
-  assert.equal(k('- [/] a 📅 2026-11-20', 'doing'), 'soon');
-  assert.equal(k('- [/] a', 'doing', '2026-12-20'), 'doing');
+  assert.equal(k('- [-] a', 'done'), 'cancelled');
+  assert.equal(k('- [~] a', 'paused'), 'paused');
+  assert.equal(k('- [ ] a 📅 2026-11-13', 'ready'), 'ready', 'overdue no longer takes the state’s place');
+  assert.equal(k('- [/] a 📅 2026-11-20', 'doing'), 'doing', 'nor does due soon');
   assert.equal(k('- [ ] a', 'blocked'), 'blocked');
-  assert.equal(k('- [ ] a', 'ready'), 'ready');
-  assert.equal(k('- [ ] a 📅 2026-11-01', 'ready', null, { external: true }), 'outside');
-  const { bars } = P.planGanttText([T('- [x] A 🆔 a'), T('- [ ] B 🆔 b ⛔ a 📅 2026-11-10')], { today: '2026-11-16' });
-  assert.equal(JSON.stringify(bars.map((b) => [b.id, b.kind, b.crit])), JSON.stringify([['np1', 'done', false], ['np2', 'overdue', true]]));
+  assert.equal(k('- [ ] a', 'waiting'), 'waiting');
+  assert.equal(k('- [ ] a 📅 2026-11-01', 'ready', { external: true }), 'outside');
+});
+
+test('lateness is a mark on top of the state: overdue, will be late, late start', () => {
+  const today = '2026-11-16';
+  const late = (line, state, finish = null, extra = {}) => P.planBarLate(Object.assign(T(line), extra), state, today, finish);
+  assert.equal(late('- [ ] a 📅 2026-11-13', 'ready'), 'overdue');
+  assert.equal(late('- [/] a', 'doing', '2026-11-13'), 'overdue'); // in progress, planned to finish before today
+  assert.equal(late('- [ ] a 📅 2026-11-20', 'ready', '2026-11-24'), 'forecast'); // the schedule ends it after its 📅 date
+  assert.equal(late('- [ ] a 📅 2026-11-20', 'ready', '2026-11-20'), null); // on the day: on time
+  assert.equal(late('- [ ] a', 'ready', '2026-11-18'), null); // a forecast finish alone is not a due date
+  assert.equal(late('- [/] a 📅 2026-11-20', 'doing'), null, 'due soon is not late');
+  assert.equal(late('- [x] a 📅 2026-11-13', 'done'), null);
+  assert.equal(late('- [-] a 📅 2026-11-13', 'done'), null);
+  assert.equal(late('- [~] a 📅 2026-11-13', 'paused'), null);
+  assert.equal(late('- [ ] a 📅 2026-11-01', 'ready', null, { external: true }), null);
+  assert.equal(P.planBarLate(T('- [ ] a 📅 2026-11-01'), 'ready', null), null, 'without today nothing is late');
+  const start = (line, state = 'ready') => P.planLateStart(T(line), state, today);
+  assert.equal(start('- [ ] a 🛫 2026-11-10'), true);
+  assert.equal(start('- [ ] a ⏳ 2026-11-12'), true);
+  assert.equal(start('- [ ] a 🛫 2026-11-16'), false); // today: not late yet
+  assert.equal(start('- [/] a 🛫 2026-11-10', 'doing'), false); // started
+  assert.equal(start('- [~] a 🛫 2026-11-10', 'paused'), false);
+  // on the bars: the state, and the lateness beside it
+  const { bars } = P.planGanttText([T('- [x] A 🆔 a'), T('- [ ] B 🆔 b ⛔ a 📅 2026-11-10 🛫 2026-11-02')], { today });
+  assert.equal(JSON.stringify(bars.map((b) => [b.id, b.kind, b.late, b.lateStart, b.crit])), JSON.stringify([['np1', 'done', null, false, false], ['np2', 'ready', 'overdue', true, true]]));
+  // will be late, with real dates: the schedule runs past the 📅 date
+  const d = P.planGanttText([T('- [ ] C [duration:: 5d] 🆔 c 📅 2026-11-18')], { base: '2026-11-16', today, due: null });
+  assert.deepEqual([d.bars[0].kind, d.bars[0].late, d.bars[0].end], ['ready', 'forecast', '2026-11-20']);
 });
 
 test('the Plan view keeps its plan off View.scope (Obsidian keeps the key scope there: handleKey errors)', () => {
@@ -122,9 +147,10 @@ test('all projects in one view: a bar from start to the plan’s forecast (else 
   const bars = rows.filter((r) => r.bar);
   assert.equal(rows.filter((r) => r.section).length, 2);
   const pilot = bars.find((r) => r.label === 'Pilot');
-  assert.equal(JSON.stringify([pilot.bar.start, pilot.bar.end, pilot.bar.due, pilot.bar.kind]), JSON.stringify(['2026-11-16', '2026-12-11', '2026-12-04', 'overdue']));
+  assert.equal(JSON.stringify([pilot.bar.start, pilot.bar.end, pilot.bar.due, pilot.bar.kind, pilot.bar.late]), JSON.stringify(['2026-11-16', '2026-12-11', '2026-12-04', 'doing', 'forecast']));
   assert.equal(pilot.who, '5 working days late');
-  assert.equal(bars.find((r) => r.label === 'Rollout').bar.kind, 'soon'); // overdue or blocked tasks
+  const rollout = bars.find((r) => r.label === 'Rollout').bar;
+  assert.deepEqual([rollout.kind, rollout.late], ['blocked', null]); // blocked tasks; on time
   const old = bars.find((r) => r.label === 'Old');
   assert.equal(JSON.stringify([old.bar.end, old.bar.kind, old.bar.due]), JSON.stringify(['2026-10-01', 'done', null]));
   const win = PR.projectTimelineRows(items, sums, { from: '2026-11-01', to: '2027-01-31' });

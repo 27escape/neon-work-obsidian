@@ -15,7 +15,7 @@ test('dates, windows and safe names', () => {
   assert.equal(G.mermaidSafe('Fix <b>login</b> > soon'), 'Fix b login /b soon'); // review R3.2: no markup
 });
 
-test('tasks timeline rows: by note, a bar from start to due, else a diamond; colours by urgency', async () => {
+test('tasks timeline rows: by note, a bar from start to due, else a diamond; filled by state, overdue marked on top', async () => {
   const { load } = await import('./load.mjs');
   const TT = load('neon-tasks', ['taskTimelineRows', 'planGanttLayout']);
   const f = (b) => ({ basename: b, path: `${b}.md` });
@@ -26,6 +26,6 @@ test('tasks timeline rows: by note, a bar from start to due, else a diamond; col
     { file: f('B'), line: 4, raw: 'w 📅 2026-11-19', due: '2026-11-19', group: 'later', doing: false, display: 'w' },
   ];
   const rows = TT.taskTimelineRows(tasks, null, '2026-11-16');
-  const s = (r) => (r.section ? `#${r.section}` : `${r.label}:${r.bar.kind}:${r.milestone ? 'ms' : `${r.bar.start}>${r.bar.end}`}`);
-  assert.equal(rows.map(s).join(' '), '#A y:overdue:ms x:doing:2026-11-10>2026-11-20 #B w:soon:ms z:ready:ms');
+  const s = (r) => (r.section ? `#${r.section}` : `${r.label}:${r.bar.kind}${r.bar.late ? `+${r.bar.late}` : ''}:${r.milestone ? 'ms' : `${r.bar.start}>${r.bar.end}`}`);
+  assert.equal(rows.map(s).join(' '), '#A y:ready+overdue:ms x:doing:2026-11-10>2026-11-20 #B w:ready:ms z:ready:ms');
 });

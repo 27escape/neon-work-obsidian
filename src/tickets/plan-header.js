@@ -2,19 +2,28 @@
  * The summary as short chips (counts, markers, the forecast) instead of one long sentence; the problems and
  * suggestions folded under one line when there are two or more; the colour key. Split from plan-view.js. */
 
-/** The summary's chips (pure): [{ text, cls, title }]. c: planCounts; marks: planMarkText; forecast: forecastSummary. */
-function planSummaryChips(c, marks = '', forecast = '') {
+/** A project's stage (projectStage) as the state colour it is shown in: the status chip and the Projects timeline. */
+const PLAN_STAGE_KIND = { notStarted: 'ready', active: 'doing', hold: 'paused', blocked: 'blocked', done: 'done', cancelled: 'cancelled' };
+
+/**
+ * The summary's chips (pure): [{ text, cls, title }]. c: planCounts; marks: planMarkText; forecast: forecastSummary;
+ * lates: { forecast, start }, how many tasks will be late or started late (1.12.2: in place of "due this week").
+ */
+function planSummaryChips(c, marks = '', forecast = '', lates = null) {
   const out = [];
   if (c && c.total) {
     const add = (n, text, cls = '') => n && out.push({ text: `${n} ${text}`, cls });
-    add(c.overdue, 'overdue', 'is-bad');
-    add(c.week, 'due this week', 'is-warn');
-    add(c.blocked, 'blocked', 'is-bad');
+    add(c.overdue, 'overdue', 'is-late');
+    if (lates) {
+      add(lates.forecast, 'will be late', 'is-late');
+      add(lates.start, 'late start', 'is-start');
+    } else add(c.week, 'due this week');
+    add(c.blocked, 'blocked', 'is-blocked');
     add(c.ready, 'ready');
     add(c.doing, 'in progress');
     add(c.waiting, 'waiting');
     add(c.paused, 'paused');
-    out.push({ text: `${c.done}/${c.total} done`, cls: c.done === c.total ? 'is-good' : '' });
+    out.push({ text: `${c.done}/${c.total} done`, cls: c.done === c.total ? 'is-done' : '' });
   }
   for (const m of String(marks || '').split(' · ').filter(Boolean)) out.push({ text: m, cls: 'is-mark' });
   if (forecast) {
@@ -30,31 +39,43 @@ Object.assign(PlanView.prototype, {
     const el = this.sumEl;
     el.empty();
     const forecast = own.length ? this.forecastSummary() || `about ${Math.ceil(sched.length / 5)} weeks of work` : '';
-    for (const ch of planSummaryChips(planCounts(this.tasks, this.today), planMarkText(this.tasks), forecast)) {
+    this.renderStatus(el);
+    const late = [...this.lates.values()];
+    const lates = { forecast: late.filter((x) => x.late === 'forecast').length, start: late.filter((x) => x.lateStart).length };
+    for (const ch of planSummaryChips(planCounts(this.tasks, this.today), planMarkText(this.tasks), forecast, lates)) {
       const s = el.createSpan({ cls: ch.cls ? ['np-sum-chip', ch.cls] : 'np-sum-chip', text: ch.text });
       if (ch.title) tip(s, ch.title);
     }
     el.toggleClass('is-late', !!(this.dated && this.dated.late));
   },
-  /** Colour key for the kinds in this plan; outlined bars are on the critical path. */
+  /**
+   * The project's status, first in the summary: its own word (or its group's name), filled in Planning's colours;
+   * a click offers the status values, as on the Projects tab (an action you take: it writes the note's status).
+   */
+  renderStatus(el) {
+    const t = this.project;
+    if (!t || t.noNote) return;
+    const kind = PLAN_STAGE_KIND[this.stage] || 'ready';
+    const chip = el.createSpan({ cls: ['np-sum-chip', 'np-sum-status'], text: t.statusRaw || PROJECT_KIND_LABEL[t.status] || 'no status' });
+    planFill(chip, kind);
+    tip(chip, `Project status (${PROJECT_KIND_LABEL[t.status]}): click to change`);
+    clickable(chip).addEventListener('click', (e) => {
+      const m = new Menu();
+      for (const v of this.plugin.statusChoices()) m.addItem((i) => i.setTitle(v).setChecked((t.statusRaw || '').toLowerCase() === v.toLowerCase()).onClick(() => this.plugin.setStatus(t, v)));
+      m.showAtMouseEvent(e);
+    });
+  },
+  /** Colour key for the states and lateness marks in this plan; outlined bars are on the critical path. */
   renderLegend(bars) {
-    const used = new Set(bars.map((b) => b.kind));
     const el = this.bodyEl.createDiv('np-legend');
-    for (const [kind, label] of PLAN_KINDS) {
-      if (!used.has(kind)) continue;
-      const item = el.createSpan('np-key');
-      const sw = item.createSpan({ cls: PLAN_HATCHED.has(kind) ? ['np-swatch', 'is-hatched'] : 'np-swatch' });
-      sw.style.backgroundColor = planColour(kind);
-      item.createSpan({ text: label });
-    }
+    // the Gantt: what it draws; the other views: every task's state and lateness
+    const gantt = this.mode === 'gantt';
+    const { lates } = planLegendUse(gantt ? bars : [...this.lates.values()]);
+    planLegend(el, gantt ? bars.map((b) => b.kind) : this.kinds.values(), lates);
     if (this.mode === 'gantt' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined: critical path' });
     if (this.mode === 'gantt' && !this.weeks) el.createSpan({ cls: 'np-key np-key-today', text: 'Dashed line: today' });
     if (this.mode === 'graph' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined, thick arrows: critical path' });
-    for (const [k, sign, label, v, fb] of PLAN_MARKS) {
-      if (!bars.some((b) => b.mark === k)) continue;
-      const item = el.createSpan({ cls: 'np-key np-key-mark', text: `${sign} ${label}` });
-      item.style.borderColor = planCssHex(v, fb);
-    }
+    for (const [k, sign, label] of PLAN_MARKS) if (bars.some((b) => b.mark === k)) el.createSpan({ cls: 'np-key np-key-mark', text: `${sign} ${label}` });
   },
   renderIssues(sched) {
     this.issuesEl.empty();

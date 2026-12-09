@@ -16,6 +16,7 @@
     "src/shared/plan-calendar.js",
     "src/shared/plan-actual.js",
     "src/shared/plan-scope.js",
+    "src/shared/plan-colours.js",
     "src/shared/plan-draw.js",
     "src/shared/plan-problems.js",
     "src/shared/plan-steps.js"
@@ -230,6 +231,7 @@
   "css": [
     "src/shared/help.css",
     "src/shared/a11y.css",
+    "src/shared/plan-colours.css",
     "src/shared/mobile.css",
     "src/shared/settings.css"
   ]

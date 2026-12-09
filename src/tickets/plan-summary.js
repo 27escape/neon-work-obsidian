@@ -24,7 +24,7 @@ Object.assign(NeonProjects.prototype, {
           c.problems = planProblems(tasks).map((p) => p.text); // missing ids, ids used twice, loops
           // the forecast finish against the due date, when the project has a started date
           const base = ymd(t.startedOn);
-          const g = base && c.total ? planGanttText(tasks, { base, today, due: ymd(t.due) }) : null;
+          const g = base && c.total ? planGanttText(tasks, { base, today, due: ymd(t.due), stage: projectStage(t) }) : null;
           return Object.assign(c, { end: g ? g.end : null, late: g ? g.late : 0, due: ymd(t.due) });
         })
         .catch((e) => {

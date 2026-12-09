@@ -83,8 +83,11 @@ Object.assign(PlanView.prototype, {
     for (const t of own) {
       const st = planState(t, byId, today);
       const name = planText(t.raw);
+      const b = bars.get(t);
       if (planOverdue(t, today)) attention.push(`**Overdue:** ${name} (📅 ${planShortDate(t.due)})`);
+      else if (b && b.late === 'forecast') attention.push(`**Will be late:** ${name} (forecast ${planShortDate(b.end)}, 📅 ${planShortDate(t.due)})`);
       else if (st === 'blocked') attention.push(`**Blocked:** ${name}, ${planBlockedText(t, byId, today)}`);
+      if (b && b.lateStart) attention.push(`**Late start:** ${name} (${t.start ? '🛫' : '⏳'} ${planShortDate(t.start || t.scheduled)})`);
     }
     for (const w of planWarnings(this.tasks, this.ends, today)) attention.push(`**Schedule:** ${w.text}`);
     if (this.dated && planHolidayGap(this.dated.end)) attention.push(`**Holidays:** ${planHolidayGap(this.dated.end)}`);

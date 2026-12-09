@@ -3,11 +3,11 @@
   color: var(--nd-muted);
 }
 .np-plan .np-num.is-late {
-  color: var(--color-red);
+  color: var(--np-late);
   font-weight: 600;
 }
 .np-plan .np-key-mark {
-  border: 2px dashed var(--nd-line);
+  border: 2px dashed var(--text-normal);
   border-radius: var(--radius-s);
   padding: 0 5px;
 }
@@ -21,23 +21,9 @@
   color: var(--text-normal);
   display: inline-block;
 }
-.np-plan .np-mark.is-risk {
-  border: 1px dashed var(--color-orange);
-}
-.np-plan .np-mark.is-issue {
-  border: 1px dashed var(--color-red);
-}
-.np-plan .np-mark.is-decision {
-  border: 1px dashed var(--color-green);
-}
-.np-plan .np-mark-sign.is-risk {
-  color: var(--color-orange);
-}
-.np-plan .np-mark-sign.is-issue {
-  color: var(--color-red);
-}
-.np-plan .np-mark-sign.is-decision {
-  color: var(--color-green);
+/* risk, issue and decision markers in ink, so colour stays for state and lateness (1.12.2) */
+.np-plan .np-mark {
+  border: 1px dashed var(--text-normal);
 }
 .np-plan .np-strong {
   font-weight: 700;
@@ -151,21 +137,19 @@
 }
 .tk-pill.is-late,
 .tk-pill.is-overdue {
-  color: var(--color-red);
+  color: var(--np-late);
 }
 /* broken links in the plan (ids no task has, an id used twice, a loop): dashed, so it reads as "fix the plan" */
 .tk-pill.is-problem {
-  color: var(--color-red);
+  color: var(--np-late);
   border-style: dashed;
 }
+/* due soon: a count, not a colour (Planning shows "will be late" instead) */
 .tk-pill.is-soon {
-  color: var(--color-orange);
+  color: var(--text-muted);
 }
 .tk-pill.is-blocked {
-  color: var(--color-purple);
-}
-.np-plan .np-warn-sign {
-  color: var(--color-orange);
+  color: var(--np-blocked);
 }
 /* plan problems in a project note (plan-marks.js): a wavy underline, the reason on hover */
 .markdown-source-view .np-bad-ref {
@@ -199,10 +183,10 @@ svg.np-gantt .np-g-link.is-hot {
 }
 /* steps: the checkboxes under a task (plan-steps.js) */
 .np-plan .np-steps.is-all {
-  color: var(--color-green);
+  color: var(--np-done);
   font-weight: 600;
   cursor: pointer;
 }
 .np-plan .np-issue.is-offer {
-  color: var(--color-green);
+  color: var(--np-done);
 }

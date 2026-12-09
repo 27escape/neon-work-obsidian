@@ -51,7 +51,7 @@ Object.assign(PlanView.prototype, {
       const n = own.filter((t) => column(t) === key).length;
       const blocked = key === 'waiting' ? own.filter((t) => planState(t, byId, today) === 'blocked').length : 0;
       head.createSpan({ cls: 'np-col-n', text: blocked ? `${n} · ${blocked} blocked` : String(n) });
-      if (key === 'waiting') tip(head, 'Waiting on earlier tasks (worked out from ⛔, so cards can’t be dropped here). Purple: blocked by an overdue or #blocked task upstream');
+      if (key === 'waiting') tip(head, 'Waiting on earlier tasks (worked out from ⛔, so cards can’t be dropped here). Orange, hatched: blocked by an overdue or #blocked task upstream');
     }
     for (const [lane, list] of lanes) {
       board.createDiv({ cls: 'np-lane', text: lane });
@@ -66,8 +66,9 @@ Object.assign(PlanView.prototype, {
   },
   card(cell, t, byId) {
     const kind = this.kinds.get(t) || 'ready';
+    const late = this.lates.get(t) || null;
     const c = cell.createDiv({ cls: `np-card is-${kind}${t.status === 'cancelled' ? ' is-cancelled' : ''}`, attr: { 'data-key': planKey(t) } });
-    planFill(c, kind); // same colours as the Gantt bars and graph boxes
+    planFill(c, kind, late); // same colours and lateness marks as the Gantt bars and graph boxes
     c.createDiv({ cls: 'np-card-text', text: planText(t.raw) });
     const meta = c.createDiv('np-card-meta');
     if (planPrioritySign(t.priority ?? 2)) tip(meta.createSpan({ cls: 'np-pri', text: planPrioritySign(t.priority) }), `${PLAN_PRIORITIES.find((p) => p[0] === t.priority)[2]} priority`);
@@ -76,7 +77,8 @@ Object.assign(PlanView.prototype, {
     meta.createSpan({ text: t.milestone ? '◆ milestone' : t.status === 'paused' ? 'paused' : `${planDays(t)}d` });
     if (this.ownerText(t)) meta.createSpan({ text: this.ownerText(t) });
     for (const [k, sign, label] of PLAN_MARKS) if ((t.marks || []).includes(k)) c.createDiv({ cls: `np-mark is-${k}`, text: `${sign} ${label}` });
-    if (t.due) meta.createSpan({ cls: kind === 'overdue' || kind === 'soon' ? `is-${kind}` : '', text: `📅 ${moment(t.due, 'YYYY-MM-DD').format('D MMM')}` });
+    if (t.due) meta.createSpan({ cls: late && late.late ? 'is-late' : '', text: `📅 ${moment(t.due, 'YYYY-MM-DD').format('D MMM')}` });
+    if (late && (late.late || late.lateStart)) meta.createSpan({ cls: 'is-late', text: planLateText(late) });
     if (t.status === 'cancelled') meta.createSpan({ text: 'cancelled' });
     const why = planBlockedText(t, byId, this.today);
     if (why) c.createDiv({ cls: 'np-card-why', text: why });

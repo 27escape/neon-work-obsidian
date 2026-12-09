@@ -15,6 +15,18 @@ function planDueDate(app, scope) {
   const m = String(fm.due || '').match(/^\d{4}-\d{2}-\d{2}/);
   return m ? m[0] : null;
 }
+/**
+ * What the summary says in place of a forecast when the project's status stops one (pure), else null: on hold, "no
+ * forecast while on hold"; closed, "closed with 3 tasks still open" (or just "closed"). stage: projectStage.
+ */
+function planStageText(stage, project, tasks) {
+  const word = (project && project.statusRaw) || '';
+  if (stage === 'hold' || stage === 'blocked') return `${word || 'on hold'}: no forecast while the project waits`;
+  if (stage !== 'done' && stage !== 'cancelled') return null;
+  const open = tasks.filter((t) => !t.external && !planClosed(t) && t.status !== 'paused').length;
+  const what = word || (stage === 'cancelled' ? 'cancelled' : 'closed');
+  return open ? `${what} with ${open} task${open === 1 ? '' : 's'} still open` : what;
+}
 /** Working days from a to b, negative when b is earlier (pure). */
 function planSlipDays(a, b) {
   return b >= a ? planWorkdaysBetween(a, b) : -planWorkdaysBetween(b, a);
@@ -80,7 +92,7 @@ Object.assign(PlanView.prototype, {
   /** The plan with real dates (whatever the Dates / Weeks switch): forecast, baseline and slip use it. */
   datedPlan() {
     if (!this.base) return null;
-    return planGanttText(this.tasks, { base: this.base, today: this.today, due: this.due });
+    return planGanttText(this.tasks, { base: this.base, today: this.today, due: this.due, stage: this.stage });
   },
   baseline() {
     const all = this.plugin.settings.planBaselines || {};
@@ -121,6 +133,9 @@ Object.assign(PlanView.prototype, {
   },
   /** The summary line's forecast part. */
   forecastSummary() {
+    // on hold or closed: no forecast (planGanttText leaves it out); say why instead
+    const held = planStageText(this.stage, this.project, this.tasks);
+    if (held != null) return held;
     const dated = this.dated;
     if (!dated || !dated.end) return '';
     let s = planForecastText(dated.end, this.due, dated.late);

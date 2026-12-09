@@ -12,10 +12,11 @@ const planNodeLabel = (t, max = 40) => {
 };
 
 /**
- * { text, nodes: [{ id, task }] }. kinds: Map task → bar kind; colours: { kind: '#hex' }; edge: colour of the
+ * { text, nodes: [{ id, task }] }. kinds: Map task → bar kind; lates: Map task → { late, lateStart }; colours:
+ * planColourMap() (fixed state and lateness colours, edge: ink); edge: colour of the
  * critical path's outline. sched: planSchedule(tasks) (its rows give the critical path).
  */
-function planGraphText(tasks, sched, { kinds = new Map(), colours = {}, edge = '#222222', dir = 'TB', phases = true, show = null } = {}) {
+function planGraphText(tasks, sched, { kinds = new Map(), lates = new Map(), colours = {}, edge = '#222222', dir = 'TB', phases = true, show = null } = {}) {
   const { byId } = planIndex(tasks);
   const crit = new Map(sched.rows.map((r) => [r.task, r]));
   const ids = new Map(tasks.map((t, i) => [t, `n${i + 1}`]));
@@ -61,14 +62,25 @@ function planGraphText(tasks, sched, { kinds = new Map(), colours = {}, edge = '
   }
   for (const [k, list] of byKind) {
     const fill = colours[k] || '#888888';
-    const ink = k === 'soon' || k === 'outside' || k === 'waiting' ? '#000000' : '#ffffff'; // as planInk
-    lines.push(`  classDef ${k} fill:${fill},stroke:${fill},color:${ink}`, `  class ${list.join(',')} ${k}`);
+    // cancelled: an outline only, in the text colour
+    lines.push(k === 'cancelled' ? `  classDef ${k} fill:none,stroke:${fill},color:${edge}` : `  classDef ${k} fill:${fill},stroke:${fill},color:${planInk(k)}`, `  class ${list.join(',')} ${k}`);
   }
   const critIds = sched.rows.filter((r) => r.crit && !r.task.external && !planClosed(r.task)).map((r) => ids.get(r.task));
   if (critIds.length) lines.push(`  classDef crit stroke:${edge},stroke-width:3px`, `  class ${critIds.join(',')} crit`);
-  for (const [k, , , , fb] of PLAN_MARKS) {
+  // markers in ink, dashed; then lateness, which wins the outline: overdue and will be late red (will be late
+  // dotted), a late start amber
+  for (const [k] of PLAN_MARKS) {
     const list = tasks.filter((t) => (t.marks || []).includes(k)).map((t) => ids.get(t));
-    if (list.length) lines.push(`  classDef ${k} stroke:${colours[`mark-${k}`] || fb},stroke-width:3px,stroke-dasharray:6 3`, `  class ${list.join(',')} ${k}`);
+    if (list.length) lines.push(`  classDef ${k} stroke:${edge},stroke-width:3px,stroke-dasharray:6 3`, `  class ${list.join(',')} ${k}`);
+  }
+  const lateOf = (t) => lates.get(t) || {};
+  for (const [cls, pick, style] of [
+    ['lateStart', (x) => x.lateStart, `stroke:${colours['late-start'] || '#e0a100'},stroke-width:3px`],
+    ['lateForecast', (x) => x.late === 'forecast', `stroke:${colours['late-forecast'] || '#d93b3b'},stroke-width:3px,stroke-dasharray:3 3`],
+    ['lateOverdue', (x) => x.late === 'overdue', `stroke:${colours['late-overdue'] || '#d93b3b'},stroke-width:3px`],
+  ]) {
+    const list = tasks.filter((t) => pick(lateOf(t))).map((t) => ids.get(t));
+    if (list.length) lines.push(`  classDef ${cls} ${style}`, `  class ${list.join(',')} ${cls}`);
   }
   const dim = show ? tasks.filter((t) => !show(t)).map((t) => ids.get(t)) : [];
   if (dim.length) lines.push('  classDef dim opacity:0.25', `  class ${dim.join(',')} dim`); // not this person's: greyed
@@ -88,7 +100,7 @@ Object.assign(PlanView.prototype, {
     const colours = planColourMap();
     const edge = colours.edge;
     const { dir, phases } = this.graph;
-    const { text, nodes } = planGraphText(this.tasks, sched, { kinds: this.kinds, colours, edge, dir, phases, show: this.who ? (t) => this.shows(t) : null });
+    const { text, nodes } = planGraphText(this.tasks, sched, { kinds: this.kinds, lates: this.lates, colours, edge, dir, phases, show: this.who ? (t) => this.shows(t) : null });
     const chart = this.bodyEl.createDiv('np-chart np-graph');
     renderMermaid(this.app, chart, text, this).then(() => this.linkNodes(chart, nodes));
   },

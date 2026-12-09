@@ -59,19 +59,23 @@ test('R8.1: the Tasks card’s tick box is a checkbox to assistive technology', 
   assert.match(src, /box\.setAttribute\('aria-checked', 'true'\)/, 'ticking it says so');
 });
 
-test('R8.3: a Gantt bar says its name, its state and its dates; blocked and overdue are hatched too', () => {
-  const b = { kind: 'overdue', start: '2026-12-01', end: '2026-12-04', crit: true };
-  assert.equal(P.planBarLabel('Lay the cables · Sam', b), 'Lay the cables · Sam · Overdue · 1 Dec to 4 Dec · critical path');
+test('R8.3: a Gantt bar says its name, its state, how late it is and its dates; blocked is hatched too', () => {
+  const b = { kind: 'doing', late: 'overdue', start: '2026-12-01', end: '2026-12-04', crit: true };
+  assert.equal(P.planBarLabel('Lay the cables · Sam', b), 'Lay the cables · Sam · In progress · overdue · 1 Dec to 4 Dec · critical path');
+  assert.equal(P.planBarLabel('Order kit', { kind: 'ready', late: 'forecast', lateStart: true, start: '2026-12-10', end: '2026-12-14' }), 'Order kit · Ready to start · will be late, late start · 10 Dec to 14 Dec');
   assert.equal(P.planBarLabel('Go live', { kind: 'ready', start: '2026-12-10', end: '2026-12-10' }), 'Go live · Ready to start · 10 Dec');
   assert.equal(P.planBarLabel('Weeks chart', { kind: 'waiting', start: '2026-01-05', end: '2026-01-09' }, true), 'Weeks chart · Waiting on earlier tasks', 'no made-up dates on a chart in weeks');
-  assert.deepEqual(plain([...P.PLAN_HATCHED].sort()), ['blocked', 'overdue']);
+  assert.deepEqual(plain([...P.PLAN_HATCHED].sort()), ['blocked']); // overdue is hatched in red, as a lateness mark
 });
 
 test('R8.8: the Planning summary is short chips; the baseline note goes to a tooltip', () => {
   const c = { total: 19, overdue: 1, week: 1, blocked: 5, ready: 3, doing: 1, waiting: 7, paused: 0, done: 3 };
   const chips = plain(P.planSummaryChips(c, '1 risk · 1 issue', 'forecast finish 18 Dec, 24 working days to spare (provisional baseline: it follows the plan until every task has a duration)'));
   assert.deepEqual(chips.map((x) => x.text), ['1 overdue', '1 due this week', '5 blocked', '3 ready', '1 in progress', '7 waiting', '3/19 done', '1 risk', '1 issue', 'forecast finish 18 Dec, 24 working days to spare']);
-  assert.equal(chips[0].cls, 'is-bad');
+  assert.equal(chips[0].cls, 'is-late');
+  // with the plan's lateness (1.12.2): "will be late" and "late start" in place of "due this week"
+  const late = plain(P.planSummaryChips(c, '', '', { forecast: 2, start: 1 }));
+  assert.deepEqual(late.slice(0, 4).map((x) => [x.text, x.cls]), [['1 overdue', 'is-late'], ['2 will be late', 'is-late'], ['1 late start', 'is-start'], ['5 blocked', 'is-blocked']]);
   assert.equal(chips.at(-1).title, 'provisional baseline: it follows the plan until every task has a duration');
   assert.deepEqual(plain(P.planSummaryChips({ total: 0 }, '', '')), []);
 });

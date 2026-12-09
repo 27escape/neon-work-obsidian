@@ -1,20 +1,12 @@
 /* ---- Tasks timeline (fork): due-dated tasks as a Gantt chart, drawn by the plugin (shared plan-draw.js) -------- */
 const TASK_TIMELINE_MAX = 60; // rows; more than this stops being readable
 
-// the timeline's colours: [kind, label]
-const TASK_TL_KEY = [
-  ['overdue', 'Overdue'],
-  ['soon', 'Due within a week'],
-  ['doing', 'In progress'],
-  ['ready', 'Open'],
-];
-
 /**
  * Rows for the drawn timeline (pure): one section per note (nearest first), a bar from 🛫 start to 📅 due, else a
- * diamond on the due date; coloured overdue, due within a week, in progress or open. win: { from, to } or null.
+ * diamond on the due date; filled in progress or open (Planning's fixed colours), overdue marked on top: a red outline
+ * and hatching. win: { from, to } or null.
  */
 function taskTimelineRows(tasks, win, today) {
-  const week = ymdAdd(today, 7);
   const dated = tasks.filter((t) => t.due).sort((a, b) => a.due.localeCompare(b.due)).slice(0, TASK_TIMELINE_MAX);
   const by = new Map();
   for (const t of dated) {
@@ -24,10 +16,11 @@ function taskTimelineRows(tasks, win, today) {
     if (win && (end < win.from || start > win.to)) continue;
     if (win && start < win.from) start = win.from;
     if (win && end > win.to) end = win.to;
-    const kind = t.group === 'overdue' || t.due < today ? 'overdue' : t.doing ? 'doing' : t.due <= week ? 'soon' : 'ready';
+    const kind = t.doing ? 'doing' : 'ready';
+    const late = t.group === 'overdue' || t.due < today ? 'overdue' : null;
     const note = t.file && t.file.basename ? t.file.basename : 'Tasks';
     if (!by.has(note)) by.set(note, []);
-    by.get(note).push({ bar: { id: '', task: t, kind, crit: false, mark: null, start, end }, label: t.display || t.raw, who: '', milestone: start === end && !start0, thin: false });
+    by.get(note).push({ bar: { id: '', task: t, kind, late, lateStart: false, crit: false, mark: null, start, end }, label: t.display || t.raw, who: '', milestone: start === end && !start0, thin: false });
   }
   const rows = [];
   for (const [note, list] of by) rows.push({ section: note }, ...list);
@@ -47,11 +40,7 @@ Object.assign(TasksView.prototype, {
       draw();
     }, 'nd-timeline-zoom');
     const key = card.body.createDiv('np-legend nt-tl-key');
-    for (const [kind, label] of TASK_TL_KEY) {
-      const k = key.createSpan('np-key');
-      k.createSpan({ cls: 'np-swatch' }).style.backgroundColor = planColour(kind);
-      k.createSpan({ text: label });
-    }
+    planLegend(key, ['doing', 'ready'], ['overdue'], { ready: 'Open' });
     const chart = card.body.createDiv('np-chart nt-tl-chart');
     const draw = () => {
       const today = moment().format('YYYY-MM-DD');
