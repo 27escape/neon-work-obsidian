@@ -7156,6 +7156,28 @@ body {
 .np-swatch.np-swatch-late.is-start {
   background-image: linear-gradient(135deg, var(--np-late-start) 0 45%, transparent 45%);
 }
+
+/* not planned yet (1.13.3): open tasks with no 🛫, ⏳ or 📅 date, placed from today; a faint grey cross-hatch */
+.np-plan .np-row.is-unplanned td,
+.np-plan .np-key-unplanned::before {
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--text-muted) 18%, transparent) 0 1px, transparent 1px 7px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--text-muted) 18%, transparent) 0 1px, transparent 1px 7px);
+}
+.np-plan .np-key-unplanned::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+.np-plan .np-sum-chip.is-unplanned {
+  border-style: dashed;
+}
+.np-plan .np-card-meta .np-no-dates {
+  font-style: italic;
+}
 /* @css src/shared/mobile.css */
 /* ---------- phones and tablets (fork) ----------
  * Obsidian marks the app with body.is-mobile (and .is-phone / .is-tablet). Every rule here starts with
