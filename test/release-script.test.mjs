@@ -24,8 +24,15 @@ test('the release script checks the release has its files before publishing, and
   assert.match(src, /release_state\(\) \{[\s\S]*?--json isDraft,assets[\s\S]*?incomplete/, 'the state looks at the files');
   const publish = src.slice(src.indexOf('publish_release() {'), src.indexOf('# ---- retry'));
   assert.match(publish, /state=\$\(release_state "\$VERSION"\)/, 'it waits on the same check');
-  assert.match(publish, /draft\) ask "Publish the draft/, 'only a complete draft is published');
+  assert.match(publish, /draft\)\s*ask "Publish the draft/, 'only a complete draft is published');
   assert.match(publish, /incomplete\) echo "   the release is there but without all/);
   const retry = src.slice(src.indexOf('# ---- retry'));
   assert.match(retry, /incomplete\)[\s\S]*?gh release delete "\$VERSION" --yes/, 'retry deletes an incomplete release, then runs the workflow again');
+});
+
+test('a failing step says which one; after publishing, the release on GitHub is checked, whatever GitHub answered', () => {
+  assert.match(src, /run\(\) \{[\s\S]*?"\$@" \|\| fail "this step failed/);
+  const publish = src.slice(src.indexOf('publish_release() {'), src.indexOf('# ---- retry'));
+  assert.match(publish, /gh release edit "\$VERSION" --draft=false --latest \|\| echo/);
+  assert.match(publish, /now=\$\(release_state "\$VERSION"\)[\s\S]*?\[ "\$now" = published \] \|\| fail/);
 });

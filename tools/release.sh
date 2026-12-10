@@ -58,8 +58,10 @@ done
 say() { printf '\n== %s\n' "$*"; }
 fail() { printf '\nStopped: %s\n' "$*" >&2; exit 1; }
 # run a command that changes something (shown, or only described with --dry-run)
+# (10 Dec 2026) a failing step stops the script with a line saying which one, rather than leaving the command's own
+# message (an HTTP 500 from GitHub, say) as the last thing on screen
 run() {
-  if [ "$DRY" = 1 ]; then printf '   would run: %s\n' "$*"; else printf '   + %s\n' "$*"; "$@"; fi
+  if [ "$DRY" = 1 ]; then printf '   would run: %s\n' "$*"; else printf '   + %s\n' "$*"; "$@" || fail "this step failed: $* (its message is above)"; fi
 }
 ask() {
   [ "$YES" = 1 ] || [ "$DRY" = 1 ] && return 0
@@ -160,7 +162,19 @@ publish_release() {
     done
     case "$state" in
       published) echo "   already published, with its files" ;;
-      draft) ask "Publish the draft release $NAME $VERSION?"; run gh release edit "$VERSION" --draft=false --latest ;;
+      draft)
+        ask "Publish the draft release $NAME $VERSION?"
+        if [ "$DRY" = 1 ]; then echo "   would run: gh release edit $VERSION --draft=false --latest"
+        else
+          # GitHub can answer an error and still publish (an HTTP 500, 10 Dec 2026): so whatever it answers, look at
+          # the release afterwards and say how it stands
+          printf '   + gh release edit %s --draft=false --latest\n' "$VERSION"
+          gh release edit "$VERSION" --draft=false --latest || echo "   GitHub answered with an error (above); checking the release…"
+          local now
+          now=$(release_state "$VERSION")
+          [ "$now" = published ] || fail "after publishing, GitHub says the release is \"$now\", not published with ${RELEASE_FILES[*]}: check https://github.com/$REPO/releases, then run tools/release.sh retry $VERSION"
+          echo "   published, with ${RELEASE_FILES[*]}"
+        fi ;;
       incomplete) echo "   the release is there but without all of ${RELEASE_FILES[*]}: not published. Check https://github.com/$REPO/actions,"
         echo "   then run tools/release.sh retry $VERSION (it deletes the incomplete release and starts the workflow again)" ;;
       *) if [ "$DRY" = 1 ]; then echo "   would publish the draft once GitHub Actions has made it, with its files"; else echo "   no draft yet: check https://github.com/$REPO/actions, then run tools/release.sh retry $VERSION"; fi ;;
