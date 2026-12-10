@@ -2655,11 +2655,12 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
   const hatchId = `np-hatch-${(planDrawGantt.n = (planDrawGantt.n || 0) + 1)}`;
   const defs = svg.createSvg('defs');
   // and a faint grey one across the rows of tasks not planned yet (no dates: planUnplanned)
-  for (const [id, fill] of [[hatchId, 'rgba(255, 255, 255, 0.45)'], [`${hatchId}-late`, colours['late-overdue']], [`${hatchId}-plan`, 'color-mix(in srgb, var(--text-muted) 22%, transparent)']]) {
-    const pat = defs.createSvg('pattern', { attr: { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' } });
-    const fine = id.endsWith('-plan'); // the not-planned hatch: thin lines both ways (a cross-hatch)
-    pat.createSvg('rect', { attr: { width: fine ? 1 : 2, height: 6 } }).setAttr('style', `fill: ${fill}`);
-    if (fine) pat.createSvg('rect', { attr: { width: 6, height: 1 } }).setAttr('style', `fill: ${fill}`);
+  for (const [id, fill] of [[hatchId, 'rgba(255, 255, 255, 0.45)'], [`${hatchId}-late`, colours['late-overdue']], [`${hatchId}-plan`, 'color-mix(in srgb, var(--text-muted) 10%, transparent)']]) {
+    const fine = id.endsWith('-plan'); // the not-planned hatch: faint 1 px lines both ways, wider apart (a cross-hatch)
+    const n = fine ? 8 : 6;
+    const pat = defs.createSvg('pattern', { attr: { id, width: n, height: n, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' } });
+    pat.createSvg('rect', { attr: { width: fine ? 1 : 2, height: n } }).setAttr('style', `fill: ${fill}`);
+    if (fine) pat.createSvg('rect', { attr: { width: n, height: 1 } }).setAttr('style', `fill: ${fill}`);
   }
   const add = (tag, attr, style) => {
     const e = svg.createSvg(tag, { attr });
