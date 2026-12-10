@@ -11,7 +11,8 @@
 #   X.Y.Z       that version. Default: the version in the manifest. If it differs from the manifest, the manifest
 #               and versions.json are set to it and committed ("Release X.Y.Z").
 #   current     show the manifest version, the latest release and its state, commits since, and the next versions
-#   retry       for a release whose GitHub side went wrong (a failed or stuck workflow run): publishes the draft if
+#   retry       for a release whose GitHub side went wrong (a failed or stuck workflow run, or a release without its
+#               files, which it deletes first): publishes the draft if
 #               there is one, otherwise pushes the tag again (deleting it on GitHub first), which starts the
 #               workflow afresh. Default: the latest release tag. Nothing is rebuilt or retagged.
 #   --dry-run   run the checks and the build, then say what would happen; change nothing, push nothing
@@ -89,10 +90,13 @@ remote_tag() {
   { printf '%s\n' "$out" | grep '\^{}$' || printf '%s\n' "$out"; } | head -1 | cut -f1
 }
 have_gh() { command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; }
-# the GitHub release for a tag: published, draft, none, or unknown (without a signed-in gh)
+# the files a release must carry (what Obsidian and BRAT install)
+RELEASE_FILES=(main.js manifest.json styles.css)
+# the GitHub release for a tag: published, draft, incomplete (made, but without all of RELEASE_FILES: still being
+# drafted, or the workflow failed while attaching them), none, or unknown (without a signed-in gh)
 release_state() {
   have_gh || { echo unknown; return; }
-  gh release view "$1" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none
+  gh release view "$1" --json isDraft,assets --jq "if ([.assets[] | select(.state == \"uploaded\") | .name] | contains([$(printf '"%s",' "${RELEASE_FILES[@]}" | sed 's/,$//')]) | not) then \"incomplete\" elif .isDraft then \"draft\" else \"published\" end" 2>/dev/null || echo none
 }
 LAST=$(latest_tag)
 
@@ -144,18 +148,22 @@ esac
 publish_release() {
   say "GitHub release"
   if have_gh; then
-    echo "   waiting for GitHub Actions to draft the release (a few minutes)…"
+    echo "   waiting for GitHub Actions to draft the release with ${RELEASE_FILES[*]} (a few minutes)…"
     local state=''
+    # the draft appears before its files are attached: wait until all of them are there (1.14.1: an empty draft
+    # was once published, when the workflow failed while attaching them)
     for _ in $(seq 1 60); do
-      state=$(gh release view "$VERSION" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || true)
-      [ -n "$state" ] && break
+      state=$(release_state "$VERSION")
+      case "$state" in draft | published) break ;; esac
       [ "$DRY" = 1 ] && break
       sleep 10
     done
     case "$state" in
-      published) echo "   already published" ;;
+      published) echo "   already published, with its files" ;;
       draft) ask "Publish the draft release $NAME $VERSION?"; run gh release edit "$VERSION" --draft=false --latest ;;
-      *) if [ "$DRY" = 1 ]; then echo "   would publish the draft once GitHub Actions has made it"; else echo "   no draft yet: check https://github.com/$REPO/actions, then run tools/release.sh retry $VERSION"; fi ;;
+      incomplete) echo "   the release is there but without all of ${RELEASE_FILES[*]}: not published. Check https://github.com/$REPO/actions,"
+        echo "   then run tools/release.sh retry $VERSION (it deletes the incomplete release and starts the workflow again)" ;;
+      *) if [ "$DRY" = 1 ]; then echo "   would publish the draft once GitHub Actions has made it, with its files"; else echo "   no draft yet: check https://github.com/$REPO/actions, then run tools/release.sh retry $VERSION"; fi ;;
     esac
   else
     cat <<EOF
@@ -185,8 +193,14 @@ if [ "$MODE" = retry ]; then
   [ "$REMOTE" != '?' ] || [ "$DRY" = 1 ] || fail "GitHub can't be reached"
   state=$(release_state "$VERSION")
   case "$state" in
-    published) echo "   $NAME $VERSION is already published: nothing to retry"; exit 0 ;;
-    draft) echo "   the draft is there"; publish_release; exit 0 ;;
+    published) echo "   $NAME $VERSION is already published, with its files: nothing to retry"; exit 0 ;;
+    draft) echo "   the draft is there, with its files"; publish_release; exit 0 ;;
+    incomplete)
+      # made, but without its files (the workflow failed while attaching them): delete it, then start afresh
+      echo "   the release on GitHub has no ${RELEASE_FILES[*]} (or not all of them), so Obsidian can't install it"
+      ask "Delete the incomplete release $VERSION on GitHub (the tag stays) and run the Release workflow again?"
+      run gh release delete "$VERSION" --yes
+      ;;
     unknown)
       echo "   Without a signed-in GitHub CLI this can't see the release. Check https://github.com/$REPO/releases first:"
       echo "   if a draft $VERSION is there, publish it there (or delete it if it is incomplete) instead of retrying."
