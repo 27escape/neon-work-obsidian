@@ -6,8 +6,8 @@ fictional names only.
 ## Now
 
 - **1.13.2 released** (10 Dec). **1.13.3 ready** (committed): planning fields shaded in project notes; `plan-order:
-  sequence` (a task with no ⛔ follows the one above it at its level); a parent runs at least its own duration.
-  Kevin runs `tools/release.sh patch` in WSL.
+  sequence` (a task with no ⛔ follows the one above it at its level); a parent runs at least its own duration; what follows a
+  milestone starts the next working day. Kevin runs `tools/release.sh patch` in WSL.
 - Open question: should a task placed only by its ⛔ (it waits for dated work) count as planned? Now it doesn't
   (dates only, its own or a parent's 🛫 / ⏳).
 - Critical path: a milestone a summary waits for (its ⛔ on the summary) isn't marked critical, as the ⛔ applies to

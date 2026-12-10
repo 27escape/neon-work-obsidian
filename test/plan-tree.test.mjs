@@ -146,3 +146,13 @@ test('in sequence (plan-order: sequence), a task with no ⛔ follows the one abo
   const plain = S.planSchedule(S.planTextTasks(lines, { path: 'R.md' }));
   assert.equal(plain.rows.find((r) => r.task.id === 'b').es, 0, 'without the property: no order from the note');
 });
+
+test('after a milestone, what follows starts the next working day; a chain of milestones shows as a flow', () => {
+  const tasks = S.planSequence(S.planTextTasks(['- [ ] Start 🆔 s #task #milestone', '- [ ] Account made 🆔 m #task #milestone', '- [ ] Configure [duration:: 2d] 🆔 c #task', '- [ ] Other 🆔 o ⛔ s #task'], { path: 'M.md' }));
+  const s = S.planSchedule(tasks);
+  const at = (id) => { const r = s.rows.find((x) => x.task.id === id); return [r.es, r.ef, r.crit]; };
+  assert.deepEqual(plain(at('s')), [0, 0, true]);
+  assert.deepEqual(plain(at('m')), [1, 1, true], 'the day after Start');
+  assert.deepEqual(plain(at('c')), [2, 4, true], 'the day after Account made');
+  assert.deepEqual(plain(at('o')).slice(0, 2), [1, 2], 'a ⛔ on a milestone: the day after too');
+});

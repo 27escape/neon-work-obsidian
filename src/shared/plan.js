@@ -189,6 +189,7 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
   const missing = [];
   for (const t of tasks) for (const d of planLinkIds(t)) if (!byId.has(d)) missing.push({ task: t, id: d });
   const cycles = new Set();
+  const planGap = (i) => !!tasks[i].milestone && planDays(tasks[i]) === 0; // a milestone: what follows starts the day after
   const es = new Array(n).fill(0);
   const len = new Array(n).fill(0); // working days each task spans (its duration, plus its owners' days off)
   const seen = new Array(n).fill(0); // 0 new, 1 on the path, 2 done
@@ -207,7 +208,8 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
         continue;
       }
       const ef = finish(x.p);
-      if (x.type === 'fs') s = Math.max(s, ef);
+      // after a milestone: the next working day (1.13.3), so a chain of milestones and what follows shows as a flow
+      if (x.type === 'fs') s = Math.max(s, ef + (planGap(x.p) ? 1 : 0));
       else if (x.type === 'ss') s = Math.max(s, (seen[x.p] === 2 ? es[x.p] : 0) + x.lag);
       else s = Math.max(s, ef + x.lag - d); // ff: finish no earlier than it finishes
     }
@@ -242,7 +244,7 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
     const d = len[i];
     for (const x of succs[i]) {
       const ls = late(x.s, path); // the latest the next task can start
-      if (x.type === 'fs') f = Math.min(f, ls);
+      if (x.type === 'fs') f = Math.min(f, ls - (planGap(i) ? 1 : 0));
       else if (x.type === 'ss') f = Math.min(f, ls - x.lag + d);
       else f = Math.min(f, ls + len[x.s] - x.lag); // ff: its latest finish, less the lag
     }
