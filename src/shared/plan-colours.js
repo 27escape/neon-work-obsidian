@@ -110,7 +110,7 @@ function planLateStart(t, state, today) {
 }
 
 /**
- * Not planned yet (pure, 1.13.3): an open task with no 🛫 start, ⏳ scheduled or 📅 due date (nor a parent with a 🛫
+ * Not planned yet (pure, 1.13.2): an open task with no 🛫 start, ⏳ scheduled or 📅 due date (nor a parent with a 🛫
  * or ⏳), so where it sits is only the schedule's guess (from today, after what it waits for). Its row is hatched in grey. Summaries, milestones with
  * a date, paused, finished and other projects' tasks never count.
  */

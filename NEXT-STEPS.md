@@ -5,9 +5,8 @@ fictional names only.
 
 ## Now
 
-- **1.13.2 ready** (committed: a Planning tab moves on to a new day) and **1.13.3 ready** (committed: tasks without
-  dates hatched in grey and counted; in progress with no 🛫 runs from today). Kevin runs `tools/release.sh patch`
-  (1.13.2 is folded into 1.13.3 if released together: see below).
+- **1.13.2 ready** (10 Dec, committed): a Planning tab moves on to a new day; tasks without dates hatched in grey and
+  counted; in progress with no 🛫 runs from today. Kevin runs `tools/release.sh patch` in WSL.
 - Open question: should a task placed only by its ⛔ (it waits for dated work) count as planned? Now it doesn't
   (dates only, its own or a parent's 🛫 / ⏳).
 

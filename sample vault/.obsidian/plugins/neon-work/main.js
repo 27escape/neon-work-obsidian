@@ -1501,7 +1501,7 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
       else if (x.type === 'ss') s = Math.max(s, (seen[x.p] === 2 ? es[x.p] : 0) + x.lag);
       else s = Math.max(s, ef + x.lag - d); // ff: finish no earlier than it finishes
     }
-    // not started, or in progress with no 🛫 date (when it started is unknown, 1.13.3): from today on, not in the past
+    // not started, or in progress with no 🛫 date (when it started is unknown, 1.13.2): from today on, not in the past
     if (tasks[i].status === 'todo' || (tasks[i].status === 'doing' && !tasks[i].start)) s = Math.max(s, notBefore);
     const t0 = tasks[i];
     // its own 🛫, and its parents' (not before)
@@ -2359,7 +2359,7 @@ function planLateStart(t, state, today) {
 }
 
 /**
- * Not planned yet (pure, 1.13.3): an open task with no 🛫 start, ⏳ scheduled or 📅 due date (nor a parent with a 🛫
+ * Not planned yet (pure, 1.13.2): an open task with no 🛫 start, ⏳ scheduled or 📅 due date (nor a parent with a 🛫
  * or ⏳), so where it sits is only the schedule's guess (from today, after what it waits for). Its row is hatched in grey. Summaries, milestones with
  * a date, paused, finished and other projects' tasks never count.
  */

@@ -125,7 +125,7 @@ test('forecast: tasks not started yet start no earlier than today', () => {
   assert.equal(P.planWorkdaysBetween('2026-11-16', '2026-11-02'), 0);
   const tasks = [T('- [x] a [duration:: 2d] 🆔 a'), T('- [/] b [duration:: 3d] 🆔 b ⛔ a'), T('- [ ] c [duration:: 1d] 🆔 c ⛔ a'), T('- [ ] d [duration:: 1d] 🆔 d ⛔ c')];
   const r = P.planSchedule(tasks, { notBefore: 10 }).rows.map((x) => x.es);
-  assert.deepEqual([...r], [0, 10, 10, 11]); // in progress with no 🛫 date: from today too (1.13.3; it sat in the past)
+  assert.deepEqual([...r], [0, 10, 10, 11]); // in progress with no 🛫 date: from today too (1.13.2; it sat in the past)
   const started = [T('- [x] a [duration:: 2d] 🆔 a'), T('- [/] b [duration:: 3d] 🆔 b ⛔ a 🛫 2026-11-04')];
   assert.deepEqual([...P.planSchedule(started, { notBefore: 10, from: '2026-11-02' }).rows.map((x) => x.es)], [0, 2], 'with a 🛫 date it stays where it started');
 });
