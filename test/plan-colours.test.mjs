@@ -44,3 +44,25 @@ test('Planning reads no theme colour for meaning: only ink and neutrals come fro
     assert.doesNotMatch(body, /--color-|--nd-(danger|warn|go)/, rule);
   }
 });
+
+const U = load('neon-tickets', ['planTask', 'planGanttText', 'planUnplanned', 'planTextTasks', 'NEON_PLAN']);
+U.NEON_PLAN.taskTag = '#task';
+
+test('not planned yet: open tasks with no dates are marked and start from today, in progress ones too', () => {
+  const T = (l) => U.planTask(l);
+  assert.equal(U.planUnplanned(T('- [ ] a')), true);
+  assert.equal(U.planUnplanned(T('- [/] a')), true);
+  assert.equal(U.planUnplanned(T('- [ ] a 📅 2026-12-20')), false);
+  assert.equal(U.planUnplanned(T('- [ ] a ⏳ 2026-12-20')), false);
+  assert.equal(U.planUnplanned(T('- [ ] a 🛫 2026-12-20')), false);
+  assert.equal(U.planUnplanned(T('- [x] a')), false, 'done');
+  assert.equal(U.planUnplanned(T('- [~] a')), false, 'paused');
+  const sub = U.planTextTasks(['- [ ] Moving week 🆔 m 🛫 2027-01-11 #task', '\t- [ ] Pack 🆔 p #task'], { path: 'P.md' });
+  assert.equal(U.planUnplanned(sub[1]), false, 'its parent’s 🛫 places it');
+  const tasks = [T('- [x] Done [duration:: 2d] 🆔 a'), T('- [/] Doing, no start [duration:: 3d] 🆔 b'), T('- [ ] To do [duration:: 2d] 🆔 c'), T('- [/] Doing [duration:: 2d] 🆔 d 🛫 2026-11-24')];
+  const g = U.planGanttText(tasks, { base: '2026-11-23', today: '2026-12-10' });
+  const bar = (id) => g.bars.find((b) => b.task && b.task.id === id);
+  assert.deepEqual([bar('b').start, bar('b').late, bar('b').unplanned], ['2026-12-10', null, true], 'in progress with no 🛫: from today, not overdue');
+  assert.deepEqual([bar('c').start, bar('c').unplanned], ['2026-12-10', true]);
+  assert.deepEqual([bar('d').start, bar('d').late, bar('d').unplanned], ['2026-11-24', 'overdue', false], 'with a 🛫 date: where it started, and late if planned to finish before today');
+});

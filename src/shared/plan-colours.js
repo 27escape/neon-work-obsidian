@@ -109,9 +109,21 @@ function planLateStart(t, state, today) {
   return !!(from && from < today);
 }
 
+/**
+ * Not planned yet (pure, 1.13.3): an open task with no 🛫 start, ⏳ scheduled or 📅 due date (nor a parent with a 🛫
+ * or ⏳), so where it sits is only the schedule's guess (from today, after what it waits for). Its row is hatched in grey. Summaries, milestones with
+ * a date, paused, finished and other projects' tasks never count.
+ */
+function planUnplanned(t) {
+  if (!t || t.external || planClosed(t) || t.status === 'paused' || (typeof planIsParent === 'function' && planIsParent(t))) return false;
+  // a parent's 🛫 or ⏳ places what is under it, so a subtask of a dated task is planned
+  const up = typeof planAncestors === 'function' ? planAncestors(t) : [];
+  return ![t, ...up].some((x) => x.start || x.scheduled) && !t.due;
+}
+
 /** What a bar's lateness says in its tooltip and to a screen reader (pure): 'overdue', 'will be late', 'late start'. */
 function planLateText(b) {
-  return [b.late === 'overdue' ? 'overdue' : b.late === 'forecast' ? 'will be late' : '', b.lateStart ? 'late start' : ''].filter(Boolean).join(', ');
+  return [b.late === 'overdue' ? 'overdue' : b.late === 'forecast' ? 'will be late' : '', b.lateStart ? 'late start' : '', b.unplanned ? 'no dates yet' : ''].filter(Boolean).join(', ');
 }
 
 /**
@@ -132,6 +144,7 @@ function planFill(el, kind, bar = null) {
   }
   if (bar && bar.late) el.addClass(`np-late-${bar.late}`);
   if (bar && bar.lateStart) el.addClass('np-late-start');
+  if (bar && bar.unplanned) el.addClass('np-unplanned');
 }
 
 /**

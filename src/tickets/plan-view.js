@@ -243,7 +243,7 @@ class PlanView extends ItemView {
     this.sched = sched;
     this.kinds = new Map(bars.filter((b) => b.task).map((b) => [b.task, b.kind]));
     // how late each task is: from the real dates when the plan has them (a forecast needs them), else from this chart
-    this.lates = new Map(((this.dated && this.dated.bars) || bars).filter((b) => b.task).map((b) => [b.task, { late: b.late, lateStart: b.lateStart }]));
+    this.lates = new Map(((this.dated && this.dated.bars) || bars).filter((b) => b.task).map((b) => [b.task, { late: b.late, lateStart: b.lateStart, unplanned: b.unplanned }]));
     const own = this.tasks.filter((t) => !t.external);
     this.renderSummary(own, sched); // plan-header.js
     this.weeksEl.el.toggleClass('is-hidden', this.mode !== 'gantt' && this.mode !== 'list');
@@ -336,7 +336,7 @@ class PlanView extends ItemView {
         body.createEl('tr', { cls: 'np-phase' }).createEl('td', { text: ph, attr: { colspan: slips ? '13' : '12' } });
       }
       const st = planState(t, byId, this.today);
-      const tr = body.createEl('tr', { cls: `np-row is-${st}${r.crit && st !== 'done' && !t.external ? ' is-crit' : ''}${t.external ? ' is-external' : ''}${planIsParent(t) ? ' is-summary' : ''}`, attr: { 'data-key': planKey(t) } });
+      const tr = body.createEl('tr', { cls: `np-row is-${st}${r.crit && st !== 'done' && !t.external ? ' is-crit' : ''}${t.external ? ' is-external' : ''}${planIsParent(t) ? ' is-summary' : ''}${planUnplanned(t) ? ' is-unplanned' : ''}`, attr: { 'data-key': planKey(t) } });
       tr.addEventListener('contextmenu', (e) => this.taskMenu(e, t));
       tip(tr.createEl('td', { cls: 'np-crit', text: r.crit && st !== 'done' && !t.external ? '●' : '' }), 'On the critical path');
       const name = tr.createEl('td', { cls: 'np-name' });

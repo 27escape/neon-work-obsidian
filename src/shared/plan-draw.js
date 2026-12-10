@@ -222,9 +222,12 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
   // hatching, so blocked and overdue don't rest on colour alone: pale on blocked bars, red on overdue ones
   const hatchId = `np-hatch-${(planDrawGantt.n = (planDrawGantt.n || 0) + 1)}`;
   const defs = svg.createSvg('defs');
-  for (const [id, fill] of [[hatchId, 'rgba(255, 255, 255, 0.45)'], [`${hatchId}-late`, colours['late-overdue']]]) {
+  // and a faint grey one across the rows of tasks not planned yet (no dates: planUnplanned)
+  for (const [id, fill] of [[hatchId, 'rgba(255, 255, 255, 0.45)'], [`${hatchId}-late`, colours['late-overdue']], [`${hatchId}-plan`, 'color-mix(in srgb, var(--text-muted) 22%, transparent)']]) {
     const pat = defs.createSvg('pattern', { attr: { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' } });
-    pat.createSvg('rect', { attr: { width: 2, height: 6 } }).setAttr('style', `fill: ${fill}`);
+    const fine = id.endsWith('-plan'); // the not-planned hatch: thin lines both ways (a cross-hatch)
+    pat.createSvg('rect', { attr: { width: fine ? 1 : 2, height: 6 } }).setAttr('style', `fill: ${fill}`);
+    if (fine) pat.createSvg('rect', { attr: { width: 6, height: 1 } }).setAttr('style', `fill: ${fill}`);
   }
   const add = (tag, attr, style) => {
     const e = svg.createSvg(tag, { attr });
@@ -273,6 +276,7 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
     const g = svg.createSvg('g', { cls: 'np-g-row', attr: key ? { 'data-key': key } : {} });
     const hit = g.createSvg('rect', { cls: 'np-g-hit', attr: { x: 0, y: it.y, width: lay.width, height: rowH } });
     hit.setAttr('style', `fill: var(--np-hit, transparent)${key && key === selKey ? '; stroke: var(--interactive-accent); stroke-width: 2' : ''}`); // --np-hit: the hover colour
+    if (b.unplanned) g.createSvg('rect', { cls: 'np-g-unplanned', attr: { x: 0, y: it.y + 1, width: lay.width, height: rowH - 2 } }).setAttr('style', `fill: url(#${hatchId}-plan); pointer-events: none`);
     // steps (the checkboxes under the task): "2/4", and ✓ when all are done but the task isn't ticked yet
     const steps = r.steps ? ` · ${r.steps.done}/${r.steps.total}${r.stepsDone ? ' ✓' : ''}` : '';
     const name = `${r.label}${r.who ? ` · ${r.who}` : ''}${steps}`;

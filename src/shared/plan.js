@@ -203,7 +203,8 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
       else if (x.type === 'ss') s = Math.max(s, (seen[x.p] === 2 ? es[x.p] : 0) + x.lag);
       else s = Math.max(s, ef + x.lag - d); // ff: finish no earlier than it finishes
     }
-    if (tasks[i].status === 'todo') s = Math.max(s, notBefore);
+    // not started, or in progress with no 🛫 date (when it started is unknown, 1.13.3): from today on, not in the past
+    if (tasks[i].status === 'todo' || (tasks[i].status === 'doing' && !tasks[i].start)) s = Math.max(s, notBefore);
     const t0 = tasks[i];
     // its own 🛫, and its parents' (not before)
     for (const a of [t0, ...planAncestors(t0)]) if (from && a.start && !planClosed(t0) && !planClosed(a)) s = Math.max(s, planWorkdaysBetween(from, a.start));

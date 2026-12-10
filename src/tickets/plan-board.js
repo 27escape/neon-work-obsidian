@@ -79,7 +79,8 @@ Object.assign(PlanView.prototype, {
     if (this.ownerText(t)) meta.createSpan({ text: this.ownerText(t) });
     for (const [k, sign, label] of PLAN_MARKS) if ((t.marks || []).includes(k)) c.createDiv({ cls: `np-mark is-${k}`, text: `${sign} ${label}` });
     if (t.due) meta.createSpan({ cls: late && late.late ? 'is-late' : '', text: `📅 ${moment(t.due, 'YYYY-MM-DD').format('D MMM')}` });
-    if (late && (late.late || late.lateStart)) meta.createSpan({ cls: 'is-late', text: planLateText(late) });
+    if (late && (late.late || late.lateStart)) meta.createSpan({ cls: 'is-late', text: planLateText({ ...late, unplanned: false }) });
+    if (late && late.unplanned) meta.createSpan({ cls: 'np-no-dates', text: 'no dates' });
     if (t.status === 'cancelled') meta.createSpan({ text: 'cancelled' });
     const why = planBlockedText(t, byId, this.today);
     if (why) c.createDiv({ cls: 'np-card-why', text: why });

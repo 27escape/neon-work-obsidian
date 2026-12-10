@@ -100,7 +100,7 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
       }
     }
     const mark = planMark(t);
-    const bar = { id: '', task: t, kind: planBarKind(t, state), late: lateOf(t, state, relative ? null : last), lateStart: stage === 'active' && planLateStart(t, state, today), crit: r.crit && !t.external && state !== 'done', mark: mark ? mark[0] : null, start, end: last };
+    const bar = { id: '', task: t, kind: planBarKind(t, state), late: lateOf(t, state, relative ? null : last), lateStart: stage === 'active' && planLateStart(t, state, today), unplanned: planUnplanned(t), crit: r.crit && !t.external && state !== 'done', mark: mark ? mark[0] : null, start, end: last };
     if (!relative) bar.actual = planActualText(planActualDays(t, cal, leave), t.milestone ? null : t.days); // done: took N; estimated M
     return bar;
   };

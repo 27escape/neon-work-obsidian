@@ -17,6 +17,7 @@ function planSummaryChips(c, marks = '', forecast = '', lates = null) {
     if (lates) {
       add(lates.forecast, 'will be late', 'is-late');
       add(lates.start, 'late start', 'is-start');
+      add(lates.unplanned, 'without dates', 'is-unplanned');
     } else add(c.week, 'due this week');
     add(c.blocked, 'blocked', 'is-blocked');
     add(c.ready, 'ready');
@@ -41,7 +42,7 @@ Object.assign(PlanView.prototype, {
     const forecast = own.length ? this.forecastSummary() || `about ${Math.ceil(sched.length / 5)} weeks of work` : '';
     this.renderStatus(el);
     const late = [...this.lates.values()];
-    const lates = { forecast: late.filter((x) => x.late === 'forecast').length, start: late.filter((x) => x.lateStart).length };
+    const lates = { forecast: late.filter((x) => x.late === 'forecast').length, start: late.filter((x) => x.lateStart).length, unplanned: late.filter((x) => x.unplanned).length };
     for (const ch of planSummaryChips(planCounts(this.tasks, this.today), planMarkText(this.tasks), forecast, lates)) {
       const s = el.createSpan({ cls: ch.cls ? ['np-sum-chip', ch.cls] : 'np-sum-chip', text: ch.text });
       if (ch.title) tip(s, ch.title);
@@ -74,6 +75,7 @@ Object.assign(PlanView.prototype, {
     planLegend(el, gantt ? bars.map((b) => b.kind) : this.kinds.values(), lates);
     if (this.mode === 'gantt' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined: critical path' });
     if (this.mode === 'gantt' && !this.weeks) el.createSpan({ cls: 'np-key np-key-today', text: 'Dashed line: today' });
+    if ((this.mode === 'gantt' || this.mode === 'list') && [...this.lates.values()].some((x) => x.unplanned)) el.createSpan({ cls: 'np-key np-key-unplanned', text: 'Hatched row: no dates yet (placed from today)' });
     if (this.mode === 'graph' && bars.some((b) => b.crit)) el.createSpan({ cls: 'np-key np-key-crit', text: 'Outlined, thick arrows: critical path' });
     for (const [k, sign, label] of PLAN_MARKS) if (bars.some((b) => b.mark === k)) el.createSpan({ cls: 'np-key np-key-mark', text: `${sign} ${label}` });
   },
