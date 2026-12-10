@@ -14,3 +14,13 @@ test('the planning fields of a task line, in order; other lines have none', () =
   assert.deepEqual(parts('Some text [duration:: 1d] 🆔 x'), [], 'not a task line');
   assert.deepEqual(parts('- a bullet [owner:: Alex]'), [], 'a bullet, not a checkbox');
 });
+
+test('Dataview’s own key and value backgrounds are see-through in project notes, so the shading shows as one block', async () => {
+  const fs = await import('node:fs');
+  const css = fs.readFileSync(new URL('../src/tickets/styles-plan-extra.css', import.meta.url), 'utf8');
+  const at = css.indexOf('.np-project-note .dataview.inline-field-key');
+  assert.ok(at > 0);
+  const rule = css.slice(at, css.indexOf('}', at));
+  assert.match(rule, /\.np-project-note \.dataview\.inline-field-value/);
+  assert.match(rule, /background-color: transparent/);
+});
