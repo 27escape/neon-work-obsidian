@@ -120,3 +120,29 @@ test('the graph: a summary is a box round its subtasks; no arrows for the indent
   assert.ok(!lines.some((l) => /n2 (==>|-->) n3|n3 (==>|-->) n4/.test(l)));
   assert.equal(nodes.length, 5, 'summaries are boxes, not clickable tasks');
 });
+
+const S = load('neon-tickets', ['planTextTasks', 'planSchedule', 'planSequence', 'planSequenceOn', 'planState', 'planIndex', 'NEON_PLAN']);
+S.NEON_PLAN.taskTag = '#task';
+
+test('a summary runs for at least its own duration; what waits for it waits for that', () => {
+  const tasks = S.planTextTasks(['- [ ] Extract [duration:: 5d] 🆔 x #task', '\t- [ ] Done for all 🆔 x1 #task #milestone', '- [ ] After 🆔 y ⛔ x #task'], { path: 'P.md' });
+  const s = S.planSchedule(tasks);
+  const row = (id) => s.rows.find((r) => r.task.id === id);
+  assert.deepEqual([row('x').es, row('x').ef], [0, 5], 'five days, though its one subtask is a milestone');
+  assert.equal(row('y').es, 5);
+  assert.equal(row('x').crit, true, 'its own duration sets the end: on the critical path');
+});
+
+test('in sequence (plan-order: sequence), a task with no ⛔ follows the one above it at its own level', () => {
+  assert.equal(S.planSequenceOn({ 'plan-order': 'sequence' }), true);
+  assert.equal(S.planSequenceOn({ 'plan-order': 'parallel' }), false);
+  assert.equal(S.planSequenceOn({}), false);
+  const lines = ['- [ ] A [duration:: 2d] 🆔 a #task', '- [ ] B [duration:: 3d] 🆔 b #task', '\t- [ ] B1 [duration:: 1d] 🆔 b1 #task', '\t- [ ] B2 [duration:: 1d] 🆔 b2 #task', '- [ ] C [duration:: 1d] 🆔 c ⛔ a #task', '- [ ] D [duration:: 1d] 🆔 d #task'];
+  const tasks = S.planSequence(S.planTextTasks(lines, { path: 'Q.md' }));
+  const s = S.planSchedule(tasks);
+  const es = (id) => s.rows.find((r) => r.task.id === id).es;
+  assert.deepEqual(['a', 'b1', 'b2', 'b', 'c', 'd'].map(es), [0, 2, 3, 2, 2, 3], 'B after A (its subtasks too, one after the other); C keeps its own ⛔; D after C');
+  assert.equal(S.planState(tasks[1], S.planIndex(tasks).byId), 'waiting', 'B waits for A');
+  const plain = S.planSchedule(S.planTextTasks(lines, { path: 'R.md' }));
+  assert.equal(plain.rows.find((r) => r.task.id === 'b').es, 0, 'without the property: no order from the note');
+});

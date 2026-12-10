@@ -116,8 +116,7 @@ function planBlockers(t, byId, today, seen = new Set()) {
   const out = [];
   // a subtask is held by what its parents wait for too (1.13.0)
   for (const a of [t, ...planAncestors(t)])
-    for (const d of a.deps) {
-      const x = byId.get(d);
+    for (const x of [...a.deps.map((d) => byId.get(d)), ...(a.after || [])]) {
       if (!x || planFinished(x) || seen.has(x) || planRelated(t, x)) continue;
       seen.add(x);
       if (planOverdue(x, today) || x.flagged) out.push(x);
@@ -146,7 +145,8 @@ function planState(t, byId, today = null) {
   const up = [t, ...planAncestors(t)]; // what its parents wait for, it waits for too
   const open = (d) => byId.has(d) && !planFinished(byId.get(d)) && !planRelated(t, byId.get(d));
   const unstarted = (l) => l.type === 'ss' && byId.has(l.id) && byId.get(l.id).status === 'todo';
-  return up.some((a) => a.deps.some(open) || (a.links || []).some(unstarted)) ? 'waiting' : 'ready';
+  const before = (x) => !planFinished(x) && !planRelated(t, x); // in sequence: the task above it (t.after)
+  return up.some((a) => a.deps.some(open) || (a.links || []).some(unstarted) || (a.after || []).some(before)) ? 'waiting' : 'ready';
 }
 
 /** Working days a task takes: its duration, else 1 (as Project Planner draws undated tasks); milestones, cancelled and paused: 0. */
@@ -174,14 +174,18 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
   const preds = tasks.map((t, i) => {
     if (sum[i]) return [];
     const out = [];
+    // after a summary with its own duration: its end, which is at least that long (sumEnd); else its lowest tasks
+    const after = (x) => (planIsParent(x) && x.days != null ? [{ p: pos.get(x), type: 'fsum', lag: 0 }] : ends(x).map((p) => ({ p, type: 'fs', lag: 0 })));
     for (const a of [t, ...planAncestors(t)]) {
-      for (const d of a.deps) if (byId.has(d) && !planRelated(t, byId.get(d))) for (const p of ends(byId.get(d))) out.push({ p, type: 'fs', lag: 0 });
+      for (const d of a.deps) if (byId.has(d) && !planRelated(t, byId.get(d))) out.push(...after(byId.get(d)));
+      for (const x of a.after || []) if (pos.has(x) && !planRelated(t, x)) out.push(...after(x)); // in sequence (planSequence)
       for (const l of a.links || []) if (byId.has(l.id) && !planRelated(t, byId.get(l.id))) for (const p of ends(byId.get(l.id))) out.push({ p, type: l.type, lag: l.lag });
     }
     return out;
   });
   const succs = tasks.map(() => []);
-  preds.forEach((ps, i) => ps.forEach((x) => succs[x.p].push({ s: i, type: x.type, lag: x.lag })));
+  // for the slack: after a summary is after each of its lowest tasks
+  preds.forEach((ps, i) => ps.forEach((x) => (x.type === 'fsum' ? ends(tasks[x.p]).map((p) => succs[p].push({ s: i, type: 'fs', lag: 0 })) : succs[x.p].push({ s: i, type: x.type, lag: x.lag }))));
   const missing = [];
   for (const t of tasks) for (const d of planLinkIds(t)) if (!byId.has(d)) missing.push({ task: t, id: d });
   const cycles = new Set();
@@ -198,6 +202,10 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
     let s = 0;
     const d = planDays(tasks[i]);
     for (const x of preds[i]) {
+      if (x.type === 'fsum') {
+        s = Math.max(s, sumEnd(x.p));
+        continue;
+      }
       const ef = finish(x.p);
       if (x.type === 'fs') s = Math.max(s, ef);
       else if (x.type === 'ss') s = Math.max(s, (seen[x.p] === 2 ? es[x.p] : 0) + x.lag);
@@ -216,8 +224,15 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
     seen[i] = 2;
     return es[i] + len[i];
   };
+  // a summary's end (1.13.3): its last task's finish, or its own duration from its first task's start if that is later
+  const sumEnd = (p) => {
+    const kids = ends(tasks[p]);
+    if (!kids.length) return 0;
+    const fin = Math.max(...kids.map((k) => finish(k)));
+    return Math.max(fin, Math.min(...kids.map((k) => es[k])) + planDays(tasks[p]));
+  };
   let length = 0;
-  for (let i = 0; i < n; i++) if (!sum[i]) length = Math.max(length, finish(i));
+  for (let i = 0; i < n; i++) length = Math.max(length, sum[i] ? sumEnd(i) : finish(i));
   const lf = new Array(n).fill(null);
   const late = (i, path = new Set()) => {
     if (lf[i] != null) return lf[i] - len[i];
@@ -247,9 +262,15 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
     const kids = ends(r.task).map((k) => rows[k]);
     if (!kids.length) return;
     r.es = Math.min(...kids.map((k) => k.es));
-    r.ef = Math.max(...kids.map((k) => k.ef));
+    r.ef = Math.max(r.es + (r.task.days != null ? planDays(r.task) : 0), ...kids.map((k) => k.ef)); // at least its own duration
     r.slack = Math.min(...kids.map((k) => k.slack));
     r.crit = kids.some((k) => k.crit);
+    // its own duration sets its end: its slack is to whatever waits for it (or the plan's end)
+    if (r.task.days != null && r.ef > Math.max(...kids.map((k) => k.ef))) {
+      const next = preds.flatMap((ps, j) => (ps.some((x) => x.type === 'fsum' && x.p === i) ? [es[j]] : []));
+      r.slack = Math.max(0, (next.length ? Math.min(...next) : length) - r.ef);
+      r.crit = r.slack === 0;
+    }
   });
   return { rows, length, cycles: [...cycles].map((i) => tasks[i]), missing, dups: [...dups] };
 }

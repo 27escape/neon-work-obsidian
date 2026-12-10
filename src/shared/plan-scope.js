@@ -81,8 +81,11 @@ async function planCollect(app, scope, { neighbours = true } = {}) {
   const files = planScopeFiles(app, scope);
   const tasks = [];
   const own = []; // the notes' own "Holidays" sections
+  // `plan-order: sequence` on the project's notes: a task with no ⛔ follows the one above it (plan-tree.js)
+  const seq = files.some((f) => planSequenceOn((app.metadataCache.getFileCache(f) || {}).frontmatter));
   for (const f of files) {
-    tasks.push(...(await planReadFile(app, f)));
+    const mine = await planReadFile(app, f);
+    tasks.push(...(seq ? planSequence(mine) : mine));
     own.push(planLeaveParse(planHolidaySection(await app.vault.cachedRead(f))));
   }
   // the plan's working calendar and people's time off, from its Holidays notes (plan-calendar.js)

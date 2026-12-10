@@ -5,16 +5,19 @@ fictional names only.
 
 ## Now
 
-- **1.13.2 released** (10 Dec). **1.13.3 ready** (committed): planning fields shaded in project notes (editor mark,
-  plus Dataview's and the Tasks plugin's own rendering via np-project-note). Check it in Live Preview and Reading view.
+- **1.13.2 released** (10 Dec). **1.13.3 ready** (committed): planning fields shaded in project notes; `plan-order:
+  sequence` (a task with no ⛔ follows the one above it at its level); a parent runs at least its own duration.
   Kevin runs `tools/release.sh patch` in WSL.
 - Open question: should a task placed only by its ⛔ (it waits for dated work) count as planned? Now it doesn't
   (dates only, its own or a parent's 🛫 / ⏳).
+- Critical path: a milestone a summary waits for (its ⛔ on the summary) isn't marked critical, as the ⛔ applies to
+  the summary's tasks and they have slack while the summary's own duration sets the end.
+- Sequence: no arrows drawn for the implied order (by design, as for the indent); maybe a faint arrow later.
 
 ## Subtasks: still to do or decide
 
-- Questions parked by Kevin (9 Dec): what makes a checkbox a subtask (does a 📅 alone count?); does a summary's own
-  duration add work of its own (e.g. integration after its subtasks); summaries as Board cards; the default level.
+- Questions parked by Kevin (9 Dec): what makes a checkbox a subtask (does a 📅 alone count?); summaries as Board
+  cards; the default level. (A summary's own duration: decided 10 Dec, it runs at least that long.)
 - Fit: "deepest level that fits the tab" isn't done; it is "open unless finished, at most three levels, late or
   blocked always open".
 - Task editor: a Parent field (indent under a chosen task, moving its block) and *Add subtask*.

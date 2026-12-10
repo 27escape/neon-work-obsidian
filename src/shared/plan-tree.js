@@ -40,6 +40,25 @@ function planRollupState(states) {
   return 'ready';
 }
 
+/** Is the plan in sequence (a project property `plan-order: sequence`): a task with no ⛔ follows the one above it? */
+const planSequenceOn = (fm) => /^seq/i.test(String((fm && (fm['plan-order'] ?? fm.planOrder)) || '').trim());
+
+/**
+ * In sequence (1.13.3): each task with no ⛔ or run-alongside link of its own follows the task above it at its own
+ * level (the one before it under the same parent; at the top, the one before it in the note), as if it had a ⛔ on
+ * it. Nothing is written: it sets t.after = [that task]. Pure.
+ */
+function planSequence(tasks) {
+  const last = new Map(); // parent (null at the top) -> the task before
+  for (const t of tasks) {
+    const k = t.parent || null;
+    const prev = last.get(k);
+    if (prev && !t.deps.length && !(t.links || []).length) t.after = [prev];
+    last.set(k, t);
+  }
+  return tasks;
+}
+
 /**
  * Link one note's tasks into a tree (from t.nestedIn, the line of the task each sits under): sets parent, children
  * and depth (0 at the top). Tasks of other notes are never linked.
