@@ -150,7 +150,7 @@ publish_release() {
   if have_gh; then
     echo "   waiting for GitHub Actions to draft the release with ${RELEASE_FILES[*]} (a few minutes)…"
     local state=''
-    # the draft appears before its files are attached: wait until all of them are there (1.14.1: an empty draft
+    # the draft appears before its files are attached: wait until all of them are there (10 Dec 2026: an empty draft
     # was once published, when the workflow failed while attaching them)
     for _ in $(seq 1 60); do
       state=$(release_state "$VERSION")
