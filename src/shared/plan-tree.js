@@ -44,7 +44,7 @@ function planRollupState(states) {
 const planSequenceOn = (fm) => /^seq/i.test(String((fm && (fm['plan-order'] ?? fm.planOrder)) || '').trim());
 
 /**
- * In sequence (1.13.3): each task with no ⛔ or run-alongside link of its own follows the task above it at its own
+ * In sequence (1.14.0): each task with no ⛔ or run-alongside link of its own follows the task above it at its own
  * level (the one before it under the same parent; at the top, the one before it in the note), as if it had a ⛔ on
  * it. Nothing is written: it sets t.after = [that task]. Pure.
  */

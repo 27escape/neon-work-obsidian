@@ -1,4 +1,4 @@
-/* ---- Project plans (fork, 1.13.3): planning fields shaded in project notes ---------------------------------------
+/* ---- Project plans (fork, 1.14.0): planning fields shaded in project notes ---------------------------------------
  * In a project note, a task's planning fields ([duration:: …], [owner:: …], [starts-with:: …], [ends-with:: …], the
  * 🆔 id and the ⛔ list) get a light grey background, so they read as planning information rather than as part of the
  * task's text. Project notes only, and only the display: nothing is written. In the editor (source and Live Preview)

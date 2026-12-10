@@ -1,4 +1,4 @@
-/* ---- Project plans (fork, 1.13.3): moving a task under another one (pure) ----------------------------------------
+/* ---- Project plans (fork, 1.14.0): moving a task under another one (pure) ----------------------------------------
  * The task editor's Parent field: a task moves with everything under it (its subtasks, steps and notes) to the end of
  * the chosen task's block, one level further in, or back out to the top level of its phase. A new task with a parent
  * goes at the end of the parent's block. The indent follows the note's own: a tab, or its spaces. */

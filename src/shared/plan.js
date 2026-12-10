@@ -208,7 +208,7 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
         continue;
       }
       const ef = finish(x.p);
-      // after a milestone: the next working day (1.13.3), so a chain of milestones and what follows shows as a flow
+      // after a milestone: the next working day (1.14.0), so a chain of milestones and what follows shows as a flow
       if (x.type === 'fs') s = Math.max(s, ef + (planGap(x.p) ? 1 : 0));
       else if (x.type === 'ss') s = Math.max(s, (seen[x.p] === 2 ? es[x.p] : 0) + x.lag);
       else s = Math.max(s, ef + x.lag - d); // ff: finish no earlier than it finishes
@@ -226,7 +226,7 @@ function planSchedule(tasks, { notBefore = 0, from = null, span = null } = {}) {
     seen[i] = 2;
     return es[i] + len[i];
   };
-  // a summary's end (1.13.3): its last task's finish, or its own duration from its first task's start if that is later
+  // a summary's end (1.14.0): its last task's finish, or its own duration from its first task's start if that is later
   const sumEnd = (p) => {
     const kids = ends(tasks[p]);
     if (!kids.length) return 0;

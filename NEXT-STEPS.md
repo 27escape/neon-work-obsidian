@@ -5,7 +5,7 @@ fictional names only.
 
 ## Now
 
-- **1.13.2 released** (10 Dec). **1.13.3 ready** (committed): planning fields shaded in project notes;
+- **1.13.2 released** (10 Dec). **1.14.0 ready** (committed): planning fields shaded in project notes;
   `plan-order: sequence`; a parent runs at least its own duration; what follows a milestone starts the next working
   day; the task editor's Parent field and Add subtask; tasks anchored to dated work aren't hatched. Kevin runs
   `tools/release.sh patch` in WSL.

@@ -110,7 +110,7 @@ function planLateStart(t, state, today) {
 }
 
 /**
- * The tasks whose place follows from a real date (pure, 1.13.3): a task with a 🛫, ⏳ or 📅 date of its own, a parent
+ * The tasks whose place follows from a real date (pure, 1.14.0): a task with a 🛫, ⏳ or 📅 date of its own, a parent
  * with a 🛫 or ⏳, or a finished task (its dates happened); then, as far as it goes, every task that waits for one of
  * them, through ⛔, run-alongside links, the order of plan-order: sequence, or a parent's own links. Waiting for a
  * summary counts once everything under it is anchored. A Set of tasks.
@@ -134,7 +134,7 @@ function planAnchored(tasks) {
 
 /**
  * Not planned yet (pure, 1.13.2): an open task whose place is only the schedule's guess (from today, after what it
- * waits for): with `anchored` (planAnchored, 1.13.3), one not in it; without, one with no 🛫, ⏳ or 📅 date of its own
+ * waits for): with `anchored` (planAnchored, 1.14.0), one not in it; without, one with no 🛫, ⏳ or 📅 date of its own
  * nor a parent with a 🛫 or ⏳. Its row is hatched in grey. Summaries, paused, finished and other projects' tasks
  * never count.
  */

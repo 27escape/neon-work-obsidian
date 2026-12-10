@@ -1,4 +1,4 @@
-/* ---- Project plans (fork, 1.13.3): the task editor's Parent field and Add subtask ----------------------------------
+/* ---- Project plans (fork, 1.14.0): the task editor's Parent field and Add subtask ----------------------------------
  * Parent: the task this one sits under, or none (the top level). Saving moves it, with everything under it, to the
  * end of the chosen task's block, one level in (plan-move.js); the phase follows the parent's. The task itself and the
  * tasks under it can't be chosen. Add subtask (on an existing task) opens a new task with that task as its parent.

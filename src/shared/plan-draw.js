@@ -259,7 +259,7 @@ function planDrawGantt(el, lay, { colours, onBar = null, selKey = null, links = 
     if (t.text) text(labelW + t.x + 3, headH / 2, t.text, 'fill: var(--text-muted); font-size: 11px');
   }
   add('line', { x1: labelW, y1: headH, x2: lay.width, y2: headH }, 'stroke: var(--background-modifier-border)');
-  // the phase headings' grey bands first, so the arrows that cross them are drawn over them (1.13.3)
+  // the phase headings' grey bands first, so the arrows that cross them are drawn over them (1.14.0)
   for (const it of lay.items) if (it.type === 'section') add('rect', { cls: 'np-g-section', x: 0, y: it.y, width: lay.width, height: rowH }, 'fill: var(--background-secondary)');
   // dependency arrows, under the bars; red when the task waited for is late, bold along the critical path
   const arrows = links ? planGanttLinks(lay) : [];

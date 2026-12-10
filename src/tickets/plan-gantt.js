@@ -112,7 +112,7 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
     const kids = t.children.map((c) => barOf.get(c)).filter(Boolean);
     const start = kids.reduce((m, k) => (k.start < m ? k.start : m), kids[0].start);
     const lastKid = kids.reduce((m, k) => (k.end > m ? k.end : m), kids[0].end);
-    // at least its own duration (1.13.3): the schedule's end for it, when its own estimate runs past its tasks
+    // at least its own duration (1.14.0): the schedule's end for it, when its own estimate runs past its tasks
     const own = t.days != null ? W(from, Math.max(r.es, r.ef - 1)) : null;
     const last = own && own > lastKid ? own : lastKid;
     const lates = [lateOf(t, state, relative ? null : last), ...kids.map((k) => k.late)];
