@@ -5,10 +5,8 @@ fictional names only.
 
 ## Now
 
-- **1.13.2 released** (10 Dec). **1.14.0 ready** (committed): planning fields shaded in project notes;
-  `plan-order: sequence`; a parent runs at least its own duration; what follows a milestone starts the next working
-  day; the task editor's Parent field and Add subtask; tasks anchored to dated work aren't hatched. Kevin runs
-  `tools/release.sh patch` in WSL.
+- **1.14.0 released** (10 Dec, minor): planning fields shaded, `plan-order: sequence`, parents keep their duration,
+  the day after a milestone, Parent field and Add subtask, anchored hatching, arrows fixed over milestones and phase bands.
 - Critical path: a milestone a summary waits for (its ⛔ on the summary) isn't marked critical, as the ⛔ applies to
   the summary's tasks and they have slack while the summary's own duration sets the end.
 - Sequence: no arrows drawn for the implied order (by design, as for the indent); maybe a faint arrow later.
