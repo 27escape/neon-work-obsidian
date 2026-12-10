@@ -5,9 +5,8 @@ fictional names only.
 
 ## Now
 
-- **1.13.0 released** (9 Dec). **1.13.1 ready** (committed): the ✅ Done date is always in the task editor (a date
-  marks the task done); Fit no longer folds a ticked parent whose subtask is still open. Kevin runs
-  `tools/release.sh patch` in WSL (this session can't push).
+- **1.13.1 released** (9 Dec). **1.13.2 ready** (10 Dec, committed): a Planning tab left open overnight redraws for
+  the new day (checks every 5 minutes and when Obsidian is shown again). Kevin runs `tools/release.sh patch` in WSL.
 
 ## Subtasks: still to do or decide
 

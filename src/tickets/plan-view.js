@@ -87,6 +87,10 @@ class PlanView extends ItemView {
     // ⏳ dates held back while you typed in the note: write them once you leave it
     this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.scheduledPending && ((this.scheduledPending = false), this.syncScheduled())));
     this.registerEvent(this.app.vault.on('rename', () => soon()));
+    // a new day while the tab stays open (overnight, or the computer asleep): the today line, lateness and the
+    // forecast move on; checked every few minutes and when Obsidian is shown again
+    this.registerInterval(window.setInterval(() => this.checkDay(), 5 * 60 * 1000));
+    this.registerDomEvent(document, 'visibilitychange', () => !document.hidden && this.checkDay());
     this.build();
     await this.refresh();
   }
@@ -174,6 +178,10 @@ class PlanView extends ItemView {
     await this.refresh();
   }
   /** Click on a task: the editor; Ctrl/Cmd-click: its line in the note. Outside tasks open their note. */
+  /** Draw again when the date has changed since the plan was drawn (render sets this.today). */
+  checkDay() {
+    if (this.plan && this.today && moment().format('YYYY-MM-DD') !== this.today) this.render();
+  }
   openTask(e, t) {
     if (t.external || (e && (e.ctrlKey || e.metaKey))) return openFile(this.app, t.file, e, t.line);
     this.select(t);

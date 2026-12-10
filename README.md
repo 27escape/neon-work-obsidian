@@ -4,9 +4,9 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
-> **1.13.1:** Planning: the task editor's ✅ Done date is always there, and entering one marks the task done; *Fit* no longer folds away a subtask that is still open under a ticked parent. See [the release notes](docs/release-notes/1.13.1.md).
+> **1.13.2:** a Planning tab left open overnight moves on to the new day by itself (the today line, what's late and the forecast). See [the release notes](docs/release-notes/1.13.2.md).
 >
-> **1.13.0:** Planning: subtasks as many levels deep as you need, with summary bars, levels and folding; its own fixed colours, the fill showing the state and lateness marked on top (late start, will be late, overdue); the plan follows the project's status (on hold: no forecast; closed: nothing late); done dates can be changed and finished tasks show how long they really took; New project no longer opens again on Enter. See [the release notes](docs/release-notes/1.13.0.md).
+> **1.13.1:** Planning: the task editor's ✅ Done date is always there, and entering one marks the task done; *Fit* no longer folds away a subtask that is still open under a ticked parent. See [the release notes](docs/release-notes/1.13.1.md).
 >
 > Earlier releases: see [all the releases on GitHub](https://github.com/27escape/neon-work-obsidian/releases).
 
