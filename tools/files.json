@@ -168,6 +168,7 @@
         "src/tickets/plan-forecast.js",
         "src/tickets/plan-baseline.js",
         "src/tickets/plan-marks.js",
+        "src/tickets/plan-fields.js",
         "src/tickets/plan-gantt-drag.js",
         "src/tickets/plan-delete.js",
         "src/tickets/plan-scheduled.js",

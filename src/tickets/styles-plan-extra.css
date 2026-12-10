@@ -223,3 +223,14 @@ svg.np-gantt .np-g-link.is-hot {
 .np-gantt .np-g-fold:hover text {
   fill: var(--text-normal) !important;
 }
+
+/* planning fields in project notes (plan-fields.js): a light grey background, so they read as planning information;
+ * the editor's own text (np-plan-field), and what Dataview and the Tasks plugin draw in its place */
+.markdown-source-view .np-plan-field,
+.np-project-note .dataview.inline-field,
+.np-project-note .task-id,
+.np-project-note .task-dependsOn {
+  background-color: color-mix(in srgb, var(--text-muted) 14%, transparent);
+  border-radius: 4px;
+  padding: 0 3px;
+}

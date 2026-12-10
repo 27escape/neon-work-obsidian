@@ -83,6 +83,10 @@ class NeonProjectsSettingTab extends PluginSettingTab {
       .setName('Underline plan problems in project notes')
       .setDesc('While you edit a project note: a ⛔ id no task has, a 🆔 used twice, and the links of a dependency loop get a wavy underline, with the reason on hover. Only the display changes, nothing is written.')
       .addToggle((t) => t.setValue(s.planMarks !== false).onChange((v) => ((s.planMarks = v), save(), p.planMarksRefresh && p.planMarksRefresh())));
+    new Setting(containerEl)
+      .setName('Shade planning fields in project notes')
+      .setDesc('A light grey background on a task’s planning fields in project notes ([duration:: ], [owner:: ], [starts-with:: ], [ends-with:: ], 🆔 and ⛔), so they read as planning information rather than part of the task. Only the display changes, nothing is written.')
+      .addToggle((t) => t.setValue(s.planFieldShade !== false).onChange((v) => ((s.planFieldShade = v), save(), p.planFieldsRefresh && p.planFieldsRefresh())));
 
     new Setting(containerEl).setName('Status values').setHeading();
     containerEl.createEl('p', { cls: 'setting-item-description', text: 'Comma-separated, in the order they are offered. The group decides how a project is counted and coloured; unknown values count as not started. Changing a status only updates properties.' });

@@ -72,6 +72,8 @@ Object.assign(NeonProjects.prototype, {
       const v = leaf.view;
       if (!v || typeof v.addAction !== 'function') continue;
       const scope = v.file ? planScopeOf(this.app, v.file) : null;
+      // a project note: its planning fields shaded where Dataview and the Tasks plugin draw them (plan-fields.js)
+      if (v.containerEl) v.containerEl.toggleClass('np-project-note', !!scope && this.settings.planFieldShade !== false);
       const key = scope ? `${scope.kind}:${scope.path}` : '';
       const had = this.planButtons.get(v);
       if ((had ? had.key : '') === key) continue;
@@ -88,6 +90,7 @@ Object.assign(NeonProjects.prototype, {
   },
   clearPlanButtons() {
     for (const leaf of this.app.workspace.getLeavesOfType('markdown')) {
+      if (leaf.view && leaf.view.containerEl) leaf.view.containerEl.removeClass('np-project-note');
       const had = this.planButtons && this.planButtons.get(leaf.view);
       if (had) had.els.forEach((e) => e.remove());
     }

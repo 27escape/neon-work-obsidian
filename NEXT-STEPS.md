@@ -5,8 +5,9 @@ fictional names only.
 
 ## Now
 
-- **1.13.2 ready** (10 Dec, committed): a Planning tab moves on to a new day; tasks without dates hatched in grey and
-  counted; in progress with no 🛫 runs from today. Kevin runs `tools/release.sh patch` in WSL.
+- **1.13.2 released** (10 Dec). **1.13.3 ready** (committed): planning fields shaded in project notes (editor mark,
+  plus Dataview's and the Tasks plugin's own rendering via np-project-note). Check it in Live Preview and Reading view.
+  Kevin runs `tools/release.sh patch` in WSL.
 - Open question: should a task placed only by its ⛔ (it waits for dated work) count as planned? Now it doesn't
   (dates only, its own or a parent's 🛫 / ⏳).
 

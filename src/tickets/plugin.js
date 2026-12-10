@@ -16,6 +16,7 @@ class NeonProjects extends Plugin {
     this.registerHoverLinkSource(VIEW_PLAN, { display: `${appName()} planning`, defaultMod: true });
     this.hookPlans(); // fork: Plan view and the buttons on project notes
     this.hookPlanMarks(); // fork: plan problems underlined in project notes (plan-marks.js)
+    this.hookPlanFields(); // fork: planning fields shaded in project notes (plan-fields.js)
     this.addRibbonIcon('briefcase', 'Projects', () => this.openTracker());
     this.addCommand({ id: 'open-tickets', name: 'Open the Projects tab', callback: () => this.openTracker() });
     this.addCommand({ id: 'new-ticket', name: 'New project', callback: () => this.newProject() });
