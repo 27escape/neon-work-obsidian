@@ -110,12 +110,37 @@ function planLateStart(t, state, today) {
 }
 
 /**
- * Not planned yet (pure, 1.13.2): an open task with no 🛫 start, ⏳ scheduled or 📅 due date (nor a parent with a 🛫
- * or ⏳), so where it sits is only the schedule's guess (from today, after what it waits for). Its row is hatched in grey. Summaries, milestones with
- * a date, paused, finished and other projects' tasks never count.
+ * The tasks whose place follows from a real date (pure, 1.13.3): a task with a 🛫, ⏳ or 📅 date of its own, a parent
+ * with a 🛫 or ⏳, or a finished task (its dates happened); then, as far as it goes, every task that waits for one of
+ * them, through ⛔, run-alongside links, the order of plan-order: sequence, or a parent's own links. Waiting for a
+ * summary counts once everything under it is anchored. A Set of tasks.
  */
-function planUnplanned(t) {
+function planAnchored(tasks) {
+  const { byId } = planIndex(tasks);
+  const up = (t) => (typeof planAncestors === 'function' ? planAncestors(t) : []);
+  const set = new Set(tasks.filter((t) => planClosed(t) || t.start || t.scheduled || t.due || up(t).some((a) => a.start || a.scheduled)));
+  const firm = (x) => set.has(x) || (typeof planIsParent === 'function' && planIsParent(x) && planLeaves(x).every((l) => set.has(l)));
+  const before = (t) => [t, ...up(t)].flatMap((a) => [...a.deps.map((d) => byId.get(d)), ...(a.links || []).map((l) => byId.get(l.id)), ...(a.after || [])]).filter(Boolean);
+  for (let grew = true, pass = 0; grew && pass <= tasks.length; pass++) {
+    grew = false;
+    for (const t of tasks)
+      if (!set.has(t) && before(t).some(firm)) {
+        set.add(t);
+        grew = true;
+      }
+  }
+  return set;
+}
+
+/**
+ * Not planned yet (pure, 1.13.2): an open task whose place is only the schedule's guess (from today, after what it
+ * waits for): with `anchored` (planAnchored, 1.13.3), one not in it; without, one with no 🛫, ⏳ or 📅 date of its own
+ * nor a parent with a 🛫 or ⏳. Its row is hatched in grey. Summaries, paused, finished and other projects' tasks
+ * never count.
+ */
+function planUnplanned(t, anchored = null) {
   if (!t || t.external || planClosed(t) || t.status === 'paused' || (typeof planIsParent === 'function' && planIsParent(t))) return false;
+  if (anchored) return !anchored.has(t);
   // a parent's 🛫 or ⏳ places what is under it, so a subtask of a dated task is planned
   const up = typeof planAncestors === 'function' ? planAncestors(t) : [];
   return ![t, ...up].some((x) => x.start || x.scheduled) && !t.due;

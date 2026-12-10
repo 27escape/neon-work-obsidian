@@ -77,6 +77,7 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
   // deepest first (first start to last finish, state and lateness rolled up)
   const barOf = new Map();
   const stateOf = new Map();
+  const anchored = planAnchored(tasks); // which tasks' places follow from a real date (the rest: hatched)
   const leafBar = (r) => {
     const t = r.task;
     const state = planState(t, byId, today);
@@ -100,7 +101,7 @@ function planGanttText(tasks, { base = null, weeks = false, today = null, maxNam
       }
     }
     const mark = planMark(t);
-    const bar = { id: '', task: t, kind: planBarKind(t, state), late: lateOf(t, state, relative ? null : last), lateStart: stage === 'active' && planLateStart(t, state, today), unplanned: planUnplanned(t), crit: r.crit && !t.external && state !== 'done', mark: mark ? mark[0] : null, start, end: last };
+    const bar = { id: '', task: t, kind: planBarKind(t, state), late: lateOf(t, state, relative ? null : last), lateStart: stage === 'active' && planLateStart(t, state, today), unplanned: planUnplanned(t, anchored), crit: r.crit && !t.external && state !== 'done', mark: mark ? mark[0] : null, start, end: last };
     if (!relative) bar.actual = planActualText(planActualDays(t, cal, leave), t.milestone ? null : t.days); // done: took N; estimated M
     return bar;
   };

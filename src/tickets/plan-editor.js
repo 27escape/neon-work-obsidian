@@ -49,7 +49,9 @@ class PlanTaskModal extends Modal {
     this.peopleNotes = app.vault.getMarkdownFiles().filter((f) => f.basename.startsWith('@')).map((f) => f.basename).sort();
     this.blocks = new Set(t && t.id ? this.mine.filter((x) => x.deps.includes(t.id)) : []);
     this.blocks0 = new Set(this.blocks);
-    this.phase = t ? t.phase || '' : ctx.after ? ctx.after.phase || '' : ctx.phase || '';
+    this.parent0 = t ? t.parent || null : ctx.parent || null; // the task it sits under (plan-editor-parent.js)
+    this.parent = this.parent0;
+    this.phase = t ? t.phase || '' : ctx.parent ? ctx.parent.phase || '' : ctx.after ? ctx.after.phase || '' : ctx.phase || '';
     this.phase0 = this.phase; // a new task goes at the cursor or after its task unless another phase is chosen
     this.phases = planHeadings(ctx.text.split('\n')).map((h) => h.text);
     const fm = (app.metadataCache.getFileCache(ctx.file) || {}).frontmatter || {};
@@ -61,7 +63,7 @@ class PlanTaskModal extends Modal {
   onOpen() {
     const { contentEl: el, modalEl } = this;
     modalEl.addClass('nd-modal', 'np-editor');
-    this.titleEl.setText(this.ctx.task ? 'Edit task' : this.ctx.after ? `New task after “${planClip(planText(this.ctx.after.raw), 40)}”` : 'New task');
+    this.titleEl.setText(this.ctx.task ? 'Edit task' : this.ctx.parent ? `New subtask of “${planClip(planText(this.ctx.parent.raw), 40)}”` : this.ctx.after ? `New task after “${planClip(planText(this.ctx.after.raw), 40)}”` : 'New task');
     if (NEON_GUARD.readOnly) el.createDiv({ cls: 'np-ed-warn', text: 'Read-only is on, so saving is blocked. Turn it off in the plugin’s settings to change notes.' });
     const f = this.form;
     const row = (label, cls = '') => {
@@ -93,6 +95,8 @@ class PlanTaskModal extends Modal {
     for (const p of this.phases) phase.createEl('option', { text: p, attr: { value: p } });
     phase.value = this.phases.includes(this.phase) ? this.phase : '';
     phase.addEventListener('change', () => ((this.phase = phase.value), this.update()));
+    this.phaseEl = phase;
+    this.renderParent(row);
     this.ownerEl = row('Owner', 'np-ed-pick');
     // duration, milestone, blocked
     const dr = row('Duration');
@@ -192,6 +196,7 @@ class PlanTaskModal extends Modal {
     if (this.ctx.task && this.ctx.plugin) {
       const t = this.ctx.task;
       bar.createEl('button', { cls: 'mod-warning np-ed-delete', text: 'Delete task…' }).addEventListener('click', () => this.ctx.plugin.confirmDeleteTask(t, this.ctx.tasks, this.ctx.view, () => this.close()));
+      this.addSubtaskButton(bar);
       if (t.status !== 'cancelled') bar.createEl('button', { cls: 'np-ed-cancel-task', text: 'Cancel task' }).addEventListener('click', async () => (await this.ctx.plugin.cancelPlanTask(t, this.ctx.view)) && this.close());
       bar.createDiv('np-ed-gap');
     }
@@ -332,7 +337,7 @@ class PlanTaskModal extends Modal {
       fn: (rest, box) => ({ rest: planDepsRest(o.id ? planSetSign(rest, '🆔', o.id) : rest, o.add, o.remove), box }),
     }));
     const here = !t && this.phase === this.phase0; // the phase as it opened: at the cursor / after the task
-    return { plan: { others, main: { task: t, form: f, phase: this.phase, after: here ? this.ctx.after || null : null, anchor: here ? this.ctx.anchor || null : null } }, notes, f };
+    return { plan: { others, main: { task: t, form: f, phase: this.phase, after: here ? this.ctx.after || null : null, anchor: here ? this.ctx.anchor || null : null, parent: this.parentForSave() } }, notes, f };
   }
 
   update() {
@@ -375,6 +380,8 @@ class PlanTaskModal extends Modal {
     const took = planActualDays(ft, this.ctx.tasks.calendar || planCal(), this.ctx.tasks.leave);
     if (took != null) this.alsoEl.createDiv({ text: `It ${planActualText(took, f0.milestone ? null : f0.days)}` }); // 1.13.0: estimate against reality
     for (const n of notes) this.alsoEl.createDiv({ text: `Also ${n}` });
+    this.parentNote(this.alsoEl);
+    if (this.parent) return; // where it goes is its parent's block
     const where = this.phase ? `under “${this.phase}”` : 'at the end of the note';
     const here = this.phase === this.phase0;
     if (!this.ctx.task && here && this.ctx.after) this.alsoEl.createDiv({ text: `Goes after “${planClip(planText(this.ctx.after.raw), 40)}”` });

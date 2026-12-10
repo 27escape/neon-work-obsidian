@@ -66,3 +66,23 @@ test('not planned yet: open tasks with no dates are marked and start from today,
   assert.deepEqual([bar('c').start, bar('c').unplanned], ['2026-12-10', true]);
   assert.deepEqual([bar('d').start, bar('d').late, bar('d').unplanned], ['2026-11-24', 'overdue', false], 'with a 🛫 date: where it started, and late if planned to finish before today');
 });
+
+const A = load('neon-tickets', ['planTextTasks', 'planSequence', 'planAnchored', 'planUnplanned', 'NEON_PLAN']);
+A.NEON_PLAN.taskTag = '#task';
+
+test('anchored: a task waiting for dated work counts as planned; a chain hanging only off undated work doesn’t', () => {
+  const lines = ['- [ ] Survey 🆔 s 🛫 2027-01-12 #task', '- [ ] Book installers 🆔 b ⛔ s #task', '- [ ] Install 🆔 i ⛔ b #task', '- [ ] Idea 🆔 x #task', '- [ ] Follows the idea 🆔 y ⛔ x #task', '- [x] Old work 🆔 o #task', '- [ ] After old work 🆔 a ⛔ o #task'];
+  const ts = A.planTextTasks(lines, { path: 'P.md' });
+  const set = A.planAnchored(ts);
+  const un = (id) => A.planUnplanned(ts.find((t) => t.id === id), set);
+  assert.deepEqual(plain(['s', 'b', 'i', 'x', 'y', 'a'].map(un)), [false, false, false, true, true, false]);
+  // in sequence, with no dates anywhere: all hatched; date the first and the chain behind it firms up
+  const seq = (first) => A.planSequence(A.planTextTasks([`- [ ] Start 🆔 p #task #milestone${first}`, '- [ ] Then 🆔 q #task', '- [ ] And then 🆔 r #task'], { path: 'Q.md' }));
+  const none = seq('');
+  assert.deepEqual(plain(none.map((t) => A.planUnplanned(t, A.planAnchored(none)))), [true, true, true]);
+  const dated = seq(' 📅 2027-01-04');
+  assert.deepEqual(plain(dated.map((t) => A.planUnplanned(t, A.planAnchored(dated)))), [false, false, false]);
+  // waiting for a summary: anchored once everything under it is
+  const sum = A.planTextTasks(['- [ ] Phase 🆔 g #task', '\t- [ ] Part 🆔 g1 🛫 2027-01-04 #task', '- [ ] After the phase 🆔 h ⛔ g #task'], { path: 'R.md' });
+  assert.equal(A.planUnplanned(sum[2], A.planAnchored(sum)), false);
+});

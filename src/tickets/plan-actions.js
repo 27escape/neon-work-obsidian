@@ -99,7 +99,7 @@ Object.assign(NeonProjects.prototype, {
    * Opens the task editor: the task on `line` of `file`, or a new task (its phase: the heading above `at`).
    * view: the Planning view it came from (its tasks are used, and it is refreshed after saving).
    */
-  async openTaskEditor({ scope, file, line = null, at = null, phase = null, view = null, after = null, afterLine = null }) {
+  async openTaskEditor({ scope, file, line = null, at = null, phase = null, view = null, after = null, afterLine = null, parentLine = null }) {
     const tasks = view ? view.tasks : await planCollect(this.app, scope);
     const open = this.app.workspace.getLeavesOfType('markdown').find((l) => l.view.file === file && l.view.editor);
     const text = open ? open.view.editor.getValue() : await this.app.vault.cachedRead(file);
@@ -116,7 +116,11 @@ Object.assign(NeonProjects.prototype, {
       const want = planTask(lines[afterLine]);
       after = (want && tasks.find((t) => t.file === file && (want.id ? t.id === want.id : t.raw === want.raw))) || (want ? Object.assign(want, { file, line: afterLine, phase: above(afterLine) }) : null);
     }
+    // a new subtask (Add subtask): the task on that line is its parent
+    const want = parentLine != null ? planTask(lines[parentLine]) : null;
+    const parent = want ? tasks.find((t) => t.file === file && t.line === parentLine) || tasks.find((t) => t.file === file && (want.id ? t.id === want.id : t.raw === want.raw)) || null : null;
     new PlanTaskModal(this.app, {
+      parent,
       scope,
       file,
       text,

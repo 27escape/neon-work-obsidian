@@ -195,7 +195,7 @@ function planPutLine(lines, line, phase, cr) {
 /**
  * The note's text after the editor's save (pure). others: [{ task, fn(rest, box) → { rest, box } }] (dependencies of
  * other tasks, ids given to them); main: { task (null: a new task), form, phase, after (a new task goes straight after
- * this task's line) }. Returns { text, line, raw, box,
+ * this task's line), parent (1.13.3: a task to sit under, null for the top level, undefined to leave it) }. Returns { text, line, raw, box,
  * missing: [tasks not found] }.
  */
 function planEditFile(text, { others = [], main = null }, today) {
@@ -213,7 +213,12 @@ function planEditFile(text, { others = [], main = null }, today) {
     if (!r) return { text: cur, missing: [...missing, main.task], line: -1 };
     let line = r.line;
     cur = r.text;
-    if (main.phase != null && main.phase !== (main.task.phase || '')) {
+    if (main.parent !== undefined && main.parent !== (main.task.parent || null)) {
+      // 1.13.3: under another task (the Parent field), or back out to the top level (plan-move.js)
+      const lines = cur.split('\n');
+      const at = planMoveBlock(lines, line, main.parent, main.phase != null ? main.phase : main.task.phase || '', cr);
+      if (at >= 0) [line, cur] = [at, lines.join('\n')];
+    } else if (main.phase != null && main.phase !== (main.task.phase || '')) {
       // 1.12.0 (review R4.1): the task moves with its steps and notes (the lines under it), its indent taken off
       const lines = cur.split('\n');
       const block = lines.splice(line, planBelow(lines, line) - line).map((l) => l.replace(/\r$/, ''));
@@ -227,6 +232,11 @@ function planEditFile(text, { others = [], main = null }, today) {
   }
   const { rest, box } = planApplyForm('', ' ', main.form, today);
   const lines = cur.split('\n');
+  if (main.parent) {
+    // a new subtask: at the end of its parent's block (1.13.3)
+    const at = planInsertUnder(lines, main.parent, `- [${box}] ${rest}`, cr);
+    if (at >= 0) return { text: lines.join('\n'), line: at, raw: rest, box, missing };
+  }
   const after = main.after ? planFindLine(lines, main.after) : -1;
   const anchor = main.anchor && after < 0 ? planAnchorLine(lines, main.anchor) : -1;
   let line;
