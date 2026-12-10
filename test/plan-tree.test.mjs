@@ -171,3 +171,11 @@ test('arrows from a milestone to the next day never loop back, however narrow th
     }
   }
 });
+
+test('the Gantt draws the phase headings’ bands before the arrows, so arrows show across them', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../src/shared/plan-draw.js', import.meta.url), 'utf8');
+  const band = src.indexOf("cls: 'np-g-section'");
+  const arrows = src.indexOf('const arrows = links ? planGanttLinks(lay) : []');
+  assert.ok(band > 0 && arrows > 0 && band < arrows);
+});
