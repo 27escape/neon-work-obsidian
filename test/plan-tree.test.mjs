@@ -156,3 +156,18 @@ test('after a milestone, what follows starts the next working day; a chain of mi
   assert.deepEqual(plain(at('c')), [2, 4, true], 'the day after Account made');
   assert.deepEqual(plain(at('o')).slice(0, 2), [1, 2], 'a ⛔ on a milestone: the day after too');
 });
+
+const L = load('neon-tickets', ['planTextTasks', 'planGanttText', 'planGanttLayout', 'planGanttLinks', 'NEON_PLAN']);
+L.NEON_PLAN.taskTag = '#task';
+
+test('arrows from a milestone to the next day never loop back, however narrow the days', () => {
+  const tasks = L.planTextTasks(['- [ ] Agree the scope 🆔 m #task #milestone', '- [ ] Gather prices [duration:: 1d] 🆔 g ⛔ m #task', '- [ ] Select provider 🆔 s ⛔ g #task #milestone', '- [ ] Set up the server [duration:: 3d] 🆔 b ⛔ s #task', '- [ ] Far off, so the days are narrow 🆔 f 🛫 2027-04-01 📅 2027-04-02 #task'], { path: 'P.md' });
+  const g = L.planGanttText(tasks, { base: '2026-12-14', today: '2026-12-14' });
+  for (const width of [700, 900, 1400]) {
+    const lay = L.planGanttLayout(g.rows, { width, today: '2026-12-14', minDay: 4 });
+    for (const l of L.planGanttLinks(lay)) {
+      const xs = [...l.d.matchAll(/[MH](-?[\d.]+)/g)].map((m) => Number(m[1]));
+      for (let i = 1; i < xs.length; i++) assert.ok(xs[i] >= xs[i - 1] - 0.01, `${l.from.id} → ${l.to.id} at width ${width} goes back: ${l.d}`);
+    }
+  }
+});

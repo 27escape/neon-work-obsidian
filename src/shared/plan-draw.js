@@ -104,6 +104,12 @@ function planBarEnds(lay, it) {
   }
   return { x0: lay.labelW + it.x + 1, x1: lay.labelW + it.x + Math.max(2, it.w - 1), y: mid };
 }
+/** The days a drawn row covers, as x (pure): a milestone its one day's column, a bar its own ends. e: planBarEnds. */
+function planDayEnds(lay, it, e = planBarEnds(lay, it)) {
+  if (!it.row.milestone) return { l: e.x0, r: e.x1 };
+  const l = lay.labelW + it.x;
+  return { l, r: l + lay.dayW };
+}
 /**
  * The dependency arrows between drawn task bars (pure): [{ from, to, d, crit, late }], from the end of the task
  * waited for to the start of the task that waits. d: an SVG path with right angles (around the bars when the next one
@@ -138,15 +144,21 @@ function planGanttLinks(lay) {
       const gap = 6;
       const half = it.row.milestone ? Math.min(lay.rowH / 2 - 3, 9) : (lay.rowH - 10) / 2; // half the bar's height
       const down = b.y > a.y;
+      // which way to go is decided on the days, not the shapes: a milestone's diamond is wider than its day when days
+      // are narrow, which made a task starting the day after it look as if it started before it (and looped back)
+      const ca = planDayEnds(lay, p, a);
+      const cb = planDayEnds(lay, it, b);
       let d;
       let end;
-      if (b.x0 - a.x1 >= gap * 2) {
+      if (cb.l - ca.r >= gap * 2) {
         // room between them: along, down, and into the start of the bar
-        d = `M${a.x1},${a.y} H${a.x1 + gap} V${b.y} H${b.x0}`;
+        const xm = Math.max(a.x1 + 2, Math.min(a.x1 + gap, b.x0 - 2));
+        d = `M${a.x1},${a.y} H${xm} V${b.y} H${b.x0}`;
         end = { x: b.x0, y: b.y, dir: 'right' };
-      } else if (b.x0 >= a.x1 - 2) {
-        // the next starts as this one ends: along a little, then down (or up) into the top of the bar
-        const x = Math.max(a.x1 + gap, b.x0 + gap);
+      } else if (cb.l >= ca.r - 2) {
+        // the next starts as this one ends: along a little, then down (or up) into the top of the bar (a milestone:
+        // into its top point)
+        const x = Math.max(a.x1 + 2, it.row.milestone ? (b.x0 + b.x1) / 2 : Math.max(a.x1 + gap, b.x0 + gap));
         const y = down ? b.y - half : b.y + half;
         d = `M${a.x1},${a.y} H${x} V${y}`;
         end = { x, y, dir: down ? 'down' : 'up' };
