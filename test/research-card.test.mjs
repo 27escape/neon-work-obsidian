@@ -7,7 +7,7 @@ import { load } from './load.mjs';
 const R = load('neon-research', ['researchRecent', 'statusGroups', 'statusLine']);
 const D = load('neon-deck', ['DASH_CARDS', 'DASH_ROWS']);
 
-test('Research card: newest first, with each status kind', () => {
+test('Research card: newest first, researched notes left out (1.15.1)', () => {
   const f = (name, mtime) => ({ basename: name, path: `${name}.md`, stat: { mtime } });
   const entries = [
     { file: f('old', 1), status: 'init' },
@@ -15,7 +15,8 @@ test('Research card: newest first, with each status kind', () => {
     { file: f('mid', 2), status: '' },
   ];
   const out = R.researchRecent(entries, ['done'], 2);
-  assert.deepEqual(out.map((x) => [x.file.basename, x.kind]), [['new', 'done'], ['mid', 'none']]);
+  assert.deepEqual(out.map((x) => [x.file.basename, x.kind]), [['mid', 'none'], ['old', 'open']], '1.15.1: researched notes stay off the card');
+  assert.deepEqual(R.researchRecent([{ file: f('x', 1), status: 'Completed' }], ['completed'], 5).length, 0, 'any case');
   assert.equal(R.statusLine(R.statusGroups(entries, ['done'])), '1 to research · 1 researched · 1 without status');
 });
 

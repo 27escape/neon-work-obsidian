@@ -1,15 +1,16 @@
 /* ---- Research card on the dashboard (1.8) --------------------------------------------------------------------------
  * Every research section together: how many notes are still to research, researched and without a status, and the
- * notes edited most recently with their status. The title opens the Research tab; + makes a new note. Reads the
+ * notes still to research or without a status, most recently edited first (researched ones only on the tab). The title opens the Research tab; + makes a new note. Reads the
  * metadata cache only. */
 
-/** The notes for the card (pure): [{ file, status, kind }] newest first, at most n. */
+/** The notes for the card (pure): [{ file, status, kind }] newest first, at most n; researched ones (a done status:
+ *  completed, done, evergreen… the setting) left out (1.15.1): the card is for what is still to do, the tab shows all. */
 function researchRecent(entries, doneList, n = 30) {
   return entries
-    .slice()
+    .map((e) => ({ ...e, kind: statusKind(e.status, doneList) }))
+    .filter((e) => e.kind !== 'done')
     .sort((a, b) => b.file.stat.mtime - a.file.stat.mtime)
-    .slice(0, n)
-    .map((e) => ({ ...e, kind: statusKind(e.status, doneList) }));
+    .slice(0, n);
 }
 
 Object.assign(NeonResearch.prototype, {
@@ -36,7 +37,9 @@ Object.assign(NeonResearch.prototype, {
       card.badge.setText(sum.open ? String(sum.open) : '');
       line.setText(entries.length ? statusLine(sum) : '');
       if (!entries.length) return void emptyState(list, 'No research notes yet ✦');
-      for (const { file, status, kind } of researchRecent(entries, this.doneStatuses())) {
+      const recent = researchRecent(entries, this.doneStatuses());
+      if (!recent.length) return void emptyState(list, 'Everything researched ✦');
+      for (const { file, status, kind } of recent) {
         const r = list.createDiv('nd-inbox-row');
         r.createSpan({ cls: 'nd-inbox-name', text: file.basename });
         if (status) r.createSpan({ cls: `nd-inbox-status nr-card-status is-${kind}`, text: status });
