@@ -114,7 +114,7 @@ class NeonProjects extends Plugin {
     if (api.provide) api.provide('calendar', () => this.collectCalendar());
     if (api.provide) api.provide('openPlan', (scope) => this.openPlan(scope, 'gantt'));
     api.registerCapture({ id: 'ticket', label: 'Project', short: 'Project', icon: 'briefcase', order: 20, allowEmpty: true, run: (v) => this.newProject({ title: v }) });
-    api.registerAction({ id: 'tickets', icon: 'briefcase', label: 'Projects', order: 20, view: VIEW_TICKETS, run: () => this.openTracker() });
+    api.registerAction({ id: 'tickets', icon: 'layout-dashboard', label: 'Projects', order: 20, view: VIEW_TICKETS, run: () => this.openTracker() });
     if (api.registerActivity)
       api.registerActivity('tickets', (since) => this.closedActivity(since));
     api.registerFacts('tickets', () => {
