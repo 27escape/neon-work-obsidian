@@ -142,3 +142,8 @@ test('1.11: a row whose cards are missing on this device isn’t drawn as an emp
   assert.equal(plain(H.dashPlan(added, { present: noTime })).tracks.length, 3, 'and not outside Edit layout');
   assert.equal(H.dashPrune(added).length, H.DASH_ROWS.length, 'Done: the unused row goes');
 });
+
+test('1.15.1: on phones and tablets the hero buttons have short labels, two words on two lines', () => {
+  const M = load('neon-deck', ['DASH_MOBILE_LABELS']);
+  assert.deepEqual(plain(M.DASH_MOBILE_LABELS), { 'New note': 'New\nnote', 'This week': 'This\nweek', 'Edit layout': 'Edit' });
+});

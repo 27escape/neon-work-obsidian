@@ -5,6 +5,8 @@
 // the layout (rows, 1.8) is in dash-layout.js, editing it in dash-edit.js
 /** Smallest grid height: the row minimums in styles-dashboard.css (150 + 150 + 290 + 140) plus 3 gaps of 14. */
 const DASH_GRID_MIN = 480; // 1.8: rows have their own minimums (dash-layout.js); below this the page scrolls
+/** The hero buttons' labels on phones and tablets (1.15.1): a line break keeps them narrow. */
+const DASH_MOBILE_LABELS = { 'New note': 'New\nnote', 'This week': 'This\nweek', 'Edit layout': 'Edit' };
 
 class DashboardView extends ItemView {
   constructor(leaf, plugin) {
@@ -213,7 +215,12 @@ class DashboardView extends ItemView {
       // fork: no Search button: it only opened Obsidian's own search, which is a key press away
       { icon: 'layout-dashboard', label: 'Edit layout', run: () => this.toggleEdit() }, // fork 1.6
     ];
-    for (const a of acts) button(el, { icon: a.icon, text: a.label, cls: 'nd-action', onClick: () => a.run() });
+    for (const a of acts) {
+      // phones and tablets (1.15.1): two-word labels on two lines, and Edit layout is Edit, so more buttons fit
+      const text = NEON_MOBILE.on ? DASH_MOBILE_LABELS[a.label] || a.label : a.label;
+      const b = button(el, { icon: a.icon, text, cls: 'nd-action', onClick: () => a.run() });
+      if (text !== a.label) b.setAttribute('aria-label', a.label);
+    }
   }
   syncLook() {
     const look = this.plugin.look(); // 1.11: this device's (device.js)

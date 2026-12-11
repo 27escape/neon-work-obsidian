@@ -52,6 +52,12 @@ body.is-phone .nd-hero-actions::-webkit-scrollbar {
 body.is-phone .nd-hero-actions .nd-action {
   flex: none;
 }
+/* 1.15.1: "New / note" and "This / week" on two lines (dashboard.js, DASH_MOBILE_LABELS) */
+body.is-mobile .nd-hero-actions .nd-action .nd-btn-label {
+  white-space: pre-line;
+  line-height: 1.1;
+  text-align: center;
+}
 
 /* ---- dashboard cards: one column (phone portrait) or two (phone landscape, tablet portrait) ---- */
 body.is-mobile .nd-dash-grid.is-narrow {

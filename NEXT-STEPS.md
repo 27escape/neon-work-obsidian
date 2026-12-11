@@ -5,7 +5,10 @@ fictional names only.
 
 ## Now
 
-- **Calendar and Next 7 days cards** (11 Dec, for 1.15.0; not released): Projects module (`src/tickets/calendar-*.js`,
+- **1.15.0 released** (11 Dec, minor): Calendar and Next 7 days cards.
+- **For 1.15.1** (not released): on phones and tablets the dashboard's buttons are New / note and This / week on two
+  lines, and Edit layout is Edit. Kevin to look at it on his phone.
+- **Calendar and Next 7 days cards** (11 Dec, released in 1.15.0): Projects module (`src/tickets/calendar-*.js`,
   `styles-calendar.css`), registered as dashboard cards `calendar` and `next7`; a saved layout gets them as a new row.
   Kevin chose: Planning's colours (not the theme's, not urgency), 2 weeks by default with a 2w / 4w button, both
   cards, no forecast dates. Still to try in Obsidian: how the grid looks on a real dashboard, phones (the list).
