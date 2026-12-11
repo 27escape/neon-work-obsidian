@@ -34,43 +34,13 @@ async function createUnique(app, folder, name, content = '', { templater = false
   return templater ? runTemplater(app, f) : f;
 }
 /**
- * The main pane: the most recently used tab in the main area, Neon views included, so the
- * dashboard, the other Neon views and notes all take turns in one pane (Back / Forward work).
+ * The main pane for a note: the most recently used tab in the main area, Neon views included, so a note opened from
+ * the dashboard takes its place and Back returns to it (Obsidian records a note's step). The plugin's own pages open in
+ * tabs of their own (activateView, 1.15.1).
  * Never a pinned tab, and never a tab whose view isn't for navigating (View.navigation false, Obsidian's default:
  * Planning, which opens in a tab of its own): a note opened from the sidebar then gets the next tab, or a new one.
  */
 const leafReusable = (l) => !!l && !l.pinned && (!l.view || l.view.navigation !== false || l.view.getViewType() === 'empty');
-/**
- * 1.15.1: the tab's Back history. Obsidian records a step when a note opens, not when a plugin's view takes a tab's
- * place (asking for it through setState's result didn't help: Back from Projects opened from the dashboard still went
- * nowhere), so activateView puts what the tab showed before onto its Back list itself. Obsidian keeps that list on the leaf (history.backHistory, entries as leaf.getHistoryState()
- * gives them); not in the public API, so every step is guarded and does nothing when it isn't there.
- */
-function leafStep(leaf) {
-  try {
-    if (!leaf || !leaf.view || leaf.view.getViewType() === 'empty') return null;
-    if (typeof leaf.getHistoryState === 'function') return leaf.getHistoryState();
-    return { title: leaf.view.getDisplayText(), icon: leaf.view.getIcon(), state: leaf.getViewState(), eState: typeof leaf.getEphemeralState === 'function' ? leaf.getEphemeralState() : {} };
-  } catch (e) {
-    return null;
-  }
-}
-/** Put a step on the leaf's Back list (pure apart from the leaf): not twice in a row; Forward is cleared, as a new step clears it. */
-function pushStep(leaf, step) {
-  const h = leaf && leaf.history;
-  if (!step || !h || !Array.isArray(h.backHistory)) return false;
-  const last = h.backHistory[h.backHistory.length - 1];
-  const same = (a, b) => !!a && !!b && JSON.stringify(a.state) === JSON.stringify(b.state);
-  if (same(last, step)) return false;
-  h.backHistory.push(step);
-  if (Array.isArray(h.forwardHistory)) h.forwardHistory.length = 0;
-  try {
-    if (leaf.app && leaf.app.workspace) leaf.app.workspace.trigger('history-change', leaf);
-  } catch (e) {
-    /* the buttons follow at the next change */
-  }
-  return true;
-}
 function reusableLeaf(app) {
   const ws = app.workspace;
   const recent = ws.getMostRecentLeaf(ws.rootSplit);
@@ -174,17 +144,25 @@ function openFile(app, file, evt, line) {
   else leaf = reusableLeaf(app);
   return leaf.openFile(file, line != null ? { active: true, eState: { line } } : { active: true });
 }
-/** Show a view: 'tab' puts it in the main pane (no extra tabs); 'left' / 'right' in a sidebar. */
+/**
+ * Show a view: 'tab' in the main area, 'left' / 'right' in a sidebar.
+ * 1.15.1 (Kevin): a page of the plugin's (Dashboard, Projects, Tasks, Research, Time, This week…) opens in a tab of its
+ * own and takes the focus, or goes to the tab it is already open in; a blank new tab is used rather than left behind.
+ * The dashboard stays in its own tab, so closing the page or switching tabs gets back to it, and nothing depends on
+ * how Obsidian keeps a tab's Back history. (Before, it took the place of what the tab showed, and Back didn't lead
+ * back to the dashboard.)
+ */
 async function activateView(app, type, where = 'tab') {
   const ws = app.workspace;
   let leaf;
   if (where === 'tab') {
-    leaf = reusableLeaf(app);
-    if (leaf.view.getViewType() !== type) {
-      const before = leafStep(leaf);
+    leaf = ws.getLeavesOfType(type).find((l) => l.getRoot() === ws.rootSplit);
+    if (!leaf) {
+      const recent = ws.getMostRecentLeaf(ws.rootSplit);
+      leaf = recent && !recent.pinned && recent.view && recent.view.getViewType() === 'empty' ? recent : ws.getLeaf('tab');
       await leaf.setViewState({ type, active: true });
-      pushStep(leaf, before);
     }
+    ws.setActiveLeaf(leaf, { focus: true });
   } else {
     leaf = ws.getLeavesOfType(type).find((l) => l.getRoot() !== ws.rootSplit);
     if (!leaf) {
