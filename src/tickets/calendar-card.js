@@ -1,6 +1,6 @@
 /* ---- The Calendar card (1.15.0) -----------------------------------------------------------------------------------
  * Two weeks of days from this week's Monday (four at a press of the 2w / 4w button), every dated task as a marker on
- * its day (calendar-data.js). Hover a marker for the task, click to open its note at the line, right-click (press
+ * its day (calendar-data.js), one per task and day. Hover a marker for the task, click to open its note at the line, right-click (press
  * and hold on a phone or tablet) for a menu: the details, Open, Open in Planning. A busy day shows its first markers
  * and "+N"; the day's number lists them all. Days off (weekends, the base folder's Holidays note) are shaded. On a
  * narrow card the days are a list instead of a grid. Which range, filter and "show done" are remembered per device. */
@@ -11,6 +11,7 @@ const CAL_SHAPES = {
   scheduled: (s) => s.createSvg('rect', { attr: { x: 1.6, y: 1.6, width: 8.8, height: 8.8, rx: 1 } }),
   due: (s) => s.createSvg('polygon', { attr: { points: '6,1 11.2,10.6 0.8,10.6' } }),
   milestone: (s) => s.createSvg('polygon', { attr: { points: '6,0.6 11.4,6 6,11.4 0.6,6' } }),
+  done: (s) => s.createSvg('circle', { attr: { cx: 6, cy: 6, r: 5.2 } }),
 };
 
 /** One marker: its shape filled with the state's colour, ringed in red (overdue) or amber (late start). */
@@ -27,6 +28,8 @@ function calDrawMark(parent, e, size = 11) {
   const shape = (CAL_SHAPES[e.mark] || CAL_SHAPES.due)(svg);
   if (e.kind === 'cancelled') shape.setAttrs({ fill: 'none', stroke: fill, 'stroke-width': 1.4 });
   else shape.setAttrs({ fill, stroke: ring || planMix(fill, '#000000', 0.35), 'stroke-width': ring ? 2 : 0.8 });
+  // done: a tick on the circle, so it isn't read as a start
+  if (e.mark === 'done') svg.createSvg('polyline', { attr: { points: '3.3,6.2 5.3,8.1 8.8,4.2', fill: 'none', stroke: '#ffffff', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } });
   return svg;
 }
 

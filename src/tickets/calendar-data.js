@@ -1,6 +1,7 @@
 /* ---- The Calendar and Next 7 days cards (1.15.0): what they show -----------------------------------------------
  * Every task with a date, in a project or not, as markers on its days: ● 🛫 start, ■ ⏳ scheduled, ▲ 📅 due,
- * ◆ a milestone, ◇ a project's own due date. A marker is filled with Planning's fixed state colour (plan-colours.js),
+ * ✓ ✅ done, ◆ a milestone, ◇ a project's own due date; a task with several dates on one day has one marker there
+ * (CAL_KEEP). A marker is filled with Planning's fixed state colour (plan-colours.js),
  * never the theme's; a ring shows lateness in Planning's colours too: red on an overdue due date (or milestone or
  * project), amber on a start or scheduled date that has passed without the task starting. Project tasks get their
  * state as Planning works it out (what they wait for); other tasks from their checkbox. Only written dates are shown:
@@ -13,7 +14,11 @@ const CAL_MARKS = [
   ['due', 'Due', '▲'],
   ['scheduled', 'Scheduled', '■'],
   ['start', 'Start', '●'],
+  ['done', 'Done', '✓'], // only shown with "show done"
 ];
+// when one task has several dates on the same day, the one marker it keeps (11 Dec): done, then the commitment (due),
+// then when it was meant to be worked on (scheduled), then the start; the others are named in its hover text
+const CAL_KEEP = ['done', 'milestone', 'due', 'scheduled', 'start'];
 const CAL_MARK_ORDER = new Map(CAL_MARKS.map(([m], i) => [m, i]));
 const calMarkLabel = (mark) => (CAL_MARKS.find((x) => x[0] === mark) || CAL_MARKS[2])[1];
 const calMarkSign = (mark) => (CAL_MARKS.find((x) => x[0] === mark) || CAL_MARKS[2])[2];
@@ -39,22 +44,39 @@ function calPlainKind(t) {
 }
 
 /**
- * A task's markers (pure): [{ date, mark, kind, late }]. kind: its state (Planning's kinds); late: 'overdue' on an
- * open task's passed due date, 'start' on a passed start or scheduled date it hasn't started by, else null.
- * calm: no lateness at all (a closed project's tasks).
+ * A task's markers (pure): [{ date, mark, kind, late, also }], one per day. kind: its state (Planning's kinds); late:
+ * 'overdue' on an open task's passed due date, 'start' on a passed start or scheduled date it hasn't started by, else
+ * null; also: the other dates the task has that day, which the marker stands for too. calm: no lateness at all (a
+ * closed project's tasks).
  */
 function calMarkers(t, kind, today, calm = false) {
   const open = !planClosed(t) && kind !== 'paused' && kind !== 'done' && kind !== 'cancelled' && !calm;
+  const out = [];
+  if (t.done && kind === 'done') out.push({ date: t.done, mark: 'done', kind, late: null });
   if (t.milestone) {
     const date = t.due || t.scheduled || t.start;
-    return date ? [{ date, mark: 'milestone', kind, late: open && date < today ? 'overdue' : null }] : [];
+    if (date) out.push({ date, mark: 'milestone', kind, late: open && date < today ? 'overdue' : null });
+    return calOnePerDay(out);
   }
-  const out = [];
   const lateStart = open && t.status === 'todo';
   if (t.start) out.push({ date: t.start, mark: 'start', kind, late: lateStart && t.start < today ? 'start' : null });
-  if (t.scheduled && t.scheduled !== t.start) out.push({ date: t.scheduled, mark: 'scheduled', kind, late: lateStart && t.scheduled < today ? 'start' : null });
+  if (t.scheduled) out.push({ date: t.scheduled, mark: 'scheduled', kind, late: lateStart && t.scheduled < today ? 'start' : null });
   if (t.due) out.push({ date: t.due, mark: 'due', kind, late: open && t.due < today ? 'overdue' : null });
-  return out;
+  return calOnePerDay(out);
+}
+/** One marker per day (pure): the first in CAL_KEEP's order stays, the rest go into its also; its lateness is the
+ *  worst of them (an overdue due date outranks a late start). In date order. */
+function calOnePerDay(marks) {
+  const byDay = new Map();
+  for (const m of marks.sort((a, b) => CAL_KEEP.indexOf(a.mark) - CAL_KEEP.indexOf(b.mark))) {
+    const kept = byDay.get(m.date);
+    if (!kept) byDay.set(m.date, { ...m, also: [] });
+    else {
+      kept.also.push(m.mark);
+      if (m.late === 'overdue' || (m.late && !kept.late)) kept.late = m.late;
+    }
+  }
+  return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** The order markers are listed in (pure): overdue first, then by mark (milestones … starts), then by text. */
@@ -116,7 +138,8 @@ function calEntryText(e) {
   const where = e.project ? `${e.project}${e.note && e.note !== e.project ? ` · ${e.note}` : ''}` : e.note || '';
   const state = e.mark === 'project' ? `Project: ${e.status || 'no status'}` : CAL_KIND_LABEL[e.kind] || '';
   const late = e.late === 'overdue' ? 'overdue' : e.late === 'start' ? 'late start' : '';
-  return [e.text, `${calMarkSign(e.mark)} ${calMarkLabel(e.mark)} ${calDayLabel(e.date, '')}`, where, [state, late].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
+  const also = (e.also || []).length ? ` (also ${e.also.map((m) => calMarkLabel(m).toLowerCase()).join(', ')})` : '';
+  return [e.text, `${calMarkSign(e.mark)} ${calMarkLabel(e.mark)}${also} ${calDayLabel(e.date, '')}`, where, [state, late].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
 }
 
 Object.assign(NeonProjects.prototype, {
@@ -152,7 +175,7 @@ Object.assign(NeonProjects.prototype, {
       const tasks = await this.calCache.get(key);
       const { byId } = planIndex(tasks);
       for (const t of tasks) {
-        if (t.external || !(t.due || t.start || t.scheduled)) continue;
+        if (t.external || !(t.due || t.start || t.scheduled || t.done)) continue;
         const kind = planBarKind(t, planState(t, byId, today));
         for (const m of calMarkers(t, kind, today)) out.push({ ...base, ...m, key: `${t.file.path}:${t.line}`, text: planText(t.raw) || t.raw, note: t.file.basename, file: t.file, line: t.line });
       }
@@ -182,7 +205,7 @@ Object.assign(NeonProjects.prototype, {
           if (li.task === undefined) continue;
           const n = li.position.start.line;
           const t = planTask(lines[n], { file: f, line: n });
-          if (t && (t.due || t.start || t.scheduled) && (all || t.id || planHasTag(t.raw, NEON_PLAN.taskTag))) tasks.push(t);
+          if (t && (t.due || t.start || t.scheduled || t.done) && (all || t.id || planHasTag(t.raw, NEON_PLAN.taskTag))) tasks.push(t);
         }
         hit = { mtime: f.stat.mtime, tasks };
         this.calFiles.set(f.path, hit);

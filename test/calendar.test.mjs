@@ -27,10 +27,22 @@ test('markers: start ●, scheduled ■ and due ▲, one each; a milestone once;
     ['due', '2026-12-15', null],
   ], 'not started and both its start dates have passed: late starts, in amber');
   const m = task('- [ ] #task Contoso sign-off #milestone 📅 2026-12-18');
-  assert.deepEqual(plain(C.calMarkers(m, 'waiting', TODAY)), [{ date: '2026-12-18', mark: 'milestone', kind: 'waiting', late: null }]);
+  assert.deepEqual(plain(C.calMarkers(m, 'waiting', TODAY)), [{ date: '2026-12-18', mark: 'milestone', kind: 'waiting', late: null, also: [] }]);
   assert.deepEqual(plain(C.calMarkers(task('- [ ] #task No dates yet'), 'ready', TODAY)), []);
   const same = task('- [ ] #task Same day 🛫 2026-12-14 ⏳ 2026-12-14');
   assert.equal(C.calMarkers(same, 'ready', TODAY).length, 1, 'a scheduled date on the start date is one marker');
+});
+
+test('one marker per task and day: done, then due, scheduled, start; the others named in it (11 Dec)', () => {
+  const t = task('- [ ] #task Contoso planning workshop [duration:: 1d] 🆔 om-9 📅 2026-12-11 🛫 2026-12-11 ⏳ 2026-12-11');
+  assert.deepEqual(plain(C.calMarkers(t, 'ready', TODAY)), [{ date: TODAY, mark: 'due', kind: 'ready', late: null, also: ['scheduled', 'start'] }]);
+  const done = task('- [x] #task Contoso planning workshop 📅 2026-12-11 🛫 2026-12-11 ⏳ 2026-12-11 ✅ 2026-12-11');
+  assert.deepEqual(plain(C.calMarkers(done, 'done', TODAY)).map((m) => [m.mark, m.also]), [['done', ['due', 'scheduled', 'start']]], 'done outranks the rest');
+  const early = task('- [x] #task Finished early 🛫 2026-12-07 📅 2026-12-11 ✅ 2026-12-09');
+  assert.deepEqual(plain(C.calMarkers(early, 'done', TODAY)).map((m) => [m.date, m.mark]), [['2026-12-07', 'start'], ['2026-12-09', 'done'], ['2026-12-11', 'due']], 'on different days: one each');
+  const mixed = task('- [ ] #task Late twice 🛫 2026-12-09 📅 2026-12-09');
+  assert.deepEqual(plain(C.calMarkers(mixed, 'ready', TODAY)).map((m) => [m.mark, m.late]), [['due', 'overdue']], 'the worst lateness: overdue over a late start');
+  assert.match(C.calEntryText({ ...plain(C.calMarkers(t, 'ready', TODAY))[0], text: 'Contoso planning workshop', note: 'Office Move' }), /▲ Due \(also scheduled, start\) Fri 11 Dec/);
 });
 
 test('lateness: overdue in red only while open; in progress is no late start; paused, done and calm projects never late', () => {
