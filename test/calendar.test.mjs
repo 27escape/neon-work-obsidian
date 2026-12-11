@@ -45,7 +45,7 @@ test('one marker per task and day: done, then due, scheduled, start; the others 
   assert.match(C.calEntryText({ ...plain(C.calMarkers(t, 'ready', TODAY))[0], text: 'Contoso planning workshop', note: 'Office Move' }), /▲ Due \(also scheduled, start\) Fri 11 Dec/);
 });
 
-test('lateness: overdue in red only while open; in progress is no late start; paused, done and calm projects never late', () => {
+test('lateness: overdue in red only while open; in progress is no late start; done and calm projects never late; paused not shown', () => {
   const over = task('- [ ] #task Send the Globex quote 📅 2026-12-09');
   assert.equal(C.calMarkers(over, 'ready', TODAY)[0].late, 'overdue');
   const doing = task('- [/] #task Office move survey 🛫 2026-12-01 📅 2026-12-20');
@@ -53,7 +53,8 @@ test('lateness: overdue in red only while open; in progress is no late start; pa
   const done = task('- [x] #task Book the van 📅 2026-12-02 ✅ 2026-12-02');
   assert.equal(C.calMarkers(done, 'done', TODAY)[0].late, null);
   const paused = task('- [~] #task Maybe later 📅 2026-12-02');
-  assert.equal(C.calMarkers(paused, 'paused', TODAY)[0].late, null);
+  assert.deepEqual(plain(C.calMarkers(paused, 'paused', TODAY)), [], 'paused: not on the cards at all (11 Dec)');
+  assert.deepEqual(plain(C.calMarkers(task('- [ ] #task Summary of paused work 📅 2026-12-20'), 'paused', TODAY)), [], 'nor a summary whose subtasks are all paused');
   assert.equal(C.calMarkers(over, 'ready', TODAY, true)[0].late, null, 'calm: no lateness at all');
   const ms = task('- [ ] #task Go-live #milestone 📅 2026-12-01');
   assert.equal(C.calMarkers(ms, 'ready', TODAY)[0].late, 'overdue', 'a passed milestone is overdue');

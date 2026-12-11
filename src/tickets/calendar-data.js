@@ -1,7 +1,7 @@
 /* ---- The Calendar and Next 7 days cards (1.15.0): what they show -----------------------------------------------
  * Every task with a date, in a project or not, as markers on its days: ● 🛫 start, ■ ⏳ scheduled, ▲ 📅 due,
  * ✓ ✅ done, ◆ a milestone, ◇ a project's own due date; a task with several dates on one day has one marker there
- * (CAL_KEEP). A marker is filled with Planning's fixed state colour (plan-colours.js),
+ * (CAL_KEEP). Paused tasks ([~]) aren't shown. A marker is filled with Planning's fixed state colour (plan-colours.js),
  * never the theme's; a ring shows lateness in Planning's colours too: red on an overdue due date (or milestone or
  * project), amber on a start or scheduled date that has passed without the task starting. Project tasks get their
  * state as Planning works it out (what they wait for); other tasks from their checkbox. Only written dates are shown:
@@ -47,9 +47,10 @@ function calPlainKind(t) {
  * A task's markers (pure): [{ date, mark, kind, late, also }], one per day. kind: its state (Planning's kinds); late:
  * 'overdue' on an open task's passed due date, 'start' on a passed start or scheduled date it hasn't started by, else
  * null; also: the other dates the task has that day, which the marker stands for too. calm: no lateness at all (a
- * closed project's tasks).
+ * closed project's tasks). A paused task ([~], or a summary whose subtasks all are) has none.
  */
 function calMarkers(t, kind, today, calm = false) {
+  if (kind === 'paused') return []; // [~] paused (maybe never): off the calendar, as it is off Planning's schedule (11 Dec)
   const open = !planClosed(t) && kind !== 'paused' && kind !== 'done' && kind !== 'cancelled' && !calm;
   const out = [];
   if (t.done && kind === 'done') out.push({ date: t.done, mark: 'done', kind, late: null });

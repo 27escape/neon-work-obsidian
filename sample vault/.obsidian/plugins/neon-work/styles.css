@@ -7441,6 +7441,13 @@ body.is-mobile .nd-hero-actions .nd-action .nd-btn-label {
   text-align: center;
 }
 /* 1.15.1: or icons only (the setting "Buttons on phones and tablets"): shown whatever the pane's width, big enough to tap */
+body.is-mobile .nd-hero-actions.is-icons {
+  gap: 12px;
+}
+/* to the right; an auto margin rather than flex-end, so a row too long for the screen still scrolls from its start */
+body.is-mobile .nd-hero-actions.is-icons > .nd-action:first-child {
+  margin-left: auto;
+}
 body.is-mobile .nd-hero-actions.is-icons .nd-action {
   padding: 6px 9px;
 }
