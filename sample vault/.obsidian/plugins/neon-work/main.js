@@ -396,6 +396,14 @@ async function createUnique(app, folder, name, content = '', { templater = false
  * Planning, which opens in a tab of its own): a note opened from the sidebar then gets the next tab, or a new one.
  */
 const leafReusable = (l) => !!l && !l.pinned && (!l.view || l.view.navigation !== false || l.view.getViewType() === 'empty');
+/**
+ * 1.15.1: a main-pane view's setState records the step in its tab's Back / Forward history. Obsidian records a change
+ * only when the view says so (ViewStateResult.history), which notes do and plain views don't, so Back from Projects
+ * (opened from the dashboard in the same tab) didn't lead back. Call it in the setState of every view with navigation.
+ */
+function navHistory(result) {
+  if (result && typeof result === 'object') result.history = true;
+}
 function reusableLeaf(app) {
   const ws = app.workspace;
   const recent = ws.getMostRecentLeaf(ws.rootSplit);
@@ -4959,6 +4967,11 @@ class DashboardView extends ItemView {
     // last numbers shown, so tiles count from there when a value changes
     this.prevNums = new Map();
   }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
+  }
   getViewType() {
     return VIEW_DASH;
   }
@@ -5154,7 +5167,7 @@ class DashboardView extends ItemView {
             { icon: 'waypoints', label: 'Graph', run: () => p.activate(VIEW_GRAPH, 'tab') },
           ]),
       // fork: no Search button: it only opened Obsidian's own search, which is a key press away
-      { icon: 'layout-dashboard', label: 'Edit layout', run: () => this.toggleEdit() }, // fork 1.6
+      { icon: 'pencil', label: 'Edit layout', run: () => this.toggleEdit() }, // fork 1.6
     ];
     // phones and tablets (1.15.1), so more buttons fit: icons only (the name on a long press and to screen readers),
     // or short labels, two-word ones on two lines (Settings → Dashboard → Buttons on phones and tablets)
@@ -6773,6 +6786,7 @@ class GraphView extends ItemView {
     return { mode: this.mode, scope: this.noteScope }; // saved as 'scope', as before
   }
   async setState(state, result) {
+    navHistory(result); // Back / Forward lead here (1.15.1)
     if (state) {
       // older layouts may still ask for 'concepts'; always show notes
       this.mode = 'notes';
@@ -8987,6 +9001,11 @@ class InboxView extends ItemView {
     this.navigation = true; // part of the main pane's Back / Forward history
     this.plugin = plugin;
   }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
+  }
   getViewType() {
     return VIEW_INBOX;
   }
@@ -9087,6 +9106,11 @@ class WeekView extends ItemView {
     this.navigation = true; // part of the main pane's Back / Forward history
     this.plugin = plugin;
     this.offset = 0; // weeks from this one: 0, -1 … -WEEK_BACK
+  }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
   }
   getViewType() {
     return VIEW_WEEK;
@@ -10074,6 +10098,11 @@ class TasksView extends ItemView {
     this.navigation = true; // part of the main pane's Back / Forward history
     this.plugin = plugin;
     this.handles = [];
+  }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
   }
   getViewType() {
     return VIEW_TASKS;
@@ -11317,7 +11346,7 @@ Object.assign(NeonTasks.prototype, {
       m.addItem((i) => i.setTitle('Open').setIcon('file-text').onClick(() => openFile(this.app, x.file, null, x.line)));
       const api = deckApi(this.app);
       const plan = x.scope && api && api.service ? api.service('openPlan') : null;
-      if (plan) m.addItem((i) => i.setTitle('Open in Planning').setIcon('calendar-range').onClick(() => plan(x.scope)));
+      if (plan) m.addItem((i) => i.setTitle('Open in Planning').setIcon('layout-dashboard').onClick(() => plan(x.scope)));
       m.showAtMouseEvent(e);
     });
     clickable(edit, { label: 'Edit' }); // review R8.1: keyboard and screen readers
@@ -11833,6 +11862,11 @@ class TimeView extends ItemView {
     this.navigation = true; // part of the main pane's Back / Forward history
     this.plugin = plugin;
     this.cursor = moment().startOf('day');
+  }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
   }
   getViewType() {
     return VIEW_TIME;
@@ -13131,6 +13165,11 @@ class ProjectsView extends ItemView {
     this.filter = 'active';
     this.query = '';
   }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
+  }
   getViewType() {
     return VIEW_TICKETS;
   }
@@ -14140,7 +14179,7 @@ Object.assign(NeonProjects.prototype, {
 function projectMenu(plugin, t, m) {
   m.addItem((i) => i.setTitle('Open').setIcon('briefcase').onClick(() => plugin.openProject(t.file)));
   m.addItem((i) => i.setTitle('Open in new tab').setIcon('file-plus-2').onClick(() => plugin.app.workspace.getLeaf('tab').openFile(t.file)));
-  m.addItem((i) => i.setTitle('Planning').setIcon('calendar-range').onClick(() => plugin.openPlan(plugin.planScope(t), 'gantt'))); // fork
+  m.addItem((i) => i.setTitle('Planning').setIcon('layout-dashboard').onClick(() => plugin.openPlan(plugin.planScope(t), 'gantt'))); // fork
   m.addSeparator();
   if (t.noNote) {
     // fork: a project folder without a note of its own: offer to make one rather than write to its index note
@@ -14602,7 +14641,7 @@ class PlanView extends ItemView {
     return this.plan ? `Planning: ${planScopeTitle(this.plan)}` : 'Planning';
   }
   getIcon() {
-    return 'calendar-range';
+    return 'layout-dashboard';
   }
   getState() {
     return Object.assign(super.getState(), this.plan ? { kind: this.plan.kind, path: this.plan.path, mode: this.mode, weeks: this.weeks, graph: this.graph, who: this.who, lanes: this.lanes, ganttPhases: this.ganttPhases, levels: this.levels, folds: [...(this.folds || new Map())] } : {});
@@ -18214,7 +18253,7 @@ Object.assign(NeonProjects.prototype, {
         menu.addItem((i) =>
           i
             .setTitle(isTask ? 'Planning: edit this task' : 'Planning: new task here')
-            .setIcon('calendar-range')
+            .setIcon('layout-dashboard')
             .onClick(() => this.openTaskEditor({ scope, file, line: isTask ? n : null, at: n })),
         );
         if (isTask) menu.addItem((i) => i.setTitle('Planning: new task after this').setIcon('list-plus').onClick(() => this.openTaskEditor({ scope, file, afterLine: n })));
@@ -18259,7 +18298,7 @@ Object.assign(NeonProjects.prototype, {
       this.planButtons.delete(v);
       if (!scope) continue;
       // fork: one button with a word beside its icon, so it is easy to spot
-      const e = v.addAction('calendar-range', 'Planning: Gantt chart, board, graph and task list', () => this.openPlan(scope, 'gantt'));
+      const e = v.addAction('layout-dashboard', 'Planning: Gantt chart, board, graph and task list', () => this.openPlan(scope, 'gantt'));
       e.addClass('np-action');
       e.createSpan({ cls: 'np-action-label', text: 'Planning' });
       const els = [e];
@@ -18448,7 +18487,7 @@ Object.assign(NeonProjects.prototype, {
     for (const line of calEntryText(e).split('\n')) m.addItem((i) => i.setTitle(line).setDisabled(true));
     m.addSeparator();
     m.addItem((i) => i.setTitle('Open').setIcon('file-text').onClick(() => this.calOpen(e)));
-    if (e.scope) m.addItem((i) => i.setTitle('Open in Planning').setIcon('calendar-range').onClick(() => this.openPlan(e.scope, 'gantt')));
+    if (e.scope) m.addItem((i) => i.setTitle('Open in Planning').setIcon('layout-dashboard').onClick(() => this.openPlan(e.scope, 'gantt')));
     m.showAtMouseEvent(evt);
   },
   /** A marker that acts: hover text, click to open, right-click / long press for the menu. */
@@ -18680,6 +18719,11 @@ class ResearchView extends ItemView {
     super(leaf);
     this.navigation = true; // part of the main pane's Back / Forward history
     this.plugin = plugin;
+  }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
   }
   getViewType() {
     return VIEW_RESEARCH;
@@ -20755,7 +20799,7 @@ const SETTINGS_GROUPS = {
   'neon-tickets:Projects': ['basic', 'briefcase', 'Which notes are projects'],
   'neon-tickets:Groups': ['adv', 'users', 'Customers or Areas: their name, property and folder'],
   'neon-tickets:Project folders and template': ['adv', 'folder-kanban', 'Project folders, where new projects go, template'],
-  'neon-tickets:Planning': ['more', 'calendar-range', 'Reports, holidays, you, plan problems'],
+  'neon-tickets:Planning': ['more', 'layout-dashboard', 'Reports, holidays, you, plan problems'],
   'neon-tickets:Status values': ['adv', 'list-ordered', 'The status values a project moves through'],
   'neon-tickets:Dashboard and reminders': ['more', 'bell', 'Projects card, timeline and due reminders'],
   'neon-research:': ['more', 'library', 'The research sections'],

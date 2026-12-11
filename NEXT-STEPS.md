@@ -8,7 +8,8 @@ fictional names only.
 - **1.15.0 released** (11 Dec, minor): Calendar and Next 7 days cards.
 - **For 1.15.1** (not released): the Tasks card took in Next 7 days (7 days / All button, 7 days first; markers and
   Planning colours in both views; filter all / projects / other; Next 7 days card removed, the Calendar row stays).
-  Also: on phones and tablets the dashboard's buttons are icons only (long press: the name), or
+  Also: Back from a page opened from the dashboard returns to it (views record history: navHistory); Edit layout's
+  icon is a pencil, Planning's the four-panel one. Closing a tab still closes it (not a step back). Also: on phones and tablets the dashboard's buttons are icons only (long press: the name), or
   short labels (New / note, This / week, Edit) by a Dashboard setting. Kevin to compare them on his phone.
 - **Calendar and Next 7 days cards** (11 Dec, released in 1.15.0): Projects module (`src/tickets/calendar-*.js`,
   `styles-calendar.css`), registered as dashboard cards `calendar` and `next7`; a saved layout gets them as a new row.

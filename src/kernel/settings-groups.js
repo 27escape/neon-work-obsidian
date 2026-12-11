@@ -29,7 +29,7 @@ const SETTINGS_GROUPS = {
   'neon-tickets:Projects': ['basic', 'briefcase', 'Which notes are projects'],
   'neon-tickets:Groups': ['adv', 'users', 'Customers or Areas: their name, property and folder'],
   'neon-tickets:Project folders and template': ['adv', 'folder-kanban', 'Project folders, where new projects go, template'],
-  'neon-tickets:Planning': ['more', 'calendar-range', 'Reports, holidays, you, plan problems'],
+  'neon-tickets:Planning': ['more', 'layout-dashboard', 'Reports, holidays, you, plan problems'],
   'neon-tickets:Status values': ['adv', 'list-ordered', 'The status values a project moves through'],
   'neon-tickets:Dashboard and reminders': ['more', 'bell', 'Projects card, timeline and due reminders'],
   'neon-research:': ['more', 'library', 'The research sections'],

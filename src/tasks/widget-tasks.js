@@ -208,7 +208,7 @@ Object.assign(NeonTasks.prototype, {
       m.addItem((i) => i.setTitle('Open').setIcon('file-text').onClick(() => openFile(this.app, x.file, null, x.line)));
       const api = deckApi(this.app);
       const plan = x.scope && api && api.service ? api.service('openPlan') : null;
-      if (plan) m.addItem((i) => i.setTitle('Open in Planning').setIcon('calendar-range').onClick(() => plan(x.scope)));
+      if (plan) m.addItem((i) => i.setTitle('Open in Planning').setIcon('layout-dashboard').onClick(() => plan(x.scope)));
       m.showAtMouseEvent(e);
     });
     clickable(edit, { label: 'Edit' }); // review R8.1: keyboard and screen readers

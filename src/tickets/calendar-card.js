@@ -24,7 +24,7 @@ Object.assign(NeonProjects.prototype, {
     for (const line of calEntryText(e).split('\n')) m.addItem((i) => i.setTitle(line).setDisabled(true));
     m.addSeparator();
     m.addItem((i) => i.setTitle('Open').setIcon('file-text').onClick(() => this.calOpen(e)));
-    if (e.scope) m.addItem((i) => i.setTitle('Open in Planning').setIcon('calendar-range').onClick(() => this.openPlan(e.scope, 'gantt')));
+    if (e.scope) m.addItem((i) => i.setTitle('Open in Planning').setIcon('layout-dashboard').onClick(() => this.openPlan(e.scope, 'gantt')));
     m.showAtMouseEvent(evt);
   },
   /** A marker that acts: hover text, click to open, right-click / long press for the menu. */

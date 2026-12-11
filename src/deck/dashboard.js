@@ -20,6 +20,11 @@ class DashboardView extends ItemView {
     // last numbers shown, so tiles count from there when a value changes
     this.prevNums = new Map();
   }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
+  }
   getViewType() {
     return VIEW_DASH;
   }
@@ -215,7 +220,7 @@ class DashboardView extends ItemView {
             { icon: 'waypoints', label: 'Graph', run: () => p.activate(VIEW_GRAPH, 'tab') },
           ]),
       // fork: no Search button: it only opened Obsidian's own search, which is a key press away
-      { icon: 'layout-dashboard', label: 'Edit layout', run: () => this.toggleEdit() }, // fork 1.6
+      { icon: 'pencil', label: 'Edit layout', run: () => this.toggleEdit() }, // fork 1.6
     ];
     // phones and tablets (1.15.1), so more buttons fit: icons only (the name on a long press and to screen readers),
     // or short labels, two-word ones on two lines (Settings → Dashboard → Buttons on phones and tablets)

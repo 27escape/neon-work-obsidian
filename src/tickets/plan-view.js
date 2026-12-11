@@ -53,7 +53,7 @@ class PlanView extends ItemView {
     return this.plan ? `Planning: ${planScopeTitle(this.plan)}` : 'Planning';
   }
   getIcon() {
-    return 'calendar-range';
+    return 'layout-dashboard';
   }
   getState() {
     return Object.assign(super.getState(), this.plan ? { kind: this.plan.kind, path: this.plan.path, mode: this.mode, weeks: this.weeks, graph: this.graph, who: this.who, lanes: this.lanes, ganttPhases: this.ganttPhases, levels: this.levels, folds: [...(this.folds || new Map())] } : {});

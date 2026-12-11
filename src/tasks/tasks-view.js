@@ -10,6 +10,11 @@ class TasksView extends ItemView {
     this.plugin = plugin;
     this.handles = [];
   }
+  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
+  async setState(state, result) {
+    navHistory(result);
+    await super.setState(state, result);
+  }
   getViewType() {
     return VIEW_TASKS;
   }

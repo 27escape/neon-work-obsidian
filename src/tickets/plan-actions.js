@@ -36,7 +36,7 @@ Object.assign(NeonProjects.prototype, {
         menu.addItem((i) =>
           i
             .setTitle(isTask ? 'Planning: edit this task' : 'Planning: new task here')
-            .setIcon('calendar-range')
+            .setIcon('layout-dashboard')
             .onClick(() => this.openTaskEditor({ scope, file, line: isTask ? n : null, at: n })),
         );
         if (isTask) menu.addItem((i) => i.setTitle('Planning: new task after this').setIcon('list-plus').onClick(() => this.openTaskEditor({ scope, file, afterLine: n })));
@@ -81,7 +81,7 @@ Object.assign(NeonProjects.prototype, {
       this.planButtons.delete(v);
       if (!scope) continue;
       // fork: one button with a word beside its icon, so it is easy to spot
-      const e = v.addAction('calendar-range', 'Planning: Gantt chart, board, graph and task list', () => this.openPlan(scope, 'gantt'));
+      const e = v.addAction('layout-dashboard', 'Planning: Gantt chart, board, graph and task list', () => this.openPlan(scope, 'gantt'));
       e.addClass('np-action');
       e.createSpan({ cls: 'np-action-label', text: 'Planning' });
       const els = [e];

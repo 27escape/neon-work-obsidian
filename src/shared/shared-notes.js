@@ -40,6 +40,14 @@ async function createUnique(app, folder, name, content = '', { templater = false
  * Planning, which opens in a tab of its own): a note opened from the sidebar then gets the next tab, or a new one.
  */
 const leafReusable = (l) => !!l && !l.pinned && (!l.view || l.view.navigation !== false || l.view.getViewType() === 'empty');
+/**
+ * 1.15.1: a main-pane view's setState records the step in its tab's Back / Forward history. Obsidian records a change
+ * only when the view says so (ViewStateResult.history), which notes do and plain views don't, so Back from Projects
+ * (opened from the dashboard in the same tab) didn't lead back. Call it in the setState of every view with navigation.
+ */
+function navHistory(result) {
+  if (result && typeof result === 'object') result.history = true;
+}
 function reusableLeaf(app) {
   const ws = app.workspace;
   const recent = ws.getMostRecentLeaf(ws.rootSplit);
