@@ -6262,6 +6262,185 @@ svg.np-gantt .np-g-link.is-hot {
 .np-project-note .dataview.inline-field-standalone-value {
   background-color: transparent;
 }
+/* @css src/tickets/styles-calendar.css */
+/* ---- The Calendar and Next 7 days cards (1.15.0): calendar-card.js, calendar-next.js ----------------------------
+ * Markers keep Planning's fixed colours (drawn inline); the theme gives only ink, lines and backgrounds. */
+.nc-cal-body {
+  display: flex;
+  flex-direction: column;
+}
+.nc-weeks .nd-btn-label {
+  font: 600 11px var(--nd-mono, monospace);
+}
+.nd-icon-btn.is-active {
+  color: var(--nd-accent, var(--interactive-accent));
+}
+.nc-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 3px;
+  min-height: 0;
+}
+.nc-grid > .nc-dow {
+  font: 600 10px var(--nd-mono, monospace);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nd-faint, var(--text-faint));
+  text-align: center;
+  align-self: end;
+  padding-bottom: 2px;
+}
+.nc-day {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 44px;
+  padding: 3px 4px;
+  border-radius: var(--nd-radius-s, 6px);
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  overflow: hidden;
+}
+.nc-grid.is-w4 .nc-day {
+  min-height: 34px;
+}
+.nc-day.is-off {
+  background: var(--background-secondary);
+}
+.nc-day.is-past {
+  opacity: 0.72;
+}
+.nc-day.is-today {
+  border-color: var(--nd-accent, var(--interactive-accent));
+  box-shadow: inset 0 0 0 1px var(--nd-accent, var(--interactive-accent));
+  opacity: 1;
+}
+.nc-num {
+  font: 600 11px var(--nd-mono, monospace);
+  color: var(--text-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+  align-self: flex-start;
+  border-radius: var(--nd-radius-s, 4px);
+  padding: 0 2px;
+}
+.nc-day.is-today .nc-num {
+  color: var(--nd-accent, var(--interactive-accent));
+}
+.nc-num[role='button'] {
+  cursor: pointer;
+}
+.nc-num[role='button']:hover {
+  background: var(--background-modifier-hover);
+}
+.nc-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 3px;
+  min-height: 0;
+}
+.nc-mark-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--nd-radius-s, 4px);
+  cursor: pointer;
+}
+.nc-mark-wrap:hover,
+.nc-mark-wrap:focus-visible {
+  background: var(--background-modifier-hover);
+}
+.nc-mark {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.nc-more {
+  font: 600 10px var(--nd-mono, monospace);
+  color: var(--text-muted);
+  padding: 1px 3px;
+  border-radius: var(--nd-radius-s, 4px);
+  cursor: pointer;
+  align-self: center;
+}
+.nc-more:hover {
+  background: var(--background-modifier-hover);
+}
+.nc-empty {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+/* the list: Next 7 days, and the Calendar on a narrow card or a phone */
+.nc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.nc-list-day {
+  font: 600 10.5px var(--nd-mono, monospace);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nd-faint, var(--text-faint));
+  margin: 8px 0 2px;
+}
+.nc-list-day:first-child {
+  margin-top: 0;
+}
+.nc-list-day.is-today {
+  color: var(--nd-accent, var(--interactive-accent));
+}
+.nc-list-day.is-overdue {
+  color: #d93b3b; /* Planning's overdue red, whatever the theme */
+}
+.nc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: var(--nd-radius-s, 6px);
+  cursor: pointer;
+}
+.nc-row:hover,
+.nc-row:focus-visible {
+  background: var(--background-modifier-hover);
+}
+.nc-row-mark {
+  flex: none;
+  padding-top: 3px;
+}
+.nc-row-main {
+  min-width: 0;
+  flex: 1;
+}
+.nc-row-text {
+  font-size: 13px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.nc-row-meta {
+  font-size: 11px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nc-row.is-closed .nc-row-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
 /* @src neon-research/styles.css */
 /* @css src/research/styles.css */
 /* RESEARCH — uses the Dashboard's --nd-* tokens */

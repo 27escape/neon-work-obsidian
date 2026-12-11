@@ -5,6 +5,11 @@ fictional names only.
 
 ## Now
 
+- **Calendar and Next 7 days cards** (11 Dec, for 1.15.0; not released): Projects module (`src/tickets/calendar-*.js`,
+  `styles-calendar.css`), registered as dashboard cards `calendar` and `next7`; a saved layout gets them as a new row.
+  Kevin chose: Planning's colours (not the theme's, not urgency), 2 weeks by default with a 2w / 4w button, both
+  cards, no forecast dates. Still to try in Obsidian: how the grid looks on a real dashboard, phones (the list).
+  Later, if wanted: a customer filter; forecast dates as hollow markers; tasks in daily notes without the task tag.
 - **1.14.0 released** (10 Dec, minor): planning fields shaded, `plan-order: sequence`, parents keep their duration,
   the day after a milestone, Parent field and Add subtask, anchored hatching, arrows fixed over milestones and phase bands.
 - Critical path: a milestone a summary waits for (its ⛔ on the summary) isn't marked critical, as the ⛔ applies to

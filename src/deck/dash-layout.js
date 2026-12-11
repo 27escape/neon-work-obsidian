@@ -9,7 +9,9 @@
  * Before 1.8 (1.6, 1.7) the layout was a 4 × 4 grid of named areas (dashLayout); the helpers below that read it are
  * kept to turn a saved grid into rows (dashFromGrid). */
 
-const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research' };
+const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research', calendar: 'Calendar', next7: 'Next 7 days' };
+/** The cards a 1.6–1.7 grid can hold (those of 1.8 and earlier): later ones join through the rows (dashRowsClean). */
+const DASH_GRID_CARDS = Object.keys(DASH_CARDS).filter((n) => !['calendar', 'next7'].includes(n));
 
 /** The cells of a name in a grid: { top, left, bottom, right } (inclusive), or null (pure). */
 function dashRect(grid, name) {
@@ -30,7 +32,7 @@ function dashRect(grid, name) {
 function dashLayoutValid(grid) {
   if (!Array.isArray(grid) || grid.length !== 4 || grid.some((r) => !Array.isArray(r) || r.length !== 4)) return false;
   const names = new Set(grid.flat());
-  if (names.size !== Object.keys(DASH_CARDS).length || [...names].some((n) => !DASH_CARDS[n])) return false;
+  if (names.size !== DASH_GRID_CARDS.length || [...names].some((n) => !DASH_GRID_CARDS.includes(n))) return false;
   for (const n of names) {
     const r = dashRect(grid, n);
     const cells = grid.flat().filter((x) => x === n).length;
@@ -57,9 +59,9 @@ function dashAddCard(grid, name) {
 /** A saved layout brought up to date: cards added since it was saved get a place; null when it can't be used (pure). */
 function dashUpgrade(grid) {
   if (!Array.isArray(grid) || grid.length !== 4 || grid.some((r) => !Array.isArray(r) || r.length !== 4)) return null;
-  if (grid.flat().some((n) => !DASH_CARDS[n])) return null;
+  if (grid.flat().some((n) => !DASH_GRID_CARDS.includes(n))) return null;
   let g = grid.map((r) => r.slice());
-  for (const n of Object.keys(DASH_CARDS)) if (!g.flat().includes(n)) g = dashAddCard(g, n);
+  for (const n of DASH_GRID_CARDS) if (!g.flat().includes(n)) g = dashAddCard(g, n);
   return dashLayoutValid(g) ? g : null;
 }
 
@@ -67,13 +69,14 @@ function dashUpgrade(grid) {
 
 const DASH_UNITS = 12;
 const DASH_MIN_ROW = 160; // a row always shows a card's header and a few lines
-const DASH_CARD_MIN = { activity: 290 }; // Activity needs 290 for six full weeks
+const DASH_CARD_MIN = { activity: 290, calendar: 230 }; // Activity needs 290 for six full weeks; the Calendar two weeks of days
 const DASH_MAX_PER_ROW = 4;
 /** The standard layout: the lists on top, Activity in the middle, the small cards at the bottom. */
 const DASH_ROWS = [
   { cols: 4, w: 2, cards: [{ id: 'inbox', span: 1 }, { id: 'tasks', span: 1 }, { id: 'global', span: 1 }, { id: 'tickets', span: 1 }] },
   { cols: 4, w: 1.4, cards: [{ id: 'recent', span: 1 }, { id: 'activity', span: 2 }, { id: 'time', span: 1 }] },
   { cols: 3, w: 1, cards: [{ id: 'claude', span: 1 }, { id: 'pulse', span: 1 }, { id: 'research', span: 1 }] },
+  { cols: 4, w: 1.4, cards: [{ id: 'calendar', span: 3 }, { id: 'next7', span: 1 }] }, // 1.15.0
 ];
 const dashClamp = (n, lo, hi, def) => (Number.isFinite(+n) ? Math.min(hi, Math.max(lo, Math.round(+n))) : def);
 const dashCopy = (rows) => rows.map((r) => ({ ...r, cards: r.cards.map((c) => ({ ...c })) }));
@@ -106,6 +109,13 @@ function dashRowsClean(rows) {
     // more than four: the rest start a row of their own, just after
     const hidden = !!r.hidden;
     for (let i = 0; i < Math.max(1, cards.length); i += DASH_MAX_PER_ROW) out.push({ cols, h: i ? null : h, w, hidden, cards: cards.slice(i, i + DASH_MAX_PER_ROW) });
+  }
+  // 1.15.0: a standard row none of whose cards were saved (the Calendar and Next 7 days) comes whole, after the others
+  for (const std of DASH_ROWS) {
+    if (std.cards.length < 2 || std.cards.some((c) => seen.has(c.id))) continue;
+    const active = out.filter((r) => !r.hidden).length;
+    out.splice(active, 0, { cols: std.cols, h: null, w: std.w, hidden: false, cards: std.cards.map((c) => ({ ...c })) });
+    for (const c of std.cards) seen.add(c.id);
   }
   for (const id of Object.keys(DASH_CARDS)) {
     if (seen.has(id)) continue;

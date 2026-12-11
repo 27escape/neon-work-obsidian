@@ -179,14 +179,18 @@
         "src/tickets/plan-report-folder.js",
         "src/tickets/plan-report-props.js",
         "src/tickets/plan-report.js",
-        "src/tickets/plan-actions.js"
+        "src/tickets/plan-actions.js",
+        "src/tickets/calendar-data.js",
+        "src/tickets/calendar-card.js",
+        "src/tickets/calendar-next.js"
       ],
       "css": [
         "src/tickets/styles-tracker.css",
         "src/tickets/styles-extras.css",
         "src/tickets/styles-plan.css",
         "src/tickets/styles-plan-editor.css",
-        "src/tickets/styles-plan-extra.css"
+        "src/tickets/styles-plan-extra.css",
+        "src/tickets/styles-calendar.css"
       ],
       "old": "Neon Tickets"
     },

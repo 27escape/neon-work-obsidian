@@ -54,7 +54,7 @@ test('tablets: a layout for each orientation; one not set up yet copies the othe
   // with neither, portrait starts from the desktop's rows cut to two columns
   const n = plain(T.dashNarrow(T.DASH_ROWS));
   assert.ok(n.every((r) => r.cols <= 2 && r.cards.length <= 2));
-  assert.deepEqual(n.map((r) => r.cards.map((c) => c.id)), [['inbox', 'tasks'], ['global', 'tickets'], ['recent', 'activity'], ['time'], ['claude', 'pulse'], ['research']]);
+  assert.deepEqual(n.map((r) => r.cards.map((c) => c.id)), [['inbox', 'tasks'], ['global', 'tickets'], ['recent', 'activity'], ['time'], ['claude', 'pulse'], ['research'], ['calendar', 'next7']]);
 });
 
 test('tablets: the first change in one orientation leaves the other as it was (bug in 1.11.0-beta)', async () => {

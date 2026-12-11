@@ -49,6 +49,7 @@ class NeonProjects extends Plugin {
     const dirty = () => {
       this.cache = null;
       this.planCache = null; // fork: plan counts on the rows
+      this.calCache = null; // 1.15.0: the Calendar cards' plans
       this.emitSoon();
       this.autoBaselinesSoon(); // a project that has just started gets its baseline
       const api = deckApi(this.app);
@@ -74,6 +75,8 @@ class NeonProjects extends Plugin {
     const api = deckApi(this.app);
     if (api) {
       api.unregisterWidget('tickets');
+      api.unregisterWidget('calendar');
+      api.unregisterWidget('next7');
       api.unregisterCapture('ticket');
       api.unregisterAction('tickets');
       api.unregisterFacts('tickets');
@@ -105,6 +108,9 @@ class NeonProjects extends Plugin {
     const api = deckApi(this.app);
     if (!api) return;
     api.registerWidget({ id: 'tickets', slot: 'tickets', title: 'Projects', icon: 'briefcase', open: () => this.openTracker(), openTitle: 'Open the Projects tab', mount: (card) => this.mountWidget(card) });
+    // 1.15.0: every dated task, project or not (calendar-card.js, calendar-next.js)
+    api.registerWidget({ id: 'calendar', slot: 'calendar', title: 'Calendar', icon: 'calendar-days', sub: 'Dated tasks', mount: (card) => this.mountCalendar(card) });
+    api.registerWidget({ id: 'next7', slot: 'next7', title: 'Next 7 days', icon: 'calendar-clock', sub: 'Overdue, today and the week ahead', mount: (card) => this.mountNextDays(card) });
     api.registerCapture({ id: 'ticket', label: 'Project', short: 'Project', icon: 'briefcase', order: 20, allowEmpty: true, run: (v) => this.newProject({ title: v }) });
     api.registerAction({ id: 'tickets', icon: 'briefcase', label: 'Projects', order: 20, view: VIEW_TICKETS, run: () => this.openTracker() });
     if (api.registerActivity)

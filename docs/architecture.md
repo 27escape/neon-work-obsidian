@@ -73,13 +73,14 @@ Settings that several modules need live in small shared objects, filled by which
 | Module | Methods other modules call | Called from |
 |---|---|---|
 | Dashboard (`neon-deck`) | `isExcluded(file)`, `inboxFolder()`, `reviewFolder()` | Tasks (`collect.js`, `done.js`, `new-note.js`, `props.js`), Projects (`model.js`), Planning (`plan-scope.js`) |
-| Tasks (`neon-tasks`) | `openTasks`, `doneTasks` (lists it keeps) | Dashboard (`areas-card.js`, `dash-ticker.js`) |
+| Tasks (`neon-tasks`) | `openTasks`, `doneTasks` (lists it keeps), `quickPath()`, `isTaskSource(…)` | Dashboard (`areas-card.js`, `dash-ticker.js`), Projects (`calendar-data.js`) |
 | Projects (`neon-tickets`) | `activeProjects()`, `collectProjects()`, `newTicket(…)`, `projectFolder()` | Dashboard (`areas-card.js`, `dash-ticker.js`), Tasks (`plugin.js`, `props.js`) |
 | Time (`neon-time`) | `days` (its saved day records), `logFolder()` | Dashboard (`dash-ticker.js`), Tasks (`props.js`) |
 
   Reading another module's data directly (`days`, `openTasks`) ties the reader to its shape; a service is the better route for anything new (review R6.3).
 - **The sidebar list** (Dashboard, Cards, then each module's action by `order`, then Graph) opens views in one main pane; `MAIN_VIEWS` lists the views that share it.
-- **The dashboard** (1.8) is a stack of rows (`dashRows`, `src/deck/dash-layout.js`): each row has 2 to 4 columns and its own height (dragged in pixels, at least `DASH_MIN_ROW`, or a share of the window) and holds cards side by side, drawn on one 12-column CSS grid. Hidden cards go to hidden rows under the rest. A module provides a card with `registerWidget`; *Edit layout* (`dash-edit.js`) moves, widens, hides and sizes them, with Cancel. Layouts saved by 1.6–1.7 (a 4 × 4 grid of named areas) are turned into rows on load (`dashFromGrid`).
+- **The dashboard** (1.8) is a stack of rows (`dashRows`, `src/deck/dash-layout.js`): each row has 2 to 4 columns and its own height (dragged in pixels, at least `DASH_MIN_ROW`, or a share of the window) and holds cards side by side, drawn on one 12-column CSS grid. Hidden cards go to hidden rows under the rest. A module provides a card with `registerWidget`; *Edit layout* (`dash-edit.js`) moves, widens, hides and sizes them, with Cancel. Layouts saved by 1.6–1.7 (a 4 × 4 grid of named areas) are turned into rows on load (`dashFromGrid`). A standard row none of whose cards a saved layout has (the Calendar and Next 7 days, 1.15.0) is added whole, after the others; any other new card joins the last row with room.
+- **The Calendar and Next 7 days cards** (1.15.0) belong to the Projects module (`src/tickets/calendar-*.js`), since they need the projects and their plans: project tasks come from `planCollect` with their Planning state (cached until a project note changes), other dated tasks from the note index (cached by each note's last change). Markers use Planning's fixed colours (`plan-colours.js`). Read only.
 - **Exclusions:** stats, the graph, tasks and projects skip the excluded folders: the setting, the templates folders (core Templates and Templater), top-level archive folders, and any a module registers.
 
 ## Notes the plugin reads
