@@ -22,7 +22,7 @@ Everything runs **100% locally**: no network calls, no telemetry, no remote font
 
 ## What it does
 
-The plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) switches what the main pane shows; notes open in the same pane, and Back / Forward move between them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.
+The plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) opens each one in a tab of its own, or goes to its tab if it is already open, as do the dashboard's buttons; a note opened from them takes their place, and Back returns to them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.
 
 ### Dashboard
 
