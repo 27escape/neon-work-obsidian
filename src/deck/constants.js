@@ -45,6 +45,7 @@ const SIGNOFFS = [
 const DEFAULT_SETTINGS = {
   name: '',
   openDashboardOnStartup: true,
+  mobileButtons: 'icons', // 1.15.1: the dashboard's top buttons on phones and tablets: 'icons' (icons only) or 'short' (short labels)
   theme: 'harbour',
   pattern: 'auto',
   settingsVersion: 3,

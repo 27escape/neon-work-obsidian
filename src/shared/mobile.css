@@ -52,11 +52,22 @@ body.is-phone .nd-hero-actions::-webkit-scrollbar {
 body.is-phone .nd-hero-actions .nd-action {
   flex: none;
 }
-/* 1.15.1: "New / note" and "This / week" on two lines (dashboard.js, DASH_MOBILE_LABELS) */
+/* 1.15.1: short labels, "New / note" and "This / week" on two lines (dashboard.js, DASH_MOBILE_LABELS) */
 body.is-mobile .nd-hero-actions .nd-action .nd-btn-label {
   white-space: pre-line;
   line-height: 1.1;
   text-align: center;
+}
+/* 1.15.1: or icons only (the setting "Buttons on phones and tablets"): shown whatever the pane's width, big enough to tap */
+body.is-mobile .nd-hero-actions.is-icons .nd-action {
+  padding: 6px 9px;
+}
+body.is-mobile .nd-hero-actions.is-icons .nd-action .nd-ico {
+  display: inline-flex;
+}
+body.is-mobile .nd-hero-actions.is-icons .nd-action .nd-ico svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* ---- dashboard cards: one column (phone portrait) or two (phone landscape, tablet portrait) ---- */

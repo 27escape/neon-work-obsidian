@@ -143,7 +143,11 @@ test('1.11: a row whose cards are missing on this device isn’t drawn as an emp
   assert.equal(H.dashPrune(added).length, H.DASH_ROWS.length, 'Done: the unused row goes');
 });
 
-test('1.15.1: on phones and tablets the hero buttons have short labels, two words on two lines', () => {
-  const M = load('neon-deck', ['DASH_MOBILE_LABELS']);
+test('1.15.1: on phones and tablets the hero buttons are icons only, or short labels with two words on two lines', () => {
+  const M = load('neon-deck', ['DASH_MOBILE_LABELS', 'dashMobileButtons', 'DEFAULT_SETTINGS']);
   assert.deepEqual(plain(M.DASH_MOBILE_LABELS), { 'New note': 'New\nnote', 'This week': 'This\nweek', 'Edit layout': 'Edit' });
+  assert.equal(M.dashMobileButtons(false, 'short'), 'full', 'the desktop always has icons and names');
+  assert.equal(M.dashMobileButtons(true, M.DEFAULT_SETTINGS.mobileButtons), 'icons', 'icons only by default');
+  assert.equal(M.dashMobileButtons(true, 'short'), 'short');
+  assert.equal(M.dashMobileButtons(true, 'nonsense'), 'icons');
 });

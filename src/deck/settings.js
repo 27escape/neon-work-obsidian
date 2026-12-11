@@ -54,6 +54,10 @@ class NeonSettingTab extends PluginSettingTab {
       .setName('Your name')
       .setDesc('Used in the dashboard greeting.')
       .addText((t) => t.setValue(s.name).onChange((v) => ((s.name = v.trim()), save())));
+    new Setting(containerEl)
+      .setName('Buttons on phones and tablets')
+      .setDesc('The buttons along the top of the dashboard: icons only (press and hold one for its name), or short labels (New / note, This / week, Edit). The desktop always shows icons and names.')
+      .addDropdown((d) => d.addOptions({ icons: 'Icons only', short: 'Short labels' }).setValue(s.mobileButtons === 'short' ? 'short' : 'icons').onChange(async (v) => ((s.mobileButtons = v), await save(), p.app.workspace.trigger('neon-deck:slots-changed'))));
     new Setting(containerEl).setName('Open dashboard on startup').addToggle((t) => t.setValue(s.openDashboardOnStartup).onChange((v) => ((s.openDashboardOnStartup = v), save())));
 
     new Setting(containerEl).setName('Locations').setHeading();

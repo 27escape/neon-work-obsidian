@@ -151,7 +151,7 @@ Neon Work started with a vault organised by customer, but the customer is just a
 
 ## On phones and tablets
 
-Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. The dashboard's buttons are narrower there: *New note* and *This week* on two lines, and *Edit layout* is *Edit*. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.
+Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. The dashboard's buttons along the top are icons only there (press and hold one for its name), or short labels if you prefer (*New / note*, *This / week*, *Edit*): *Settings → Dashboard → Buttons on phones and tablets*. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.
 
 ## Settings
 

@@ -7,6 +7,8 @@
 const DASH_GRID_MIN = 480; // 1.8: rows have their own minimums (dash-layout.js); below this the page scrolls
 /** The hero buttons' labels on phones and tablets (1.15.1): a line break keeps them narrow. */
 const DASH_MOBILE_LABELS = { 'New note': 'New\nnote', 'This week': 'This\nweek', 'Edit layout': 'Edit' };
+/** How the hero buttons are drawn (pure): 'full' on a desktop; on phones and tablets 'icons' (the default) or 'short'. */
+const dashMobileButtons = (mobile, setting) => (!mobile ? 'full' : setting === 'short' ? 'short' : 'icons');
 
 class DashboardView extends ItemView {
   constructor(leaf, plugin) {
@@ -215,11 +217,16 @@ class DashboardView extends ItemView {
       // fork: no Search button: it only opened Obsidian's own search, which is a key press away
       { icon: 'layout-dashboard', label: 'Edit layout', run: () => this.toggleEdit() }, // fork 1.6
     ];
+    // phones and tablets (1.15.1), so more buttons fit: icons only (the name on a long press and to screen readers),
+    // or short labels, two-word ones on two lines (Settings → Dashboard → Buttons on phones and tablets)
+    const mode = dashMobileButtons(NEON_MOBILE.on, p.settings.mobileButtons);
+    el.toggleClass('is-icons', mode === 'icons');
     for (const a of acts) {
-      // phones and tablets (1.15.1): two-word labels on two lines, and Edit layout is Edit, so more buttons fit
-      const text = NEON_MOBILE.on ? DASH_MOBILE_LABELS[a.label] || a.label : a.label;
+      const text = mode === 'icons' ? '' : mode === 'short' ? DASH_MOBILE_LABELS[a.label] || a.label : a.label;
       const b = button(el, { icon: a.icon, text, cls: 'nd-action', onClick: () => a.run() });
-      if (text !== a.label) b.setAttribute('aria-label', a.label);
+      if (text !== a.label) tip(b, a.label);
+      // a touch shows no tooltip: a long press (a contextmenu inside the plugin's views) names the button instead
+      if (mode === 'icons') b.addEventListener('contextmenu', (e) => (e.preventDefault(), new Notice(a.label, 1500)));
     }
   }
   syncLook() {
