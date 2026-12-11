@@ -4,9 +4,9 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
-> **1.14.0:** planning fields (`[duration:: ]`, `[owner:: ]`, 🆔, ⛔…) get a light grey background in project notes; `plan-order: sequence` makes tasks follow the one above them; what follows a milestone starts the next day; a parent task runs for at least its own duration; the task editor has a Parent field and Add subtask; a task waiting for dated work no longer counts as without dates. See [the release notes](docs/release-notes/1.14.0.md).
+> **1.15.0:** new **Calendar** and **Next 7 days** dashboard cards show every task with a date, project tasks included: a marker for each start, scheduled, due or done date, in Planning's colours, with red and amber rings for overdue and late starts; hover for the task, click to open it. See [the release notes](docs/release-notes/1.15.0.md).
 >
-> **1.13.2:** Planning marks tasks with no dates yet (a grey cross-hatch across their row, a count in the summary); in-progress tasks with no start date run from today instead of showing as overdue; a Planning tab left open overnight moves on to the new day. See [the release notes](docs/release-notes/1.13.2.md).
+> **1.14.0:** planning fields (`[duration:: ]`, `[owner:: ]`, 🆔, ⛔…) get a light grey background in project notes; `plan-order: sequence` makes tasks follow the one above them; what follows a milestone starts the next day; a parent task runs for at least its own duration; the task editor has a Parent field and Add subtask; a task waiting for dated work no longer counts as without dates. See [the release notes](docs/release-notes/1.14.0.md).
 >
 > Earlier releases: see [all the releases on GitHub](https://github.com/27escape/neon-work-obsidian/releases).
 
