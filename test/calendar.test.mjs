@@ -112,7 +112,7 @@ test('the hover text: the task, which date, where, its state and lateness', () =
   assert.match(C.calEntryText(E({ text: 'Office Move due', mark: 'project', project: 'Office Move', note: 'Office Move', status: 'inprogress' })), /◇ Project due[\s\S]*Project: inprogress/);
 });
 
-test('a layout saved before 1.15.0 gets the Calendar and Next 7 days as a row of their own, after the others', () => {
+test('a layout saved before 1.15.0 gets the Calendar as a row of its own, after the others', () => {
   const saved = [
     { cols: 4, w: 2, cards: [{ id: 'inbox', span: 1 }, { id: 'tasks', span: 1 }, { id: 'global', span: 1 }, { id: 'tickets', span: 1 }] },
     { cols: 4, w: 1.4, cards: [{ id: 'recent', span: 1 }, { id: 'activity', span: 2 }, { id: 'time', span: 1 }] },
@@ -120,9 +120,10 @@ test('a layout saved before 1.15.0 gets the Calendar and Next 7 days as a row of
     { cols: 4, hidden: true, cards: [{ id: 'global', span: 1 }] },
   ];
   const rows = plain(D.dashRowsClean(saved));
-  assert.deepEqual(rows[3].cards, [{ id: 'calendar', span: 3 }, { id: 'next7', span: 1 }]);
+  assert.deepEqual(rows[3].cards, [{ id: 'calendar', span: 4 }]);
   assert.equal(rows[3].hidden, false);
-  // one of them saved (moved or hidden) already: the other joins the last row with room, as cards always have
-  const some = plain(D.dashRowsClean([...saved.slice(0, 2), { cols: 3, cards: [{ id: 'claude', span: 1 }, { id: 'pulse', span: 1 }, { id: 'research', span: 1 }, { id: 'next7', span: 1 }] }]));
-  assert.ok(some.flatMap((r) => r.cards).filter((c) => c.id === 'calendar').length === 1);
+  // a layout from 1.15.0 that has Next 7 days: it is dropped (now the Tasks card's 7 days view), the Calendar stays where it was
+  const old = plain(D.dashRowsClean([...saved.slice(0, 3), { cols: 4, cards: [{ id: 'calendar', span: 3 }, { id: 'next7', span: 1 }] }]));
+  assert.deepEqual(old[3].cards, [{ id: 'calendar', span: 3 }]);
+  assert.ok(!old.flatMap((r) => r.cards).some((c) => c.id === 'next7'));
 });

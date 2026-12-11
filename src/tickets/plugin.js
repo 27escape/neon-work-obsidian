@@ -76,7 +76,7 @@ class NeonProjects extends Plugin {
     if (api) {
       api.unregisterWidget('tickets');
       api.unregisterWidget('calendar');
-      api.unregisterWidget('next7');
+      if (api.unprovide) (api.unprovide('calendar'), api.unprovide('openPlan'));
       api.unregisterCapture('ticket');
       api.unregisterAction('tickets');
       api.unregisterFacts('tickets');
@@ -108,9 +108,11 @@ class NeonProjects extends Plugin {
     const api = deckApi(this.app);
     if (!api) return;
     api.registerWidget({ id: 'tickets', slot: 'tickets', title: 'Projects', icon: 'briefcase', open: () => this.openTracker(), openTitle: 'Open the Projects tab', mount: (card) => this.mountWidget(card) });
-    // 1.15.0: every dated task, project or not (calendar-card.js, calendar-next.js)
+    // 1.15.0: every dated task, project or not (calendar-card.js)
     api.registerWidget({ id: 'calendar', slot: 'calendar', title: 'Calendar', icon: 'calendar-days', sub: 'Dated tasks', mount: (card) => this.mountCalendar(card) });
-    api.registerWidget({ id: 'next7', slot: 'next7', title: 'Next 7 days', icon: 'calendar-clock', sub: 'Overdue, today and the week ahead', mount: (card) => this.mountNextDays(card) });
+    // 1.15.1: the Tasks card's 7 days view and its project tasks' colours come from here (calendar-data.js)
+    if (api.provide) api.provide('calendar', () => this.collectCalendar());
+    if (api.provide) api.provide('openPlan', (scope) => this.openPlan(scope, 'gantt'));
     api.registerCapture({ id: 'ticket', label: 'Project', short: 'Project', icon: 'briefcase', order: 20, allowEmpty: true, run: (v) => this.newProject({ title: v }) });
     api.registerAction({ id: 'tickets', icon: 'briefcase', label: 'Projects', order: 20, view: VIEW_TICKETS, run: () => this.openTracker() });
     if (api.registerActivity)

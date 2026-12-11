@@ -20,7 +20,8 @@
     "src/shared/plan-draw.js",
     "src/shared/plan-problems.js",
     "src/shared/plan-steps.js",
-    "src/shared/plan-tree.js"
+    "src/shared/plan-tree.js",
+    "src/shared/cal-marks.js"
   ],
   "kernel": [
     "src/kernel/mother.js",
@@ -181,8 +182,7 @@
         "src/tickets/plan-report.js",
         "src/tickets/plan-actions.js",
         "src/tickets/calendar-data.js",
-        "src/tickets/calendar-card.js",
-        "src/tickets/calendar-next.js"
+        "src/tickets/calendar-card.js"
       ],
       "css": [
         "src/tickets/styles-tracker.css",

@@ -17,8 +17,10 @@ Object.assign(NeonTasks.prototype, {
   /**
    * Open tasks ([ ] and [/]) from: lines with the task tag anywhere (fork, Tasks-plugin style), notes tagged
    * “tasks”, the Todo note and recent daily/weekly notes. Excluded folders (archive, templates) are skipped.
+   * Project tasks only with the "Tasks in projects" setting, or projects: true (the Tasks card filters them itself);
+   * each is marked project: true.
    */
-  async collectTasks() {
+  async collectTasks({ projects = null } = {}) {
     const app = this.app;
     const today = moment().startOf('day');
     const todayKey = today.format('YYYY-MM-DD');
@@ -29,17 +31,18 @@ Object.assign(NeonTasks.prototype, {
     for (const { file: f, cache } of noteIndex(app).withOpenTasks()) {
       if (this.isLegacyTicket(cache)) continue;
       // fork: tasks in a project note or project folder are the project's plan (Projects), not shown here
-      if (this.settings.projectTasks !== 'all' && f.path !== todo && planScopeOf(app, f, cache)) continue;
+      const inProject = f.path !== todo && !!planScopeOf(app, f, cache);
+      if (inProject && !(projects == null ? this.settings.projectTasks === 'all' : projects)) continue;
       if (deck && deck.isExcluded && deck.isExcluded(f)) continue;
       const d = dailyDateOf(app, f);
       const daily = d && !d.isAfter(today) && today.diff(d, 'days') <= this.settings.carryDays ? d : null;
       // every open checkbox counts here; elsewhere only lines with the task tag
       const all = f.path === todo || this.isTaskSource(f, cache) || !!daily;
       if (!all && !tag) continue;
-      sources.set(f.path, { f, cache, daily, all });
+      sources.set(f.path, { f, cache, daily, all, inProject });
     }
     const out = [];
-    for (const { f, cache, daily, all } of sources.values()) {
+    for (const { f, cache, daily, all, inProject } of sources.values()) {
       const lis = cache.listItems.filter((li) => li.task === ' ' || li.task === '/');
       const lines = (await app.vault.cachedRead(f)).split('\n');
       for (const li of lis) {
@@ -60,6 +63,8 @@ Object.assign(NeonTasks.prototype, {
           display: taskDisplay(raw, tag),
           priority: planPriority(raw), // fork: the Tasks plugin's priority
           quick: f.path === todo,
+          box: li.task,
+          project: inProject,
         });
       }
     }

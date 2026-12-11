@@ -1,39 +1,18 @@
 /* ---- The Calendar card (1.15.0) -----------------------------------------------------------------------------------
  * Two weeks of days from this week's Monday (four at a press of the 2w / 4w button), every dated task as a marker on
- * its day (calendar-data.js), one per task and day. Hover a marker for the task, click to open its note at the line, right-click (press
+ * its day (src/shared/cal-marks.js), one per task and day. Hover a marker for the task, click to open its note at the line, right-click (press
  * and hold on a phone or tablet) for a menu: the details, Open, Open in Planning. A busy day shows its first markers
  * and "+N"; the day's number lists them all. Days off (weekends, the base folder's Holidays note) are shaded. On a
  * narrow card the days are a list instead of a grid. Which range, filter and "show done" are remembered per device. */
 
 const CAL_STORE = 'neon-work-calendar';
-const CAL_SHAPES = {
-  start: (s) => s.createSvg('circle', { attr: { cx: 6, cy: 6, r: 4.6 } }),
-  scheduled: (s) => s.createSvg('rect', { attr: { x: 1.6, y: 1.6, width: 8.8, height: 8.8, rx: 1 } }),
-  due: (s) => s.createSvg('polygon', { attr: { points: '6,1 11.2,10.6 0.8,10.6' } }),
-  milestone: (s) => s.createSvg('polygon', { attr: { points: '6,0.6 11.4,6 6,11.4 0.6,6' } }),
-  done: (s) => s.createSvg('circle', { attr: { cx: 6, cy: 6, r: 5.2 } }),
-};
-
-/** One marker: its shape filled with the state's colour, ringed in red (overdue) or amber (late start). */
-function calDrawMark(parent, e, size = 11) {
-  const svg = parent.createSvg('svg', { cls: ['nc-mark', `is-${e.mark}`, `np-k-${e.kind}`], attr: { viewBox: '0 0 12 12', width: size, height: size, 'aria-hidden': 'true' } });
-  const fill = planColour(e.kind);
-  const ring = e.late ? planLateColour(e.late === 'start' ? 'start' : 'overdue') : null;
-  if (e.mark === 'project') {
-    // a project's own date: a diamond outline with a small one inside, so it doesn't read as a milestone
-    svg.createSvg('polygon', { attr: { points: '6,0.9 11.1,6 6,11.1 0.9,6', fill: 'none', stroke: ring || fill, 'stroke-width': ring ? 2 : 1.6 } });
-    svg.createSvg('polygon', { attr: { points: '6,3.6 8.4,6 6,8.4 3.6,6', fill } });
-    return svg;
-  }
-  const shape = (CAL_SHAPES[e.mark] || CAL_SHAPES.due)(svg);
-  if (e.kind === 'cancelled') shape.setAttrs({ fill: 'none', stroke: fill, 'stroke-width': 1.4 });
-  else shape.setAttrs({ fill, stroke: ring || planMix(fill, '#000000', 0.35), 'stroke-width': ring ? 2 : 0.8 });
-  // done: a tick on the circle, so it isn't read as a start
-  if (e.mark === 'done') svg.createSvg('polyline', { attr: { points: '3.3,6.2 5.3,8.1 8.8,4.2', fill: 'none', stroke: '#ffffff', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } });
-  return svg;
-}
 
 Object.assign(NeonProjects.prototype, {
+  /** The saved choices on this device: { weeks: 2 | 4, which, done }. */
+  calPrefs() {
+    const v = calLoadPrefs(this.app, CAL_STORE) || {};
+    return { weeks: v.weeks === 4 ? 4 : 2, which: ['projects', 'other'].includes(v.which) ? v.which : 'all', done: !!v.done };
+  },
   /** Open an entry's note at its line (Ctrl / Cmd: a new tab). */
   calOpen(e, evt) {
     if (e.file) openFile(this.app, e.file, evt, e.line == null ? undefined : e.line);
@@ -65,31 +44,6 @@ Object.assign(NeonProjects.prototype, {
     for (const e of list) m.addItem((i) => i.setTitle(`${calMarkSign(e.mark)} ${e.text}${e.project ? ` · ${e.project}` : ''}`).onClick(() => this.calOpen(e)));
     m.showAtMouseEvent(evt);
   },
-  /** The saved choices on this device: { weeks: 2 | 4, which, done }. */
-  calPrefs() {
-    let v = null;
-    try {
-      v = JSON.parse((this.app.loadLocalStorage && this.app.loadLocalStorage(CAL_STORE)) || 'null');
-    } catch (e) {
-      v = null;
-    }
-    return { weeks: v && v.weeks === 4 ? 4 : 2, which: v && ['projects', 'other'].includes(v.which) ? v.which : 'all', done: !!(v && v.done) };
-  },
-  calSavePrefs(p) {
-    try {
-      if (this.app.saveLocalStorage) this.app.saveLocalStorage(CAL_STORE, JSON.stringify(p));
-    } catch (e) {
-      /* this device keeps no choices */
-    }
-  },
-  /** The filter menu (shared with Next 7 days): all / project / other tasks, and show done. */
-  calFilterMenu(prefs, evt, redraw) {
-    const m = new Menu();
-    for (const [v, label] of [['all', 'All tasks'], ['projects', 'Project tasks and dates'], ['other', 'Tasks outside projects']]) m.addItem((i) => i.setTitle(label).setChecked(prefs.which === v).onClick(() => ((prefs.which = v), this.calSavePrefs(prefs), redraw())));
-    m.addSeparator();
-    m.addItem((i) => i.setTitle('Show done and cancelled').setChecked(prefs.done).onClick(() => ((prefs.done = !prefs.done), this.calSavePrefs(prefs), redraw())));
-    m.showAtMouseEvent(evt);
-  },
   /** Redraw on any note change (while shown), project changes, a new day; → destroy. */
   calLive(card, render) {
     const soon = debounce(() => card.w.isConnected && (card.w.offsetParent ? render() : (card.stale = true)), 1500, true);
@@ -117,8 +71,8 @@ Object.assign(NeonProjects.prototype, {
     button(card.actions, { icon: 'chevron-left', cls: 'nd-icon-btn', title: 'Earlier', onClick: () => ((anchor = ymdAdd(anchor, -7 * prefs.weeks)), render()) });
     const now = button(card.actions, { icon: 'calendar-check', cls: 'nd-icon-btn', title: 'Back to this week', onClick: () => ((anchor = moment().format('YYYY-MM-DD')), render()) });
     button(card.actions, { icon: 'chevron-right', cls: 'nd-icon-btn', title: 'Later', onClick: () => ((anchor = ymdAdd(anchor, 7 * prefs.weeks)), render()) });
-    const span = button(card.actions, { text: '2w', cls: 'nd-icon-btn nc-weeks', title: 'Show 2 or 4 weeks', onClick: () => ((prefs.weeks = prefs.weeks === 2 ? 4 : 2), this.calSavePrefs(prefs), render()) });
-    button(card.actions, { icon: 'filter', cls: 'nd-icon-btn', title: 'Which tasks', onClick: (evt) => this.calFilterMenu(prefs, evt, render) });
+    const span = button(card.actions, { text: '2w', cls: 'nd-icon-btn nc-weeks', title: 'Show 2 or 4 weeks', onClick: () => ((prefs.weeks = prefs.weeks === 2 ? 4 : 2), calSavePrefs(this.app, CAL_STORE, prefs), render()) });
+    button(card.actions, { icon: 'filter', cls: 'nd-icon-btn', title: 'Which tasks', onClick: (evt) => calFilterMenu(prefs, evt, () => (calSavePrefs(this.app, CAL_STORE, prefs), render())) });
     let token = 0;
     let entries = null;
     let workCal = planCal();

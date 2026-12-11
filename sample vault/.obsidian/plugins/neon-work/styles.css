@@ -4115,6 +4115,28 @@ body:not(.nd-themed) .nd-empty {
 .nt-view-timeline .np-gantt .np-g-row.is-task {
   cursor: pointer;
 }
+
+/* ---- 1.15.1: the Tasks card's markers and 7 days / All switch (widget-tasks.js) ---- */
+.nt-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.nt-mark {
+  flex: none;
+  display: inline-flex;
+  padding-top: 3px;
+}
+.nt-check.is-hidden,
+.nt-edit-btn.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+.nt-view-switch .nd-btn-label {
+  font: 600 11px var(--nd-mono, monospace);
+  white-space: nowrap;
+}
 /* @src neon-time/styles.css */
 /* @css src/time/styles.css */
 /* TIME — uses the Dashboard's --nd-* tokens */
