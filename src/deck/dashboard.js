@@ -20,11 +20,6 @@ class DashboardView extends ItemView {
     // last numbers shown, so tiles count from there when a value changes
     this.prevNums = new Map();
   }
-  /** Back / Forward lead here (navHistory, src/shared/shared-notes.js). */
-  async setState(state, result) {
-    navHistory(result);
-    await super.setState(state, result);
-  }
   getViewType() {
     return VIEW_DASH;
   }

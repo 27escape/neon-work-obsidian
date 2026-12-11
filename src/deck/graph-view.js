@@ -39,7 +39,6 @@ class GraphView extends ItemView {
     return { mode: this.mode, scope: this.noteScope }; // saved as 'scope', as before
   }
   async setState(state, result) {
-    navHistory(result); // Back / Forward lead here (1.15.1)
     if (state) {
       // older layouts may still ask for 'concepts'; always show notes
       this.mode = 'notes';

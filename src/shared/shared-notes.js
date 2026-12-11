@@ -41,12 +41,35 @@ async function createUnique(app, folder, name, content = '', { templater = false
  */
 const leafReusable = (l) => !!l && !l.pinned && (!l.view || l.view.navigation !== false || l.view.getViewType() === 'empty');
 /**
- * 1.15.1: a main-pane view's setState records the step in its tab's Back / Forward history. Obsidian records a change
- * only when the view says so (ViewStateResult.history), which notes do and plain views don't, so Back from Projects
- * (opened from the dashboard in the same tab) didn't lead back. Call it in the setState of every view with navigation.
+ * 1.15.1: the tab's Back history. Obsidian records a step when a note opens, not when a plugin's view takes a tab's
+ * place (asking for it through setState's result didn't help: Back from Projects opened from the dashboard still went
+ * nowhere), so activateView puts what the tab showed before onto its Back list itself. Obsidian keeps that list on the leaf (history.backHistory, entries as leaf.getHistoryState()
+ * gives them); not in the public API, so every step is guarded and does nothing when it isn't there.
  */
-function navHistory(result) {
-  if (result && typeof result === 'object') result.history = true;
+function leafStep(leaf) {
+  try {
+    if (!leaf || !leaf.view || leaf.view.getViewType() === 'empty') return null;
+    if (typeof leaf.getHistoryState === 'function') return leaf.getHistoryState();
+    return { title: leaf.view.getDisplayText(), icon: leaf.view.getIcon(), state: leaf.getViewState(), eState: typeof leaf.getEphemeralState === 'function' ? leaf.getEphemeralState() : {} };
+  } catch (e) {
+    return null;
+  }
+}
+/** Put a step on the leaf's Back list (pure apart from the leaf): not twice in a row; Forward is cleared, as a new step clears it. */
+function pushStep(leaf, step) {
+  const h = leaf && leaf.history;
+  if (!step || !h || !Array.isArray(h.backHistory)) return false;
+  const last = h.backHistory[h.backHistory.length - 1];
+  const same = (a, b) => !!a && !!b && JSON.stringify(a.state) === JSON.stringify(b.state);
+  if (same(last, step)) return false;
+  h.backHistory.push(step);
+  if (Array.isArray(h.forwardHistory)) h.forwardHistory.length = 0;
+  try {
+    if (leaf.app && leaf.app.workspace) leaf.app.workspace.trigger('history-change', leaf);
+  } catch (e) {
+    /* the buttons follow at the next change */
+  }
+  return true;
 }
 function reusableLeaf(app) {
   const ws = app.workspace;
@@ -157,7 +180,11 @@ async function activateView(app, type, where = 'tab') {
   let leaf;
   if (where === 'tab') {
     leaf = reusableLeaf(app);
-    if (leaf.view.getViewType() !== type) await leaf.setViewState({ type, active: true });
+    if (leaf.view.getViewType() !== type) {
+      const before = leafStep(leaf);
+      await leaf.setViewState({ type, active: true });
+      pushStep(leaf, before);
+    }
   } else {
     leaf = ws.getLeavesOfType(type).find((l) => l.getRoot() !== ws.rootSplit);
     if (!leaf) {
