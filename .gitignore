@@ -17,3 +17,6 @@ node_modules/
 
 # codebase-model skill trial: threat models kept local, not published
 docs/threat-model*/
+
+# superpowers working files (plan ledgers)
+.superpowers/
