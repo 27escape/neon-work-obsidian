@@ -7,6 +7,7 @@
 const releaseNotesList = () => (typeof NEON_NOTES === 'object' && Array.isArray(NEON_NOTES) ? NEON_NOTES : []);
 
 /** Compare two versions part by part as numbers (1.10.0 is newer than 1.9.0): negative, 0 or positive. */
+// the same rule as cmpVersion in tools/release-notes.mjs (the build's copy): change both together
 function notesCmp(a, b) {
   const pa = String(a || '').split('.').map((x) => parseInt(x, 10) || 0);
   const pb = String(b || '').split('.').map((x) => parseInt(x, 10) || 0);

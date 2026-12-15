@@ -7,7 +7,8 @@ import { helpLinks } from './help.mjs';
 /** How many releases the plugin carries. */
 export const NOTES_COUNT = 5;
 
-/** Compare two versions part by part as numbers: 1.10.0 is newer than 1.9.0. Negative, 0 or positive. */
+/** Compare two versions part by part as numbers: 1.10.0 is newer than 1.9.0. Negative, 0 or positive. The plugin's
+ * copy is notesCmp in src/shared/release-notes.js: change both together. */
 export function cmpVersion(a, b) {
   const pa = String(a).split('.').map((x) => parseInt(x, 10) || 0);
   const pb = String(b).split('.').map((x) => parseInt(x, 10) || 0);

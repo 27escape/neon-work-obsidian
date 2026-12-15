@@ -1127,6 +1127,7 @@ function addHelpAction(view, key) {
 const releaseNotesList = () => (typeof NEON_NOTES === 'object' && Array.isArray(NEON_NOTES) ? NEON_NOTES : []);
 
 /** Compare two versions part by part as numbers (1.10.0 is newer than 1.9.0): negative, 0 or positive. */
+// the same rule as cmpVersion in tools/release-notes.mjs (the build's copy): change both together
 function notesCmp(a, b) {
   const pa = String(a || '').split('.').map((x) => parseInt(x, 10) || 0);
   const pb = String(b || '').split('.').map((x) => parseInt(x, 10) || 0);
@@ -8338,7 +8339,9 @@ class NeonDeck extends Plugin {
   async loadSettings() {
     const raw = (await this.loadData()) || {};
     this.settings = Object.assign({}, DEFAULT_SETTINGS, raw);
-    if (!Object.keys(raw).length) this.settings.notesSeen = ND_VERSION; // 1.16: a fresh install has nothing new to show
+    // 1.16: a fresh install has nothing new to show. Saved by the settingsVersion < 3 step below (empty data has no
+    // settingsVersion); test/release-notes-dot.test.mjs fails if that ever stops.
+    if (!Object.keys(raw).length) this.settings.notesSeen = ND_VERSION;
     setIgnoredTags(this.settings.excludeTags); // fork
     const s = this.settings;
     if (!Array.isArray(s.pinnedFolders)) s.pinnedFolders = [];

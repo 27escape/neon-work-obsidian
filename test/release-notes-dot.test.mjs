@@ -33,3 +33,27 @@ test('no notes in a unit-test build, and the setting starts empty', () => {
   assert.equal(R.releaseNotesList().length, 0);
   assert.equal(R.DEFAULT_SETTINGS.notesSeen, '');
 });
+
+// A Dashboard module with a stand-in vault: what loadSettings saves for the release notes' last-seen version.
+async function loaded(raw, { noMigration = false } = {}) {
+  const M = load('neon-deck', ['NeonDeck', 'ND_VERSION']);
+  const p = Object.create(M.NeonDeck.prototype);
+  const saves = [];
+  const vault = { configDir: '.obsidian', getAbstractFileByPath: () => null, adapter: { read: async () => { throw new Error('none'); }, exists: async () => false } };
+  p.app = { vault, internalPlugins: { getPluginById: () => null, plugins: {} }, plugins: { plugins: {} }, workspace: {} };
+  p.loadData = async () => (raw === null ? null : JSON.parse(JSON.stringify(raw)));
+  p.saveData = async (d) => saves.push(JSON.parse(JSON.stringify(d)));
+  await p.loadSettings();
+  return { s: p.settings, saves, version: M.ND_VERSION };
+}
+
+test('a fresh install saves the installed version as seen (no dot), on its own', async () => {
+  const { s, saves, version } = await loaded(null);
+  assert.equal(s.notesSeen, version);
+  assert.ok(saves.some((d) => d.notesSeen === version), 'notesSeen is saved');
+});
+
+test('an update from a version before the setting keeps it empty, so the dot shows', async () => {
+  const { s } = await loaded({ settingsVersion: 3, theme: 'harbour', sortRule: 1, dailySeeded: true });
+  assert.equal(s.notesSeen, '');
+});
