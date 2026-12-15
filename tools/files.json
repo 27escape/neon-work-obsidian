@@ -252,7 +252,8 @@
         "src/people/collect.js",
         "src/people/settings.js",
         "src/people/plugin.js",
-        "src/people/read.js"
+        "src/people/read.js",
+        "src/people/card.js"
       ],
       "css": [
         "src/people/styles.css"

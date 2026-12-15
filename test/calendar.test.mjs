@@ -120,10 +120,10 @@ test('a layout saved before 1.15.0 gets the Calendar as a row of its own, after 
     { cols: 4, hidden: true, cards: [{ id: 'global', span: 1 }] },
   ];
   const rows = plain(D.dashRowsClean(saved));
-  assert.deepEqual(rows[3].cards, [{ id: 'calendar', span: 4 }]);
+  assert.deepEqual(rows[3].cards[0], { id: 'calendar', span: 4 }); // 1.16: People joins the last row with room after it
   assert.equal(rows[3].hidden, false);
   // a layout from 1.15.0 that has Next 7 days: it is dropped (now the Tasks card's 7 days view), the Calendar stays where it was
   const old = plain(D.dashRowsClean([...saved.slice(0, 3), { cols: 4, cards: [{ id: 'calendar', span: 3 }, { id: 'next7', span: 1 }] }]));
-  assert.deepEqual(old[3].cards, [{ id: 'calendar', span: 3 }]);
+  assert.deepEqual(old[3].cards[0], { id: 'calendar', span: 3 });
   assert.ok(!old.flatMap((r) => r.cards).some((c) => c.id === 'next7'));
 });

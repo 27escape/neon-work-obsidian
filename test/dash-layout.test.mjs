@@ -31,7 +31,7 @@ test('saved rows made safe; new cards go at the end', () => {
 });
 
 test('a 1.6–1.7 grid becomes rows', () => {
-  assert.deepEqual(ids(G.dashFromGrid(DASH_LAYOUT)), [['inbox', 'tasks', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar']]);
+  assert.deepEqual(ids(G.dashFromGrid(DASH_LAYOUT)), [['inbox', 'tasks', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar', 'people']]); // 1.16: People joins the last row with room
   // Kevin's: Projects first, Research not there yet (it takes half of Stats)
   const mine = [
     ['tickets', 'tasks', 'global', 'inbox'],
@@ -40,9 +40,9 @@ test('a 1.6–1.7 grid becomes rows', () => {
     ['claude', 'pulse', 'pulse', 'time'],
   ];
   const rows = plain(G.dashFromGrid(mine));
-  assert.deepEqual(ids(rows), [['tickets', 'tasks', 'global', 'inbox'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar']], '1.15.0: the Calendar row comes whole, after the others (1.15.1: on its own)');
+  assert.deepEqual(ids(rows), [['tickets', 'tasks', 'global', 'inbox'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar', 'people']], '1.15.0: the Calendar row comes whole, after the others (1.15.1: on its own)');
   assert.deepEqual(rows.map((r) => r.w), [2, 1, 1, 1.4], 'the tall top row keeps twice the share');
-  assert.deepEqual(plain(rows[3].cards), [{ id: 'calendar', span: 4 }]);
+  assert.deepEqual(plain(rows[3].cards[0]), { id: 'calendar', span: 4 });
   assert.equal(rows[1].cards[1].span, 2, 'Activity stays two columns wide');
   assert.equal(G.dashFromGrid([['x']]), null);
 });
@@ -61,7 +61,8 @@ test('the plan: heights, places on the 12-column grid, reading order', () => {
   assert.ok(p.tracks[1] >= 290, 'Activity’s row is tall enough for six weeks');
   assert.ok(p.tracks[0] > p.tracks[2], 'the top row has the larger share');
   assert.deepEqual(p.cards.activity, { row: 2, start: 4, units: 6 });
-  assert.deepEqual(p.cards.research, { row: 3, start: 9, units: 4 });
+  assert.deepEqual(p.cards.research, { row: 3, start: 7, units: 3 }); // 1.16: People beside it
+  assert.deepEqual(p.cards.people, { row: 3, start: 10, units: 3 });
   assert.equal(p.order[0], 'inbox');
   // hidden cards: the row's others stretch; a row left empty goes, so the next moves up
   const hid = ['recent', 'activity', 'time'].reduce((r, id) => G.dashHide(r, id), G.DASH_ROWS);
@@ -92,7 +93,8 @@ test('changes: swap, move, widen, columns, rows', () => {
   assert.equal(G.dashWiden(G.DASH_ROWS, 'inbox', 1), null, 'no room in a full row');
   const w = G.dashWiden(G.DASH_ROWS, 'research', -1);
   assert.equal(w, null, 'already one column');
-  const two = G.dashSetCols(G.dashRemoveRow(G.dashAddRow(G.DASH_ROWS, 4), 4), 2, 4);
+  // 1.16: the third row is full (People), so People is hidden first to leave room
+  const two = G.dashRemoveRow(G.dashAddRow(G.dashHide(G.DASH_ROWS, 'people'), 4), 4);
   assert.equal(two[2].cols, 4);
   assert.equal(G.dashWiden(two, 'research', 1)[2].cards[2].span, 2);
   // bug in 1.8.0-beta.4: hidden cards counted, so a row of four (two hidden) couldn't have two columns
@@ -108,21 +110,21 @@ test('changes: swap, move, widen, columns, rows', () => {
 
 test('hidden cards wait in rows of their own, under the others (1.8)', () => {
   let r = G.dashHide(G.DASH_ROWS, 'tasks');
-  assert.deepEqual(ids(r), [['inbox', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar'], ['tasks']]);
+  assert.deepEqual(ids(r), [['inbox', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research', 'people'], ['calendar'], ['tasks']]);
   assert.equal(r[4].hidden, true);
   for (const id of ['inbox', 'global', 'tickets', 'pulse']) r = G.dashHide(r, id);
-  assert.deepEqual(ids(r), [['recent', 'activity', 'time'], ['claude', 'research'], ['calendar'], ['tasks', 'inbox', 'global', 'tickets'], ['pulse']], 'four to a hidden row; the emptied top row went');
+  assert.deepEqual(ids(r), [['recent', 'activity', 'time'], ['claude', 'research', 'people'], ['calendar'], ['tasks', 'inbox', 'global', 'tickets'], ['pulse']], 'four to a hidden row; the emptied top row went');
   assert.deepEqual(plain(G.dashHiddenIds(r)), ['tasks', 'inbox', 'global', 'tickets', 'pulse']);
   assert.equal(G.dashHide(r, 'pulse'), null, 'already hidden');
   // Show: the last row with room, or a row asked for, or a new one above the hidden rows
   const s1 = G.dashShow(r, 'inbox');
-  assert.deepEqual(ids(s1).slice(0, 3), [['recent', 'activity', 'time'], ['claude', 'research'], ['calendar', 'inbox']], 'the last row with room');
+  assert.deepEqual(ids(s1).slice(0, 3), [['recent', 'activity', 'time'], ['claude', 'research', 'people'], ['calendar', 'inbox']], 'the last row with room');
   const s2 = G.dashShow(r, 'inbox', 0);
   assert.deepEqual(ids(s2)[0], ['recent', 'activity', 'time', 'inbox']);
   assert.equal(G.dashSwapCards(r, 'tasks', 'claude'), null, 'no swapping with a hidden card');
   // a hidden card moved to a row is shown there; to a new row: above the hidden rows
   const m = G.dashMoveCard(r, 'pulse', 99);
-  assert.deepEqual(ids(m).slice(0, 4), [['recent', 'activity', 'time'], ['claude', 'research'], ['calendar'], ['pulse']]);
+  assert.deepEqual(ids(m).slice(0, 4), [['recent', 'activity', 'time'], ['claude', 'research', 'people'], ['calendar'], ['pulse']]);
   assert.equal(m[3].hidden, false);
   assert.deepEqual(ids(m)[4], ['tasks', 'inbox', 'global', 'tickets']);
   // settings from before the hidden rows: dashHidden alone
