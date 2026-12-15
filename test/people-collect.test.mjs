@@ -137,3 +137,13 @@ test('option C: a contact history, newest first, at most eight, from every sourc
   const many = person('Sam Taylor', {}, Array.from({ length: 12 }, (_, i) => `## 2026-11-${String(i + 1).padStart(2, '0')} call\n`).join(''));
   assert.equal(P.peopleBuild({ people: [many], notes: [], settings: settings(), today: T, me: '' })[0].history.length, 8);
 });
+
+test('Kevin: each history entry says where it came from (a time log, a meeting, their note, Spoke today)', () => {
+  const sam = person('Sam Taylor', { last_contact: '2026-12-18' }, '## 2026-12-01 call\n');
+  const notes = [
+    { path: 'Time Log/2026-11-19.md', basename: '2026-11-19', fm: {}, text: '| 08:29 | [[@Sam Taylor]] |', rule: 'all' },
+    { path: 'Meetings/Review.md', basename: 'Review', fm: {}, text: '## 2026-12-10\nattendees: [[@Sam Taylor]]\n', rule: 'attendees' },
+  ];
+  const [s] = P.peopleBuild({ people: [sam], notes, settings: settings(), today: T, me: '' });
+  assert.deepEqual(JSON.parse(JSON.stringify(s.history.map((h) => [h.date, h.source]))), [['2026-12-18', 'spoke'], ['2026-12-10', 'meeting'], ['2026-12-01', 'note'], ['2026-11-19', 'log']]);
+});

@@ -58,6 +58,9 @@ function peopleExcerpt(text, date, { max = 10, mentions = null } = {}) {
 /** A property value as text, with [[links]] shown by their alias or name. */
 const npPlain = (v) => String(v).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, t, a) => (a || t.split('/').pop()).replace(/^@/, ''));
 
+/** A history entry's icon by where it came from: a time log, a meeting, their own note, Spoke today. */
+const NP_SOURCE_ICON = { log: ['clock', 'Time log'], meeting: ['users', 'Meeting'], note: ['file-text', 'Their note'], spoke: ['message-circle', 'Spoke today'] };
+
 /** "every 1 week", "every 2 weeks", "every 10 days" (pure). */
 const npEveryText = (every) => (typeof every !== 'number' ? '' : every % 7 ? `every ${every} days` : `every ${every / 7} week${every === 7 ? '' : 's'}`);
 
@@ -132,6 +135,8 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
     const b = box('Contact history').createDiv('np-history');
     for (const h of person.history) {
       const r = b.createDiv({ cls: `np-history-row is-${h.kind}` });
+      const [ic, what] = NP_SOURCE_ICON[h.source] || NP_SOURCE_ICON.note;
+      tip(icon(r, ic, 'np-history-icon'), what);
       r.createSpan({ cls: 'np-history-date', text: npShort(h.date) });
       r.appendText(` · ${h.path === person.path ? `${h.label} (their note)` : h.label}${h.kind === 'met' ? ' (in a meeting)' : ''}`);
       if (h.path) clickable(r).addEventListener('click', (e) => open(h.path, e));

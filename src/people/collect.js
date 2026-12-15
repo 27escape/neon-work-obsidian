@@ -95,7 +95,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     }
     for (const e of both.events) {
       const path = find(e.target, n.path);
-      if (path) hist(path, { date: e.date, kind: e.kind, path: n.path, label: n.basename });
+      if (path) hist(path, { date: e.date, kind: e.kind, path: n.path, label: n.basename, source: n.rule === 'all' ? 'log' : 'meeting' }); // 'all' folders are time logs
     }
   }
   const defs = peopleDateDefs(s.dateProps);
@@ -116,9 +116,9 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     const own = s.ownHeadings ? peopleHeadingDates(p.text) : [];
     const textLines = String(p.text || '').replace(/\r/g, '').split('\n');
     const history = [...(histories.get(p.path) || [])];
-    for (const h of own) if (h.date <= today) history.push({ date: h.date, kind: 'spoke', path: p.path, label: npHeadingLabel(textLines[h.line], h.date) });
+    for (const h of own) if (h.date <= today) history.push({ date: h.date, kind: 'spoke', path: p.path, label: npHeadingLabel(textLines[h.line], h.date), source: 'note' });
     const prop = npDateOf(fm[s.lastProp]);
-    if (prop && prop <= today) history.push({ date: prop, kind: 'spoke', path: null, label: 'Spoke today' });
+    if (prop && prop <= today) history.push({ date: prop, kind: 'spoke', path: null, label: 'Spoke today', source: 'spoke' });
     if (prop && prop <= today) cands.push({ date: prop, path: null });
     const best = cands.reduce((a, c) => (!a || c.date > a.date ? c : a), null);
     const ownEvery = peopleEvery(fm[s.everyProp]);

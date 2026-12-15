@@ -219,6 +219,16 @@
 .np-history-date {
   font-weight: 600;
 }
+.np-history-icon {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: 6px;
+  color: var(--text-muted);
+}
+.np-history-icon svg {
+  width: 14px;
+  height: 14px;
+}
 .np-last-heading {
   font-weight: 600;
 }
