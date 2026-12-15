@@ -99,3 +99,9 @@ test('Kevin: a time log (every link counts) is always speaking to them; the atte
   const prop = both('', { attendees: 'a, b, c, d, e' }, { fileName: '2026-12-01 All hands' });
   assert.equal(prop.met['name:a'], '2026-12-01');
 });
+
+test('option C: every contact in a note, for the history (not only the latest)', () => {
+  const r = P.peopleNoteContactsBoth('## 2026-12-04 Fri\nattendees: [[@Steve Cotton|steve]]\n## 2026-11-27 Fri\nattendees: [[@Andrew Rogers|andrew]] [[@Steve Cotton|steve]]\n## 2026-11-20\nattendees: a, b, c, d, [[@Steve Cotton]]\n', {}, { rule: 'attendees', attendeesProp: 'attendees', fileName: 'Technical Lead Meetings', today: T, groupSize: 4 });
+  const steve = r.events.filter((e) => e.target === '@Steve Cotton').map((e) => `${e.date} ${e.kind}`);
+  assert.deepEqual(JSON.parse(JSON.stringify(steve)), ['2026-12-04 spoke', '2026-11-27 spoke', '2026-11-20 met']);
+});

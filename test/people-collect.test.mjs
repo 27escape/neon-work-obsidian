@@ -125,3 +125,15 @@ test('Kevin: being in a large meeting is shown but doesn\'t make someone in touc
   assert.equal(sam.status.state, 'overdue');
   assert.deepEqual(JSON.parse(JSON.stringify(sam.met)), { date: '2026-12-18', path: 'M/All hands.md' });
 });
+
+test('option C: a contact history, newest first, at most eight, from every source', () => {
+  const steve = person('Steve Cotton', { last_contact: '2026-12-12' }, '## 2026-11-19 Thu quick call\n- x\n## 121 2026-11-10 Tue\n');
+  const notes = [{ path: 'M/Technical Lead Meetings.md', basename: 'Technical Lead Meetings', fm: {}, text: '## 2026-12-04 Fri\nattendees: [[@Steve Cotton]]\n## 2026-11-27 Fri\nattendees: a, b, c, d, [[@Steve Cotton]]\n', rule: 'attendees' }];
+  const [s] = P.peopleBuild({ people: [steve], notes, settings: settings(), today: T, me: '' });
+  const h = JSON.parse(JSON.stringify(s.history)).map((e) => `${e.date} ${e.kind} ${e.label}`);
+  assert.deepEqual(h, ['2026-12-12 spoke Spoke today', '2026-12-04 spoke Technical Lead Meetings', '2026-11-27 met Technical Lead Meetings', '2026-11-19 spoke Thu quick call', '2026-11-10 spoke 121 Tue']);
+  assert.equal(s.history[0].path, null);
+  assert.equal(s.history[3].path, steve.path);
+  const many = person('Sam Taylor', {}, Array.from({ length: 12 }, (_, i) => `## 2026-11-${String(i + 1).padStart(2, '0')} call\n`).join(''));
+  assert.equal(P.peopleBuild({ people: [many], notes: [], settings: settings(), today: T, me: '' })[0].history.length, 8);
+});

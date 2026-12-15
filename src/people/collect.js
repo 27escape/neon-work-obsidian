@@ -17,6 +17,20 @@ const npCustomer = (v) => {
   const t = npText(v).trim();
   return (typeof CAT_LABEL === 'object' && CAT_LABEL[t.toLowerCase()]) || t;
 };
+/** How many contacts a person's history keeps. */
+const NP_HISTORY = 8;
+/** A dated heading as a history label: its text without the #s and the date ("## 121 2026-11-10 Tue" → "121 Tue"). */
+const npHeadingLabel = (line, date) => String(line || '').replace(/^#+\s*/, '').replace(date, '').replace(/\s+/g, ' ').trim() || 'their note';
+/** Newest first; one entry per date and note (speaking to them wins); at most NP_HISTORY (pure). */
+function npHistory(list) {
+  const seen = new Map();
+  for (const e of list) {
+    const k = `${e.date}|${e.path}`;
+    const was = seen.get(k);
+    if (!was || (was.kind === 'met' && e.kind === 'spoke')) seen.set(k, e);
+  }
+  return [...seen.values()].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, NP_HISTORY);
+}
 const npText = (v) => (Array.isArray(v) ? v.map(String).join(', ') : v == null ? '' : String(v));
 
 /**
@@ -52,7 +66,7 @@ function npNameIndex(people) {
 /**
  * people: [{ path, basename, fm, text }]; notes: [{ path, basename, fm, text, rule }] (the contact folders' notes);
  * resolve(target, fromPath) → a person's path or null (default: the last part of the link names the file).
- * Returns [{ path, name, key, customer, props, every, last, lastFrom, met, status, dates }], overdue first (longest
+ * Returns [{ path, name, key, customer, props, every, last, lastFrom, met, history, status, dates }], overdue first (longest
  * first), then never, due soon, ok and not followed.
  */
 function peopleBuild({ people, notes, settings, today, me, resolve }) {
@@ -63,6 +77,8 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
   const find = (target, from) => (String(target).startsWith('name:') ? byName.get(target.slice(5)) || null : byLink(target, from));
   const fromNotes = new Map(); // person path → { date, path }: speaking to them
   const inMeetings = new Map(); // person path → { date, path }: in a larger meeting with them
+  const histories = new Map(); // person path → [{ date, kind, path, label }]
+  const hist = (path, e) => (histories.has(path) ? histories.get(path) : histories.set(path, []).get(path)).push(e);
   const keep = (map, path, date, from) => {
     const was = map.get(path);
     if (!was || was.date < date) map.set(path, { date, path: from });
@@ -76,6 +92,10 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     for (const [target, date] of both.met) {
       const path = find(target, n.path);
       if (path) keep(inMeetings, path, date, n.path);
+    }
+    for (const e of both.events) {
+      const path = find(e.target, n.path);
+      if (path) hist(path, { date: e.date, kind: e.kind, path: n.path, label: n.basename });
     }
   }
   const defs = peopleDateDefs(s.dateProps);
@@ -93,11 +113,16 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     }
     const n = fromNotes.get(p.path);
     if (n) cands.push(n);
+    const own = s.ownHeadings ? peopleHeadingDates(p.text) : [];
+    const textLines = String(p.text || '').replace(/\r/g, '').split('\n');
+    const history = [...(histories.get(p.path) || [])];
+    for (const h of own) if (h.date <= today) history.push({ date: h.date, kind: 'spoke', path: p.path, label: npHeadingLabel(textLines[h.line], h.date) });
     const prop = npDateOf(fm[s.lastProp]);
+    if (prop && prop <= today) history.push({ date: prop, kind: 'spoke', path: null, label: 'Spoke today' });
     if (prop && prop <= today) cands.push({ date: prop, path: null });
     const best = cands.reduce((a, c) => (!a || c.date > a.date ? c : a), null);
-    const own = peopleEvery(fm[s.everyProp]);
-    const every = meKey && (key === meKey || npKey(p.basename) === meKey) ? null : own || def;
+    const ownEvery = peopleEvery(fm[s.everyProp]);
+    const every = meKey && (key === meKey || npKey(p.basename) === meKey) ? null : ownEvery || def;
     return {
       path: p.path,
       name,
@@ -108,6 +133,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
       last: best ? best.date : null,
       lastFrom: best && best.path ? { path: best.path } : null,
       met: inMeetings.get(p.path) || null, // the latest larger meeting with them (shown, never counted as contact)
+      history: npHistory(history), // newest first, at most NP_HISTORY
       status: peopleStatus(best ? best.date : null, every, today),
       dates: peopleDates(fm, defs, today, +s.notice || 14),
     };

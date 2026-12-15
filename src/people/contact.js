@@ -80,7 +80,7 @@ const NP_CONTACT_LINE = /^\s*(?:[-*+]\s+)?contact\s*::?\s*(direct|group|none)\s*
 
 /**
  * Contacts in one contact-folder note, two kinds: { spoke: Map target → date, met: Map target → date } (latest date on
- * or before today each). A list of attendees (a section's attendees line, a dated heading's own links, the attendees
+ * or before today each), and events: every contact, for a person's history. A list of attendees (a section's attendees line, a dated heading's own links, the attendees
  * property) is speaking to them when it has at most groupSize people, else being in a meeting with them; a time log's
  * links (rule 'all') are speaking to them. contact: direct | group | none, on the note or as a line in a dated
  * section, overrides that. See the file header for where the date comes from.
@@ -88,8 +88,10 @@ const NP_CONTACT_LINE = /^\s*(?:[-*+]\s+)?contact\s*::?\s*(direct|group|none)\s*
 function peopleNoteContactsBoth(text, fm, { rule, attendeesProp, fileName, today, groupSize = 4 }) {
   const spoke = new Map();
   const met = new Map();
+  const events = []; // every contact, for the history: { target, date, kind: 'spoke' | 'met' }
   const add = (map, target, date) => {
     if (!date || date > today) return;
+    events.push({ target, date, kind: map === spoke ? 'spoke' : 'met' });
     if (!map.has(target) || map.get(target) < date) map.set(target, date);
   };
   const noteOver = npOver(fm && fm.contact);
@@ -136,7 +138,7 @@ function peopleNoteContactsBoth(text, fm, { rule, attendeesProp, fileName, today
     const targets = npAttendees(fm[attendeesProp]);
     if (targets.length) count(targets, d, null, true);
   }
-  return { spoke, met };
+  return { spoke, met, events };
 }
 
 /** Speaking-to contacts only: Map target → date (peopleNoteContactsBoth). */

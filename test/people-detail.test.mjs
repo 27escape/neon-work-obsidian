@@ -29,3 +29,13 @@ test('Kevin: a person with no interval reads "no contact interval set"', () => {
 test('date properties as rows: written back as the setting text', () => {
   assert.equal(P.npDateDefsText([{ key: 'birthday', yearly: true }, { key: ' leaving ', yearly: false }, { key: '', yearly: true }]), 'birthday: yearly, leaving: once');
 });
+
+test('option C: the Status tile and the interval in words', () => {
+  const P2 = load('neon-people', ['npStatusTile', 'npEveryText']);
+  assert.deepEqual(JSON.parse(JSON.stringify(P2.npStatusTile({ state: 'overdue', days: 4 }))), ['Overdue', '4 days']);
+  assert.deepEqual(JSON.parse(JSON.stringify(P2.npStatusTile({ state: 'soon', days: 0 }))), ['Due soon', 'today']);
+  assert.deepEqual(JSON.parse(JSON.stringify(P2.npStatusTile({ state: 'off', days: 0 }))), ['Not followed', 'no contact interval set']);
+  assert.equal(P2.npEveryText(7), 'every 1 week');
+  assert.equal(P2.npEveryText(14), 'every 2 weeks');
+  assert.equal(P2.npEveryText(10), 'every 10 days');
+});
