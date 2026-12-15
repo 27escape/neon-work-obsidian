@@ -34,8 +34,8 @@ async function createUnique(app, folder, name, content = '', { templater = false
   return templater ? runTemplater(app, f) : f;
 }
 /**
- * The main pane for a note: the most recently used tab in the main area, Neon views included, so a note opened from
- * the dashboard takes its place and Back returns to it (Obsidian records a note's step). The plugin's own pages open in
+ * The main pane for the card explorer (openCardsAt): the most recently used tab in the main area. Notes no longer use
+ * it: they open where Obsidian says (noteLeaf, 1.16). The plugin's own pages open in
  * tabs of their own (activateView, 1.15.1).
  * Never a pinned tab, and never a tab whose view isn't for navigating (View.navigation false, Obsidian's default:
  * Planning, which opens in a tab of its own): a note opened from the sidebar then gets the next tab, or a new one.
@@ -136,12 +136,23 @@ async function openInTab(app, file) {
   if (ws.revealLeaf) await ws.revealLeaf(leaf);
   return leaf;
 }
-function openFile(app, file, evt, line) {
+/** One of the plugin's own pages (Dashboard, People, Projects, Planning…): its view types all start with "neon-". */
+const isNeonPage = (leaf) => !!(leaf && leaf.view && typeof leaf.view.getViewType === 'function' && /^neon-/.test(leaf.view.getViewType()));
+/**
+ * The tab a note opens in (Kevin, 15 Dec 2026): Ctrl / Cmd or the middle button: a new tab; Shift: a split; otherwise
+ * Obsidian's own choice (workspace.getLeaf(false)), as its file explorer does, so Open Tab Settings (new tab, no
+ * duplicate tabs) and Back work as they do everywhere else; but never in place of one of the plugin's pages: then a
+ * new tab. (Before 1.16 the plugin picked the most recent tab itself, so a note replaced whatever note was there.)
+ */
+function noteLeaf(app, evt) {
   const ws = app.workspace;
-  let leaf;
-  if (evt && (evt.ctrlKey || evt.metaKey || evt.button === 1)) leaf = ws.getLeaf('tab');
-  else if (evt && evt.shiftKey) leaf = ws.getLeaf('split');
-  else leaf = reusableLeaf(app);
+  if (evt && (evt.ctrlKey || evt.metaKey || evt.button === 1)) return ws.getLeaf('tab');
+  if (evt && evt.shiftKey) return ws.getLeaf('split');
+  const leaf = ws.getLeaf(false);
+  return isNeonPage(leaf) ? ws.getLeaf('tab') : leaf;
+}
+function openFile(app, file, evt, line) {
+  const leaf = noteLeaf(app, evt);
   return leaf.openFile(file, line != null ? { active: true, eState: { line } } : { active: true });
 }
 /**

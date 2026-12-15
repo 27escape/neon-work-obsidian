@@ -92,3 +92,27 @@ test('tabs the plugin opens are kept, not left as Open Tab Settings preview tabs
   assert.equal(keepTab({}, leaf), false);
   assert.equal(keepTab(app, null), false);
 });
+
+// bug (Kevin, 15 Dec): a note opened from a Neon Work page or card replaced another note, ignoring Open Tab Settings
+test('a note opens where Obsidian (and Open Tab Settings) says, never over a Neon Work page', () => {
+  const { noteLeaf } = load('neon-tasks', ['noteLeaf']);
+  const page = (type) => ({ view: { getViewType: () => type } });
+  const ws = (plain) => {
+    const asked = [];
+    return { asked, app: { workspace: { getLeaf: (how) => (asked.push(how), how === false ? plain : `${how} leaf`) } } };
+  };
+  const note = page('markdown');
+  let w = ws(note);
+  assert.equal(noteLeaf(w.app, {}), note); // Obsidian's choice (a new tab with Open Tab Settings, else the current one)
+  assert.deepEqual(w.asked, [false]);
+  for (const type of ['neon-deck-dashboard', 'neon-people', 'neon-plan', 'neon-deck-tickets']) {
+    w = ws(page(type));
+    assert.equal(noteLeaf(w.app, null), 'tab leaf', type); // never in place of a Neon Work page
+  }
+  w = ws(note);
+  assert.equal(noteLeaf(w.app, { ctrlKey: true }), 'tab leaf');
+  assert.equal(noteLeaf(w.app, { button: 1 }), 'tab leaf');
+  assert.equal(noteLeaf(w.app, { shiftKey: true }), 'split leaf');
+  const empty = page('empty');
+  assert.equal(noteLeaf(ws(empty).app, {}), empty); // an empty tab is used
+});
