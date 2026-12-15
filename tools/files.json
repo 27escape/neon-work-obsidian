@@ -237,6 +237,20 @@
         "src/write/styles-locks.css"
       ],
       "old": "Neon Write"
+    },
+    {
+      "id": "neon-people",
+      "name": "People",
+      "desc": "People: who is due for contact, dates coming up, a People tab",
+      "cls": "NeonPeople",
+      "files": [
+        "src/people/constants.js",
+        "src/people/model.js",
+        "src/people/plugin.js"
+      ],
+      "css": [
+        "src/people/styles.css"
+      ]
     }
   ],
   "css": [
