@@ -39,3 +39,17 @@ test('option C: the Status tile and the interval in words', () => {
   assert.equal(P2.npEveryText(14), 'every 2 weeks');
   assert.equal(P2.npEveryText(10), 'every 10 days');
 });
+
+test('Kevin: an excerpt of a contact — the dated section, its first ten lines, stopping at the next dated heading', () => {
+  const P3 = load('neon-people', ['peopleExcerpt']);
+  const text = '---\nx: 1\n---\n## 2026-12-04 Fri\n\nattendees: [[@Steve Cotton|steve]]\n\n- one\n- two\n### 2026-11-27 Fri\n- older\n';
+  assert.deepEqual(JSON.parse(JSON.stringify(P3.peopleExcerpt(text, '2026-12-04', { max: 10 }))), { heading: '2026-12-04 Fri', lines: ['attendees: steve', '- one', '- two'], more: false });
+  const long = '## 2026-11-27 Fri\n' + Array.from({ length: 14 }, (_, i) => `- line ${i}`).join('\n') + '\n### notes\n- still in it\n## 2026-11-20\n- next';
+  const ex = P3.peopleExcerpt(long, '2026-11-27', { max: 10 });
+  assert.equal(ex.lines.length, 10);
+  assert.equal(ex.more, true);
+  // no dated section (a time log): the lines that mention them
+  const log = '# Time log\n| 08:29 | [[@Steve Cotton]] |\n| 09:00 | [[Other]] |\n';
+  const t = P3.peopleExcerpt(log, '2026-11-16', { max: 10, mentions: (l) => l.includes('@Steve Cotton') });
+  assert.deepEqual(JSON.parse(JSON.stringify(t)), { heading: null, lines: ['| 08:29 | Steve Cotton |'], more: false });
+});

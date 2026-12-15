@@ -1,5 +1,6 @@
 /* ---- People (1.16): one person on the People tab -----------------------------------------------------------------
- * Option C (Kevin, 15 Dec): a name line, four tiles, then boxes (see peopleRenderPerson). */
+ * Option C (Kevin, 15 Dec): a name line, four tiles, then boxes: history, tasks, projects on the left, and on the right a
+ * larger Last time with the last two contacts (see peopleRenderPerson). */
 
 const NP_STATE_TEXT = { overdue: 'overdue', never: 'never contacted', soon: 'due soon', ok: 'in touch', off: 'no contact interval set' };
 const NP_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -22,6 +23,36 @@ function peopleLastTime(text, today) {
     if (line.trim()) lines.push(npPlain(line.replace(/\s+$/, '')));
   }
   return { heading: npPlain(body[best.k].line.replace(/^#+\s*/, '').trim()), lines };
+}
+
+/**
+ * An excerpt of one contact (pure): the section under the heading with that date, up to `max` non-empty lines,
+ * stopping at the next dated heading or a heading at its level or above; links as their text. With no such heading
+ * (a time log), the lines that `mentions` the person. { heading, lines, more } or null.
+ */
+function peopleExcerpt(text, date, { max = 10, mentions = null } = {}) {
+  const body = npBody(text);
+  const k = body.findIndex(({ line }) => NP_HEADING.test(line) && line.includes(date));
+  const out = [];
+  let more = false;
+  if (k < 0) {
+    if (!mentions) return null;
+    for (const { line } of body) if (mentions(line)) out.length < max ? out.push(npPlain(line.trim())) : (more = true);
+    return out.length ? { heading: null, lines: out, more } : null;
+  }
+  const level = body[k].line.match(/^#+/)[0].length;
+  for (let i = k + 1; i < body.length; i++) {
+    const { line } = body[i];
+    const h = line.match(/^(#+)\s/);
+    if (h && (h[1].length <= level || NP_ISO_IN.test(line))) break;
+    if (!line.trim()) continue;
+    if (out.length >= max) {
+      more = true;
+      break;
+    }
+    out.push(npPlain(line.replace(/\s+$/, '')));
+  }
+  return { heading: npPlain(body[k].line.replace(/^#+\s*/, '').trim()), lines: out, more };
 }
 
 /** A property value as text, with [[links]] shown by their alias or name. */
@@ -88,10 +119,12 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
   tile('Last spoke', person.last ? npShort(person.last) : '—', from || 'no contact found');
   tile('Due', person.status.due ? npShort(person.status.due) : '—', npEveryText(person.every) || 'no contact interval set');
   const taskTile = tile('Open tasks', '…', '');
-  // the boxes
-  const boxes = el.createDiv('np-boxes');
-  const box = (title) => {
-    const b = boxes.createDiv('np-box');
+  // the boxes: contact history, open tasks, projects, coming up and time off on the left; last time, larger, on the right
+  const main = el.createDiv('np-main');
+  const left = main.createDiv('np-col np-col-left');
+  const right = main.createDiv('np-col np-col-right');
+  const box = (title, col = left) => {
+    const b = col.createDiv('np-box');
     b.createDiv({ cls: 'np-section-title', text: title });
     return b.createDiv('np-section-body');
   };
@@ -136,11 +169,38 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
       clickable(r).addEventListener('click', (e) => openFile(app, p.file, e));
     }
   }
-  const last = peopleLastTime(text, moment().format('YYYY-MM-DD'));
-  if (last) {
-    const b = box('Last time');
-    b.createDiv({ cls: 'np-last-heading', text: last.heading });
-    for (const l of last.lines) b.createDiv({ cls: 'np-last-line', text: l });
+  // Last time: the last two contacts in notes (Kevin, 15 Dec), each its section's first ten lines
+  const recent = [];
+  for (const h of person.history || []) if (h.path && !recent.some((r) => r.path === h.path) && recent.length < 2) recent.push(h); // two different notes
+  const base = person.path.split('/').pop().replace(/\.md$/, '').toLowerCase();
+  const mentions = (line) => peopleLinksIn(line).some((t) => t.split('/').pop().toLowerCase() === base);
+  const excerpts = [];
+  for (const h of recent) {
+    const f = app.vault.getAbstractFileByPath(h.path);
+    if (!(f instanceof TFile)) continue;
+    const ex = peopleExcerpt(f.path === person.path ? text : await plugin.readText(f), h.date, { max: 10, mentions });
+    if (ex) excerpts.push({ h, f, ex });
+  }
+  if (!isCurrent()) return;
+  if (excerpts.length) {
+    const b = box('Last time', right);
+    for (const { h, f, ex } of excerpts) {
+      const part = b.createDiv('np-excerpt');
+      const t = part.createDiv({ cls: 'np-excerpt-title np-link' });
+      t.createSpan({ cls: 'np-history-date', text: npShort(h.date) });
+      t.appendText(` · ${f.path === person.path ? 'their note' : f.basename}${h.kind === 'met' ? ' (in a meeting)' : ''}`);
+      clickable(t).addEventListener('click', (e) => openFile(app, f, e));
+      if (ex.heading) part.createDiv({ cls: 'np-last-heading', text: ex.heading });
+      for (const l of ex.lines) part.createDiv({ cls: 'np-last-line', text: l });
+      if (ex.more) part.createDiv({ cls: 'np-more', text: '…' });
+    }
+  } else {
+    const last = peopleLastTime(text, moment().format('YYYY-MM-DD'));
+    if (last) {
+      const b = box('Last time', right);
+      b.createDiv({ cls: 'np-last-heading', text: last.heading });
+      for (const l of last.lines) b.createDiv({ cls: 'np-last-line', text: l });
+    }
   }
   if (person.dates.length) {
     const b = box('Coming up');
