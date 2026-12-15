@@ -7317,16 +7317,28 @@ body.nw-fonts.nd-themed .print {
 .np-list-row.is-on {
   background: var(--background-modifier-hover);
 }
+/* a person's page (option C): name line, four tiles, boxes in two columns */
+.np-person {
+  padding-right: 4px;
+}
 .np-head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 6px 12px;
+  margin-bottom: 14px;
 }
 .np-name {
   margin: 0;
 }
-.np-sub {
+.np-chip {
+  font-size: 12px;
+  color: var(--text-muted);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+.np-props {
   color: var(--text-muted);
 }
 .np-acts {
@@ -7334,36 +7346,106 @@ body.nw-fonts.nd-themed .print {
   display: flex;
   gap: 6px;
 }
-.np-props {
-  color: var(--text-muted);
-  margin: 4px 0 8px;
-}
-.np-status {
-  margin-bottom: 12px;
-  font-weight: 500;
-}
-.np-status.is-overdue,
-.np-status.is-never {
-  color: #d93b3b;
-}
-.np-section {
+.np-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
   margin-bottom: 14px;
 }
+.np-tile,
+.np-box {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--nd-radius, 10px);
+  padding: 12px 14px;
+}
+.np-tile-key,
 .np-section-title {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+}
+.np-tile-big {
+  font-size: 1.45em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.np-tile-small {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the status tile carries meaning: fixed colours, not the theme's */
+.np-tile.is-overdue,
+.np-tile.is-never {
+  background: rgba(217, 59, 59, 0.08);
+  border-color: rgba(217, 59, 59, 0.45);
+}
+.np-tile.is-overdue .np-tile-big,
+.np-tile.is-overdue .np-tile-small,
+.np-tile.is-never .np-tile-big {
+  color: #d93b3b;
+}
+.np-tile.is-soon {
+  background: rgba(227, 160, 8, 0.1);
+  border-color: rgba(227, 160, 8, 0.5);
+}
+.np-tile.is-ok .np-tile-big {
+  color: #2f9e5b;
+}
+.np-boxes {
+  columns: 2 320px;
+  column-gap: 14px;
+}
+.np-box {
+  break-inside: avoid;
+  margin-bottom: 14px;
 }
 .np-row {
   padding: 2px 0;
+}
+.np-tag {
+  color: var(--text-muted);
+  font-size: 0.9em;
 }
 .np-link {
   cursor: pointer;
 }
 .np-link:hover {
   color: var(--text-accent);
+}
+.np-history {
+  border-left: 2px solid var(--background-modifier-border);
+  margin-left: 4px;
+  padding-left: 12px;
+}
+.np-history-row {
+  position: relative;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.np-history-row::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 0.65em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2f9e5b;
+}
+.np-history-row.is-met::before {
+  background: #9a9893;
+}
+.np-history-row:hover {
+  color: var(--text-accent);
+}
+.np-history-date {
+  font-weight: 600;
 }
 .np-last-heading {
   font-weight: 600;
@@ -7372,6 +7454,12 @@ body.nw-fonts.nd-themed .print {
 .np-more {
   color: var(--text-muted);
   white-space: pre-wrap;
+}
+body.is-phone .np-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body.is-phone .np-boxes {
+  columns: 1;
 }
 /* phones: the list, then a person on a page of their own */
 body.is-phone .np-view {

@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '1.16.0-beta.44'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '1.16.0-beta.46'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -20639,7 +20639,7 @@ const NP_CONTACT_LINE = /^\s*(?:[-*+]\s+)?contact\s*::?\s*(direct|group|none)\s*
 
 /**
  * Contacts in one contact-folder note, two kinds: { spoke: Map target → date, met: Map target → date } (latest date on
- * or before today each). A list of attendees (a section's attendees line, a dated heading's own links, the attendees
+ * or before today each), and events: every contact, for a person's history. A list of attendees (a section's attendees line, a dated heading's own links, the attendees
  * property) is speaking to them when it has at most groupSize people, else being in a meeting with them; a time log's
  * links (rule 'all') are speaking to them. contact: direct | group | none, on the note or as a line in a dated
  * section, overrides that. See the file header for where the date comes from.
@@ -20647,8 +20647,10 @@ const NP_CONTACT_LINE = /^\s*(?:[-*+]\s+)?contact\s*::?\s*(direct|group|none)\s*
 function peopleNoteContactsBoth(text, fm, { rule, attendeesProp, fileName, today, groupSize = 4 }) {
   const spoke = new Map();
   const met = new Map();
+  const events = []; // every contact, for the history: { target, date, kind: 'spoke' | 'met' }
   const add = (map, target, date) => {
     if (!date || date > today) return;
+    events.push({ target, date, kind: map === spoke ? 'spoke' : 'met' });
     if (!map.has(target) || map.get(target) < date) map.set(target, date);
   };
   const noteOver = npOver(fm && fm.contact);
@@ -20695,7 +20697,7 @@ function peopleNoteContactsBoth(text, fm, { rule, attendeesProp, fileName, today
     const targets = npAttendees(fm[attendeesProp]);
     if (targets.length) count(targets, d, null, true);
   }
-  return { spoke, met };
+  return { spoke, met, events };
 }
 
 /** Speaking-to contacts only: Map target → date (peopleNoteContactsBoth). */
@@ -20720,6 +20722,20 @@ const npCustomer = (v) => {
   const t = npText(v).trim();
   return (typeof CAT_LABEL === 'object' && CAT_LABEL[t.toLowerCase()]) || t;
 };
+/** How many contacts a person's history keeps. */
+const NP_HISTORY = 8;
+/** A dated heading as a history label: its text without the #s and the date ("## 121 2026-11-10 Tue" → "121 Tue"). */
+const npHeadingLabel = (line, date) => String(line || '').replace(/^#+\s*/, '').replace(date, '').replace(/\s+/g, ' ').trim() || 'their note';
+/** Newest first; one entry per date and note (speaking to them wins); at most NP_HISTORY (pure). */
+function npHistory(list) {
+  const seen = new Map();
+  for (const e of list) {
+    const k = `${e.date}|${e.path}`;
+    const was = seen.get(k);
+    if (!was || (was.kind === 'met' && e.kind === 'spoke')) seen.set(k, e);
+  }
+  return [...seen.values()].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, NP_HISTORY);
+}
 const npText = (v) => (Array.isArray(v) ? v.map(String).join(', ') : v == null ? '' : String(v));
 
 /**
@@ -20755,7 +20771,7 @@ function npNameIndex(people) {
 /**
  * people: [{ path, basename, fm, text }]; notes: [{ path, basename, fm, text, rule }] (the contact folders' notes);
  * resolve(target, fromPath) → a person's path or null (default: the last part of the link names the file).
- * Returns [{ path, name, key, customer, props, every, last, lastFrom, met, status, dates }], overdue first (longest
+ * Returns [{ path, name, key, customer, props, every, last, lastFrom, met, history, status, dates }], overdue first (longest
  * first), then never, due soon, ok and not followed.
  */
 function peopleBuild({ people, notes, settings, today, me, resolve }) {
@@ -20766,6 +20782,8 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
   const find = (target, from) => (String(target).startsWith('name:') ? byName.get(target.slice(5)) || null : byLink(target, from));
   const fromNotes = new Map(); // person path → { date, path }: speaking to them
   const inMeetings = new Map(); // person path → { date, path }: in a larger meeting with them
+  const histories = new Map(); // person path → [{ date, kind, path, label }]
+  const hist = (path, e) => (histories.has(path) ? histories.get(path) : histories.set(path, []).get(path)).push(e);
   const keep = (map, path, date, from) => {
     const was = map.get(path);
     if (!was || was.date < date) map.set(path, { date, path: from });
@@ -20779,6 +20797,10 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     for (const [target, date] of both.met) {
       const path = find(target, n.path);
       if (path) keep(inMeetings, path, date, n.path);
+    }
+    for (const e of both.events) {
+      const path = find(e.target, n.path);
+      if (path) hist(path, { date: e.date, kind: e.kind, path: n.path, label: n.basename });
     }
   }
   const defs = peopleDateDefs(s.dateProps);
@@ -20796,11 +20818,16 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     }
     const n = fromNotes.get(p.path);
     if (n) cands.push(n);
+    const own = s.ownHeadings ? peopleHeadingDates(p.text) : [];
+    const textLines = String(p.text || '').replace(/\r/g, '').split('\n');
+    const history = [...(histories.get(p.path) || [])];
+    for (const h of own) if (h.date <= today) history.push({ date: h.date, kind: 'spoke', path: p.path, label: npHeadingLabel(textLines[h.line], h.date) });
     const prop = npDateOf(fm[s.lastProp]);
+    if (prop && prop <= today) history.push({ date: prop, kind: 'spoke', path: null, label: 'Spoke today' });
     if (prop && prop <= today) cands.push({ date: prop, path: null });
     const best = cands.reduce((a, c) => (!a || c.date > a.date ? c : a), null);
-    const own = peopleEvery(fm[s.everyProp]);
-    const every = meKey && (key === meKey || npKey(p.basename) === meKey) ? null : own || def;
+    const ownEvery = peopleEvery(fm[s.everyProp]);
+    const every = meKey && (key === meKey || npKey(p.basename) === meKey) ? null : ownEvery || def;
     return {
       path: p.path,
       name,
@@ -20811,6 +20838,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
       last: best ? best.date : null,
       lastFrom: best && best.path ? { path: best.path } : null,
       met: inMeetings.get(p.path) || null, // the latest larger meeting with them (shown, never counted as contact)
+      history: npHistory(history), // newest first, at most NP_HISTORY
       status: peopleStatus(best ? best.date : null, every, today),
       dates: peopleDates(fm, defs, today, +s.notice || 14),
     };
@@ -20907,9 +20935,7 @@ class NeonPeopleSettingTab extends PluginSettingTab {
 }
 /* @src src/people/detail.js */
 /* ---- People (1.16): one person on the People tab -----------------------------------------------------------------
- * Name and buttons; the chosen properties; last spoke, interval and due; dates coming up; open tasks (Tasks), projects
- * they own tasks in and their time off (Projects); the last dated heading in their note. A part with nothing to show
- * is left out; Tasks' and Projects' parts only when those sections are on. */
+ * Option C (Kevin, 15 Dec): a name line, four tiles, then boxes (see peopleRenderPerson). */
 
 const NP_STATE_TEXT = { overdue: 'overdue', never: 'never contacted', soon: 'due soon', ok: 'in touch', off: 'no contact interval set' };
 const NP_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -20937,36 +20963,82 @@ function peopleLastTime(text, today) {
 /** A property value as text, with [[links]] shown by their alias or name. */
 const npPlain = (v) => String(v).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, t, a) => (a || t.split('/').pop()).replace(/^@/, ''));
 
-/** Draw one person into el (async: tasks, projects and time off come from the other sections). */
+/** "every 1 week", "every 2 weeks", "every 10 days" (pure). */
+const npEveryText = (every) => (typeof every !== 'number' ? '' : every % 7 ? `every ${every} days` : `every ${every / 7} week${every === 7 ? '' : 's'}`);
+
+/** The Status tile's two lines (pure): [big, small]. */
+function npStatusTile(status) {
+  const d = status.days;
+  switch (status.state) {
+    case 'overdue':
+      return ['Overdue', npDays(d)];
+    case 'soon':
+      return ['Due soon', d ? `in ${npDays(d)}` : 'today'];
+    case 'ok':
+      return ['In touch', `due in ${npDays(d)}`];
+    case 'never':
+      return ['Never contacted', 'no contact found'];
+    default:
+      return ['Not followed', 'no contact interval set'];
+  }
+}
+
+/**
+ * Draw one person into el (option C, 15 Dec): the name line, four tiles (status, last spoke, due, open tasks), then
+ * boxes in two columns: contact history, open tasks, projects, last time, coming up, time off. Tasks, projects and
+ * time off come from the other sections (async); a box with nothing to show is left out.
+ */
 async function peopleRenderPerson(plugin, el, person, isCurrent) {
   const app = plugin.app;
   const api = deckApi(app);
   const svc = (n) => (api && api.service ? api.service(n) : null);
   const file = app.vault.getAbstractFileByPath(person.path);
+  const st = person.status.state;
+  const open = (path, e) => {
+    const f = path && app.vault.getAbstractFileByPath(path);
+    if (f) openFile(app, f, e);
+  };
   el.empty();
+  // the name line
   const head = el.createDiv('np-head');
-  head.createSpan({ cls: `np-dot is-${person.status.state}` });
+  head.createSpan({ cls: `np-dot is-${st}` });
   head.createEl('h2', { cls: 'np-name', text: person.name });
-  if (person.customer) head.createSpan({ cls: 'np-sub', text: npPlain(person.customer) });
+  if (person.customer) head.createSpan({ cls: 'np-chip', text: npPlain(person.customer) });
+  const props = person.props.filter(([k]) => k !== 'customer');
+  if (props.length) head.createSpan({ cls: 'np-props', text: props.map(([k, v]) => `${k} ${npPlain(v)}`).join(' · ') });
   const acts = head.createDiv('np-acts');
   if (file) button(acts, { icon: 'file-text', text: 'Open note', cls: 'nd-action', onClick: (e) => openFile(app, file, e) });
   button(acts, { icon: 'message-circle', text: 'Spoke today', cls: 'nd-action', onClick: () => plugin.spokeToday(person.path) });
-  if (person.props.length) el.createDiv({ cls: 'np-props', text: person.props.filter(([k]) => k !== 'customer').map(([k, v]) => `${k} ${npPlain(v)}`).join(' · ') });
-  // last spoke · every · due · state
-  const from = !person.last ? '' : !person.lastFrom ? ' (Spoke today)' : person.lastFrom.path === person.path ? ' (in their note)' : ` (${person.lastFrom.path.split('/').pop().replace(/\.md$/, '')})`;
-  const every = typeof person.every === 'number' ? `every ${person.every % 7 ? `${person.every} days` : `${person.every / 7}w`}` : '';
-  const due = person.status.due ? `due ${npShort(person.status.due)}` : '';
-  const metText = person.met && (!person.last || person.met.date > person.last) ? `in a meeting ${npShort(person.met.date)} (${person.met.path.split('/').pop().replace(/\.md$/, '')})` : '';
-  const line = [person.last ? `Last spoke ${npShort(person.last)}${from}` : 'No contact found', metText, every, due, NP_STATE_TEXT[person.status.state]].filter(Boolean).join(' · ');
-  el.createDiv({ cls: `np-status is-${person.status.state}`, text: line });
-  const section = (title) => {
-    const s = el.createDiv('np-section');
-    s.createDiv({ cls: 'np-section-title', text: title });
-    return s.createDiv('np-section-body');
+  // the tiles
+  const tiles = el.createDiv('np-tiles');
+  const tile = (key, big, small, cls = '') => {
+    const t = tiles.createDiv(`np-tile ${cls}`);
+    t.createDiv({ cls: 'np-tile-key', text: key });
+    const b = t.createDiv({ cls: 'np-tile-big', text: big });
+    const s2 = t.createDiv({ cls: 'np-tile-small', text: small });
+    return { b, s: s2 };
   };
-  if (person.dates.length) {
-    const b = section('Coming up');
-    for (const d of person.dates) b.createDiv({ cls: 'np-row', text: d.bad ? `${d.key}: ${d.date} (not a date: write YYYY-MM-DD)` : `${d.key} · ${npDateLabel(d)} · ${d.days ? npShort(d.next) : 'today'}` });
+  const [sBig, sSmall] = npStatusTile(person.status);
+  tile('Status', sBig, sSmall, `is-${st}`);
+  const from = !person.last ? '' : !person.lastFrom ? 'Spoke today' : person.lastFrom.path === person.path ? 'in their note' : person.lastFrom.path.split('/').pop().replace(/\.md$/, '');
+  tile('Last spoke', person.last ? npShort(person.last) : '—', from || 'no contact found');
+  tile('Due', person.status.due ? npShort(person.status.due) : '—', npEveryText(person.every) || 'no contact interval set');
+  const taskTile = tile('Open tasks', '…', '');
+  // the boxes
+  const boxes = el.createDiv('np-boxes');
+  const box = (title) => {
+    const b = boxes.createDiv('np-box');
+    b.createDiv({ cls: 'np-section-title', text: title });
+    return b.createDiv('np-section-body');
+  };
+  if (person.history && person.history.length) {
+    const b = box('Contact history').createDiv('np-history');
+    for (const h of person.history) {
+      const r = b.createDiv({ cls: `np-history-row is-${h.kind}` });
+      r.createSpan({ cls: 'np-history-date', text: npShort(h.date) });
+      r.appendText(` · ${h.path === person.path ? `${h.label} (their note)` : h.label}${h.kind === 'met' ? ' (in a meeting)' : ''}`);
+      if (h.path) clickable(r).addEventListener('click', (e) => open(h.path, e));
+    }
   }
   const parts = await Promise.all([
     svc('peopleTasks') ? svc('peopleTasks')(person.path).catch(() => []) : null,
@@ -20976,40 +21048,44 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
   ]);
   if (!isCurrent()) return;
   const [tasks, projects, off, text] = parts;
+  if (tasks) {
+    const n = new Set(tasks.map((t) => t.file.path)).size;
+    taskTile.b.setText(String(tasks.length));
+    taskTile.s.setText(tasks.length ? `in ${n} note${n === 1 ? '' : 's'}` : 'none open');
+  } else (taskTile.b.setText('—'), taskTile.s.setText('Tasks is off'));
   if (tasks && tasks.length) {
-    const b = section('Open tasks');
+    const b = box('Open tasks');
     for (const t of tasks.slice(0, 12)) {
-      const r = b.createDiv({ cls: 'np-row np-link', text: `${(t.display || t.raw || '').trim()}  ·  ${t.file.basename}` });
+      const r = b.createDiv('np-row np-link');
+      r.appendText((t.display || t.raw || '').trim());
+      r.createSpan({ cls: 'np-tag', text: ` · ${t.file.basename}` });
       clickable(r).addEventListener('click', (e) => openFile(app, t.file, e, t.line));
     }
     if (tasks.length > 12) b.createDiv({ cls: 'np-more', text: `and ${tasks.length - 12} more` });
   }
   if (projects && projects.length) {
-    const b = section('Projects');
+    const b = box('Projects');
     for (const p of projects) {
-      const r = b.createDiv({ cls: 'np-row np-link', text: `${p.name} · ${p.tasks} task${p.tasks === 1 ? '' : 's'}${p.late ? ` (${p.late} late)` : ''}` });
+      const r = b.createDiv('np-row np-link');
+      r.appendText(p.name);
+      r.createSpan({ cls: 'np-tag', text: ` · ${p.tasks} task${p.tasks === 1 ? '' : 's'}${p.late ? ` (${p.late} late)` : ''}` });
       clickable(r).addEventListener('click', (e) => openFile(app, p.file, e));
     }
   }
-  if (off && (off.runs.length || off.weekdays.length)) {
-    const b = section('Time off');
-    const runs = off.runs.map((r) => (r.from === r.to ? npShort(r.from) : `${npShort(r.from)} – ${npShort(r.to)}`));
-    if (off.weekdays.length) runs.push(`every ${off.weekdays.map((d) => NP_DOW[d]).join(', ')}`);
-    b.createDiv({ cls: 'np-row', text: runs.join(' · ') });
-  }
   const last = peopleLastTime(text, moment().format('YYYY-MM-DD'));
   if (last) {
-    const b = section('Last time');
+    const b = box('Last time');
     b.createDiv({ cls: 'np-last-heading', text: last.heading });
     for (const l of last.lines) b.createDiv({ cls: 'np-last-line', text: l });
   }
-  if (person.lastFrom && person.lastFrom.path !== person.path) {
-    const f = app.vault.getAbstractFileByPath(person.lastFrom.path);
-    if (f) {
-      const b = last ? el.querySelector('.np-section:last-child .np-section-body') || section('Last time') : section('Last time');
-      const r = b.createDiv({ cls: 'np-row np-link', text: `Latest: ${f.basename} · ${npShort(person.last)}` });
-      clickable(r).addEventListener('click', (e) => openFile(app, f, e));
-    }
+  if (person.dates.length) {
+    const b = box('Coming up');
+    for (const d of person.dates) b.createDiv({ cls: 'np-row', text: d.bad ? `${d.key}: ${d.date} (not a date: write YYYY-MM-DD)` : `${d.key} · ${npDateLabel(d)} · ${d.days ? npShort(d.next) : 'today'}` });
+  }
+  if (off && (off.runs.length || off.weekdays.length)) {
+    const runs = off.runs.map((r) => (r.from === r.to ? npShort(r.from) : `${npShort(r.from)} – ${npShort(r.to)}`));
+    if (off.weekdays.length) runs.push(`every ${off.weekdays.map((d) => NP_DOW[d]).join(', ')}`);
+    box('Time off').createDiv({ cls: 'np-row', text: runs.join(' · ') });
   }
 }
 /* @src src/people/view.js */
