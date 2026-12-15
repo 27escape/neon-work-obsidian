@@ -5,6 +5,7 @@
  *     file name) or 'attendees' (links in the attendees property, at the file name's date or the date property; and
  *     links on a dated heading's own line);
  *   - the last_contact property (collect.js).
+ * A list of more than groupSize attendees is being in a meeting, not speaking to them (contact: overrides).
  * Dates after today never count; links inside code fences and embeds (![[…]]) don't count. */
 
 const NP_ISO_IN = /(\d{4}-\d{2}-\d{2})/;
@@ -70,31 +71,73 @@ function npAttendeesLine(line, prop) {
   return m ? m[1] : null;
 }
 
-/** Contacts in one contact-folder note: Map target → latest date (on or before today). See the header. */
-function peopleNoteContacts(text, fm, { rule, attendeesProp, fileName, today }) {
-  const out = new Map();
-  const add = (target, date) => {
+/** How a note or section asks to be counted: contact: direct | group | none (else null). */
+const npOver = (v) => {
+  const t = String(v == null ? '' : v).trim().toLowerCase();
+  return t === 'direct' || t === 'group' || t === 'none' ? t : null;
+};
+const NP_CONTACT_LINE = /^\s*(?:[-*+]\s+)?contact\s*::?\s*(direct|group|none)\s*$/i;
+
+/**
+ * Contacts in one contact-folder note, two kinds: { spoke: Map target → date, met: Map target → date } (latest date on
+ * or before today each). A list of attendees (a section's attendees line, a dated heading's own links, the attendees
+ * property) is speaking to them when it has at most groupSize people, else being in a meeting with them; a time log's
+ * links (rule 'all') are speaking to them. contact: direct | group | none, on the note or as a line in a dated
+ * section, overrides that. See the file header for where the date comes from.
+ */
+function peopleNoteContactsBoth(text, fm, { rule, attendeesProp, fileName, today, groupSize = 4 }) {
+  const spoke = new Map();
+  const met = new Map();
+  const add = (map, target, date) => {
     if (!date || date > today) return;
-    if (!out.has(target) || out.get(target) < date) out.set(target, date);
+    if (!map.has(target) || map.get(target) < date) map.set(target, date);
   };
+  const noteOver = npOver(fm && fm.contact);
   const nameDate = (String(fileName || '').match(NP_ISO_IN) || [])[1] || null;
-  let heading = null; // the date of the nearest dated heading above
+  const count = (targets, date, over, isList) => {
+    const o = over || noteOver;
+    if (o === 'none') return;
+    const direct = o ? o === 'direct' : !isList || targets.length <= groupSize;
+    for (const t of targets) add(direct ? spoke : met, t, date);
+  };
+  let sec = null;
+  const flush = () => {
+    if (!sec) return;
+    for (const u of sec.units) count(u.targets, sec.date || nameDate, sec.over, true);
+    if (sec.links.length) count(sec.links, sec.date || nameDate, sec.over, false);
+  };
+  sec = { date: null, over: null, units: [], links: [] };
   for (const { line } of npBody(text)) {
-    const isHeading = NP_HEADING.test(line);
-    if (isHeading) heading = (line.match(NP_ISO_IN) || [])[1] || null;
-    const att = isHeading ? null : npAttendeesLine(line, attendeesProp);
-    if (att != null) {
-      for (const t of npAttendees(att)) add(t, heading || nameDate); // a section's own attendees line (any rule)
+    if (NP_HEADING.test(line)) {
+      flush();
+      const date = (line.match(NP_ISO_IN) || [])[1] || null;
+      sec = { date, over: null, units: [], links: [] };
+      const own = peopleLinksIn(line);
+      if (date && own.length && rule === 'attendees') sec.units.push({ targets: own });
+      else if (rule !== 'attendees') sec.links.push(...own);
       continue;
     }
-    if (rule === 'attendees') {
-      if (isHeading && heading) for (const t of peopleLinksIn(line)) add(t, heading);
-    } else for (const t of peopleLinksIn(line)) add(t, heading || nameDate);
+    const c = line.match(NP_CONTACT_LINE);
+    if (c) {
+      sec.over = c[1].toLowerCase();
+      continue;
+    }
+    const att = npAttendeesLine(line, attendeesProp);
+    if (att != null) {
+      sec.units.push({ targets: npAttendees(att) }); // a section's own attendees line (any rule)
+      continue;
+    }
+    if (rule !== 'attendees') sec.links.push(...peopleLinksIn(line));
   }
-  if (rule === 'attendees' && fm) {
+  flush();
+  if (fm) {
     let d = nameDate;
     if (!d && fm.date) d = (String(fm.date instanceof Date ? fm.date.toISOString() : fm.date).match(NP_ISO_IN) || [])[1] || null;
-    for (const t of npAttendees(fm[attendeesProp])) add(t, d);
+    const targets = npAttendees(fm[attendeesProp]);
+    if (targets.length) count(targets, d, null, true);
   }
-  return out;
+  return { spoke, met };
 }
+
+/** Speaking-to contacts only: Map target → date (peopleNoteContactsBoth). */
+const peopleNoteContacts = (text, fm, opts) => peopleNoteContactsBoth(text, fm, opts).spoke;

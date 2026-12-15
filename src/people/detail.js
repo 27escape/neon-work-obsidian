@@ -48,7 +48,8 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
   const from = !person.last ? '' : !person.lastFrom ? ' (Spoke today)' : person.lastFrom.path === person.path ? ' (in their note)' : ` (${person.lastFrom.path.split('/').pop().replace(/\.md$/, '')})`;
   const every = typeof person.every === 'number' ? `every ${person.every % 7 ? `${person.every} days` : `${person.every / 7}w`}` : '';
   const due = person.status.due ? `due ${npShort(person.status.due)}` : '';
-  const line = [person.last ? `Last spoke ${npShort(person.last)}${from}` : 'No contact found', every, due, NP_STATE_TEXT[person.status.state]].filter(Boolean).join(' · ');
+  const metText = person.met && (!person.last || person.met.date > person.last) ? `in a meeting ${npShort(person.met.date)} (${person.met.path.split('/').pop().replace(/\.md$/, '')})` : '';
+  const line = [person.last ? `Last spoke ${npShort(person.last)}${from}` : 'No contact found', metText, every, due, NP_STATE_TEXT[person.status.state]].filter(Boolean).join(' · ');
   el.createDiv({ cls: `np-status is-${person.status.state}`, text: line });
   const section = (title) => {
     const s = el.createDiv('np-section');

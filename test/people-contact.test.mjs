@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const P = load('neon-people', ['peopleHeadingDates', 'peopleOwnLast', 'peopleLinksIn', 'peopleNoteContacts']);
+const P = load('neon-people', ['peopleHeadingDates', 'peopleOwnLast', 'peopleLinksIn', 'peopleNoteContacts', 'peopleNoteContactsBoth']);
 const T = '2026-12-20';
 const obj = (m) => Object.fromEntries(m);
 
@@ -65,4 +65,37 @@ test('Kevin: plain names in the attendees property count too', () => {
   const m = obj(P.peopleNoteContacts('', { attendees: 'kevin, [[@Sam Taylor]]' }, { rule: 'attendees', attendeesProp: 'attendees', fileName: '2026-12-01 Standup', today: T }));
   assert.equal(m['name:kevin'], '2026-12-01');
   assert.equal(m['@Sam Taylor'], '2026-12-01');
+});
+
+const both = (text, fm, over = {}) => {
+  const r = P.peopleNoteContactsBoth(text, fm, { rule: 'attendees', attendeesProp: 'attendees', fileName: 'Weekly', today: T, groupSize: 4, ...over });
+  return { spoke: obj(r.spoke), met: obj(r.met) };
+};
+
+test('Kevin: up to 4 attendees is speaking to them; more is being in a meeting', () => {
+  const r = both('## 2026-12-14 Mon\nattendees: a, b, c, d\n## 2026-12-07 Mon\nattendees: a, b, c, d, e\n', {});
+  assert.equal(r.spoke['name:a'], '2026-12-14');
+  assert.equal(r.met['name:e'], '2026-12-07');
+  assert.equal(r.spoke['name:e'], undefined);
+  assert.equal(r.met['name:a'], '2026-12-07');
+});
+
+test('Kevin: contact: direct | group | none overrides, for the note or for one section', () => {
+  const big = '## 2026-12-14 Mon\nattendees: a, b, c, d, e\n';
+  assert.equal(both(big, { contact: 'direct' }).spoke['name:e'], '2026-12-14');
+  const small = '## 2026-12-14 Mon\nattendees: a, b\n';
+  assert.equal(both(small, { contact: 'group' }).met['name:a'], '2026-12-14');
+  assert.equal(both(small, { contact: 'group' }).spoke['name:a'], undefined);
+  assert.equal(both(small, { contact: 'none' }).met['name:a'], undefined);
+  const sections = '## 2026-12-14 Mon\ncontact: none\nattendees: a\n## 2026-12-07 Mon\ncontact: direct\nattendees: a, b, c, d, e, f\n';
+  const s = both(sections, {});
+  assert.equal(s.spoke['name:a'], '2026-12-07');
+  assert.equal(s.spoke['name:f'], '2026-12-07');
+});
+
+test('Kevin: a time log (every link counts) is always speaking to them; the attendees property counts by size too', () => {
+  const t = both('| 08:29 | [[@Sam Taylor]] |', {}, { rule: 'all', fileName: '2026-11-16' });
+  assert.equal(t.spoke['@Sam Taylor'], '2026-11-16');
+  const prop = both('', { attendees: 'a, b, c, d, e' }, { fileName: '2026-12-01 All hands' });
+  assert.equal(prop.met['name:a'], '2026-12-01');
 });

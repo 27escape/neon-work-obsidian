@@ -117,3 +117,11 @@ test('Kevin: plain attendee names match a full name, an alias or a first name on
   assert.equal(last['Alex Morgan'], null); // two Alexes: "alex" names neither
   assert.equal(last['Alex Brown'], '2026-12-14'); // full name
 });
+
+test('Kevin: being in a large meeting is shown but doesn\'t make someone in touch', () => {
+  const notes = [{ path: 'M/All hands.md', basename: '2026-12-18 All hands', fm: {}, text: 'attendees: Sam Taylor, b, c, d, e', rule: 'attendees' }];
+  const sam = P.peopleBuild({ people: [person('Sam Taylor', {}, '## 2026-12-01 call\n')], notes, settings: settings(), today: T, me: '' })[0];
+  assert.equal(sam.last, '2026-12-01');
+  assert.equal(sam.status.state, 'overdue');
+  assert.deepEqual(JSON.parse(JSON.stringify(sam.met)), { date: '2026-12-18', path: 'M/All hands.md' });
+});

@@ -15,6 +15,7 @@ const NP_DEFAULTS = {
   ownHeadings: true, // dated headings in the person's own note count as contact
   contactFolders: [], // [{ path, rule: 'all' | 'attendees' }]
   attendeesProp: 'attendees',
+  groupSize: 4, // a meeting with more attendees is "in a meeting", not speaking to them (contact: overrides)
   notice: 14, // days' notice for dates
 };
 

@@ -46,6 +46,11 @@ class NeonPeopleSettingTab extends PluginSettingTab {
     });
     new Setting(containerEl).setClass('np-set-row').addButton((b) => b.setButtonText('Add a contact folder').onClick(() => (s.contactFolders.push({ path: '', rule: 'all' }), this.display())));
 
+    new Setting(containerEl)
+      .setName('Largest conversation')
+      .setDesc('A meeting with up to this many attendees counts as speaking to them; a larger one shows on their page as “in a meeting” but doesn’t count. contact: direct, group or none on a meeting note, or as a line in a dated section, overrides it.')
+      .addText((t) => t.setValue(String(s.groupSize)).onChange((v) => ((s.groupSize = Math.max(1, parseInt(v, 10) || 4)), save())));
+
     new Setting(containerEl).setName('What to show').setHeading();
     new Setting(containerEl)
       .setName('Properties')

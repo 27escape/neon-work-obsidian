@@ -52,7 +52,7 @@ function npNameIndex(people) {
 /**
  * people: [{ path, basename, fm, text }]; notes: [{ path, basename, fm, text, rule }] (the contact folders' notes);
  * resolve(target, fromPath) → a person's path or null (default: the last part of the link names the file).
- * Returns [{ path, name, key, customer, props, every, last, lastFrom, status, dates }], overdue first (longest
+ * Returns [{ path, name, key, customer, props, every, last, lastFrom, met, status, dates }], overdue first (longest
  * first), then never, due soon, ok and not followed.
  */
 function peopleBuild({ people, notes, settings, today, me, resolve }) {
@@ -61,13 +61,21 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
   const byLink = resolve || ((target) => byBase.get(String(target).split('/').pop().toLowerCase()) || null);
   const byName = npNameIndex(people);
   const find = (target, from) => (String(target).startsWith('name:') ? byName.get(target.slice(5)) || null : byLink(target, from));
-  const fromNotes = new Map(); // person path → { date, path }
+  const fromNotes = new Map(); // person path → { date, path }: speaking to them
+  const inMeetings = new Map(); // person path → { date, path }: in a larger meeting with them
+  const keep = (map, path, date, from) => {
+    const was = map.get(path);
+    if (!was || was.date < date) map.set(path, { date, path: from });
+  };
   for (const n of notes) {
-    for (const [target, date] of peopleNoteContacts(n.text, n.fm || {}, { rule: n.rule, attendeesProp: s.attendeesProp, fileName: n.basename, today })) {
+    const both = peopleNoteContactsBoth(n.text, n.fm || {}, { rule: n.rule, attendeesProp: s.attendeesProp, fileName: n.basename, today, groupSize: +s.groupSize || 4 });
+    for (const [target, date] of both.spoke) {
       const path = find(target, n.path);
-      if (!path) continue;
-      const was = fromNotes.get(path);
-      if (!was || was.date < date) fromNotes.set(path, { date, path: n.path });
+      if (path) keep(fromNotes, path, date, n.path);
+    }
+    for (const [target, date] of both.met) {
+      const path = find(target, n.path);
+      if (path) keep(inMeetings, path, date, n.path);
     }
   }
   const defs = peopleDateDefs(s.dateProps);
@@ -99,6 +107,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
       every,
       last: best ? best.date : null,
       lastFrom: best && best.path ? { path: best.path } : null,
+      met: inMeetings.get(p.path) || null, // the latest larger meeting with them (shown, never counted as contact)
       status: peopleStatus(best ? best.date : null, every, today),
       dates: peopleDates(fm, defs, today, +s.notice || 14),
     };
