@@ -11,7 +11,7 @@ const K = vm.runInNewContext(src('src/kernel/settings-groups.js') + '\n' + src('
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 test('every heading in every module’s settings has a group, on a real level', () => {
-  const files = { 'neon-deck': 'deck', 'neon-tasks': 'tasks', 'neon-tickets': 'tickets', 'neon-research': 'research', 'neon-time': 'time', 'neon-write': 'write' };
+  const files = { 'neon-deck': 'deck', 'neon-tasks': 'tasks', 'neon-tickets': 'tickets', 'neon-research': 'research', 'neon-time': 'time', 'neon-write': 'write', 'neon-people': 'people' };
   const levels = K.SETTINGS_LEVELS.map(([k]) => k);
   for (const [id, dir] of Object.entries(files)) {
     const code = src(`src/${dir}/settings.js`);

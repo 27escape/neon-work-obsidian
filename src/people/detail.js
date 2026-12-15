@@ -3,7 +3,7 @@
  * they own tasks in and their time off (Projects); the last dated heading in their note. A part with nothing to show
  * is left out; Tasks' and Projects' parts only when those sections are on. */
 
-const NP_STATE_TEXT = { overdue: 'overdue', never: 'never contacted', soon: 'due soon', ok: 'in touch', off: 'not followed' };
+const NP_STATE_TEXT = { overdue: 'overdue', never: 'never contacted', soon: 'due soon', ok: 'in touch', off: 'no contact interval set' };
 const NP_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /** The latest dated heading on or before today in a note, with up to four non-empty lines under it, or null (pure). */

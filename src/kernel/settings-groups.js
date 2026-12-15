@@ -38,6 +38,10 @@ const SETTINGS_GROUPS = {
   'neon-research:Other': ['more', 'settings-2', 'Work time and link suggestions'],
   'neon-time:Tracking': ['more', 'timer', 'Automatic tracking, idle time, workday'],
   'neon-time:Log notes': ['adv', 'notebook', 'A log note per day, and where it goes'],
+  'neon-people:Who is a person': ['basic', 'users', 'The person tag, and folders to look in'],
+  'neon-people:Keeping in touch': ['basic', 'message-circle', 'How often, and which notes count as contact'],
+  'neon-people:What to show': ['more', 'id-card', 'Properties and dates on a person'],
+  'neon-people:Property names': ['adv', 'tag', 'The properties People reads and writes'],
   'neon-write:': ['more', 'pen-line', 'Writing window, fonts, tables, dividers, pattern'],
 };
 const settingsGroupInfo = (key) => SETTINGS_GROUPS[key] || ['more', 'sliders-horizontal', ''];

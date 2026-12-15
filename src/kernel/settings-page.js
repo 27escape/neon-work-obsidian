@@ -2,7 +2,7 @@
  * The plugin has a single page in Settings. Each module's own settings tab is drawn into it, so the modules keep their
  * code; they no longer add pages of their own to the sidebar. fork 1.6: the page is split into folding groups on three
  * levels with a search across all of them (settings-groups.js), and Basic starts with Detect settings (detect.js). */
-const SECTION_LABEL = { 'neon-deck': 'Dashboard', 'neon-tasks': 'Tasks', 'neon-tickets': 'Projects', 'neon-research': 'Research', 'neon-time': 'Time', 'neon-write': 'Write' };
+const SECTION_LABEL = { 'neon-deck': 'Dashboard', 'neon-tasks': 'Tasks', 'neon-tickets': 'Projects', 'neon-research': 'Research', 'neon-time': 'Time', 'neon-write': 'Write', 'neon-people': 'People' };
 
 class NeonModulesTab extends PluginSettingTab {
   constructor(app, plugin) {

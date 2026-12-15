@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const P = load('neon-people', ['peopleLastTime']);
+const P = load('neon-people', ['peopleLastTime', 'NP_STATE_TEXT', 'npDateDefsText']);
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 test('last time: the latest dated heading up to today, and up to four lines under it', () => {
@@ -20,4 +20,12 @@ test('Kevin: links in Last time show as their text', () => {
 
 test('Kevin: links in the Last time heading show as their text too', () => {
   assert.equal(P.peopleLastTime('## 2026-12-10 Thu [[AI Consulting Skills - Workshop]]\n- x\n', '2026-12-20').heading, '2026-12-10 Thu AI Consulting Skills - Workshop');
+});
+
+test('Kevin: a person with no interval reads "no contact interval set"', () => {
+  assert.equal(P.NP_STATE_TEXT.off, 'no contact interval set');
+});
+
+test('date properties as rows: written back as the setting text', () => {
+  assert.equal(P.npDateDefsText([{ key: 'birthday', yearly: true }, { key: ' leaving ', yearly: false }, { key: '', yearly: true }]), 'birthday: yearly, leaving: once');
 });
