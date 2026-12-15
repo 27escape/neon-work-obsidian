@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '1.16.0-beta.36'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '1.16.0-beta.38'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -20785,7 +20785,7 @@ function peopleLastTime(text, today) {
     if (NP_HEADING.test(line)) break;
     if (line.trim()) lines.push(npPlain(line.replace(/\s+$/, '')));
   }
-  return { heading: body[best.k].line.replace(/^#+\s*/, '').trim(), lines };
+  return { heading: npPlain(body[best.k].line.replace(/^#+\s*/, '').trim()), lines };
 }
 
 /** A property value as text, with [[links]] shown by their alias or name. */
