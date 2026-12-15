@@ -90,7 +90,7 @@ Object.assign(NeonProjects.prototype, {
       const over = shown.filter((e) => e.late === 'overdue' && e.date >= range.from && e.date <= range.to).length;
       card.badge.setText(over ? String(over) : '');
       card.w.toggleClass('has-overdue', !!over);
-      if (sub) sub.setText(`${calDayLabel(range.from, '')} – ${calDayLabel(range.to, '')}${prefs.which === 'all' ? '' : prefs.which === 'projects' ? ' · projects' : ' · outside projects'}`);
+      if (sub) sub.setText(`${calDayLabel(range.from, '')} – ${calDayLabel(range.to, '')}${prefs.which === 'all' ? '' : prefs.which === 'projects' ? ' · projects' : ' · non-project'}`);
       body.empty();
       // 1.16: say when the card is filtered, with Show all (calFilterMark)
       calFilterMark(filterBtn, body.createDiv('nd-filter-bar'), prefs, () => ((prefs.which = 'all'), calSavePrefs(this.app, CAL_STORE, prefs), render()));

@@ -5,7 +5,7 @@
  *   ('calendar' service: project tasks with their Planning state), else from this module's own tasks.
  * - All: every open task, dated or not, as before (Overdue / Today / Later; Todo's tasks have their own card).
  * Both: each row has the Calendar's marker in Planning's colours (src/shared/cal-marks.js), its tick box and pencil;
- * the filter picks all tasks, project tasks or tasks outside projects, and (7 days) whether to show done ones. */
+ * the filter picks all tasks, project tasks or non-project tasks, and (7 days) whether to show done ones. */
 
 const TASKS_CARD_STORE = 'neon-work-tasks-card';
 /** The card's choices from what this device saved (pure): { view: '7' | 'all', which, done }. */
@@ -71,7 +71,7 @@ Object.assign(NeonTasks.prototype, {
       this.openTasks = counted;
       viewBtn.querySelector('.nd-btn-label').setText(prefs.view === '7' ? '7 days' : 'All');
       calFilterMark(filterBtn, filterBar, prefs, () => ((prefs.which = 'all'), save(), render()));
-      if (sub) sub.setText(`${prefs.view === '7' ? 'Overdue, today and the next 6 days' : `${this.settings.taskTag || 'Tasks'} across your notes · by date`}${prefs.which === 'projects' ? ' · projects' : prefs.which === 'other' ? ' · outside projects' : ''}`);
+      if (sub) sub.setText(`${prefs.view === '7' ? 'Overdue, today and the next 6 days' : `${this.settings.taskTag || 'Tasks'} across your notes · by date`}${prefs.which === 'projects' ? ' · projects' : prefs.which === 'other' ? ' · non-project' : ''}`);
       const groups = prefs.view === '7' ? this.weekGroups(cal || tasksEntriesFrom(all, today), prefs, today) : this.allGroups(tasksAllItems(all, cal && cal.info, today, prefs.which));
       const n = groups.reduce((k, g) => k + g.items.length, 0);
       countUp(card.badge, count, n, (v) => (Math.round(v) ? String(Math.round(v)) : ''), 300);

@@ -130,8 +130,9 @@ test('a layout saved before 1.15.0 gets the Calendar as a row of its own, after 
 
 // Kevin (15 Dec): a filtered card hid tasks without it being obvious
 test('a filtered Tasks or Calendar card says what it is showing', () => {
-  const F = load('neon-tickets', ['calFilterText']);
+  const F = load('neon-tickets', ['calFilterText', 'CAL_WHICH']);
   assert.equal(F.calFilterText({ which: 'all' }), '');
-  assert.equal(F.calFilterText({ which: 'projects' }), 'Only project tasks and dates');
-  assert.equal(F.calFilterText({ which: 'other' }), 'Only tasks outside projects');
+  assert.equal(F.calFilterText({ which: 'projects' }), 'Only project tasks');
+  assert.equal(F.calFilterText({ which: 'other' }), 'Only non-project tasks');
+  assert.deepEqual(F.CAL_WHICH.map(([, l]) => l), ['All tasks', 'Project tasks', 'Non-project tasks']); // Kevin's wording
 });
