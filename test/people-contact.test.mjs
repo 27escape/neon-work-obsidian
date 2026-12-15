@@ -1,0 +1,46 @@
+// 1.16: People — last contact from the person's own headings, contact folders and attendees (pure).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { load } from './load.mjs';
+
+const P = load('neon-people', ['peopleHeadingDates', 'peopleOwnLast', 'peopleLinksIn', 'peopleNoteContacts']);
+const T = '2026-12-20';
+const obj = (m) => Object.fromEntries(m);
+
+test('own note: the latest dated heading up to today', () => {
+  const text = '---\ntitle: x\n---\n## 2027-01-05 planned\n- x\n## 2026-11-19 Thu quick call\n- y\n# 121 2026-11-10 Tue\n## Week 51\n';
+  assert.equal(P.peopleOwnLast(text, T), '2026-11-19');
+  assert.equal(P.peopleOwnLast('no headings', T), null);
+  assert.equal(P.peopleOwnLast('## 2026-12-20 today', T), '2026-12-20');
+});
+
+test('links: targets without alias, heading or .md; embeds left out', () => {
+  assert.deepEqual([...P.peopleLinksIn('see [[People/@Sam Taylor|sam]] and [[@Priya Shah#Notes]] and ![[@Alex Morgan]] and [[@Jordan Lee.md]]')], ['People/@Sam Taylor', '@Priya Shah', '@Jordan Lee']);
+});
+
+test('every link counts: at the dated heading above, else the file name date', () => {
+  const text = '# Time log\n| 08:29 | [[@Sam Taylor]] |\n## 2026-12-14 Mon\n- with [[@Priya Shah|priya]]\n## 2027-02-01 later\n- [[@Alex Morgan]]\n';
+  const m = obj(P.peopleNoteContacts(text, {}, { rule: 'all', attendeesProp: 'attendees', fileName: '2026-11-16', today: T }));
+  assert.equal(m['@Sam Taylor'], '2026-11-16');
+  assert.equal(m['@Priya Shah'], '2026-12-14');
+  assert.equal(m['@Alex Morgan'], undefined); // in the future
+});
+
+test('attendees only: the attendees property and a dated heading\'s own line', () => {
+  const text = '## 2026-12-14 Mon with [[@Sam Taylor]]\n- [[@Alex Morgan]] has monitors at his house\n## 2026-12-07 Mon\n- [[@Sam Taylor]]\n';
+  const m = obj(P.peopleNoteContacts(text, { attendees: ['[[@Priya Shah]]'] }, { rule: 'attendees', attendeesProp: 'attendees', fileName: '2026-11-10 AI Policy', today: T }));
+  assert.equal(m['@Sam Taylor'], '2026-12-14');
+  assert.equal(m['@Alex Morgan'], undefined);
+  assert.equal(m['@Priya Shah'], '2026-11-10');
+  const none = obj(P.peopleNoteContacts('text', { attendees: '[[@Priya Shah]]' }, { rule: 'attendees', attendeesProp: 'attendees', fileName: 'Weekly', today: T }));
+  assert.equal(none['@Priya Shah'], undefined); // no date anywhere
+  const dated = obj(P.peopleNoteContacts('text', { attendees: '[[@Priya Shah]]', date: '2026-12-01' }, { rule: 'attendees', attendeesProp: 'attendees', fileName: 'Weekly', today: T }));
+  assert.equal(dated['@Priya Shah'], '2026-12-01');
+});
+
+test('links inside code fences are ignored; the later date wins', () => {
+  const text = '## 2026-12-01\n```\n[[@Sam Taylor]]\n```\n## 2026-12-10\n[[@Priya Shah]]\n## 2026-12-03\n[[@Priya Shah]]\n';
+  const m = obj(P.peopleNoteContacts(text, {}, { rule: 'all', attendeesProp: 'attendees', fileName: 'x', today: T }));
+  assert.equal(m['@Sam Taylor'], undefined);
+  assert.equal(m['@Priya Shah'], '2026-12-10');
+});

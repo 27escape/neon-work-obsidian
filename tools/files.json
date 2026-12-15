@@ -246,6 +246,7 @@
       "files": [
         "src/people/constants.js",
         "src/people/model.js",
+        "src/people/contact.js",
         "src/people/plugin.js"
       ],
       "css": [
