@@ -1,0 +1,21 @@
+{
+  "every": "2w",
+  "contactFolders": [
+    {
+      "path": "2.Resources/Time Log",
+      "rule": "all"
+    },
+    {
+      "path": "1.Customers/Contoso/Meetings",
+      "rule": "attendees"
+    },
+    {
+      "path": "1.Customers/Acme Widgets/Meetings",
+      "rule": "attendees"
+    },
+    {
+      "path": "1.Customers/Globex Corporation/Meetings",
+      "rule": "attendees"
+    }
+  ]
+}

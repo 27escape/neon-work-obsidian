@@ -36,6 +36,7 @@ flowchart TB
 | Research | `neon-research` | `src/research` | `NeonResearch` | `neon-research` |
 | Time | `neon-time` | `src/time` | `NeonTime` | `neon-time` |
 | Write | `neon-write` | `src/write` | `NeonWrite` | — |
+| People | `neon-people` | `src/people` | `NeonPeople` | `neon-people` |
 
 - **Shared** (`src/shared/shared.js`: format, DOM, categories, mobile; `shared-notes.js`: files, daily notes, `writeNote`, the base folder, ignored tags; `shared-ui.js`: modals, path suggestions, long press; plus `guard.js`, `note-index.js`, `task-done.js` (completing a task line: ✅ before a block id, recurring tasks through the Tasks plugin's API) and the `plan*.js` planning helpers): helpers every module uses, the read-only guard and the note index. One copy, loaded before the modules.
 - **Recently done** (`src/tasks/done.js`, `closedActivity` in `src/tickets/actions.js`): finished work is read from the notes, not logged. The index flags notes with ticked tasks (`withDoneTasks(since)` uses the note's modified time to skip old ones); the Tasks module reads their ✅ dates (six weeks), the Projects module their closed dates, and both hand rows to the Dashboard.
@@ -68,7 +69,7 @@ Settings that several modules need live in small shared objects, filled by which
 ## How the parts meet
 
 - **Modules never import each other.** They meet through the Deck API (`deckApi(app)`: widgets, capture targets, sidebar actions, facts, week lines, recently done, exclusions, services) and workspace events (`neon:task-done`, `neon:project-changed`, `neon:time-entry`). A module that is off is simply absent; every caller handles `null`.
-- **Calls between modules.** Besides the Deck API's services (`provide` / `service`: `newNote` from Tasks, `inboxNote` from the Dashboard, `timeDay` and `timeRange` from Time), modules call a few of each other's methods through `neonPlugin(app, id)`, always checking for `null` (the module is off). These are the methods other modules may rely on; keep them stable or change their callers too:
+- **Calls between modules.** Besides the Deck API's services (`provide` / `service`: `newNote` from Tasks, `inboxNote` from the Dashboard, `timeDay` and `timeRange` from Time; 1.16: `peopleTasks` from Tasks, `peopleProjects` and `peopleTimeOff` from Projects, for the People section), modules call a few of each other's methods through `neonPlugin(app, id)`, always checking for `null` (the module is off). These are the methods other modules may rely on; keep them stable or change their callers too:
 
 | Module | Methods other modules call | Called from |
 |---|---|---|

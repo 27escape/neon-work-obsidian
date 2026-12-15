@@ -10,6 +10,8 @@ tags:
   - person
 jobtitle: Head of IT
 reportsto: "[[@Lena Novak]]"
+birthday: 1988-12-28
+contact_every: 4w
 ---
 
 # @Priya Shah

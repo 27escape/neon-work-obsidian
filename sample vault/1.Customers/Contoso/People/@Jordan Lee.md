@@ -10,6 +10,7 @@ tags:
   - person
 jobtitle: Principal Consultant (you)
 reportsto: "[[@Alex Morgan]]"
+contact_every: never
 ---
 
 # @Jordan Lee

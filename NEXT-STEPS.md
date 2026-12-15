@@ -5,6 +5,11 @@ fictional names only.
 
 ## Now
 
+- **People section** (15 Dec, not released, in 1.16.0): `src/people/` (model, contact, collect, read, card, view, detail,
+  settings); services from Tasks and Projects (`people-service.js`); People card beside Research in the standard layout.
+  Design and plan in `docs/superpowers/`. Sample vault: Sam (dated heading, start date), Priya (birthday, 4w, Time Log),
+  Jordan (never: "you"); People settings in the sample vault's `people/data.json`. Kevin to try on desktop and phone;
+  set his E2I contact folders (Time Log: every link; Meetings: attendees only).
 - **Help and What's new** (15 Dec, not released): the last five release notes built into main.js (`tools/release-notes.mjs`,
   `NEON_NOTES`) as the help window's What's new tab; a dot on the Dashboard's ? and footer version until read
   (`notesSeen`, synced; fresh installs get no dot); commands *Open help* / *Show release notes*; no Install topic;
