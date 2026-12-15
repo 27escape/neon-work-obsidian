@@ -7268,20 +7268,36 @@ body.nw-fonts.nd-themed .print {
 body.is-phone .nd-help-body {
   max-height: 65vh;
 }
-/* 1.16: the Release notes button's dot, after an update (src/deck/help-actions.js) */
-.nd-action.has-dot {
+/* 1.16: the dot after an update, on the Dashboard's ? and the version in its footer (src/deck/help-actions.js) */
+.view-action.has-dot,
+.nd-foot-version.has-dot {
   position: relative;
 }
-.nd-action.has-dot::after {
+.view-action.has-dot::after,
+.nd-foot-version.has-dot::after {
   content: '';
   position: absolute;
-  top: 1px;
+  top: 2px;
   right: 1px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--interactive-accent);
   box-shadow: 0 0 0 1.5px var(--background-primary);
+}
+.nd-foot-version.has-dot {
+  padding-right: 9px;
+}
+.nd-foot-version {
+  cursor: pointer;
+}
+.nd-foot-version:hover,
+.nd-foot-version:focus-visible {
+  color: var(--text-accent);
+  text-decoration: underline;
+}
+.nd-notes-nav {
+  margin-top: -4px;
 }
 /* @css src/shared/a11y.css */
 /* ---------- accessibility (1.12.0, code review step 8) ----------

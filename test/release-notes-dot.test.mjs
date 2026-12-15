@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const R = load('neon-deck', ['notesCmp', 'notesDot', 'notesStart', 'notesSeenAfter', 'releaseNotesList', 'DEFAULT_SETTINGS']);
+const R = load('neon-deck', ['notesCmp', 'notesDot', 'notesStart', 'notesSeenAfter', 'releaseNotesList', 'DEFAULT_SETTINGS', 'helpNavKeys', 'dashHelpKey', 'HELP_NOTES_KEY']);
 
 test('versions compare as numbers', () => {
   assert.ok(R.notesCmp('1.10.0', '1.9.0') > 0);
@@ -56,4 +56,15 @@ test('a fresh install saves the installed version as seen (no dot), on its own',
 test('an update from a version before the setting keeps it empty, so the dot shows', async () => {
   const { s } = await loaded({ settingsVersion: 3, theme: 'harbour', sortRule: 1, dailySeeded: true });
   assert.equal(s.notesSeen, '');
+});
+
+test("the help window: What's new comes after the README's topics, only when there are notes", () => {
+  assert.equal(R.HELP_NOTES_KEY, 'whats-new');
+  assert.deepEqual([...R.helpNavKeys({ overview: {}, dashboard: {} }, [{ version: '1.16.0' }])], ['overview', 'dashboard', 'whats-new']);
+  assert.deepEqual([...R.helpNavKeys({ overview: {} }, [])], ['overview']);
+});
+
+test("the Dashboard's ? opens What's new while there is something new, else the Dashboard's help", () => {
+  assert.equal(R.dashHelpKey(true), 'whats-new');
+  assert.equal(R.dashHelpKey(false), 'dashboard');
 });

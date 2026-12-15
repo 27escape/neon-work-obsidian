@@ -50,3 +50,12 @@ changed in the version they have, without leaving Obsidian and without pop-ups.
 
 - Where in the hero the buttons sit and their icons, within the Dashboard's look.
 - Whether the release notes window is a second class or a mode of `HelpModal`, keeping one job per file.
+
+## Changed after Kevin tried the plan (15 Dec)
+
+- No Help or Release notes buttons in the Dashboard's button bar: that bar is for doing work, and the ? already opens
+  all the help.
+- The release notes are the help window's **What's new** tab (after the README's topics). After an update the dot is
+  on the Dashboard's **?** (which then opens at What's new) and on the version in the Dashboard's footer, which opens
+  What's new when clicked. The commands stay.
+- The help leaves out **Install**: whoever reads it has installed the plugin.

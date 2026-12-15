@@ -1,21 +1,32 @@
-/* ---- Help and Release notes (1.16) ----------------------------------------------------------------------------
- * The Dashboard's Help and Release notes buttons and commands. Help opens the in-app help (src/shared/help.js) at
- * the overview; Release notes opens the notes built into main.js (src/shared/release-notes.js) and records the
- * installed version in notesSeen (synced), which clears the button's dot. */
+/* ---- Help and What's new (1.16) --------------------------------------------------------------------------------
+ * Commands for the in-app help (src/shared/help.js) and its What's new tab (src/shared/release-notes.js). Reading
+ * What's new fires `neon:notes-seen`; the installed version goes into notesSeen (synced), which takes the dot off the
+ * Dashboard's ? and the version in its footer. */
 
 Object.assign(NeonDeck.prototype, {
-  /** The in-app help, at its overview, with every topic. */
+  /** The in-app help, at its overview. */
   openHelp() {
     new HelpModal(this.app, 'overview').open();
   },
-  /** The release notes; opening them clears the dot on every open dashboard. */
+  /** The help window at What's new. */
   openReleaseNotes() {
-    new ReleaseNotesModal(this.app, () => {
-      const next = notesSeenAfter(ND_VERSION, this.settings.notesSeen);
-      if (next === this.settings.notesSeen) return;
-      this.settings.notesSeen = next;
-      this.saveSettings();
-      for (const leaf of this.app.workspace.getLeavesOfType(VIEW_DASH)) if (leaf.view && leaf.view.renderHeroActions) leaf.view.renderHeroActions();
-    }).open();
+    new HelpModal(this.app, HELP_NOTES_KEY).open();
+  },
+  /** What's new was read: record the version (never backwards) and redraw the dots. Called from onload's event. */
+  async markNotesSeen() {
+    const next = notesSeenAfter(ND_VERSION, this.settings.notesSeen);
+    if (next === this.settings.notesSeen) return;
+    this.settings.notesSeen = next;
+    await this.saveSettings();
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_DASH)) if (leaf.view && leaf.view.renderNotesDot) leaf.view.renderNotesDot();
+  },
+});
+
+Object.assign(DashboardView.prototype, {
+  /** The dot on the ? in the header and on the version in the footer, while there is something new. */
+  renderNotesDot() {
+    const dot = notesDot(ND_VERSION, this.plugin.settings.notesSeen);
+    for (const el of [this.neonHelpEl, this.footVerEl]) if (el) el.toggleClass('has-dot', dot);
+    if (this.neonHelpEl) this.neonHelpEl.setAttribute('aria-label', dot ? `${appName()} help (what’s new)` : `${appName()} help`);
   },
 });

@@ -5,9 +5,10 @@ fictional names only.
 
 ## Now
 
-- **Help and Release notes buttons** (15 Dec, not released): Dashboard buttons and commands *Open help* / *Show release notes*;
-  the last five release notes built into main.js (`tools/release-notes.mjs`, `NEON_NOTES`); a dot on Release notes until
-  opened (`notesSeen`, synced; fresh installs get no dot). Design and plan: `docs/superpowers/`. Kevin to try it in the
+- **Help and What's new** (15 Dec, not released): the last five release notes built into main.js (`tools/release-notes.mjs`,
+  `NEON_NOTES`) as the help window's What's new tab; a dot on the Dashboard's ? and footer version until read
+  (`notesSeen`, synced; fresh installs get no dot); commands *Open help* / *Show release notes*; no Install topic;
+  no buttons in the button bar (Kevin: that bar is for doing work). Design and plan: `docs/superpowers/`. Kevin to try it in the
   sample vault and on his phone. Next: the People card (design discussion started 15 Dec: last contact from dated
   headings, chosen folders and a `last_contact` property; yearly dates with years since; person tag setting).
 - **1.15.0 released** (11 Dec, minor): Calendar and Next 7 days cards.

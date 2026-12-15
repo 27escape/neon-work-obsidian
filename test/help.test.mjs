@@ -23,3 +23,7 @@ test('help: relative links and anchors point at GitHub; web links are kept', () 
   assert.equal(helpLinks('[Neon Deck](https://github.com/Yobzs/neon-deck-obsidian)', base), '[Neon Deck](https://github.com/Yobzs/neon-deck-obsidian)');
   assert.equal(helpAnchor('On phones and tablets'), 'on-phones-and-tablets');
 });
+
+test('help: no Install topic (whoever reads the help has installed the plugin already)', () => {
+  assert.ok(!HELP_TOPICS.some(([key]) => key === 'install'));
+});

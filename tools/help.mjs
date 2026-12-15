@@ -19,7 +19,6 @@ export const HELP_TOPICS = [
   ['layouts', 'Other vault layouts'],
   ['mobile', 'On phones and tablets'],
   ['settings', 'Settings'],
-  ['install', 'Install'],
 ];
 
 /** GitHub's anchor for a heading: lower case, punctuation dropped, spaces to dashes. */

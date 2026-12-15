@@ -1,7 +1,8 @@
 /* ---- release notes (1.16) ----------------------------------------------------------------------------------
  * The last few releases' notes, built into main.js as NEON_NOTES by tools/build.mjs (tools/release-notes.mjs):
- * [{ version, md, url }], newest first. The Dashboard's Release notes button opens them, and carries a dot while the
- * installed version is newer than the last notes opened (the Dashboard's notesSeen setting, synced). */
+ * [{ version, md, url }], newest first. They are the help window's What's new tab; while the installed version is newer
+ * than the last notes read (the Dashboard's notesSeen setting, synced), the Dashboard's ? and the version in its footer
+ * carry a dot and the ? opens at What's new. Reading them fires `neon:notes-seen` (src/deck/help-actions.js). */
 
 /** The notes in this build ([] when there are none, e.g. in unit tests). */
 const releaseNotesList = () => (typeof NEON_NOTES === 'object' && Array.isArray(NEON_NOTES) ? NEON_NOTES : []);
@@ -24,35 +25,33 @@ const notesStart = (notes, installed) => (notes.some((n) => n.version === instal
 /** The last-seen version after opening the notes: the newer of the two, so it never goes backwards. */
 const notesSeenAfter = (installed, seen) => (!seen || notesCmp(installed, seen) > 0 ? installed : seen);
 
-class ReleaseNotesModal extends Modal {
-  /** onSeen: called once the window opens (the Dashboard records the version and clears the dot). */
-  constructor(app, onSeen) {
-    super(app);
-    this.onSeen = onSeen;
-  }
-  onOpen() {
-    this.modalEl.addClass('nd-help-modal', 'nd-notes-modal');
-    this.titleEl.setText(`${appName()} release notes`);
-    this.comp = new obsidian.Component();
-    this.comp.load();
+
+/** The help window's key for What's new. */
+const HELP_NOTES_KEY = 'whats-new';
+
+/** The help window's tabs: the README's topics, then What's new when this build has notes. */
+const helpNavKeys = (topics, notes) => [...Object.keys(topics), ...(notes.length ? [HELP_NOTES_KEY] : [])];
+
+/** Where the Dashboard's ? opens: What's new while there is something new, else the Dashboard's help. */
+const dashHelpKey = (dot) => (dot ? HELP_NOTES_KEY : 'dashboard');
+
+Object.assign(HelpModal.prototype, {
+  /** What's new: a button per release, the notes of one (the installed version's, else the newest), a link to all. */
+  async showNotes(version) {
     const notes = releaseNotesList();
-    if (!notes.length) this.contentEl.createDiv({ cls: 'nd-empty', text: 'There are no release notes in this build.' });
-    else {
-      this.navEl = this.contentEl.createDiv('nd-help-nav');
-      for (const n of notes) this.navEl.createEl('button', { cls: 'nd-pill-btn', text: `v${n.version}`, attr: { 'data-key': n.version } }).addEventListener('click', () => this.show(n.version));
-      this.bodyEl = this.contentEl.createDiv('nd-help-body markdown-rendered');
-    }
-    const foot = this.contentEl.createDiv('nd-help-foot');
-    foot.createEl('a', { cls: 'external-link', text: 'All the releases on GitHub', attr: { href: 'https://github.com/27escape/neon-work-obsidian/releases', target: '_blank', rel: 'noopener' } });
-    if (notes.length) this.show(notesStart(notes, ND_VERSION));
-    if (this.onSeen) this.onSeen();
-  }
-  async show(version) {
-    const n = releaseNotesList().find((x) => x.version === version);
+    const v = version || notesStart(notes, ND_VERSION);
+    const n = notes.find((x) => x.version === v);
     if (!n) return;
-    this.navEl.querySelectorAll('button').forEach((b) => b.toggleClass('is-on', b.getAttribute('data-key') === version));
+    this.key = HELP_NOTES_KEY;
+    this.navEl.querySelectorAll('button').forEach((b) => b.toggleClass('is-on', b.getAttribute('data-key') === HELP_NOTES_KEY));
     this.bodyEl.empty();
-    this.bodyEl.createEl('h2', { text: `${appName()} ${n.version}${n.version === ND_VERSION ? ' (installed)' : ''}` });
+    this.bodyEl.createEl('h2', { text: 'What’s new' });
+    const vers = this.bodyEl.createDiv('nd-help-nav nd-notes-nav');
+    for (const x of notes) {
+      const b = vers.createEl('button', { cls: 'nd-pill-btn', text: `v${x.version}${x.version === ND_VERSION ? ' (yours)' : ''}` });
+      b.toggleClass('is-on', x.version === v);
+      b.addEventListener('click', () => this.showNotes(x.version));
+    }
     const md = this.bodyEl.createDiv();
     const R = obsidian.MarkdownRenderer;
     try {
@@ -63,9 +62,8 @@ class ReleaseNotesModal extends Modal {
       md.setText(n.md);
     }
     this.bodyEl.scrollTop = 0;
-  }
-  onClose() {
-    if (this.comp) this.comp.unload();
-    this.contentEl.empty();
-  }
-}
+    this.footEl.empty();
+    this.footEl.createEl('a', { cls: 'external-link', text: 'All the releases on GitHub', attr: { href: 'https://github.com/27escape/neon-work-obsidian/releases', target: '_blank', rel: 'noopener' } });
+    this.app.workspace.trigger('neon:notes-seen');
+  },
+});

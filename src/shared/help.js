@@ -18,15 +18,16 @@ class HelpModal extends Modal {
     this.comp = new obsidian.Component();
     this.comp.load();
     const topics = helpTopics();
-    const keys = Object.keys(topics);
+    const keys = helpNavKeys(topics, releaseNotesList()); // 1.16: What's new after the README's topics (release-notes.js)
     if (!keys.length) return void this.contentEl.createDiv({ cls: 'nd-empty', text: 'There is no help in this build.' });
     this.navEl = this.contentEl.createDiv('nd-help-nav');
-    for (const k of keys) this.navEl.createEl('button', { cls: 'nd-pill-btn', text: topics[k].title, attr: { 'data-key': k } }).addEventListener('click', () => this.show(k));
+    for (const k of keys) this.navEl.createEl('button', { cls: 'nd-pill-btn', text: k === HELP_NOTES_KEY ? 'What’s new' : topics[k].title, attr: { 'data-key': k } }).addEventListener('click', () => this.show(k));
     this.bodyEl = this.contentEl.createDiv('nd-help-body markdown-rendered');
     this.footEl = this.contentEl.createDiv('nd-help-foot');
-    this.show(topics[this.key] ? this.key : keys[0]);
+    this.show(keys.includes(this.key) ? this.key : keys[0]);
   }
   async show(key) {
+    if (key === HELP_NOTES_KEY) return this.showNotes(); // 1.16 (release-notes.js)
     const t = helpTopics()[key];
     if (!t) return;
     this.key = key;
@@ -52,8 +53,8 @@ class HelpModal extends Modal {
   }
 }
 
-/** Add the ? button to a view's header (once), opening the help at this topic. */
+/** Add the ? button to a view's header (once), opening the help at this topic (or at what key() returns then). */
 function addHelpAction(view, key) {
   if (view.neonHelpEl || !view.addAction) return;
-  view.neonHelpEl = view.addAction('help-circle', `${appName()} help`, () => new HelpModal(view.app, key).open());
+  view.neonHelpEl = view.addAction('help-circle', `${appName()} help`, () => new HelpModal(view.app, typeof key === 'function' ? key() : key).open());
 }

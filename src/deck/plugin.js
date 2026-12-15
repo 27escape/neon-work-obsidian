@@ -79,6 +79,7 @@ class NeonDeck extends Plugin {
       callback: () => (activeDocument !== document ? new QuickCaptureModal(this).open() : this.openIsland({ focus: true })),
     });
     this.addCommand({ id: 'toggle-pin-board', name: 'Toggle pin board', callback: () => this.toggleIsland() });
+    this.registerEvent(this.app.workspace.on('neon:notes-seen', () => this.markNotesSeen())); // 1.16 (help-actions.js)
 
     // last, so Alt+1..4 stay Task, Global task, Ticket, Time entry as in the spec
     this.addSettingTab(new NeonSettingTab(this.app, this));
