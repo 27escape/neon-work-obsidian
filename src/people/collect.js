@@ -12,6 +12,11 @@ const npDateOf = (v) => {
   const m = String(v == null ? '' : v).match(/^\s*(\d{4}-\d{2}-\d{2})/);
   return m ? m[1] : null;
 };
+/** A customer as the other cards show it: its folder's name (contoso → Contoso), else as written. */
+const npCustomer = (v) => {
+  const t = npText(v).trim();
+  return (typeof CAT_LABEL === 'object' && CAT_LABEL[t.toLowerCase()]) || t;
+};
 const npText = (v) => (Array.isArray(v) ? v.map(String).join(', ') : v == null ? '' : String(v));
 
 /**
@@ -57,8 +62,8 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
       path: p.path,
       name,
       key,
-      customer: npText(fm.customer),
-      props: shown.map((k) => [k, npText(fm[k]).trim()]).filter(([, v]) => v), // empty ones (null, '', []) left out
+      customer: npCustomer(fm.customer),
+      props: shown.map((k) => [k, k === 'customer' ? npCustomer(fm[k]) : npText(fm[k]).trim()]).filter(([, v]) => v), // empty ones (null, '', []) left out
       every,
       last: best ? best.date : null,
       lastFrom: best && best.path ? { path: best.path } : null,

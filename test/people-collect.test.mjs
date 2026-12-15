@@ -98,3 +98,11 @@ test('Kevin: notes the Dashboard leaves out (templates, archive, excluded folder
   p.excluded = (file) => file.path.startsWith('templates/');
   assert.equal(p.isPerson(f), false);
 });
+
+test('Kevin: the customer by its folder name (contoso → Contoso), as the other cards show it', () => {
+  const R = load('neon-people', ['peopleBuild', 'NP_DEFAULTS', 'CAT_LABEL']);
+  R.CAT_LABEL.e2i = 'E2I';
+  const out = R.peopleBuild({ people: [person('Sam Taylor', { customer: 'e2i' }), person('Alex Morgan', { customer: 'Unknown Ltd' })], notes: [], settings: { ...R.NP_DEFAULTS, every: '2w' }, today: T, me: '' });
+  assert.equal(out.find((p) => p.name === 'Sam Taylor').customer, 'E2I');
+  assert.equal(out.find((p) => p.name === 'Alex Morgan').customer, 'Unknown Ltd');
+});
