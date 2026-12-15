@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '1.16.0-beta.48'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '1.16.0-beta.51'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -20800,7 +20800,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     }
     for (const e of both.events) {
       const path = find(e.target, n.path);
-      if (path) hist(path, { date: e.date, kind: e.kind, path: n.path, label: n.basename });
+      if (path) hist(path, { date: e.date, kind: e.kind, path: n.path, label: n.basename, source: n.rule === 'all' ? 'log' : 'meeting' }); // 'all' folders are time logs
     }
   }
   const defs = peopleDateDefs(s.dateProps);
@@ -20821,9 +20821,9 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     const own = s.ownHeadings ? peopleHeadingDates(p.text) : [];
     const textLines = String(p.text || '').replace(/\r/g, '').split('\n');
     const history = [...(histories.get(p.path) || [])];
-    for (const h of own) if (h.date <= today) history.push({ date: h.date, kind: 'spoke', path: p.path, label: npHeadingLabel(textLines[h.line], h.date) });
+    for (const h of own) if (h.date <= today) history.push({ date: h.date, kind: 'spoke', path: p.path, label: npHeadingLabel(textLines[h.line], h.date), source: 'note' });
     const prop = npDateOf(fm[s.lastProp]);
-    if (prop && prop <= today) history.push({ date: prop, kind: 'spoke', path: null, label: 'Spoke today' });
+    if (prop && prop <= today) history.push({ date: prop, kind: 'spoke', path: null, label: 'Spoke today', source: 'spoke' });
     if (prop && prop <= today) cands.push({ date: prop, path: null });
     const best = cands.reduce((a, c) => (!a || c.date > a.date ? c : a), null);
     const ownEvery = peopleEvery(fm[s.everyProp]);
@@ -20994,6 +20994,9 @@ function peopleExcerpt(text, date, { max = 10, mentions = null } = {}) {
 /** A property value as text, with [[links]] shown by their alias or name. */
 const npPlain = (v) => String(v).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, t, a) => (a || t.split('/').pop()).replace(/^@/, ''));
 
+/** A history entry's icon by where it came from: a time log, a meeting, their own note, Spoke today. */
+const NP_SOURCE_ICON = { log: ['clock', 'Time log'], meeting: ['users', 'Meeting'], note: ['file-text', 'Their note'], spoke: ['message-circle', 'Spoke today'] };
+
 /** "every 1 week", "every 2 weeks", "every 10 days" (pure). */
 const npEveryText = (every) => (typeof every !== 'number' ? '' : every % 7 ? `every ${every} days` : `every ${every / 7} week${every === 7 ? '' : 's'}`);
 
@@ -21068,6 +21071,8 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
     const b = box('Contact history').createDiv('np-history');
     for (const h of person.history) {
       const r = b.createDiv({ cls: `np-history-row is-${h.kind}` });
+      const [ic, what] = NP_SOURCE_ICON[h.source] || NP_SOURCE_ICON.note;
+      tip(icon(r, ic, 'np-history-icon'), what);
       r.createSpan({ cls: 'np-history-date', text: npShort(h.date) });
       r.appendText(` · ${h.path === person.path ? `${h.label} (their note)` : h.label}${h.kind === 'met' ? ' (in a meeting)' : ''}`);
       if (h.path) clickable(r).addEventListener('click', (e) => open(h.path, e));
