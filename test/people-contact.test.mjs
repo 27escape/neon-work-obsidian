@@ -44,3 +44,7 @@ test('links inside code fences are ignored; the later date wins', () => {
   assert.equal(m['@Sam Taylor'], undefined);
   assert.equal(m['@Priya Shah'], '2026-12-10');
 });
+
+test('review: an aliased link in a table row (Obsidian escapes the |) still counts', () => {
+  assert.deepEqual([...P.peopleLinksIn('| 08:29 | [[@Sam Taylor\\|sam]] |')], ['@Sam Taylor']);
+});

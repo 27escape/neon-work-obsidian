@@ -36,3 +36,15 @@ test('a layout saved before People gets the People card', () => {
   const ids = JSON.parse(JSON.stringify(G.dashRowsClean(saved))).flatMap((r) => r.cards.map((c) => c.id));
   assert.ok(ids.includes('people'));
 });
+
+test('review: in a saved layout People gets a row of its own rather than squeezing the full Calendar row', () => {
+  const saved = [
+    { cols: 4, cards: [{ id: 'inbox', span: 1 }, { id: 'tasks', span: 1 }, { id: 'global', span: 1 }, { id: 'tickets', span: 1 }] },
+    { cols: 4, cards: [{ id: 'recent', span: 1 }, { id: 'activity', span: 2 }, { id: 'time', span: 1 }] },
+    { cols: 3, cards: [{ id: 'claude', span: 1 }, { id: 'pulse', span: 1 }, { id: 'research', span: 1 }] },
+    { cols: 4, cards: [{ id: 'calendar', span: 4 }] },
+  ];
+  const rows = JSON.parse(JSON.stringify(G.dashRowsClean(saved))).filter((r) => !r.hidden).map((r) => r.cards.map((c) => c.id));
+  assert.deepEqual(rows.find((r) => r.includes('calendar')), ['calendar']);
+  assert.deepEqual(rows.find((r) => r.includes('people')), ['people']);
+});

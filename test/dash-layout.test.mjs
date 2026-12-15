@@ -31,7 +31,7 @@ test('saved rows made safe; new cards go at the end', () => {
 });
 
 test('a 1.6–1.7 grid becomes rows', () => {
-  assert.deepEqual(ids(G.dashFromGrid(DASH_LAYOUT)), [['inbox', 'tasks', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar', 'people']]); // 1.16: People joins the last row with room
+  assert.deepEqual(ids(G.dashFromGrid(DASH_LAYOUT)), [['inbox', 'tasks', 'global', 'tickets'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar'], ['people']]); // 1.16: People gets a row of its own (the Calendar's is full)
   // Kevin's: Projects first, Research not there yet (it takes half of Stats)
   const mine = [
     ['tickets', 'tasks', 'global', 'inbox'],
@@ -40,8 +40,8 @@ test('a 1.6–1.7 grid becomes rows', () => {
     ['claude', 'pulse', 'pulse', 'time'],
   ];
   const rows = plain(G.dashFromGrid(mine));
-  assert.deepEqual(ids(rows), [['tickets', 'tasks', 'global', 'inbox'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar', 'people']], '1.15.0: the Calendar row comes whole, after the others (1.15.1: on its own)');
-  assert.deepEqual(rows.map((r) => r.w), [2, 1, 1, 1.4], 'the tall top row keeps twice the share');
+  assert.deepEqual(ids(rows), [['tickets', 'tasks', 'global', 'inbox'], ['recent', 'activity', 'time'], ['claude', 'pulse', 'research'], ['calendar'], ['people']], '1.15.0: the Calendar row comes whole, after the others (1.15.1: on its own)');
+  assert.deepEqual(rows.map((r) => r.w), [2, 1, 1, 1.4, 1], 'the tall top row keeps twice the share (1.16: People last, its own row)');
   assert.deepEqual(plain(rows[3].cards[0]), { id: 'calendar', span: 4 });
   assert.equal(rows[1].cards[1].span, 2, 'Activity stays two columns wide');
   assert.equal(G.dashFromGrid([['x']]), null);

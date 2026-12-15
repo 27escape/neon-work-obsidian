@@ -14,6 +14,6 @@ function peopleLinkTargets(text) {
   const out = [];
   const re = /(!?)\[\[([^\]|#]+)/g;
   let m;
-  while ((m = re.exec(String(text || '')))) if (!m[1]) out.push(m[2].trim());
+  while ((m = re.exec(String(text || '')))) if (!m[1]) out.push(m[2].trim().replace(/\\$/, '').trim());
   return out;
 }

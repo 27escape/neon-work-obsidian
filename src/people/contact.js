@@ -48,7 +48,7 @@ function peopleLinksIn(line) {
   const out = [];
   const re = /(!?)\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
   let m;
-  while ((m = re.exec(String(line || '')))) if (!m[1]) out.push(m[2].trim().replace(/\.md$/i, ''));
+  while ((m = re.exec(String(line || '')))) if (!m[1]) out.push(m[2].trim().replace(/\\$/, '').trim().replace(/\.md$/i, '')); // a table escapes the alias bar: [[x\|y]]
   return out;
 }
 

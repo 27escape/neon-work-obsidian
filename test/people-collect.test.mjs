@@ -57,3 +57,27 @@ test("time off for the People tab: coming days as runs, and weekly days off", ()
   assert.deepEqual(r.weekdays, [2]);
   assert.deepEqual(JSON.parse(JSON.stringify(T2.peopleLeaveRuns(null, '2026-12-20'))), { runs: [], weekdays: [] });
 });
+
+test('review: Planning\'s "me" written as a link ([[@Jordan Lee]]) is left out too', () => {
+  const j = person('Jordan Lee');
+  assert.equal(P.peopleBuild({ people: [j], notes: [], settings: settings(), today: T, me: '[[@Jordan Lee]]' })[0].status.state, 'off');
+  assert.equal(P.peopleBuild({ people: [j], notes: [], settings: settings(), today: T, me: '[[People/@Jordan Lee|me]]' })[0].status.state, 'off');
+});
+
+test('review: a change to a note that was a person (tag removed, deleted, moved out) rebuilds', () => {
+  const M = load('neon-people', ['NeonPeople']);
+  const p = Object.create(M.NeonPeople.prototype);
+  p.settings = { ...P.NP_DEFAULTS };
+  p.app = { metadataCache: { getFileCache: () => ({ frontmatter: {} }) } };
+  p.known = new Set(['People/@Sam Taylor.md']);
+  assert.equal(p.relevant({ path: 'People/@Sam Taylor.md', basename: '@Sam Taylor', extension: 'md' }), true);
+  assert.equal(p.relevant({ path: 'Archive/@Sam Taylor.md', basename: '@Sam Taylor', extension: 'md' }, 'People/@Sam Taylor.md'), true);
+  assert.equal(p.relevant({ path: 'Other.md', basename: 'Other', extension: 'md' }), false);
+});
+
+test('review: only open tasks count under Projects', () => {
+  const T2 = load('neon-tickets', ['peopleOwnTasks']);
+  const t = (raw, status) => ({ raw, status, file: { path: 'p.md' }, line: 1 });
+  const tasks = [t('a [owner:: [[@Sam Taylor]]]', 'todo'), t('b [owner:: [[@Sam Taylor]]]', 'done'), t('c [owner:: [[@Sam Taylor]]]', 'cancelled'), t('d [owner:: Alex]', 'todo')];
+  assert.equal(T2.peopleOwnTasks(tasks, 'sam taylor').length, 1);
+});

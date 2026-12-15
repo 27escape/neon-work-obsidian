@@ -17,6 +17,9 @@ function peopleLeaveRuns(entry, today, horizon = 90) {
   return { runs, weekdays: [...entry.weekdays].sort() };
 }
 
+/** Open tasks owned by `key` (a name, lower case, no @) in a plan (pure). */
+const peopleOwnTasks = (tasks, key) => tasks.filter((t) => !t.external && !planClosed(t) && planOwners(t.raw).some((o) => o.key === key));
+
 Object.assign(NeonProjects.prototype, {
   /** Open projects where `key` (a person's name, lower case, no @) owns a task: [{ file, name, tasks, late }]. */
   async peopleProjects(key) {
@@ -29,7 +32,7 @@ Object.assign(NeonProjects.prototype, {
       const scope = this.planScope(p);
       const job = this.calCache && this.calCache.get(`${scope.kind}:${scope.path}`);
       const tasks = job ? await job : [];
-      const mine = tasks.filter((t) => !t.external && planOwners(t.raw).some((o) => o.key === key));
+      const mine = peopleOwnTasks(tasks, key);
       if (mine.length) out.push({ file: p.file, name: p.title, tasks: mine.length, late: mine.filter((t) => lateAt.has(`${t.file.path}:${t.line}`)).length });
     }
     return out;

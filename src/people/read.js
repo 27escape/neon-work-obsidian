@@ -21,8 +21,10 @@ Object.assign(NeonPeople.prototype, {
     return this.settings.contactFolders.find((c) => c && c.path && path.startsWith(normalizePath(c.path) + '/')) || null;
   },
   /** A change worth rebuilding for: a person, a contact-folder note or a Holidays note. */
-  relevant(f) {
-    return !!(f && f.path && (this.isPerson(f) || this.contactFolderOf(f.path) || f.basename === NEON_PLAN.holidayName));
+  relevant(f, oldPath) {
+    if (!f || !f.path) return false;
+    const known = this.known || new Set(); // the people in the last build: a note that stopped being one still counts
+    return known.has(f.path) || (!!oldPath && known.has(oldPath)) || !!(this.isPerson(f) || this.contactFolderOf(f.path) || (oldPath && this.contactFolderOf(oldPath)) || f.basename === NEON_PLAN.holidayName);
   },
   async readText(f) {
     const was = this.texts.get(f.path);
@@ -50,6 +52,7 @@ Object.assign(NeonPeople.prototype, {
       const f = app.metadataCache.getFirstLinkpathDest(target, from);
       return f ? f.path : null;
     };
+    this.known = new Set(people.map((p) => p.path));
     return peopleBuild({ people, notes, settings: this.settings, today: moment().format('YYYY-MM-DD'), me: NEON_PLAN.me || '', resolve });
   },
   /** Spoke today: last_contact = today on the person's note (refused, with a notice, while read-only is on). */

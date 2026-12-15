@@ -5,6 +5,8 @@
 
 const NP_ORDER = { overdue: 0, never: 1, soon: 2, ok: 3, off: 4 };
 const npKey = (name) => String(name || '').replace(/^@/, '').trim().toLowerCase();
+/** Planning's "me" (a name, or a link as its setting suggests: [[@Your Name]]) as a key. */
+const npMeKey = (me) => npKey(String(me || '').trim().replace(/^\[\[([^\]|#]+)(?:[^\]]*)\]\]$/, '$1').split('/').pop());
 const npDateOf = (v) => {
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   const m = String(v == null ? '' : v).match(/^\s*(\d{4}-\d{2}-\d{2})/);
@@ -34,7 +36,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
   const defs = peopleDateDefs(s.dateProps);
   const shown = String(s.showProps || '').split(',').map((x) => x.trim()).filter(Boolean);
   const def = peopleEvery(s.every);
-  const meKey = npKey(me);
+  const meKey = npMeKey(me);
   const out = people.map((p) => {
     const fm = p.fm || {};
     const name = peopleName(p.basename, fm);

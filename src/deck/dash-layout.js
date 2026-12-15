@@ -124,7 +124,8 @@ function dashRowsClean(rows) {
     if (seen.has(id)) continue;
     const active = out.filter((r) => !r.hidden);
     const last = active[active.length - 1];
-    if (last && last.cards.length < DASH_MAX_PER_ROW) last.cards.push({ id, span: 1 });
+    // room: fewer than four cards and a free column (1.16: a full row, such as the Calendar's, isn't squeezed)
+    if (last && last.cards.length < DASH_MAX_PER_ROW && last.cards.reduce((n, c) => n + c.span, 0) < last.cols) last.cards.push({ id, span: 1 });
     else out.splice(active.length ? out.indexOf(last) + 1 : 0, 0, { cols: 2, h: null, w: 1, hidden: false, cards: [{ id, span: 1 }] });
   }
   return dashArrange(out);
