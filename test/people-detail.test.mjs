@@ -17,3 +17,7 @@ test('Kevin: links in Last time show as their text', () => {
   const r = P.peopleLastTime('## 2026-11-11 Wed\n- started as did [[@Alan Morris|alan]] on [[SYMCA]]\n', '2026-12-20');
   assert.deepEqual(JSON.parse(JSON.stringify(r.lines)), ['- started as did alan on SYMCA']);
 });
+
+test('Kevin: links in the Last time heading show as their text too', () => {
+  assert.equal(P.peopleLastTime('## 2026-12-10 Thu [[AI Consulting Skills - Workshop]]\n- x\n', '2026-12-20').heading, '2026-12-10 Thu AI Consulting Skills - Workshop');
+});

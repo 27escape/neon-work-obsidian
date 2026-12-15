@@ -23,7 +23,7 @@ function peopleLastTime(text, today) {
     if (NP_HEADING.test(line)) break;
     if (line.trim()) lines.push(npPlain(line.replace(/\s+$/, '')));
   }
-  return { heading: body[best.k].line.replace(/^#+\s*/, '').trim(), lines };
+  return { heading: npPlain(body[best.k].line.replace(/^#+\s*/, '').trim()), lines };
 }
 
 /** A property value as text, with [[links]] shown by their alias or name. */
