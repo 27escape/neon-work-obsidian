@@ -53,3 +53,15 @@ test('Kevin: an excerpt of a contact — the dated section, its first ten lines,
   const t = P3.peopleExcerpt(log, '2026-11-16', { max: 10, mentions: (l) => l.includes('@Steve Cotton') });
   assert.deepEqual(JSON.parse(JSON.stringify(t)), { heading: null, lines: ['| 08:29 | Steve Cotton |'], more: false });
 });
+
+test('Kevin: Last time leaves out time logs and Spoke today; two different notes', () => {
+  const P4 = load('neon-people', ['npLastTwo']);
+  const h = [
+    { date: '2026-12-18', path: null, source: 'spoke' },
+    { date: '2026-12-16', path: 'Time Log/2026-12-16.md', source: 'log' },
+    { date: '2026-12-10', path: 'M/Review.md', source: 'meeting' },
+    { date: '2026-12-03', path: 'M/Review.md', source: 'meeting' },
+    { date: '2026-12-01', path: 'People/@Sam.md', source: 'note' },
+  ];
+  assert.deepEqual(JSON.parse(JSON.stringify(P4.npLastTwo(h).map((x) => x.date))), ['2026-12-10', '2026-12-01']);
+});

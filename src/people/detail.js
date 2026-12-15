@@ -61,6 +61,13 @@ const npPlain = (v) => String(v).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m
 /** A history entry's icon by where it came from: a time log, a meeting, their own note, Spoke today. */
 const NP_SOURCE_ICON = { log: ['clock', 'Time log'], meeting: ['users', 'Meeting'], note: ['file-text', 'Their note'], spoke: ['message-circle', 'Spoke today'] };
 
+/** Last time's contacts (pure): the latest two from two different notes, time logs and Spoke today left out (Kevin). */
+function npLastTwo(history) {
+  const out = [];
+  for (const h of history) if (h.path && h.source !== 'log' && !out.some((r) => r.path === h.path) && out.length < 2) out.push(h);
+  return out;
+}
+
 /** "every 1 week", "every 2 weeks", "every 10 days" (pure). */
 const npEveryText = (every) => (typeof every !== 'number' ? '' : every % 7 ? `every ${every} days` : `every ${every / 7} week${every === 7 ? '' : 's'}`);
 
@@ -175,8 +182,7 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
     }
   }
   // Last time: the last two contacts in notes (Kevin, 15 Dec), each its section's first ten lines
-  const recent = [];
-  for (const h of person.history || []) if (h.path && !recent.some((r) => r.path === h.path) && recent.length < 2) recent.push(h); // two different notes
+  const recent = npLastTwo(person.history || []);
   const base = person.path.split('/').pop().replace(/\.md$/, '').toLowerCase();
   const mentions = (line) => peopleLinksIn(line).some((t) => t.split('/').pop().toLowerCase() === base);
   const excerpts = [];
