@@ -23,3 +23,5 @@ Each person as in a task's owners, then their days off: single dates, ranges ("t
     - 2026-11-24
 - [[@Marcus Hale]]
     - 2026-11-30 to 2026-12-01
+- [[@Sam Taylor]]
+    - 2026-12-23 to 2027-01-01

@@ -10,6 +10,7 @@ tags:
   - person
 jobtitle: Finance Director
 reportsto: 
+contact_every: 5w
 ---
 
 # @Lena Novak

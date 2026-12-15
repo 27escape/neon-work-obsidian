@@ -10,6 +10,7 @@ attendees:
   - "[[@Tom Becker]]"
   - "[[@Lena Novak]]"
   - "[[@Sam Taylor]]"
+contact: group
 ---
 
 # ERP Kick-off

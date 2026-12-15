@@ -21,3 +21,8 @@ Managing Director.
 ## Notes
 
 - Agrees priorities each quarter
+
+## 2026-10-28 Wed intro
+
+- runs Contoso; wants a monthly summary of delivery
+- prefers a short call to long emails

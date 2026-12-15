@@ -10,7 +10,7 @@ tags:
   - person
 jobtitle: Delivery Lead
 reportsto: "[[@Alex Morgan]]"
-started: 2016-01-04
+started: 2016-12-22
 ---
 
 # @Sam Taylor
@@ -29,3 +29,8 @@ Delivery Lead.
 - Acme ERP cut-over moved to January
 - wants a second tester for Globex
 - [ ] send Sam the test plan #task
+
+## 2026-11-17 Tue 121
+
+- happy with the delivery team's pace
+- wants to move the Office Move cut-over after Christmas

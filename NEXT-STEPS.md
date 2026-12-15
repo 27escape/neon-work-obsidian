@@ -10,6 +10,10 @@ fictional names only.
   Design and plan in `docs/superpowers/`. Sample vault: Sam (dated heading, start date), Priya (birthday, 4w, Time Log),
   Jordan (never: "you"); People settings in the sample vault's `people/data.json`. Kevin to try on desktop and phone;
   set his E2I contact folders (Time Log: every link; Meetings: attendees only).
+  Sample vault for README screenshots (15 Dec): every status shows on 14–17 Dec (Alex, Marcus overdue; Tom never,
+  his only meeting is the ERP Kick-off, marked contact: group; Lena due soon; Sam, Sofia, Priya in touch; Jordan not
+  followed); Sam's page has the fullest history (Contoso Delivery Review, the All Hands as in a meeting, his 121s),
+  his 10 years on 22 Dec and his time off; Priya's birthday 28 Dec. After 17 Dec Lena turns overdue and Sam due soon.
 - **Help and What's new** (15 Dec, not released): the last five release notes built into main.js (`tools/release-notes.mjs`,
   `NEON_NOTES`) as the help window's What's new tab; a dot on the Dashboard's ? and footer version until read
   (`notesSeen`, synced; fresh installs get no dot); commands *Open help* / *Show release notes*; no Install topic;
