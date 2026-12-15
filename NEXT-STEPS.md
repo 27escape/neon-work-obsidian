@@ -9,11 +9,12 @@ fictional names only.
   `NEON_NOTES`) as the help window's What's new tab; a dot on the Dashboard's ? and footer version until read
   (`notesSeen`, synced; fresh installs get no dot); commands *Open help* / *Show release notes*; no Install topic;
   no buttons in the button bar (Kevin: that bar is for doing work); What's new opens by itself once after an update,
-  when a dashboard is first in view. Design and plan: `docs/superpowers/`. Kevin to try it in the
+  when a dashboard is first in view. Builds between releases are `<next>-beta.<commits since the last tag>`
+  (`tools/version.mjs`); `release.sh` and the workflow build with `--release`. Design and plan: `docs/superpowers/`. Kevin to try it in the
   sample vault and on his phone. Next: the People card (design discussion started 15 Dec: last contact from dated
   headings, chosen folders and a `last_contact` property; yearly dates with years since; person tag setting).
 - **1.15.0 released** (11 Dec, minor): Calendar and Next 7 days cards.
-- **For 1.15.1** (not released): the Tasks card took in Next 7 days (7 days / All button, 7 days first; markers and
+- **For 1.16.0** (not released; was 1.15.1, renamed 15 Dec for the new features): the Tasks card took in Next 7 days (7 days / All button, 7 days first; markers and
   Planning colours in both views; filter all / projects / other; Next 7 days card removed, the Calendar row stays).
   Also: the plugin's pages open in a tab of their own and take the focus (activateView; Kevin's choice after Back couldn't be made to work without Obsidian internals); Edit layout's
   icon is a pencil, Planning's the four-panel one. Closing a tab still closes it (not a step back). Also: on phones and tablets the dashboard's buttons are icons only (long press: the name), or

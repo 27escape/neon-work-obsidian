@@ -305,7 +305,7 @@ if [ "$CURRENT" != "$VERSION" ]; then
 fi
 
 say "Build"
-node tools/build.mjs | tail -1 | sed 's/^/   /'
+node tools/build.mjs --release | tail -1 | sed 's/^/   /'
 CHECKLOG=$(tmpfile check)
 if ! node tools/check.mjs dist >"$CHECKLOG" 2>&1; then
   tail -20 "$CHECKLOG"

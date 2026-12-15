@@ -10,17 +10,33 @@ const releaseNotesList = () => (typeof NEON_NOTES === 'object' && Array.isArray(
 /** Compare two versions part by part as numbers (1.10.0 is newer than 1.9.0): negative, 0 or positive. */
 // the same rule as cmpVersion in tools/release-notes.mjs (the build's copy): change both together
 function notesCmp(a, b) {
-  const pa = String(a || '').split('.').map((x) => parseInt(x, 10) || 0);
-  const pb = String(b || '').split('.').map((x) => parseInt(x, 10) || 0);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
-  return 0;
+  // X.Y.Z or X.Y.Z-beta.N (a development build): a beta is older than its release, beta.8 newer than beta.7
+  const parse = (v) => {
+    const [main, pre] = String(v || '').split('-');
+    return { p: main.split('.').map((x) => parseInt(x, 10) || 0), beta: pre === undefined ? null : parseInt(pre.replace(/^\D*/, ''), 10) || 0 };
+  };
+  const x = parse(a);
+  const y = parse(b);
+  for (let i = 0; i < Math.max(x.p.length, y.p.length); i++) if ((x.p[i] || 0) !== (y.p[i] || 0)) return (x.p[i] || 0) - (y.p[i] || 0);
+  if (x.beta === null || y.beta === null) return (x.beta === null ? 1 : 0) - (y.beta === null ? 1 : 0);
+  return x.beta - y.beta;
+}
+
+/** A version without its beta: 1.16.0-beta.7 → 1.16.0. */
+const notesBase = (v) => String(v || '').split('-')[0];
+
+/** The label after a release's button when it is the installed one: ' (yours)', or ' (yours, beta 7)' for a beta. */
+function notesYours(version, installed) {
+  if (notesBase(installed) !== version) return '';
+  const beta = String(installed).split('-')[1];
+  return beta ? ` (yours, beta ${beta.replace(/^\D*/, '')})` : ' (yours)';
 }
 
 /** The dot: the installed version is newer than the last notes opened (or none were ever opened). */
 const notesDot = (installed, seen) => !seen || notesCmp(installed, seen) > 0;
 
 /** Where the window opens: the installed version's notes, else the newest it has ('' with none). */
-const notesStart = (notes, installed) => (notes.some((n) => n.version === installed) ? installed : (notes[0] && notes[0].version) || '');
+const notesStart = (notes, installed) => (notes.some((n) => n.version === notesBase(installed)) ? notesBase(installed) : (notes[0] && notes[0].version) || '');
 
 /** The last-seen version after opening the notes: the newer of the two, so it never goes backwards. */
 const notesSeenAfter = (installed, seen) => (!seen || notesCmp(installed, seen) > 0 ? installed : seen);
@@ -54,7 +70,7 @@ Object.assign(HelpModal.prototype, {
     this.bodyEl.createEl('h2', { text: 'What’s new' });
     const vers = this.bodyEl.createDiv('nd-help-nav nd-notes-nav');
     for (const x of notes) {
-      const b = vers.createEl('button', { cls: 'nd-pill-btn', text: `v${x.version}${x.version === ND_VERSION ? ' (yours)' : ''}` });
+      const b = vers.createEl('button', { cls: 'nd-pill-btn', text: `v${x.version}${notesYours(x.version, ND_VERSION)}` });
       b.toggleClass('is-on', x.version === v);
       b.addEventListener('click', () => this.showNotes(x.version));
     }

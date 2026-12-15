@@ -35,3 +35,17 @@ test('release notes: the real folder gives five with text', () => {
   assert.equal(out.length, 5);
   for (const n of out) assert.ok(n.md.length > 40, n.version);
 });
+
+test('versions: a beta is older than its release, and later betas are newer', async () => {
+  assert.ok(cmpVersion('1.16.0-beta.7', '1.16.0') < 0);
+  assert.ok(cmpVersion('1.16.0-beta.8', '1.16.0-beta.7') > 0);
+  assert.ok(cmpVersion('1.16.0-beta.1', '1.15.1') > 0);
+  assert.ok(cmpVersion('1.16.0-beta.10', '1.16.0-beta.9') > 0);
+});
+
+test('development builds: the next version, beta N (commits since the last release)', async () => {
+  const { betaVersion } = await import('../tools/version.mjs');
+  assert.equal(betaVersion({ lastTag: '1.15.0', notes: ['1.14.0', '1.15.0', '1.16.0'], commits: 7 }), '1.16.0-beta.7');
+  assert.equal(betaVersion({ lastTag: '1.15.0', notes: ['1.14.0', '1.15.0'], commits: 3 }), '1.15.1-beta.3'); // no draft: the next patch
+  assert.equal(betaVersion({ lastTag: '', notes: [], commits: 2, manifest: '1.0.0' }), '1.0.0-beta.2'); // no release yet: the manifest's
+});

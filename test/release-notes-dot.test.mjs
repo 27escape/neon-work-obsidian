@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const R = load('neon-deck', ['notesCmp', 'notesDot', 'notesStart', 'notesSeenAfter', 'releaseNotesList', 'DEFAULT_SETTINGS', 'helpNavKeys', 'dashHelpKey', 'HELP_NOTES_KEY', 'notesAutoOpen']);
+const R = load('neon-deck', ['notesCmp', 'notesDot', 'notesStart', 'notesSeenAfter', 'releaseNotesList', 'DEFAULT_SETTINGS', 'helpNavKeys', 'dashHelpKey', 'HELP_NOTES_KEY', 'notesAutoOpen', 'notesYours']);
 
 test('versions compare as numbers', () => {
   assert.ok(R.notesCmp('1.10.0', '1.9.0') > 0);
@@ -74,4 +74,14 @@ test("What's new opens by itself once, the first time a dashboard is in view aft
   assert.equal(R.notesAutoOpen(true, true, true), false); // already shown since Obsidian started
   assert.equal(R.notesAutoOpen(true, false, false), false); // dashboard in a hidden tab: wait until it is shown
   assert.equal(R.notesAutoOpen(false, false, true), false); // nothing new
+});
+
+test('betas: the dot comes back for each new beta, and What\'s new opens at its draft notes', () => {
+  assert.equal(R.notesDot('1.16.0-beta.8', '1.16.0-beta.7'), true);
+  assert.equal(R.notesDot('1.16.0', '1.16.0-beta.9'), true); // the release after its betas
+  assert.equal(R.notesDot('1.16.0-beta.7', '1.16.0'), false);
+  assert.equal(R.notesStart([{ version: '1.16.0' }, { version: '1.15.0' }], '1.16.0-beta.7'), '1.16.0');
+  assert.equal(R.notesYours('1.16.0', '1.16.0-beta.7'), ' (yours, beta 7)');
+  assert.equal(R.notesYours('1.16.0', '1.16.0'), ' (yours)');
+  assert.equal(R.notesYours('1.15.0', '1.16.0-beta.7'), '');
 });

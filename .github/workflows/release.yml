@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 20
       - name: Build
-        run: node tools/build.mjs
+        run: node tools/build.mjs --release
       - name: Check the tag matches the manifest
         run: |
           v=$(node -p "require('./manifest.json').version")
