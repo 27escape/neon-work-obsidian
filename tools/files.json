@@ -9,6 +9,7 @@
     "src/shared/shared-ui.js",
     "src/shared/date-picker.js",
     "src/shared/help.js",
+    "src/shared/release-notes.js",
     "src/shared/guard.js",
     "src/shared/note-index.js",
     "src/shared/gantt.js",
