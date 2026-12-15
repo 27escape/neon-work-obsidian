@@ -14,6 +14,7 @@ export const HELP_TOPICS = [
   ['projects', 'Projects'],
   ['planning', 'Planning'],
   ['research', 'Research'],
+  ['people', 'People'],
   ['time', 'Time'],
   ['write', 'Write'],
   ['layouts', 'Other vault layouts'],
