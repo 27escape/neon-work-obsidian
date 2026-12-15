@@ -7383,6 +7383,18 @@ body.is-phone .np-view.is-person .np-list,
 body.is-phone .np-view:not(.is-person) .np-person {
   display: none;
 }
+/* settings: rows of fields (contact folders, date properties) and the wide Properties box */
+.np-set-row .setting-item-info {
+  display: none;
+}
+.np-set-row .setting-item-control {
+  justify-content: flex-start;
+}
+.np-set-wide textarea {
+  width: 100%;
+  min-width: 260px;
+  min-height: 3.2em;
+}
 /* @css src/shared/help.css */
 /* ---- in-app help (fork) ---- */
 .nd-help-modal {
