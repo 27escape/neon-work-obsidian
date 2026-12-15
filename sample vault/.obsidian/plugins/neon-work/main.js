@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '1.16.0-beta.30'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '1.16.0-beta.32'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -4813,7 +4813,8 @@ function dashRowsClean(rows) {
     if (seen.has(id)) continue;
     const active = out.filter((r) => !r.hidden);
     const last = active[active.length - 1];
-    if (last && last.cards.length < DASH_MAX_PER_ROW) last.cards.push({ id, span: 1 });
+    // room: fewer than four cards and a free column (1.16: a full row, such as the Calendar's, isn't squeezed)
+    if (last && last.cards.length < DASH_MAX_PER_ROW && last.cards.reduce((n, c) => n + c.span, 0) < last.cols) last.cards.push({ id, span: 1 });
     else out.splice(active.length ? out.indexOf(last) + 1 : 0, 0, { cols: 2, h: null, w: 1, hidden: false, cards: [{ id, span: 1 }] });
   }
   return dashArrange(out);
@@ -11789,7 +11790,7 @@ function peopleLinkTargets(text) {
   const out = [];
   const re = /(!?)\[\[([^\]|#]+)/g;
   let m;
-  while ((m = re.exec(String(text || '')))) if (!m[1]) out.push(m[2].trim());
+  while ((m = re.exec(String(text || '')))) if (!m[1]) out.push(m[2].trim().replace(/\\$/, '').trim());
   return out;
 }
 return NeonTasks;
@@ -18793,6 +18794,9 @@ function peopleLeaveRuns(entry, today, horizon = 90) {
   return { runs, weekdays: [...entry.weekdays].sort() };
 }
 
+/** Open tasks owned by `key` (a name, lower case, no @) in a plan (pure). */
+const peopleOwnTasks = (tasks, key) => tasks.filter((t) => !t.external && !planClosed(t) && planOwners(t.raw).some((o) => o.key === key));
+
 Object.assign(NeonProjects.prototype, {
   /** Open projects where `key` (a person's name, lower case, no @) owns a task: [{ file, name, tasks, late }]. */
   async peopleProjects(key) {
@@ -18805,7 +18809,7 @@ Object.assign(NeonProjects.prototype, {
       const scope = this.planScope(p);
       const job = this.calCache && this.calCache.get(`${scope.kind}:${scope.path}`);
       const tasks = job ? await job : [];
-      const mine = tasks.filter((t) => !t.external && planOwners(t.raw).some((o) => o.key === key));
+      const mine = peopleOwnTasks(tasks, key);
       if (mine.length) out.push({ file: p.file, name: p.title, tasks: mine.length, late: mine.filter((t) => lateAt.has(`${t.file.path}:${t.line}`)).length });
     }
     return out;
@@ -20602,7 +20606,7 @@ function peopleLinksIn(line) {
   const out = [];
   const re = /(!?)\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
   let m;
-  while ((m = re.exec(String(line || '')))) if (!m[1]) out.push(m[2].trim().replace(/\.md$/i, ''));
+  while ((m = re.exec(String(line || '')))) if (!m[1]) out.push(m[2].trim().replace(/\\$/, '').trim().replace(/\.md$/i, '')); // a table escapes the alias bar: [[x\|y]]
   return out;
 }
 
@@ -20640,6 +20644,8 @@ function peopleNoteContacts(text, fm, { rule, attendeesProp, fileName, today }) 
 
 const NP_ORDER = { overdue: 0, never: 1, soon: 2, ok: 3, off: 4 };
 const npKey = (name) => String(name || '').replace(/^@/, '').trim().toLowerCase();
+/** Planning's "me" (a name, or a link as its setting suggests: [[@Your Name]]) as a key. */
+const npMeKey = (me) => npKey(String(me || '').trim().replace(/^\[\[([^\]|#]+)(?:[^\]]*)\]\]$/, '$1').split('/').pop());
 const npDateOf = (v) => {
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   const m = String(v == null ? '' : v).match(/^\s*(\d{4}-\d{2}-\d{2})/);
@@ -20669,7 +20675,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
   const defs = peopleDateDefs(s.dateProps);
   const shown = String(s.showProps || '').split(',').map((x) => x.trim()).filter(Boolean);
   const def = peopleEvery(s.every);
-  const meKey = npKey(me);
+  const meKey = npMeKey(me);
   const out = people.map((p) => {
     const fm = p.fm || {};
     const name = peopleName(p.basename, fm);
@@ -20960,10 +20966,10 @@ class NeonPeople extends Plugin {
     this.addRibbonIcon('users', 'People', () => this.openTab());
     this.addCommand({ id: 'open-people', name: 'Open the People tab', callback: () => this.openTab() });
     this.addSettingTab(new NeonPeopleSettingTab(this.app, this));
-    const touch = (f) => f && this.relevant(f) && this.emitSoon();
-    this.registerEvent(this.app.metadataCache.on('changed', touch));
-    this.registerEvent(this.app.vault.on('delete', touch));
-    this.registerEvent(this.app.vault.on('rename', (f, old) => (this.texts.delete(old), touch(f))));
+    const touch = (f, old) => f && this.relevant(f, old) && this.emitSoon();
+    this.registerEvent(this.app.metadataCache.on('changed', (f) => touch(f)));
+    this.registerEvent(this.app.vault.on('delete', (f) => (f && this.texts.delete(f.path), touch(f))));
+    this.registerEvent(this.app.vault.on('rename', (f, old) => (this.texts.delete(old), touch(f, old))));
     this.registerEvent(this.app.workspace.on('neon-deck:core-ready', () => this.hookDeck()));
     this.app.workspace.onLayoutReady(() => {
       this.hookDeck();
@@ -21026,8 +21032,10 @@ Object.assign(NeonPeople.prototype, {
     return this.settings.contactFolders.find((c) => c && c.path && path.startsWith(normalizePath(c.path) + '/')) || null;
   },
   /** A change worth rebuilding for: a person, a contact-folder note or a Holidays note. */
-  relevant(f) {
-    return !!(f && f.path && (this.isPerson(f) || this.contactFolderOf(f.path) || f.basename === NEON_PLAN.holidayName));
+  relevant(f, oldPath) {
+    if (!f || !f.path) return false;
+    const known = this.known || new Set(); // the people in the last build: a note that stopped being one still counts
+    return known.has(f.path) || (!!oldPath && known.has(oldPath)) || !!(this.isPerson(f) || this.contactFolderOf(f.path) || (oldPath && this.contactFolderOf(oldPath)) || f.basename === NEON_PLAN.holidayName);
   },
   async readText(f) {
     const was = this.texts.get(f.path);
@@ -21055,6 +21063,7 @@ Object.assign(NeonPeople.prototype, {
       const f = app.metadataCache.getFirstLinkpathDest(target, from);
       return f ? f.path : null;
     };
+    this.known = new Set(people.map((p) => p.path));
     return peopleBuild({ people, notes, settings: this.settings, today: moment().format('YYYY-MM-DD'), me: NEON_PLAN.me || '', resolve });
   },
   /** Spoke today: last_contact = today on the person's note (refused, with a notice, while read-only is on). */
