@@ -58,4 +58,7 @@ changed in the version they have, without leaving Obsidian and without pop-ups.
 - The release notes are the help window's **What's new** tab (after the README's topics). After an update the dot is
   on the Dashboard's **?** (which then opens at What's new) and on the version in the Dashboard's footer, which opens
   What's new when clicked. The commands stay.
+- After an update, What's new **opens by itself once**, the first time a dashboard is in view (Kevin: with many cards
+  the footer is easy to miss). Not again once read, nor more than once per Obsidian start; a dashboard in a hidden tab
+  waits until it is shown. This is Obsidian's own window inside the app, not a system notification.
 - The help leaves out **Install**: whoever reads it has installed the plugin.

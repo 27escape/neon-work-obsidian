@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const R = load('neon-deck', ['notesCmp', 'notesDot', 'notesStart', 'notesSeenAfter', 'releaseNotesList', 'DEFAULT_SETTINGS', 'helpNavKeys', 'dashHelpKey', 'HELP_NOTES_KEY']);
+const R = load('neon-deck', ['notesCmp', 'notesDot', 'notesStart', 'notesSeenAfter', 'releaseNotesList', 'DEFAULT_SETTINGS', 'helpNavKeys', 'dashHelpKey', 'HELP_NOTES_KEY', 'notesAutoOpen']);
 
 test('versions compare as numbers', () => {
   assert.ok(R.notesCmp('1.10.0', '1.9.0') > 0);
@@ -67,4 +67,11 @@ test("the help window: What's new comes after the README's topics, only when the
 test("the Dashboard's ? opens What's new while there is something new, else the Dashboard's help", () => {
   assert.equal(R.dashHelpKey(true), 'whats-new');
   assert.equal(R.dashHelpKey(false), 'dashboard');
+});
+
+test("What's new opens by itself once, the first time a dashboard is in view after an update", () => {
+  assert.equal(R.notesAutoOpen(true, false, true), true); // something new, not shown yet, dashboard in view
+  assert.equal(R.notesAutoOpen(true, true, true), false); // already shown since Obsidian started
+  assert.equal(R.notesAutoOpen(true, false, false), false); // dashboard in a hidden tab: wait until it is shown
+  assert.equal(R.notesAutoOpen(false, false, true), false); // nothing new
 });

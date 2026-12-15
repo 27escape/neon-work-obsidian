@@ -23,6 +23,13 @@ Object.assign(NeonDeck.prototype, {
 });
 
 Object.assign(DashboardView.prototype, {
+  /** After an update, open What's new once, the first time a dashboard is in view (notesShownRun: this run only). */
+  maybeShowNotes() {
+    const p = this.plugin;
+    if (!notesAutoOpen(notesDot(ND_VERSION, p.settings.notesSeen), p.notesShownRun, !!this.contentEl.offsetParent)) return;
+    p.notesShownRun = true;
+    p.openReleaseNotes();
+  },
   /** The dot on the ? in the header and on the version in the footer, while there is something new. */
   renderNotesDot() {
     const dot = notesDot(ND_VERSION, this.plugin.settings.notesSeen);

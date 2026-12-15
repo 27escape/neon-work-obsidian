@@ -71,6 +71,7 @@ class DashboardView extends ItemView {
     }, 1200, true);
     this.registerEvent(
       this.app.workspace.on('active-leaf-change', (leaf) => {
+        if (leaf === this.leaf) this.maybeShowNotes(); // 1.16: What's new after an update (help-actions.js)
         if (leaf === this.leaf && this.stale) {
           this.stale = false;
           this.renderData();
@@ -96,6 +97,8 @@ class DashboardView extends ItemView {
     this.register(this.plugin.onLook(() => this.syncLook()));
     this.renderData();
     this.syncLook();
+    // 1.16: after an update, What's new opens once the workspace is ready and this dashboard is in view
+    this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.maybeShowNotes(), 800));
   }
   async onClose() {
     for (const inst of this.slotCards.values()) this.destroySlot(inst);

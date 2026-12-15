@@ -35,6 +35,12 @@ const helpNavKeys = (topics, notes) => [...Object.keys(topics), ...(notes.length
 /** Where the Dashboard's ? opens: What's new while there is something new, else the Dashboard's help. */
 const dashHelpKey = (dot) => (dot ? HELP_NOTES_KEY : 'dashboard');
 
+/**
+ * Open What's new by itself (1.16): there is something new, it hasn't been opened by itself since Obsidian started,
+ * and a dashboard is in view (a dashboard in a hidden tab waits until it is shown).
+ */
+const notesAutoOpen = (dot, shown, visible) => !!(dot && !shown && visible);
+
 Object.assign(HelpModal.prototype, {
   /** What's new: a button per release, the notes of one (the installed version's, else the newest), a link to all. */
   async showNotes(version) {

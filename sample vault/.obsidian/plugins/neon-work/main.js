@@ -1156,6 +1156,12 @@ const helpNavKeys = (topics, notes) => [...Object.keys(topics), ...(notes.length
 /** Where the Dashboard's ? opens: What's new while there is something new, else the Dashboard's help. */
 const dashHelpKey = (dot) => (dot ? HELP_NOTES_KEY : 'dashboard');
 
+/**
+ * Open What's new by itself (1.16): there is something new, it hasn't been opened by itself since Obsidian started,
+ * and a dashboard is in view (a dashboard in a hidden tab waits until it is shown).
+ */
+const notesAutoOpen = (dot, shown, visible) => !!(dot && !shown && visible);
+
 Object.assign(HelpModal.prototype, {
   /** What's new: a button per release, the notes of one (the installed version's, else the newest), a link to all. */
   async showNotes(version) {
@@ -5097,6 +5103,7 @@ class DashboardView extends ItemView {
     }, 1200, true);
     this.registerEvent(
       this.app.workspace.on('active-leaf-change', (leaf) => {
+        if (leaf === this.leaf) this.maybeShowNotes(); // 1.16: What's new after an update (help-actions.js)
         if (leaf === this.leaf && this.stale) {
           this.stale = false;
           this.renderData();
@@ -5122,6 +5129,8 @@ class DashboardView extends ItemView {
     this.register(this.plugin.onLook(() => this.syncLook()));
     this.renderData();
     this.syncLook();
+    // 1.16: after an update, What's new opens once the workspace is ready and this dashboard is in view
+    this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.maybeShowNotes(), 800));
   }
   async onClose() {
     for (const inst of this.slotCards.values()) this.destroySlot(inst);
@@ -8554,6 +8563,13 @@ Object.assign(NeonDeck.prototype, {
 });
 
 Object.assign(DashboardView.prototype, {
+  /** After an update, open What's new once, the first time a dashboard is in view (notesShownRun: this run only). */
+  maybeShowNotes() {
+    const p = this.plugin;
+    if (!notesAutoOpen(notesDot(ND_VERSION, p.settings.notesSeen), p.notesShownRun, !!this.contentEl.offsetParent)) return;
+    p.notesShownRun = true;
+    p.openReleaseNotes();
+  },
   /** The dot on the ? in the header and on the version in the footer, while there is something new. */
   renderNotesDot() {
     const dot = notesDot(ND_VERSION, this.plugin.settings.notesSeen);
