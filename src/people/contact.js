@@ -52,8 +52,23 @@ function peopleLinksIn(line) {
   return out;
 }
 
-/** Links in a property's value (a string or a list of strings). */
-const npPropLinks = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]).flatMap((x) => peopleLinksIn(String(x)));
+/**
+ * Who an attendees value names: links as their targets, plain names as "name:<lower case>" (matched to people by
+ * name, alias or a first name only one person has: collect.js). Comma separated; a list property too.
+ */
+const npAttendees = (v) =>
+  (Array.isArray(v) ? v : v == null ? [] : [v])
+    .flatMap((x) => String(x).split(','))
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .flatMap((x) => (x.includes('[[') ? peopleLinksIn(x) : [`name:${x.replace(/^@/, '').trim().toLowerCase()}`]));
+
+/** An attendees line in the body (attendees: …, attendees:: …, - attendees: …): its value, or null. */
+function npAttendeesLine(line, prop) {
+  const p = String(prop || 'attendees').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = line.match(new RegExp(`^\\s*(?:[-*+]\\s+)?${p}\\s*::?\\s*(.*)$`, 'i'));
+  return m ? m[1] : null;
+}
 
 /** Contacts in one contact-folder note: Map target → latest date (on or before today). See the header. */
 function peopleNoteContacts(text, fm, { rule, attendeesProp, fileName, today }) {
@@ -67,6 +82,11 @@ function peopleNoteContacts(text, fm, { rule, attendeesProp, fileName, today }) 
   for (const { line } of npBody(text)) {
     const isHeading = NP_HEADING.test(line);
     if (isHeading) heading = (line.match(NP_ISO_IN) || [])[1] || null;
+    const att = isHeading ? null : npAttendeesLine(line, attendeesProp);
+    if (att != null) {
+      for (const t of npAttendees(att)) add(t, heading || nameDate); // a section's own attendees line (any rule)
+      continue;
+    }
     if (rule === 'attendees') {
       if (isHeading && heading) for (const t of peopleLinksIn(line)) add(t, heading);
     } else for (const t of peopleLinksIn(line)) add(t, heading || nameDate);
@@ -74,7 +94,7 @@ function peopleNoteContacts(text, fm, { rule, attendeesProp, fileName, today }) 
   if (rule === 'attendees' && fm) {
     let d = nameDate;
     if (!d && fm.date) d = (String(fm.date instanceof Date ? fm.date.toISOString() : fm.date).match(NP_ISO_IN) || [])[1] || null;
-    for (const t of npPropLinks(fm[attendeesProp])) add(t, d);
+    for (const t of npAttendees(fm[attendeesProp])) add(t, d);
   }
   return out;
 }

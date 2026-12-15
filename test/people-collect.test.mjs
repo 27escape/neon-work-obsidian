@@ -106,3 +106,14 @@ test('Kevin: the customer by its folder name (contoso → Contoso), as the other
   assert.equal(out.find((p) => p.name === 'Sam Taylor').customer, 'E2I');
   assert.equal(out.find((p) => p.name === 'Alex Morgan').customer, 'Unknown Ltd');
 });
+
+test('Kevin: plain attendee names match a full name, an alias or a first name only one person has', () => {
+  const people = [person('Sam Taylor', { aliases: ['sammy'] }), person('Jordan Lee'), person('Alex Morgan'), person('Alex Brown')];
+  const notes = [{ path: 'M/Weekly.md', basename: 'Weekly', fm: {}, text: '## 2026-12-14 Mon\nattendees: sammy, jordan, alex, Alex Brown\n', rule: 'attendees' }];
+  const out = P.peopleBuild({ people, notes, settings: settings(), today: T, me: '' });
+  const last = Object.fromEntries(out.map((p) => [p.name, p.last]));
+  assert.equal(last['Sam Taylor'], '2026-12-14'); // alias
+  assert.equal(last['Jordan Lee'], '2026-12-14'); // the only Jordan
+  assert.equal(last['Alex Morgan'], null); // two Alexes: "alex" names neither
+  assert.equal(last['Alex Brown'], '2026-12-14'); // full name
+});

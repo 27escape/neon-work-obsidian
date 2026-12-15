@@ -20,6 +20,36 @@ const npCustomer = (v) => {
 const npText = (v) => (Array.isArray(v) ? v.map(String).join(', ') : v == null ? '' : String(v));
 
 /**
+ * Plain attendee names → a person's path: full name, file name without @, aliases, and a first name only one person
+ * has (two Alexes: "alex" names neither). Pure.
+ */
+function npNameIndex(people) {
+  const out = new Map();
+  const clash = new Set();
+  const put = (k, path, weak) => {
+    k = String(k || '').replace(/^@/, '').trim().toLowerCase();
+    if (!k) return;
+    if (weak) {
+      if (out.has(k) && out.get(k) !== path) clash.add(k);
+      else if (!out.has(k)) out.set(k, path);
+    } else out.set(k, path);
+  };
+  const firsts = new Map();
+  for (const p of people) {
+    const first = peopleName(p.basename).split(/\s+/)[0].toLowerCase();
+    firsts.set(first, firsts.has(first) ? null : p.path);
+  }
+  for (const [k, path] of firsts) if (path) put(k, path, true);
+  for (const p of people) {
+    const al = p.fm && p.fm.aliases;
+    for (const a of Array.isArray(al) ? al : al ? [al] : []) put(a, p.path, true);
+  }
+  for (const k of clash) out.delete(k);
+  for (const p of people) (put(peopleName(p.basename), p.path), put(p.basename, p.path));
+  return out;
+}
+
+/**
  * people: [{ path, basename, fm, text }]; notes: [{ path, basename, fm, text, rule }] (the contact folders' notes);
  * resolve(target, fromPath) → a person's path or null (default: the last part of the link names the file).
  * Returns [{ path, name, key, customer, props, every, last, lastFrom, status, dates }], overdue first (longest
@@ -28,7 +58,9 @@ const npText = (v) => (Array.isArray(v) ? v.map(String).join(', ') : v == null ?
 function peopleBuild({ people, notes, settings, today, me, resolve }) {
   const s = settings;
   const byBase = new Map(people.map((p) => [p.basename.toLowerCase(), p.path]));
-  const find = resolve || ((target) => byBase.get(String(target).split('/').pop().toLowerCase()) || null);
+  const byLink = resolve || ((target) => byBase.get(String(target).split('/').pop().toLowerCase()) || null);
+  const byName = npNameIndex(people);
+  const find = (target, from) => (String(target).startsWith('name:') ? byName.get(target.slice(5)) || null : byLink(target, from));
   const fromNotes = new Map(); // person path → { date, path }
   for (const n of notes) {
     for (const [target, date] of peopleNoteContacts(n.text, n.fm || {}, { rule: n.rule, attendeesProp: s.attendeesProp, fileName: n.basename, today })) {

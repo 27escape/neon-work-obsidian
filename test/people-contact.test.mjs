@@ -48,3 +48,21 @@ test('links inside code fences are ignored; the later date wins', () => {
 test('review: an aliased link in a table row (Obsidian escapes the |) still counts', () => {
   assert.deepEqual([...P.peopleLinksIn('| 08:29 | [[@Sam Taylor\\|sam]] |')], ['@Sam Taylor']);
 });
+
+test('Kevin: an attendees line in a dated section counts at that date: names or links, both forms', () => {
+  const text = '## 2026-12-14 Mon\nattendees: Sam Taylor, [[@Priya Shah|priya]]\n- [[@Alex Morgan]] mentioned\n## 2026-12-07 Mon\n- attendees:: jordan\n## 2026-11-30 Mon\nnotes only\n';
+  for (const rule of ['attendees', 'all']) {
+    const m = obj(P.peopleNoteContacts(text, {}, { rule, attendeesProp: 'attendees', fileName: 'Weekly', today: T }));
+    assert.equal(m['name:sam taylor'], '2026-12-14', rule);
+    assert.equal(m['@Priya Shah'], '2026-12-14', rule);
+    assert.equal(m['name:jordan'], '2026-12-07', rule);
+  }
+  const att = obj(P.peopleNoteContacts(text, {}, { rule: 'attendees', attendeesProp: 'attendees', fileName: 'Weekly', today: T }));
+  assert.equal(att['@Alex Morgan'], undefined);
+});
+
+test('Kevin: plain names in the attendees property count too', () => {
+  const m = obj(P.peopleNoteContacts('', { attendees: 'kevin, [[@Sam Taylor]]' }, { rule: 'attendees', attendeesProp: 'attendees', fileName: '2026-12-01 Standup', today: T }));
+  assert.equal(m['name:kevin'], '2026-12-01');
+  assert.equal(m['@Sam Taylor'], '2026-12-01');
+});
