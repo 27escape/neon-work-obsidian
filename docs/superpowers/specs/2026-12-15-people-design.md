@@ -1,6 +1,6 @@
 # People — design
 
-Date: 15 Dec 2026 · Size: a project (a new section of Neon Work) · Status: draft for Kevin's approval
+Date: 15 Dec 2026 · Size: a project (a new section of Neon Work) · Status: draft for Kevin's approval (builder check done)
 
 ## Why
 
@@ -58,7 +58,12 @@ sample vault's fictional names (Contoso, Globex; Sam Taylor, Priya Shah, Alex Mo
 - **Contact interval:** a default setting, written `1w`, `2w`, `4w` (also days `10d`, months `3m`).
 - **Last contact:** the latest of
   1. dated headings in the person's own note (`## 2026-11-19 Thu quick call`, `## 121 2026-11-10 Tue`);
-  2. dated notes in chosen folders that link the person (Kevin's: Time Log, Meetings);
+  2. dated notes in chosen **contact folders** that link the person, each folder with its own rule (Kevin chose this
+     over "every link counts everywhere", so a passing mention doesn't reset anyone's clock):
+     - **every link counts** (Kevin's Time Log: each entry row is time spent with that person);
+     - **attendees only** (Kevin's Meetings): the person counts when linked in the note's `attendees` property (name
+       a setting) or in a dated heading's own line (`## 2026-12-14 Mon with [[@Sam Taylor]]`); other links in the
+       note don't count;
   3. a `last_contact` property, written by **Spoke today**.
 - **No pop-ups.** The Dashboard card shows a few things; the People tab shows more.
 
@@ -71,9 +76,17 @@ sample vault's fictional names (Contoso, Globex; Sam Taylor, Priya Shah, Alex Mo
   `leaving: once`); a value that isn't a full `YYYY-MM-DD` is ignored and flagged in the People tab ("not a date").
 - **Years since** shows on every yearly date ("10 years"), not only round numbers; birthdays the same ("turns 41" is
   not shown: only "N years" since the date in the property).
-- **Dates from chosen folders:** a link counts at the date of the nearest dated heading above the line that holds it;
-  else a date in the note's file name (Time Log's `2026-11-16.md`); else it doesn't count (`created` is not a contact
-  date). Only links to the person (`[[@Sam Taylor]]`, with or without alias) count, not plain text.
+- **The date of a contact in a contact folder:** a link in the body counts at the date of the nearest dated heading
+  above it (or of the heading it is in); else a date in the note's file name (Time Log's `2026-11-16.md`); else it
+  doesn't count (`created` is not a contact date). A link in the `attendees` property counts at the file name's date,
+  else the note's `date` property, else it doesn't count. Only links to the person (`[[@Sam Taylor]]`, with or
+  without alias) count, not plain text.
+- **"N tasks late"** after a project counts only the person's own late tasks in it (what you'd raise with them).
+- **Time off** comes from every Holidays note, as Planning already gathers people's time off from all of them.
+- **Existing users:** the People section is switched on after the update, and its card joins the Dashboard the way the
+  Calendar card did (`DASH_LATER_ROWS`); with no person notes it says how to tag one. Anyone can hide it.
+- **Sample vault:** the existing people notes (Sam Taylor, Priya Shah, Alex Morgan, Jordan Lee) are extended; a
+  `title` with a leading `@` loses it too.
 - **Future dates don't count** as contact (a heading for next week's meeting).
 - **"Me" is left out:** the person matching Planning's "me" setting is never listed as due.
 - **Name:** the note's `title` property, else its file name without a leading `@`.
@@ -126,7 +139,8 @@ show are left out.
 - Person tag (`person`); folders to look in (empty = whole vault).
 - Properties to show (list); date properties, each yearly or once.
 - Contact every (default, empty = only people with their own); property names for `contact_every` and `last_contact`.
-- Count dated headings in the person's note (on); folders whose dated notes count as contact (list).
+- Count dated headings in the person's note (on); contact folders, each with *every link counts* or *attendees
+  only*; the attendees property name (`attendees`).
 - Notice for dates (14 days).
 - A note: "Works well with the At People plugin (`@Name` notes and `[[@Name]]` links); not required."
 
