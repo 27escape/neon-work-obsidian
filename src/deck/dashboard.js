@@ -6,7 +6,7 @@
 /** Smallest grid height: the row minimums in styles-dashboard.css (150 + 150 + 290 + 140) plus 3 gaps of 14. */
 const DASH_GRID_MIN = 480; // 1.8: rows have their own minimums (dash-layout.js); below this the page scrolls
 /** The hero buttons' labels on phones and tablets (1.15.1): a line break keeps them narrow. */
-const DASH_MOBILE_LABELS = { 'New note': 'New\nnote', 'This week': 'This\nweek', 'Edit layout': 'Edit' };
+const DASH_MOBILE_LABELS = { 'New note': 'New\nnote', 'This week': 'This\nweek', 'Edit layout': 'Edit', 'Release notes': 'Notes' };
 /** How the hero buttons are drawn (pure): 'full' on a desktop; on phones and tablets 'icons' (the default) or 'short'. */
 const dashMobileButtons = (mobile, setting) => (!mobile ? 'full' : setting === 'short' ? 'short' : 'icons');
 
@@ -215,6 +215,9 @@ class DashboardView extends ItemView {
             { icon: 'waypoints', label: 'Graph', run: () => p.activate(VIEW_GRAPH, 'tab') },
           ]),
       // fork: no Search button: it only opened Obsidian's own search, which is a key press away
+      // 1.16: help and the release notes, with a dot after an update (help-actions.js, src/shared/release-notes.js)
+      { icon: 'help-circle', label: 'Help', run: () => p.openHelp() },
+      { icon: 'scroll-text', label: 'Release notes', dot: notesDot(ND_VERSION, p.settings.notesSeen), run: () => p.openReleaseNotes() },
       { icon: 'pencil', label: 'Edit layout', run: () => this.toggleEdit() }, // fork 1.6
     ];
     // phones and tablets (1.15.1), so more buttons fit: icons only (the name on a long press and to screen readers),
@@ -225,6 +228,7 @@ class DashboardView extends ItemView {
       const text = mode === 'icons' ? '' : mode === 'short' ? DASH_MOBILE_LABELS[a.label] || a.label : a.label;
       const b = button(el, { icon: a.icon, text, cls: 'nd-action', onClick: () => a.run() });
       if (text !== a.label) tip(b, a.label);
+      if (a.dot) (b.addClass('has-dot'), b.setAttribute('aria-label', `${a.label} (new)`));
       // a touch shows no tooltip: a long press (a contextmenu inside the plugin's views) names the button instead
       if (mode === 'icons') b.addEventListener('contextmenu', (e) => (e.preventDefault(), new Notice(a.label, 1500)));
     }

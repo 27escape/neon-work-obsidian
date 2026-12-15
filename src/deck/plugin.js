@@ -57,6 +57,8 @@ class NeonDeck extends Plugin {
       ['next-theme', 'Next theme', () => this.setLook({ theme: THEMES[(THEMES.indexOf(this.look().theme) + 1) % THEMES.length] }, true)],
       ['next-pattern', 'Next pattern', () => this.setLook({ pattern: PATTERNS[(PATTERNS.indexOf(this.activePattern()) + 1) % PATTERNS.length] }, true)],
       ['weekly-review', 'Open This week', () => this.openWeek()], // 1.8: the view, not a note (the id is kept)
+      ['open-help', 'Open help', () => this.openHelp()], // 1.16 (help-actions.js)
+      ['show-release-notes', 'Show release notes', () => this.openReleaseNotes()],
     ];
     const desktopOnly = new Set(['open-cards', 'open-cards-sidebar', 'open-graph', 'graph-active-note']); // fork: not on mobile
     for (const [id, name, callback] of cmds) if (!(NEON_MOBILE.on && desktopOnly.has(id))) this.addCommand({ id, name, callback });

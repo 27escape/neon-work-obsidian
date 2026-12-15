@@ -22,3 +22,49 @@ const notesStart = (notes, installed) => (notes.some((n) => n.version === instal
 
 /** The last-seen version after opening the notes: the newer of the two, so it never goes backwards. */
 const notesSeenAfter = (installed, seen) => (!seen || notesCmp(installed, seen) > 0 ? installed : seen);
+
+class ReleaseNotesModal extends Modal {
+  /** onSeen: called once the window opens (the Dashboard records the version and clears the dot). */
+  constructor(app, onSeen) {
+    super(app);
+    this.onSeen = onSeen;
+  }
+  onOpen() {
+    this.modalEl.addClass('nd-help-modal', 'nd-notes-modal');
+    this.titleEl.setText(`${appName()} release notes`);
+    this.comp = new obsidian.Component();
+    this.comp.load();
+    const notes = releaseNotesList();
+    if (!notes.length) this.contentEl.createDiv({ cls: 'nd-empty', text: 'There are no release notes in this build.' });
+    else {
+      this.navEl = this.contentEl.createDiv('nd-help-nav');
+      for (const n of notes) this.navEl.createEl('button', { cls: 'nd-pill-btn', text: `v${n.version}`, attr: { 'data-key': n.version } }).addEventListener('click', () => this.show(n.version));
+      this.bodyEl = this.contentEl.createDiv('nd-help-body markdown-rendered');
+    }
+    const foot = this.contentEl.createDiv('nd-help-foot');
+    foot.createEl('a', { cls: 'external-link', text: 'All the releases on GitHub', attr: { href: 'https://github.com/27escape/neon-work-obsidian/releases', target: '_blank', rel: 'noopener' } });
+    if (notes.length) this.show(notesStart(notes, ND_VERSION));
+    if (this.onSeen) this.onSeen();
+  }
+  async show(version) {
+    const n = releaseNotesList().find((x) => x.version === version);
+    if (!n) return;
+    this.navEl.querySelectorAll('button').forEach((b) => b.toggleClass('is-on', b.getAttribute('data-key') === version));
+    this.bodyEl.empty();
+    this.bodyEl.createEl('h2', { text: `${appName()} ${n.version}${n.version === ND_VERSION ? ' (installed)' : ''}` });
+    const md = this.bodyEl.createDiv();
+    const R = obsidian.MarkdownRenderer;
+    try {
+      if (R && R.render) await R.render(this.app, n.md, md, '', this.comp);
+      else if (R && R.renderMarkdown) await R.renderMarkdown(n.md, md, '', this.comp);
+    } catch (e) {
+      console.error(`${appName()}: release notes`, e);
+      md.setText(n.md);
+    }
+    this.bodyEl.scrollTop = 0;
+  }
+  onClose() {
+    if (this.comp) this.comp.unload();
+    this.contentEl.empty();
+  }
+}
