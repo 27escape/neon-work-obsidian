@@ -16,8 +16,8 @@ function peopleEvery(text) {
   return m ? +m[1] * { d: 1, w: 7, m: 30 }[m[2]] : null;
 }
 
-/** A person's name: the title property, else the file name; without a leading @. */
-const peopleName = (basename, fm) => String((fm && typeof fm.title === 'string' && fm.title.trim()) || basename).replace(/^@\s*/, '');
+/** A person's name: the file name without a leading @ (Kevin, 15 Dec: the title property can hold other things). */
+const peopleName = (basename) => String(basename).replace(/^@\s*/, '');
 
 /** The date properties setting: "birthday: yearly, leaving: once" → [{ key, yearly }]. */
 const peopleDateDefs = (text) =>

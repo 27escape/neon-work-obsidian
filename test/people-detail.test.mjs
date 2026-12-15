@@ -12,3 +12,8 @@ test('last time: the latest dated heading up to today, and up to four lines unde
   assert.deepEqual(plain(P.peopleLastTime('## 2026-12-01 call\n## 2026-11-01 x\n- y', '2026-12-20')), { heading: '2026-12-01 call', lines: [] });
   assert.equal(P.peopleLastTime('no headings', '2026-12-20'), null);
 });
+
+test('Kevin: links in Last time show as their text', () => {
+  const r = P.peopleLastTime('## 2026-11-11 Wed\n- started as did [[@Alan Morris|alan]] on [[SYMCA]]\n', '2026-12-20');
+  assert.deepEqual(JSON.parse(JSON.stringify(r.lines)), ['- started as did alan on SYMCA']);
+});

@@ -58,7 +58,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
       name,
       key,
       customer: npText(fm.customer),
-      props: shown.filter((k) => fm[k] != null && fm[k] !== '').map((k) => [k, npText(fm[k])]),
+      props: shown.map((k) => [k, npText(fm[k]).trim()]).filter(([, v]) => v), // empty ones (null, '', []) left out
       every,
       last: best ? best.date : null,
       lastFrom: best && best.path ? { path: best.path } : null,

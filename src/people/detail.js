@@ -21,7 +21,7 @@ function peopleLastTime(text, today) {
   for (let k = best.k + 1; k < body.length && lines.length < 4; k++) {
     const { line } = body[k];
     if (NP_HEADING.test(line)) break;
-    if (line.trim()) lines.push(line.replace(/\s+$/, ''));
+    if (line.trim()) lines.push(npPlain(line.replace(/\s+$/, '')));
   }
   return { heading: body[best.k].line.replace(/^#+\s*/, '').trim(), lines };
 }

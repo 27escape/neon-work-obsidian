@@ -7,10 +7,16 @@ Object.assign(NeonPeople.prototype, {
   peopleFolders() {
     return String(this.settings.folders || '').split(',').map((x) => normalizePath(x.trim())).filter((x) => x && x !== '/');
   },
-  /** A person note: the person tag in its tags property, inside the chosen folders. */
+  /** Left out by the Dashboard: templates folders, archive folders and the excluded folders (as everywhere else). */
+  excluded(file) {
+    const deck = neonPlugin(this.app, 'neon-deck');
+    return !!(deck && deck.isExcluded && deck.isExcluded(file));
+  },
+  /** A person note: the person tag in its tags property, inside the chosen folders, not in a left-out folder. */
   isPerson(file, fm) {
     const tag = String(this.settings.personTag || '').replace(/^#/, '').trim().toLowerCase();
     if (!tag || !file || file.extension !== 'md') return false;
+    if (this.excluded(file)) return false;
     const folders = this.peopleFolders();
     if (folders.length && !folders.some((d) => file.path.startsWith(d + '/'))) return false;
     if (fm === undefined) fm = (this.app.metadataCache.getFileCache(file) || {}).frontmatter;

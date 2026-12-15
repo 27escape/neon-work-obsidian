@@ -15,9 +15,9 @@ test('intervals: days, weeks, months, never', () => {
   assert.equal(P.peopleEvery('x'), null);
 });
 
-test('names: the title, else the file name, without a leading @', () => {
+test('names: the file name, without a leading @; the title property is not used (it can hold other things)', () => {
   assert.equal(P.peopleName('@Sam Taylor', {}), 'Sam Taylor');
-  assert.equal(P.peopleName('x', { title: '@Sam Taylor' }), 'Sam Taylor');
+  assert.equal(P.peopleName('@Elliot Cotton', { title: '121 2026-11-11 Wed' }), 'Elliot Cotton');
 });
 
 test('date properties from the setting', () => {

@@ -89,7 +89,7 @@ sample vault's fictional names (Contoso, Globex; Sam Taylor, Priya Shah, Alex Mo
   `title` with a leading `@` loses it too.
 - **Future dates don't count** as contact (a heading for next week's meeting).
 - **"Me" is left out:** the person matching Planning's "me" setting is never listed as due.
-- **Name:** the note's `title` property, else its file name without a leading `@`.
+- **Name:** the file name without a leading `@` (changed 15 Dec: Kevin found a `title` holding a heading). Notes the Dashboard leaves out (templates, archive, excluded folders) are not people.
 - **Default contact folders:** empty (other users choose); Kevin sets Time Log and Meetings.
 
 ## What it looks like

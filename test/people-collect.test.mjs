@@ -81,3 +81,20 @@ test('review: only open tasks count under Projects', () => {
   const tasks = [t('a [owner:: [[@Sam Taylor]]]', 'todo'), t('b [owner:: [[@Sam Taylor]]]', 'done'), t('c [owner:: [[@Sam Taylor]]]', 'cancelled'), t('d [owner:: Alex]', 'todo')];
   assert.equal(T2.peopleOwnTasks(tasks, 'sam taylor').length, 1);
 });
+
+test('Kevin: empty properties are not shown', () => {
+  const out = P.peopleBuild({ people: [person('Sam Taylor', { reportsto: null, jobtitle: [], location: '' , customer: 'Contoso' })], notes: [], settings: settings(), today: T, me: '' });
+  assert.deepEqual(JSON.parse(JSON.stringify(out[0].props)), [['customer', 'Contoso']]);
+});
+
+test('Kevin: notes the Dashboard leaves out (templates, archive, excluded folders) are not people', () => {
+  const M = load('neon-people', ['NeonPeople']);
+  const p = Object.create(M.NeonPeople.prototype);
+  p.settings = { ...P.NP_DEFAULTS };
+  p.app = { metadataCache: { getFileCache: () => ({ frontmatter: { tags: ['person'] } }) } };
+  const f = { path: 'templates/person_template.md', basename: 'person_template', extension: 'md' };
+  p.excluded = () => false;
+  assert.equal(p.isPerson(f), true);
+  p.excluded = (file) => file.path.startsWith('templates/');
+  assert.equal(p.isPerson(f), false);
+});

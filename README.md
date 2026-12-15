@@ -136,7 +136,7 @@ Planning writes only when you act (a drag, a save, a menu choice), only the task
 
 Keep in touch with the people you work with, from notes as you already write them.
 
-- **Who:** any note with the `person` tag (*Settings → People*; optionally only in some folders). It works well with the [At People](https://github.com/backmind/obsidian-at-people) plugin's `@Name` notes and `[[@Name]]` links, but doesn't need it.
+- **Who:** any note with the `person` tag (*Settings → People*; optionally only in some folders), named by its file name (a leading `@` dropped); notes in the folders the dashboard leaves out (templates, archive, excluded) are not people. It works well with the [At People](https://github.com/backmind/obsidian-at-people) plugin's `@Name` notes and `[[@Name]]` links, but doesn't need it.
 - **Last contact** is the latest of: a dated heading in the person's own note (`## 2026-11-19 Thu quick call`); a dated note in a **contact folder** that links them (each folder is either *every link counts*, as in a time log, or *attendees only*, as in meeting notes: the `attendees` property or a link in a dated heading itself, so passing mentions don't count); and the `last_contact` property, which **Spoke today** sets. Dates after today never count.
 - **Due:** *Contact every* (`1w`, `2w`, `4w`, `10d`, `3m`) for everyone, or a person's own `contact_every` (`never` to stop). Due soon is within three days; overdue is past due, or never contacted.
 - **Dates:** the date properties you choose, written `YYYY-MM-DD`, each yearly (a birthday or a start date, with the years since: "Jordan Lee · 10 years · 3 Mar") or once (a leaving date), two weeks ahead.
