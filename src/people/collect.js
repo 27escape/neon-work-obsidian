@@ -1,0 +1,68 @@
+/* ---- People (1.16): every source joined into each person (peopleBuild, pure), and reading them from the vault ----
+ * People are notes with the person tag (in the folders setting, if any). Last contact is the latest of: dated headings
+ * in their own note (ownHeadings), links in the contact folders' notes (contact.js) and the last_contact property.
+ * Notes are read once and kept until they change (by path and modified time). */
+
+const NP_ORDER = { overdue: 0, never: 1, soon: 2, ok: 3, off: 4 };
+const npKey = (name) => String(name || '').replace(/^@/, '').trim().toLowerCase();
+const npDateOf = (v) => {
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  const m = String(v == null ? '' : v).match(/^\s*(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : null;
+};
+const npText = (v) => (Array.isArray(v) ? v.map(String).join(', ') : v == null ? '' : String(v));
+
+/**
+ * people: [{ path, basename, fm, text }]; notes: [{ path, basename, fm, text, rule }] (the contact folders' notes);
+ * resolve(target, fromPath) → a person's path or null (default: the last part of the link names the file).
+ * Returns [{ path, name, key, customer, props, every, last, lastFrom, status, dates }], overdue first (longest
+ * first), then never, due soon, ok and not followed.
+ */
+function peopleBuild({ people, notes, settings, today, me, resolve }) {
+  const s = settings;
+  const byBase = new Map(people.map((p) => [p.basename.toLowerCase(), p.path]));
+  const find = resolve || ((target) => byBase.get(String(target).split('/').pop().toLowerCase()) || null);
+  const fromNotes = new Map(); // person path → { date, path }
+  for (const n of notes) {
+    for (const [target, date] of peopleNoteContacts(n.text, n.fm || {}, { rule: n.rule, attendeesProp: s.attendeesProp, fileName: n.basename, today })) {
+      const path = find(target, n.path);
+      if (!path) continue;
+      const was = fromNotes.get(path);
+      if (!was || was.date < date) fromNotes.set(path, { date, path: n.path });
+    }
+  }
+  const defs = peopleDateDefs(s.dateProps);
+  const shown = String(s.showProps || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const def = peopleEvery(s.every);
+  const meKey = npKey(me);
+  const out = people.map((p) => {
+    const fm = p.fm || {};
+    const name = peopleName(p.basename, fm);
+    const key = npKey(name);
+    const cands = [];
+    if (s.ownHeadings) {
+      const d = peopleOwnLast(p.text, today);
+      if (d) cands.push({ date: d, path: p.path });
+    }
+    const n = fromNotes.get(p.path);
+    if (n) cands.push(n);
+    const prop = npDateOf(fm[s.lastProp]);
+    if (prop && prop <= today) cands.push({ date: prop, path: null });
+    const best = cands.reduce((a, c) => (!a || c.date > a.date ? c : a), null);
+    const own = peopleEvery(fm[s.everyProp]);
+    const every = meKey && (key === meKey || npKey(p.basename) === meKey) ? null : own || def;
+    return {
+      path: p.path,
+      name,
+      key,
+      customer: npText(fm.customer),
+      props: shown.filter((k) => fm[k] != null && fm[k] !== '').map((k) => [k, npText(fm[k])]),
+      every,
+      last: best ? best.date : null,
+      lastFrom: best && best.path ? { path: best.path } : null,
+      status: peopleStatus(best ? best.date : null, every, today),
+      dates: peopleDates(fm, defs, today, +s.notice || 14),
+    };
+  });
+  return out.sort((a, b) => NP_ORDER[a.status.state] - NP_ORDER[b.status.state] || (a.status.state === 'overdue' ? b.status.days - a.status.days : a.status.days - b.status.days) || a.name.localeCompare(b.name));
+}

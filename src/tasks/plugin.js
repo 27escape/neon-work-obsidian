@@ -82,6 +82,7 @@ class NeonTasks extends Plugin {
       api.unregisterActivity && api.unregisterActivity('tasks');
       api.unregisterWeekLine('tasks');
       api.unprovide('newNote');
+      api.unprovide('peopleTasks');
       api.unregisterExcluded('tasks');
     }
     document.querySelectorAll('.nt-nocat-bar').forEach((el) => el.remove());
@@ -136,6 +137,7 @@ class NeonTasks extends Plugin {
       return n ? [`${n} task${n === 1 ? '' : 's'} done`] : [];
     });
     api.provide('newNote', (folder) => this.newNote(folder));
+    api.provide('peopleTasks', (path) => this.peopleTasks(path)); // 1.16: the People tab (people-service.js)
     api.registerExcluded('tasks', () => []);
   }
   doneOn(m) {

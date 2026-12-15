@@ -76,7 +76,7 @@ class NeonProjects extends Plugin {
     if (api) {
       api.unregisterWidget('tickets');
       api.unregisterWidget('calendar');
-      if (api.unprovide) (api.unprovide('calendar'), api.unprovide('openPlan'));
+      if (api.unprovide) (api.unprovide('calendar'), api.unprovide('openPlan'), api.unprovide('peopleProjects'), api.unprovide('peopleTimeOff'));
       api.unregisterCapture('ticket');
       api.unregisterAction('tickets');
       api.unregisterFacts('tickets');
@@ -113,6 +113,8 @@ class NeonProjects extends Plugin {
     // 1.15.1: the Tasks card's 7 days view and its project tasks' colours come from here (calendar-data.js)
     if (api.provide) api.provide('calendar', () => this.collectCalendar());
     if (api.provide) api.provide('openPlan', (scope) => this.openPlan(scope, 'gantt'));
+    // 1.16: for the People section (people-service.js)
+    if (api.provide) (api.provide('peopleProjects', (key) => this.peopleProjects(key)), api.provide('peopleTimeOff', (key, name) => this.peopleTimeOff(key, name)));
     api.registerCapture({ id: 'ticket', label: 'Project', short: 'Project', icon: 'briefcase', order: 20, allowEmpty: true, run: (v) => this.newProject({ title: v }) });
     api.registerAction({ id: 'tickets', icon: 'layout-dashboard', label: 'Projects', order: 20, view: VIEW_TICKETS, run: () => this.openTracker() });
     if (api.registerActivity)

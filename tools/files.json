@@ -108,7 +108,8 @@
         "src/tasks/widget-global.js",
         "src/tasks/widget-tasks.js",
         "src/tasks/collect.js",
-        "src/tasks/done.js"
+        "src/tasks/done.js",
+        "src/tasks/people-service.js"
       ],
       "css": [
         "src/tasks/styles.css",
@@ -184,7 +185,8 @@
         "src/tickets/plan-report.js",
         "src/tickets/plan-actions.js",
         "src/tickets/calendar-data.js",
-        "src/tickets/calendar-card.js"
+        "src/tickets/calendar-card.js",
+        "src/tickets/people-service.js"
       ],
       "css": [
         "src/tickets/styles-tracker.css",
@@ -247,7 +249,10 @@
         "src/people/constants.js",
         "src/people/model.js",
         "src/people/contact.js",
-        "src/people/plugin.js"
+        "src/people/collect.js",
+        "src/people/settings.js",
+        "src/people/plugin.js",
+        "src/people/read.js"
       ],
       "css": [
         "src/people/styles.css"
