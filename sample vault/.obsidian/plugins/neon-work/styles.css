@@ -7236,6 +7236,153 @@ body.nw-fonts.nd-themed .print {
 .cm-embed-block.nw-math-lock.is-locked {
   cursor: default;
 }
+/* @src neon-people/styles.css */
+/* @css src/people/styles.css */
+/* ---- People (1.16) ---------------------------------------------------------------------------------------------
+ * Status colours are fixed (not the theme's): they carry meaning. Red overdue, amber due soon, green in touch, an
+ * outline for never contacted, grey for not followed. */
+.np-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: #9a9893;
+}
+.np-dot.is-overdue {
+  background: #d93b3b;
+}
+.np-dot.is-soon {
+  background: #e3a008;
+}
+.np-dot.is-ok {
+  background: #2f9e5b;
+}
+.np-dot.is-never {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px #d93b3b;
+}
+.np-dot.is-date {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--text-muted);
+}
+.np-card-group {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 6px 0 2px;
+}
+.np-card-row {
+  display: flex;
+  align-items: center;
+}
+.np-card-row .nd-inbox-name {
+  flex: 1;
+  cursor: pointer;
+}
+.np-view {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  gap: 16px;
+  padding: 12px 16px;
+  height: 100%;
+  overflow: hidden;
+}
+.np-list,
+.np-person {
+  overflow-y: auto;
+  min-height: 0;
+}
+.np-search {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.np-group {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 10px 0 4px;
+}
+.np-list-row {
+  display: flex;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: var(--nd-radius-s, 4px);
+  cursor: pointer;
+}
+.np-list-row:hover,
+.np-list-row.is-on {
+  background: var(--background-modifier-hover);
+}
+.np-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.np-name {
+  margin: 0;
+}
+.np-sub {
+  color: var(--text-muted);
+}
+.np-acts {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.np-props {
+  color: var(--text-muted);
+  margin: 4px 0 8px;
+}
+.np-status {
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+.np-status.is-overdue,
+.np-status.is-never {
+  color: #d93b3b;
+}
+.np-section {
+  margin-bottom: 14px;
+}
+.np-section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.np-row {
+  padding: 2px 0;
+}
+.np-link {
+  cursor: pointer;
+}
+.np-link:hover {
+  color: var(--text-accent);
+}
+.np-last-heading {
+  font-weight: 600;
+}
+.np-last-line,
+.np-more {
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+/* phones: the list, then a person on a page of their own */
+body.is-phone .np-view {
+  display: block;
+  overflow-y: auto;
+  padding: 8px 10px;
+}
+body.is-phone .np-view.is-person .np-list,
+body.is-phone .np-view:not(.is-person) .np-person {
+  display: none;
+}
 /* @css src/shared/help.css */
 /* ---- in-app help (fork) ---- */
 .nd-help-modal {

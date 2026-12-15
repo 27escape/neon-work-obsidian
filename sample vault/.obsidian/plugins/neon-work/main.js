@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '1.16.0-beta.20'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '1.16.0-beta.30'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -3444,9 +3444,9 @@ function calFilterMenu(prefs, evt, changed, doneTitle = 'Show done and cancelled
   m.showAtMouseEvent(evt);
 }
 /* @src README.md (tools/help.mjs) */
-const NEON_HELP = {"overview":{"title":"Overview","md":"A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with background patterns, now with project planning: Gantt charts, a kanban board and reports.\nBy Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.\n\n\nNeon Work sits on top of a vault you already have:\n\n- **Read-only by default.** It reads your notes and changes nothing until you switch read-only off, and even then only when you act (tick a task, set a status, create a note). Editing commands you run in the note you're typing in (Insert table, divider and the like) work either way, like typing.\n- **It never moves your files**, and creates nothing until a feature needs it.\n- **It reads your own conventions**: notes tagged `project`, `#task` lines, a `status` property, customer folders (`1.Customers/<customer>/…`), your templates and your daily (or weekly) note settings.\n\nEverything runs **100% locally**: no network calls, no telemetry, no remote fonts or code, no `eval`. [FORK.md](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/FORK.md) lists everything that differs from the original plugin; [docs/architecture.md](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/architecture.md) describes how it is built.\n\n[🖼 Picture: The Neon Work dashboard ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/dashboard.png)\n\nThe plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) opens each one in a tab of its own, or goes to its tab if it is already open, as do the dashboard's buttons; a note opened from them takes their place, and Back returns to them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md"},"dashboard":{"title":"Dashboard","md":"- **Cards** on one page: Totals, Vault pulse, Recently done, Activity (a month calendar, and this week with two weeks either side), **Inbox** (open inbox notes, by first line, with an Add box), Tasks, Todo, Projects, **Calendar** (below), Time today, **Research** (how many notes are still to research across every research section, and the ones still to research edited most recently, with their status; researched notes are on the Research tab) and the **Claude card** (notes whose `claude` property asks for Claude's work, and notes Claude changed for you to review).\n- **Edit layout:** the button in the dashboard's header. The dashboard is a stack of rows, each with **2, 3 or 4 columns** and **its own height**. Drag the bar under a row to make it taller or shorter (double-click it to go back to a share of the window); pick its columns on the same bar. On each card: drag it onto another to swap them (or use Swap), **Move** it to another row or a new one, make it a column narrower or wider (− / +), or **Hide** it. Hidden cards leave their row and wait in rows of their own under the others, four to a row: in Edit layout they're shown faded at the bottom with **Show**, and you can drag one into a row (or drop a card onto them to hide it). A row holds up to four cards, and the last card in a row stretches to fill it. **Row below** adds an empty row to drop cards into; an empty row can be removed. When the rows are taller than the window, the dashboard scrolls. Reset goes back to the standard layout; **Cancel** undoes everything since you opened Edit layout; **Done** keeps it. Narrow panes show one column in the same order. A layout saved with an earlier version becomes rows the first time you open it.\n  **Per device:** desktops, tablets and phones each have a layout of their own, synced with the vault, so all your phones share the phone layout; a tablet or phone you haven't set up uses the desktop's until you change it there. *Layout for* in Edit layout's bar can switch this device to **This device only**: a layout kept on the device and not synced, for two phones set up differently. A tablet has the rows in both orientations, with a layout for each: turned to an orientation that has none yet, it starts as a copy of the one you were using (with neither, it starts from the desktop's, cut to rows of two in portrait). On a phone, Edit layout is a list: move cards up or down, hide them, show them again.\n\n  [🖼 Picture: Edit layout: each card with − / +, Swap, Move and Hide; under each row, its height and 2, 3 or 4 columns ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/edit-layout.png)\n\n- **Calendar:** every task with a date, in a project or not, whatever the *Tasks in projects* setting, and each open project's own due date. The **Calendar** shows two weeks from this week's Monday (**2w / 4w** switches to four), ‹ › move a page, and the calendar button comes back to this week. Each date is a marker on its day: ● a 🛫 start, ■ a ⏳ scheduled date, ▲ a 📅 due date, ✓ a ✅ done date (with *show done*), ◆ a milestone, ◇ a project's due date. A task with several dates on one day has one marker there: done first, then due, scheduled and start, and its hover text names the others. A marker's colour is the task's state, in Planning's own colours rather than the theme's (ready, waiting, blocked, in progress, paused, done), with a red ring when a task is overdue and an amber one when it should have started and hasn't. Hover a marker for the task, where it is and how it stands; click to open the note at that line (Ctrl or Cmd: a new tab); right-click, or press and hold on a phone or tablet, for the details and *Open in Planning*. A busy day shows its first markers and +N; click the day's number for all of them. Weekends and the days off in your base folder's *Holidays* note are shaded. On a narrow card or a phone the days are a list instead. The filter picks all tasks, project tasks or tasks outside projects, and whether to show done and cancelled ones; the range and filter are remembered on each device. Paused tasks (`[~]`) are left out. Only dates written in your notes are shown, never Planning's forecasts. Read only. A layout saved with an earlier version gets the Calendar as a row of its own at the bottom. The Tasks card's *7 days* view shows the same dates as a list.\n- **Recently done:** the last 14 days of finished work, read from your notes: tasks ticked with a ✅ date (in the editor, the Tasks plugin or these cards) and projects with a `completed` or `cancelled` date. Works in read-only mode.\n- **Help and What's new:** the **?** in the dashboard's header opens this guide inside Obsidian, with a tab per part and a **What's new** tab: what changed in the last five versions, opening at the one you have, with a link to every release on GitHub. After an update, What's new opens by itself the first time the dashboard is in view, and until you've read it the **?** and the version in the dashboard's footer carry a dot and the **?** opens at What's new; clicking the version opens What's new too. Commands: *Open help*, *Show release notes*. Both work offline.\n- **Ticker and pin board:** a live line of facts at the top that opens into a pin board. Drop a note, a file or some text on it to pin it; pins live in one note, one line each.\n- **Quick capture:** type a thought and send it to an **Inbox note** (a new note in your inbox folder named by the time, `20261119_093015`, holding what you typed, below your inbox template if you have one), the **Todo** note, a new **Project**, a **Time entry** or the pin board. Enter sends; Shift+Enter starts a new line (on the pin board, each line becomes a pin). The **Inbox card**'s Add box works the same way and opens the new note in front, the cursor after what you typed, and the card lists each inbox note by its first line (or its `title`), as much as fits.\n- **Card explorer** (sidebar or tab): your folders and notes as cards, coloured by customer, with filter chips per customer.\n- **Note graph** (desktop): your notes as clusters of linked topics. Its **Gaps** list shows topics that ought to connect but barely do (\"What connects [[A]] with [[B]]?\"); **Bridge note** makes a note in the *Bridges* folder with that question and links to both sides, to help you think it through. Its **Structure** scale rates how your notes cluster, from *Biased* (one topic dominates) through *Focused* and *Diversified* to *Dispersed* (many loosely linked islands), from how cleanly they split into topics (modularity) and the share of the largest topic; hover over a level for its meaning.\n- **Weave** (in the note graph's panel): notes that name another note, by its name or an alias, in plain text without linking to it, such as a meeting note that mentions *Globex Corporation* when that note exists. Pairs that name each other come first, with the line where the mention is. **Link** turns the first mention into a link (`[[Data Retention Policy]]`, or `[[Data Retention Policy|data retention policy]]` to keep how you wrote it); **Ignore** sets the pair aside; **Skip folder** leaves out the mentioning note's whole folder (logs that name your notes on purpose, for example), which you can also list in *Settings → Dashboard → Graph → Weave: leave out these folders*. It reads the notes in the graph's scope and skips properties, code, comments, existing links and web addresses. It also skips names that would match too much: dates, short or common words, person notes (`@Name`), names more than one note shares, and a one-word name not written with its own capitals (so `CLAUDE.md` isn't named by every \"Claude\").\n- **This week** (in the sidebar list and the dashboard's buttons, or *Open This week*): the week at a glance, without making a note: the week in numbers, what you finished by day (tasks ticked with a ✅ date, projects closed), time by customer, and the notes you created and edited, each one clickable. ‹ › go back up to five weeks; for earlier weeks the edited list shows notes *last* edited that week, since editing a note later moves it on. **Save as note** keeps a copy in the saved weeks folder (*Reviews* in your base folder unless you choose one), with plain names instead of links so it doesn't tangle the graph. It replaces the weekly review note of earlier versions; your old review notes are left as they are.\n\n  [🖼 Picture: This week: Done with Time under it, Edited notes and New notes side by side ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/this-week.png)\n\n- **Palettes and patterns:** nine palettes (Harbour, Ember, Moss, Sandstone, Dusk, Terminal, Glacier, Orchard, Neon), each in light and dark and checked for contrast, with a quiet, still pattern behind the dashboard (Hex mesh, Contours, Dot grid, Graph paper, Isometric grid, Pinstripe or Gentle waves; hex cells, squares and triangles have a few shaded in with pencil hatching, and stripes and waves have the odd hand-drawn line); chosen in *Settings → Dashboard*. The companion **[Neon Work theme](https://github.com/27escape/neon-work-theme)** (in *Settings → Appearance → Themes*) uses the same palettes for the whole app and adds alternative checkboxes (`[!]`, `[?]`, `[*]`…), speech bubbles (`[0]`–`[9]`) and Cosy / Compact / Minimal layouts. The palette and pattern can differ by device too (*Settings → Dashboard → Look → Applies to*): all desktops, all tablets, all phones, or this device only. Light or dark is Obsidian's own *Settings → Appearance → Base colour scheme*: with **Adapt to system**, each device follows its own system, so your phone can be dark Terminal while the desktop is light Sandstone.\n\n[🖼 Picture: Quick capture and the pin board ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/quick-capture.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#dashboard"},"tasks":{"title":"Tasks","md":"- **Tasks tab and card:** two views, switched by the **7 days / All** button in the card's header (remembered on each device). **7 days** (the first view) lists what is overdue, oldest first, then today and the next six days: every 🛫 start, ⏳ scheduled and 📅 due date on its day, project tasks included. **All** is every open task across the vault (`[ ]` and `[/]`), grouped Overdue · Today · Later by 📅 due or ⏳ scheduled date. In both, each task has the Calendar's marker in Planning's colours (● start, ■ scheduled, ▲ due, ◆ milestone, · no date; a red ring when overdue, amber when it should have started), and the filter picks all tasks, project tasks or tasks outside projects (in 7 days, also whether to show done ones). Hover a marker for the details; right-click, or press and hold on a phone or tablet, for *Open in Planning* on a project's task. Paused tasks (`[~]`) are left out. The setting *Tasks in projects* now decides only the Tasks tab's timeline and the open-task counts. Tick, edit or open each one in place; the date and note sit on a small line under the task text. Notes tagged `tasks` and recent daily or weekly notes count every checkbox.\n- **Todo card:** the open tasks of your Todo note in file order. New tasks go at the head of that note as `- [ ] #task … ➕ date`; ticking writes `[x] … ✅ date`, as the Tasks plugin does.\n- **Timeline:** a card on the Tasks tab draws dated tasks as a Gantt chart, one section per note: a bar from 🛫 start to 📅 due, otherwise a diamond on the due date; in Planning's colours: in progress solid blue, the rest light blue, and overdue ones outlined and hatched in red. A click opens the task. Zoom (3 months, 12 months, all). Can be switched off in settings.\n- **New note:** pick a customer and a kind (note, meeting, person, project, research); the note goes in `<customer>/<Meetings | People | Research>/` from that kind's template. People notes are named `@Name` with an `aliases` property. Tick **Put it in this folder** to keep the note in the folder you opened New note from (the sidebar's folder, or the open note's) instead; the tick is remembered.\n\n[🖼 Picture: The Tasks tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/tasks-tab.png)\n\n[🖼 Picture: New note by customer and kind ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/new-note.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#tasks"},"projects":{"title":"Projects","md":"- **Projects tab and card:** notes with `project` in their tags, grouped by customer (or status, due date and more). The customer is the `customer` property, else the customer folder the note is in.\n- **Your status values** in four groups: not started (`init`), active (`inprogress`, `ongoing`), on hold (`paused`, `blocked`) and closed (`completed`, `cancelled`). Changing a status only updates properties: `status`, plus today's date in `completed` (or `cancelled`).\n- Each row shows the status, customer, `stage`, start date, `note`, a due-date bar and, for projects with a plan, how its tasks stand and the forecast finish. Postpone, set the due date or a reminder, or edit the note property from the row's menu.\n- **Timeline: all projects in one view** above the list on the Projects tab (the *Timeline* button or a setting hides it), one section per customer: a bar from `started` to the plan's forecast finish (else `due`, or `completed` once closed), a diamond on the due date, in Planning's colours: not started, blocked (its status, or blocked tasks), in progress, on hold, completed or cancelled, with a red tick at the end when the forecast finish is after the due date and a red outline once it is past due (on hold: past due only, as nothing is forecast), and a line for today. A click opens the project's Planning view. Zoom (3 months, 12 months, all).\n- **New project:** a name and a customer; the note goes in `<customer>/Projects/` from your project template.\n- **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.\n\n[🖼 Picture: The Projects tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/projects-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#projects"},"planning":{"title":"Planning","md":"A lightweight planner over the tasks already in a project note (or a project folder). Open it with the **Planning** button in the note's header, the project's menu, or *Project: open Planning*.\n\n[🖼 Picture: Planning: the Gantt chart with phases, milestones and the forecast ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-gantt.png)\n\n- **In the task line**, next to what the Tasks plugin uses: an id `🆔 sdr-4`, what it waits for `⛔ sdr-2,sdr-3`, tasks it runs alongside `[starts-with:: sdr-2]` (starts no earlier than that one starts) and `[ends-with:: sdr-3+2d]` (finishes no earlier than that one finishes, here two working days after), an estimate in working days `[duration:: 3d]` (or `1w`), owners `[owner:: [[@Sam Taylor]]]`, and the tags `#milestone`, `#blocked`, `#risk`, `#issue`, `#decision`. The phase is the heading the task sits under.\n- **Gantt, Board, Graph and List** in one tab, in the same colours. Planning has its own fixed colours and doesn't follow your theme or palette, so each colour always means the same thing. The fill is the task's state: ready light blue, waiting (earlier tasks open but on time) yellow, blocked (something upstream is overdue or `#blocked`) orange and hatched, in progress solid blue, paused grey, done green, cancelled an empty grey outline. How late a task is goes on top, so you still see its state: a **late start** (not started and its 🛫 or ⏳ date has passed) has an amber flag at its start, a task that **will be late** (the schedule finishes it after its 📅 date) a red tick at its end, and an **overdue** one (still open after its 📅 date) a red outline and red hatching. Red only ever means late. The critical path is outlined in the text colour; risks, issues and decisions keep their sign (⚠ ‼ ⚖) and a dashed outline in the text colour, with risks and issues in bold. The summary counts tasks that will be late or started late, and the report lists them under *Needs attention*.\n- **The project's status counts.** The summary starts with the project's `status`, in the same colours; click it to change it. While a project is on hold (`paused`, `waiting`, `blocked`…), the plan forecasts nothing: no forecast finish, no \"will be late\" and no late starts, only what is really overdue, and the summary says so. Once it is closed (`completed`, `done`, `cancelled`…) nothing is late any more, and the summary says how many tasks were left open. Before it starts (`init`, `draft`, no status…) there are no late starts yet. A project whose status is `blocked` is drawn blocked rather than on hold, and a cancelled one as an outline.\n- **Editing on the Gantt** (desktop and tablet): arrows show what waits for what (faint, strong on the critical path or when the task waited for is late; hover a task to pick out its own). Drag a bar's right end to change its length, drag the bar to start it later (writes 🛫, \"not before\": what waits for it moves too; it can't go before what it waits for), and **Alt**-drag from one bar onto another to link them by the ends you use: right end to its left end, it waits; left end to left end, it starts with it; right end to right end, it ends with it (dashed arrows). Click an arrow to remove that link. **Undo** puts the last change back.\n- **Priority** (the Tasks plugin's 🔺 ⏫ 🔼 🔽 ⏬) shows on cards, Gantt rows and in the List, highest first on the board; it doesn't change the schedule.\n- **Board:** drag a card to change its checkbox; rows by phase or by person. **List:** − / + to change a duration, slip against the baseline (saved automatically when the project starts, provisional — following the plan — until every open task has a duration, then locked; lock it early or re-baseline from the tab's ⋯ menu), a filter for risks, issues and decisions.\n[🖼 Picture: Planning: the board, by phase ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-board.png)\n\n[🖼 Picture: Planning: the list, with priority and slip ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-list.png)\n\n- **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too; a ✅ Done date marks the task done, so finished work can be filled in afterwards), and an id given automatically; a preview shows exactly what will be written. A **Parent** field moves the task under another one (with its own subtasks and steps, one level in) or back out to a task of its own; **Add subtask** opens a new task under the one you are editing. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.\n\n  [🖼 Picture: The task editor's calendar: holidays greyed, time off underlined, the planned start and finish outlined ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-editor-calendar.png)\n\n- **Report** saves a printable note of the plan (a summary first: forecast, the Gantt chart, phases, people, what needs attention, risks, workload; then the project note itself up to its last task, without the plan's ids and links, so research kept below the plan is left out) in the reports folder, or next to the project if you choose that in *Settings → Projects → Save Planning reports* (a `Reports` folder beside the project note, or inside a project folder, so a customer's reports stay with that customer). A report keeps the project's customer (or Area) as a property, and any properties listed in *Copy into reports* (`cssclasses` by default); never its tags, status or dates, so it never counts as a project. Its menu has **Report: concise** (that) and **Report: full**, which keeps the whole project note and is saved as `… (full)`; print it with *Export to PDF*. **Write dates…** records today's planned dates in the tasks you tick (🛫 start, 📅 due): a snapshot that then holds the plan. To have the current plan show in the Tasks plugin and calendars instead, turn on **Keep ⏳ scheduled dates in step with the plan** in the tab's ⋯ menu (per project, stored as `plan-scheduled: true` in the project note): Planning then updates each open task's ⏳ whenever the plan moves it, and never touches 🛫 or 📅. **Forecast finish** against the project's `due` date, a **baseline** to see slip, a person filter with a warning when someone has more than five days of work in a week, and weekend dates flagged.\n[🖼 Picture: A Planning report, ready to print ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-report.png)\n\n- **Subtasks, as deep as you like:** indent a task under another and it is its subtask; the indent is the whole link, nothing else is written and no ⛔ is needed. A checkbox under a task is a subtask when it carries `#task`, `🆔`, `[duration::]`, `[owner::]` or `⛔`; a plain checkbox stays a step. A task with subtasks is a summary: its bar is a bracket from its first subtask's start to its last one's finish, its state and lateness are theirs rolled up, and it shows \"2/7\" done. It runs for at least its own duration, so a parent with `[duration:: 5d]` and only a milestone or two under it is still five days; the List shows its own estimate beside what its subtasks add up to (\"Σ 7 · est. 5\"). A ⛔ on a summary holds back everything under it, and waiting for a summary means waiting for the last task under it. **Levels** (Fit, 1, 2, 3, All) on the Gantt and the List say how deep to show; ▸ / ▾ beside a summary opens or folds just that one. A folded summary is one bar standing for everything under it, and arrows to and from what is hidden are drawn to it. *Fit*, the default, folds what is finished and keeps open what is late or blocked. On the Board, cards are the tasks that do the work, each with its parent's name; on the Graph, a summary is a box round its subtasks. When everything under a summary is done, Planning offers to tick it; ticking it while some are still open is flagged.\n- **In sequence:** with the property `plan-order: sequence` on a project note, a task with no ⛔ of its own follows the task above it at its own level (subtasks one after another under their parent), as if it had a ⛔; nothing is written. What follows a milestone starts the next working day, so a plan without dates still shows its flow. Without it, only ⛔ orders tasks, and a task with none starts as soon as it can.\n- **Planning fields shaded:** in a project note, a task's `[duration:: ]`, `[owner:: ]`, `[starts-with:: ]`, `[ends-with:: ]`, 🆔 and ⛔ get a light grey background while you edit and where Dataview or the Tasks plugin draw them, so they read as planning information (setting *Shade planning fields in project notes*; only the display changes).\n- **Not planned yet:** an open task whose place is only a guess has a faint grey cross-hatch across its row on the Gantt and in the List; Board cards say \"no dates\" and the summary counts them. A task counts as planned when its place follows from a real date: a 🛫, ⏳ or 📅 of its own, a parent with a 🛫 or ⏳, or waiting (by ⛔, in sequence, or through its parent) for something that has one or is done. So dating one task firms up the chain behind it. An in-progress task with no 🛫 date runs from today, as when it started isn't known.\n- **Paused tasks:** `- [~]` marks a task as paused (maybe never). It stays in the plan, shown in grey and counted as paused, but takes no time on the schedule and is never overdue; tasks waiting on it wait. Set it in the task editor's Status, or type `[~]`.\n- **Steps:** the checkboxes directly under a task (`- [ ]` / `- [x]`, or `- ( )` / `- (x)`) are its steps, shown as 2/4 on its bar (with a progress line), in the List and on its card; cancelled ones (`[-]`, `(-)`) and notes such as `[?]` don't count. When every step is done but the task isn't, Planning offers to tick it (it never does so by itself). A task tagged `#task` (or with a 🆔) inside another task is flagged: make it a plain checkbox or its own task.\n- **Holidays and time off:** Planning reads working days, holidays and time off from a **Holidays** note (the name is a setting in *Settings → Projects*). It looks in the project's folder, then each folder above it, then the project's customer or Area folder (also when a property names it, as in a PARA vault: `area: [[Work]]`), then the base folder, so a customer or Area can have its own (say, another country, or Work but not Home) and the base folder holds the shared one:\n\n  ```\n  ## All\n  - public holidays: England and Wales\n  - working days: Mon-Fri\n  - 2026-12-29 to 2026-12-31 Office closed\n\n  ## People\n  - [[@Sam Taylor]]\n      - 2026-12-24 to 2027-01-02\n      - every Tuesday\n  ```\n\n  **All** is for everyone: public holidays built in for England and Wales, Scotland or Northern Ireland (worked out each year, substitute days included), the working week, and any dated day off with its name: closures, one-off bank holidays, or another country's public holidays, which you add each year (Planning warns when a plan runs past the last year listed). The calendar comes from the nearest Holidays note with an All section; people's time off is gathered from all of them and from a project note's own `## Holidays` section. Write a person as in `[owner:: …]` (or just their first name). Planning skips days off in every date it works out and shades them on the Gantt; a task takes longer when its owner is off (with several owners, a day counts when all of them work); the workload warning counts each person's own days available that week; the report lists the plan's holidays and each person's time off. Dates are always YYYY-MM-DD. Weeks view has no dates, so it keeps plain Monday to Friday.\n- **Plan problems:** a ⛔ id no task has (say, after folding tasks into a holding task), an id used twice or a dependency loop is listed at the top of the Planning view, naming the task (click to open the note at that line), in the report's *Needs attention*, as a pill on the project's card and row, and underlined in the note itself while you edit it (hover for the reason; nothing is written).\n- **Plan template:** `project_plan.md` (in the sample vault's templates) gives four phases of example tasks with ids filled in by New project.\n\nPlanning writes only when you act (a drag, a save, a menu choice), only the task lines involved, and never with read-only on. The Tasks plugin's `is blocked` means what Planning calls *waiting*.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#planning"},"research":{"title":"Research","md":"- **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.\n- **By status:** the section's notes grouped by their `status` property, with \"N to research · N researched\" in the header.\n- **Link suggestions:** the status bar offers to link words that match the titles of other research notes.\n- New research notes start from your research template.\n\n[🖼 Picture: The Research tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/research-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#research"},"time":{"title":"Time","md":"- **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.\n- **Time tab** and a **Time today** card; *Wrap up the day* at the end.\n- An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.\n\n[🖼 Picture: The Time tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/time-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#time"},"write":{"title":"Write","md":"- **Table picker** (`Insert table…`), merged table cells, styled tables, lime dividers, sub-titles and page breaks for PDF export.\n- **Locked callouts and maths blocks:** lock one so it can't be edited by accident.\n- **Lifted writing window:** the note sits on a raised card over the dashboard pattern (full width when Obsidian's *Readable line length* is off).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#write"},"layouts":{"title":"Other vault layouts","md":"Neon Work started with a vault organised by customer, but the customer is just a group: rename it (Area, Client, Team…), choose the property it's read from and the folder whose subfolders are the groups, in *Settings → Neon Work → Projects*. For a PARA vault, for example: group name `Area`, group properties `area, parent` (names or links such as `[[Photography]]`), groups folder `2.Areas`, project tag `projects`, project folders `1.Projects` (each folder there is a project too), New note types for area notes and resources, and the **Areas card** on the dashboard (projects, tasks and recent notes per area, quietest first). Several task tags (`#task, #todo`) and ignored tags (e.g. `vault_index` folder index notes) help with vaults that have many checklists or generated notes. Folders whose name starts with `_` (such as `_claude`, for tools and scripts) are left out of stats, Recently touched, the Activity calendar, tasks, projects and the graph, like excluded folders (*Settings → Dashboard → Leave out folders starting with _*).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#other-vault-layouts"},"mobile":{"title":"On phones and tablets","md":"Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. The dashboard's buttons along the top are icons only there (press and hold one for its name), or short labels if you prefer (*New / note*, *This / week*, *Edit*): *Settings → Dashboard → Buttons on phones and tablets*. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#on-phones-and-tablets"},"settings":{"title":"Settings","md":"Everything is on one page, *Settings → Neon Work*, on three levels:\n\n- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.\n- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).\n- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.\n\nEach part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.\n\n**Synced settings:** the settings live in the plugin's folder and sync with the vault. When another device changes them (a tablet's layout, say), this device takes the change in within half a minute or when you come back to Obsidian, and its own next save merges rather than overwrites: what each device changed is kept.\n\nThe **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.\n\n[🖼 Picture: Settings: search, the Basic / Customize / Advanced levels, Do this first, and folding groups ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/settings.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#settings"}};
+const NEON_HELP = {"overview":{"title":"Overview","md":"A command centre for an Obsidian vault: a dashboard, projects, tasks, time tracking, research notes and a few writing touches, in a neon look with background patterns, now with project planning: Gantt charts, a kanban board and reports.\nBy Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.\n\n\nNeon Work sits on top of a vault you already have:\n\n- **Read-only by default.** It reads your notes and changes nothing until you switch read-only off, and even then only when you act (tick a task, set a status, create a note). Editing commands you run in the note you're typing in (Insert table, divider and the like) work either way, like typing.\n- **It never moves your files**, and creates nothing until a feature needs it.\n- **It reads your own conventions**: notes tagged `project`, `#task` lines, a `status` property, customer folders (`1.Customers/<customer>/…`), your templates and your daily (or weekly) note settings.\n\nEverything runs **100% locally**: no network calls, no telemetry, no remote fonts or code, no `eval`. [FORK.md](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/FORK.md) lists everything that differs from the original plugin; [docs/architecture.md](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/architecture.md) describes how it is built.\n\n[🖼 Picture: The Neon Work dashboard ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/dashboard.png)\n\nThe plugin has six parts (Planning is part of Projects). Each can be switched off in the settings, and the others keep working. A list at the top of the left sidebar (Dashboard, Cards, Inbox, Tasks, Projects, Time, Research, Graph) opens each one in a tab of its own, or goes to its tab if it is already open, as do the dashboard's buttons; a note opened from them takes their place, and Back returns to them. The **?** button at the top of each tab opens this guide inside Obsidian, at the part you are in, with links to the pictures here.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md"},"dashboard":{"title":"Dashboard","md":"- **Cards** on one page: Totals, Vault pulse, Recently done, Activity (a month calendar, and this week with two weeks either side), **Inbox** (open inbox notes, by first line, with an Add box), Tasks, Todo, Projects, **Calendar** (below), Time today, **Research** (how many notes are still to research across every research section, and the ones still to research edited most recently, with their status; researched notes are on the Research tab) and the **Claude card** (notes whose `claude` property asks for Claude's work, and notes Claude changed for you to review).\n- **Edit layout:** the button in the dashboard's header. The dashboard is a stack of rows, each with **2, 3 or 4 columns** and **its own height**. Drag the bar under a row to make it taller or shorter (double-click it to go back to a share of the window); pick its columns on the same bar. On each card: drag it onto another to swap them (or use Swap), **Move** it to another row or a new one, make it a column narrower or wider (− / +), or **Hide** it. Hidden cards leave their row and wait in rows of their own under the others, four to a row: in Edit layout they're shown faded at the bottom with **Show**, and you can drag one into a row (or drop a card onto them to hide it). A row holds up to four cards, and the last card in a row stretches to fill it. **Row below** adds an empty row to drop cards into; an empty row can be removed. When the rows are taller than the window, the dashboard scrolls. Reset goes back to the standard layout; **Cancel** undoes everything since you opened Edit layout; **Done** keeps it. Narrow panes show one column in the same order. A layout saved with an earlier version becomes rows the first time you open it.\n  **Per device:** desktops, tablets and phones each have a layout of their own, synced with the vault, so all your phones share the phone layout; a tablet or phone you haven't set up uses the desktop's until you change it there. *Layout for* in Edit layout's bar can switch this device to **This device only**: a layout kept on the device and not synced, for two phones set up differently. A tablet has the rows in both orientations, with a layout for each: turned to an orientation that has none yet, it starts as a copy of the one you were using (with neither, it starts from the desktop's, cut to rows of two in portrait). On a phone, Edit layout is a list: move cards up or down, hide them, show them again.\n\n  [🖼 Picture: Edit layout: each card with − / +, Swap, Move and Hide; under each row, its height and 2, 3 or 4 columns ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/edit-layout.png)\n\n- **Calendar:** every task with a date, in a project or not, whatever the *Tasks in projects* setting, and each open project's own due date. The **Calendar** shows two weeks from this week's Monday (**2w / 4w** switches to four), ‹ › move a page, and the calendar button comes back to this week. Each date is a marker on its day: ● a 🛫 start, ■ a ⏳ scheduled date, ▲ a 📅 due date, ✓ a ✅ done date (with *show done*), ◆ a milestone, ◇ a project's due date. A task with several dates on one day has one marker there: done first, then due, scheduled and start, and its hover text names the others. A marker's colour is the task's state, in Planning's own colours rather than the theme's (ready, waiting, blocked, in progress, paused, done), with a red ring when a task is overdue and an amber one when it should have started and hasn't. Hover a marker for the task, where it is and how it stands; click to open the note at that line (Ctrl or Cmd: a new tab); right-click, or press and hold on a phone or tablet, for the details and *Open in Planning*. A busy day shows its first markers and +N; click the day's number for all of them. Weekends and the days off in your base folder's *Holidays* note are shaded. On a narrow card or a phone the days are a list instead. The filter picks all tasks, project tasks or tasks outside projects, and whether to show done and cancelled ones; the range and filter are remembered on each device. Paused tasks (`[~]`) are left out. Only dates written in your notes are shown, never Planning's forecasts. Read only. A layout saved with an earlier version gets the Calendar as a row of its own at the bottom. The Tasks card's *7 days* view shows the same dates as a list.\n- **Recently done:** the last 14 days of finished work, read from your notes: tasks ticked with a ✅ date (in the editor, the Tasks plugin or these cards) and projects with a `completed` or `cancelled` date. Works in read-only mode.\n- **Help and What's new:** the **?** in the dashboard's header opens this guide inside Obsidian, with a tab per part and a **What's new** tab: what changed in the last five versions, opening at the one you have, with a link to every release on GitHub. After an update, What's new opens by itself the first time the dashboard is in view, and until you've read it the **?** and the version in the dashboard's footer carry a dot and the **?** opens at What's new; clicking the version opens What's new too. Commands: *Open help*, *Show release notes*. Both work offline.\n- **Ticker and pin board:** a live line of facts at the top that opens into a pin board. Drop a note, a file or some text on it to pin it; pins live in one note, one line each.\n- **Quick capture:** type a thought and send it to an **Inbox note** (a new note in your inbox folder named by the time, `20261119_093015`, holding what you typed, below your inbox template if you have one), the **Todo** note, a new **Project**, a **Time entry** or the pin board. Enter sends; Shift+Enter starts a new line (on the pin board, each line becomes a pin). The **Inbox card**'s Add box works the same way and opens the new note in front, the cursor after what you typed, and the card lists each inbox note by its first line (or its `title`), as much as fits.\n- **Card explorer** (sidebar or tab): your folders and notes as cards, coloured by customer, with filter chips per customer.\n- **Note graph** (desktop): your notes as clusters of linked topics. Its **Gaps** list shows topics that ought to connect but barely do (\"What connects [[A]] with [[B]]?\"); **Bridge note** makes a note in the *Bridges* folder with that question and links to both sides, to help you think it through. Its **Structure** scale rates how your notes cluster, from *Biased* (one topic dominates) through *Focused* and *Diversified* to *Dispersed* (many loosely linked islands), from how cleanly they split into topics (modularity) and the share of the largest topic; hover over a level for its meaning.\n- **Weave** (in the note graph's panel): notes that name another note, by its name or an alias, in plain text without linking to it, such as a meeting note that mentions *Globex Corporation* when that note exists. Pairs that name each other come first, with the line where the mention is. **Link** turns the first mention into a link (`[[Data Retention Policy]]`, or `[[Data Retention Policy|data retention policy]]` to keep how you wrote it); **Ignore** sets the pair aside; **Skip folder** leaves out the mentioning note's whole folder (logs that name your notes on purpose, for example), which you can also list in *Settings → Dashboard → Graph → Weave: leave out these folders*. It reads the notes in the graph's scope and skips properties, code, comments, existing links and web addresses. It also skips names that would match too much: dates, short or common words, person notes (`@Name`), names more than one note shares, and a one-word name not written with its own capitals (so `CLAUDE.md` isn't named by every \"Claude\").\n- **This week** (in the sidebar list and the dashboard's buttons, or *Open This week*): the week at a glance, without making a note: the week in numbers, what you finished by day (tasks ticked with a ✅ date, projects closed), time by customer, and the notes you created and edited, each one clickable. ‹ › go back up to five weeks; for earlier weeks the edited list shows notes *last* edited that week, since editing a note later moves it on. **Save as note** keeps a copy in the saved weeks folder (*Reviews* in your base folder unless you choose one), with plain names instead of links so it doesn't tangle the graph. It replaces the weekly review note of earlier versions; your old review notes are left as they are.\n\n  [🖼 Picture: This week: Done with Time under it, Edited notes and New notes side by side ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/this-week.png)\n\n- **Palettes and patterns:** nine palettes (Harbour, Ember, Moss, Sandstone, Dusk, Terminal, Glacier, Orchard, Neon), each in light and dark and checked for contrast, with a quiet, still pattern behind the dashboard (Hex mesh, Contours, Dot grid, Graph paper, Isometric grid, Pinstripe or Gentle waves; hex cells, squares and triangles have a few shaded in with pencil hatching, and stripes and waves have the odd hand-drawn line); chosen in *Settings → Dashboard*. The companion **[Neon Work theme](https://github.com/27escape/neon-work-theme)** (in *Settings → Appearance → Themes*) uses the same palettes for the whole app and adds alternative checkboxes (`[!]`, `[?]`, `[*]`…), speech bubbles (`[0]`–`[9]`) and Cosy / Compact / Minimal layouts. The palette and pattern can differ by device too (*Settings → Dashboard → Look → Applies to*): all desktops, all tablets, all phones, or this device only. Light or dark is Obsidian's own *Settings → Appearance → Base colour scheme*: with **Adapt to system**, each device follows its own system, so your phone can be dark Terminal while the desktop is light Sandstone.\n\n[🖼 Picture: Quick capture and the pin board ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/quick-capture.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#dashboard"},"tasks":{"title":"Tasks","md":"- **Tasks tab and card:** two views, switched by the **7 days / All** button in the card's header (remembered on each device). **7 days** (the first view) lists what is overdue, oldest first, then today and the next six days: every 🛫 start, ⏳ scheduled and 📅 due date on its day, project tasks included. **All** is every open task across the vault (`[ ]` and `[/]`), grouped Overdue · Today · Later by 📅 due or ⏳ scheduled date. In both, each task has the Calendar's marker in Planning's colours (● start, ■ scheduled, ▲ due, ◆ milestone, · no date; a red ring when overdue, amber when it should have started), and the filter picks all tasks, project tasks or tasks outside projects (in 7 days, also whether to show done ones). Hover a marker for the details; right-click, or press and hold on a phone or tablet, for *Open in Planning* on a project's task. Paused tasks (`[~]`) are left out. The setting *Tasks in projects* now decides only the Tasks tab's timeline and the open-task counts. Tick, edit or open each one in place; the date and note sit on a small line under the task text. Notes tagged `tasks` and recent daily or weekly notes count every checkbox.\n- **Todo card:** the open tasks of your Todo note in file order. New tasks go at the head of that note as `- [ ] #task … ➕ date`; ticking writes `[x] … ✅ date`, as the Tasks plugin does.\n- **Timeline:** a card on the Tasks tab draws dated tasks as a Gantt chart, one section per note: a bar from 🛫 start to 📅 due, otherwise a diamond on the due date; in Planning's colours: in progress solid blue, the rest light blue, and overdue ones outlined and hatched in red. A click opens the task. Zoom (3 months, 12 months, all). Can be switched off in settings.\n- **New note:** pick a customer and a kind (note, meeting, person, project, research); the note goes in `<customer>/<Meetings | People | Research>/` from that kind's template. People notes are named `@Name` with an `aliases` property. Tick **Put it in this folder** to keep the note in the folder you opened New note from (the sidebar's folder, or the open note's) instead; the tick is remembered.\n\n[🖼 Picture: The Tasks tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/tasks-tab.png)\n\n[🖼 Picture: New note by customer and kind ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/new-note.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#tasks"},"projects":{"title":"Projects","md":"- **Projects tab and card:** notes with `project` in their tags, grouped by customer (or status, due date and more). The customer is the `customer` property, else the customer folder the note is in.\n- **Your status values** in four groups: not started (`init`), active (`inprogress`, `ongoing`), on hold (`paused`, `blocked`) and closed (`completed`, `cancelled`). Changing a status only updates properties: `status`, plus today's date in `completed` (or `cancelled`).\n- Each row shows the status, customer, `stage`, start date, `note`, a due-date bar and, for projects with a plan, how its tasks stand and the forecast finish. Postpone, set the due date or a reminder, or edit the note property from the row's menu.\n- **Timeline: all projects in one view** above the list on the Projects tab (the *Timeline* button or a setting hides it), one section per customer: a bar from `started` to the plan's forecast finish (else `due`, or `completed` once closed), a diamond on the due date, in Planning's colours: not started, blocked (its status, or blocked tasks), in progress, on hold, completed or cancelled, with a red tick at the end when the forecast finish is after the due date and a red outline once it is past due (on hold: past due only, as nothing is forecast), and a line for today. A click opens the project's Planning view. Zoom (3 months, 12 months, all).\n- **New project:** a name and a customer; the note goes in `<customer>/Projects/` from your project template.\n- **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.\n\n[🖼 Picture: The Projects tab with its timeline ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/projects-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#projects"},"planning":{"title":"Planning","md":"A lightweight planner over the tasks already in a project note (or a project folder). Open it with the **Planning** button in the note's header, the project's menu, or *Project: open Planning*.\n\n[🖼 Picture: Planning: the Gantt chart with phases, milestones and the forecast ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-gantt.png)\n\n- **In the task line**, next to what the Tasks plugin uses: an id `🆔 sdr-4`, what it waits for `⛔ sdr-2,sdr-3`, tasks it runs alongside `[starts-with:: sdr-2]` (starts no earlier than that one starts) and `[ends-with:: sdr-3+2d]` (finishes no earlier than that one finishes, here two working days after), an estimate in working days `[duration:: 3d]` (or `1w`), owners `[owner:: [[@Sam Taylor]]]`, and the tags `#milestone`, `#blocked`, `#risk`, `#issue`, `#decision`. The phase is the heading the task sits under.\n- **Gantt, Board, Graph and List** in one tab, in the same colours. Planning has its own fixed colours and doesn't follow your theme or palette, so each colour always means the same thing. The fill is the task's state: ready light blue, waiting (earlier tasks open but on time) yellow, blocked (something upstream is overdue or `#blocked`) orange and hatched, in progress solid blue, paused grey, done green, cancelled an empty grey outline. How late a task is goes on top, so you still see its state: a **late start** (not started and its 🛫 or ⏳ date has passed) has an amber flag at its start, a task that **will be late** (the schedule finishes it after its 📅 date) a red tick at its end, and an **overdue** one (still open after its 📅 date) a red outline and red hatching. Red only ever means late. The critical path is outlined in the text colour; risks, issues and decisions keep their sign (⚠ ‼ ⚖) and a dashed outline in the text colour, with risks and issues in bold. The summary counts tasks that will be late or started late, and the report lists them under *Needs attention*.\n- **The project's status counts.** The summary starts with the project's `status`, in the same colours; click it to change it. While a project is on hold (`paused`, `waiting`, `blocked`…), the plan forecasts nothing: no forecast finish, no \"will be late\" and no late starts, only what is really overdue, and the summary says so. Once it is closed (`completed`, `done`, `cancelled`…) nothing is late any more, and the summary says how many tasks were left open. Before it starts (`init`, `draft`, no status…) there are no late starts yet. A project whose status is `blocked` is drawn blocked rather than on hold, and a cancelled one as an outline.\n- **Editing on the Gantt** (desktop and tablet): arrows show what waits for what (faint, strong on the critical path or when the task waited for is late; hover a task to pick out its own). Drag a bar's right end to change its length, drag the bar to start it later (writes 🛫, \"not before\": what waits for it moves too; it can't go before what it waits for), and **Alt**-drag from one bar onto another to link them by the ends you use: right end to its left end, it waits; left end to left end, it starts with it; right end to right end, it ends with it (dashed arrows). Click an arrow to remove that link. **Undo** puts the last change back.\n- **Priority** (the Tasks plugin's 🔺 ⏫ 🔼 🔽 ⏬) shows on cards, Gantt rows and in the List, highest first on the board; it doesn't change the schedule.\n- **Board:** drag a card to change its checkbox; rows by phase or by person. **List:** − / + to change a duration, slip against the baseline (saved automatically when the project starts, provisional — following the plan — until every open task has a duration, then locked; lock it early or re-baseline from the tab's ⋯ menu), a filter for risks, issues and decisions.\n[🖼 Picture: Planning: the board, by phase ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-board.png)\n\n[🖼 Picture: Planning: the list, with priority and slip ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-list.png)\n\n- **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too; a ✅ Done date marks the task done, so finished work can be filled in afterwards), and an id given automatically; a preview shows exactly what will be written. A **Parent** field moves the task under another one (with its own subtasks and steps, one level in) or back out to a task of its own; **Add subtask** opens a new task under the one you are editing. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.\n\n  [🖼 Picture: The task editor's calendar: holidays greyed, time off underlined, the planned start and finish outlined ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-editor-calendar.png)\n\n- **Report** saves a printable note of the plan (a summary first: forecast, the Gantt chart, phases, people, what needs attention, risks, workload; then the project note itself up to its last task, without the plan's ids and links, so research kept below the plan is left out) in the reports folder, or next to the project if you choose that in *Settings → Projects → Save Planning reports* (a `Reports` folder beside the project note, or inside a project folder, so a customer's reports stay with that customer). A report keeps the project's customer (or Area) as a property, and any properties listed in *Copy into reports* (`cssclasses` by default); never its tags, status or dates, so it never counts as a project. Its menu has **Report: concise** (that) and **Report: full**, which keeps the whole project note and is saved as `… (full)`; print it with *Export to PDF*. **Write dates…** records today's planned dates in the tasks you tick (🛫 start, 📅 due): a snapshot that then holds the plan. To have the current plan show in the Tasks plugin and calendars instead, turn on **Keep ⏳ scheduled dates in step with the plan** in the tab's ⋯ menu (per project, stored as `plan-scheduled: true` in the project note): Planning then updates each open task's ⏳ whenever the plan moves it, and never touches 🛫 or 📅. **Forecast finish** against the project's `due` date, a **baseline** to see slip, a person filter with a warning when someone has more than five days of work in a week, and weekend dates flagged.\n[🖼 Picture: A Planning report, ready to print ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/planning-report.png)\n\n- **Subtasks, as deep as you like:** indent a task under another and it is its subtask; the indent is the whole link, nothing else is written and no ⛔ is needed. A checkbox under a task is a subtask when it carries `#task`, `🆔`, `[duration::]`, `[owner::]` or `⛔`; a plain checkbox stays a step. A task with subtasks is a summary: its bar is a bracket from its first subtask's start to its last one's finish, its state and lateness are theirs rolled up, and it shows \"2/7\" done. It runs for at least its own duration, so a parent with `[duration:: 5d]` and only a milestone or two under it is still five days; the List shows its own estimate beside what its subtasks add up to (\"Σ 7 · est. 5\"). A ⛔ on a summary holds back everything under it, and waiting for a summary means waiting for the last task under it. **Levels** (Fit, 1, 2, 3, All) on the Gantt and the List say how deep to show; ▸ / ▾ beside a summary opens or folds just that one. A folded summary is one bar standing for everything under it, and arrows to and from what is hidden are drawn to it. *Fit*, the default, folds what is finished and keeps open what is late or blocked. On the Board, cards are the tasks that do the work, each with its parent's name; on the Graph, a summary is a box round its subtasks. When everything under a summary is done, Planning offers to tick it; ticking it while some are still open is flagged.\n- **In sequence:** with the property `plan-order: sequence` on a project note, a task with no ⛔ of its own follows the task above it at its own level (subtasks one after another under their parent), as if it had a ⛔; nothing is written. What follows a milestone starts the next working day, so a plan without dates still shows its flow. Without it, only ⛔ orders tasks, and a task with none starts as soon as it can.\n- **Planning fields shaded:** in a project note, a task's `[duration:: ]`, `[owner:: ]`, `[starts-with:: ]`, `[ends-with:: ]`, 🆔 and ⛔ get a light grey background while you edit and where Dataview or the Tasks plugin draw them, so they read as planning information (setting *Shade planning fields in project notes*; only the display changes).\n- **Not planned yet:** an open task whose place is only a guess has a faint grey cross-hatch across its row on the Gantt and in the List; Board cards say \"no dates\" and the summary counts them. A task counts as planned when its place follows from a real date: a 🛫, ⏳ or 📅 of its own, a parent with a 🛫 or ⏳, or waiting (by ⛔, in sequence, or through its parent) for something that has one or is done. So dating one task firms up the chain behind it. An in-progress task with no 🛫 date runs from today, as when it started isn't known.\n- **Paused tasks:** `- [~]` marks a task as paused (maybe never). It stays in the plan, shown in grey and counted as paused, but takes no time on the schedule and is never overdue; tasks waiting on it wait. Set it in the task editor's Status, or type `[~]`.\n- **Steps:** the checkboxes directly under a task (`- [ ]` / `- [x]`, or `- ( )` / `- (x)`) are its steps, shown as 2/4 on its bar (with a progress line), in the List and on its card; cancelled ones (`[-]`, `(-)`) and notes such as `[?]` don't count. When every step is done but the task isn't, Planning offers to tick it (it never does so by itself). A task tagged `#task` (or with a 🆔) inside another task is flagged: make it a plain checkbox or its own task.\n- **Holidays and time off:** Planning reads working days, holidays and time off from a **Holidays** note (the name is a setting in *Settings → Projects*). It looks in the project's folder, then each folder above it, then the project's customer or Area folder (also when a property names it, as in a PARA vault: `area: [[Work]]`), then the base folder, so a customer or Area can have its own (say, another country, or Work but not Home) and the base folder holds the shared one:\n\n  ```\n  ## All\n  - public holidays: England and Wales\n  - working days: Mon-Fri\n  - 2026-12-29 to 2026-12-31 Office closed\n\n  ## People\n  - [[@Sam Taylor]]\n      - 2026-12-24 to 2027-01-02\n      - every Tuesday\n  ```\n\n  **All** is for everyone: public holidays built in for England and Wales, Scotland or Northern Ireland (worked out each year, substitute days included), the working week, and any dated day off with its name: closures, one-off bank holidays, or another country's public holidays, which you add each year (Planning warns when a plan runs past the last year listed). The calendar comes from the nearest Holidays note with an All section; people's time off is gathered from all of them and from a project note's own `## Holidays` section. Write a person as in `[owner:: …]` (or just their first name). Planning skips days off in every date it works out and shades them on the Gantt; a task takes longer when its owner is off (with several owners, a day counts when all of them work); the workload warning counts each person's own days available that week; the report lists the plan's holidays and each person's time off. Dates are always YYYY-MM-DD. Weeks view has no dates, so it keeps plain Monday to Friday.\n- **Plan problems:** a ⛔ id no task has (say, after folding tasks into a holding task), an id used twice or a dependency loop is listed at the top of the Planning view, naming the task (click to open the note at that line), in the report's *Needs attention*, as a pill on the project's card and row, and underlined in the note itself while you edit it (hover for the reason; nothing is written).\n- **Plan template:** `project_plan.md` (in the sample vault's templates) gives four phases of example tasks with ids filled in by New project.\n\nPlanning writes only when you act (a drag, a save, a menu choice), only the task lines involved, and never with read-only on. The Tasks plugin's `is blocked` means what Planning calls *waiting*.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#planning"},"research":{"title":"Research","md":"- **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.\n- **By status:** the section's notes grouped by their `status` property, with \"N to research · N researched\" in the header.\n- **Link suggestions:** the status bar offers to link words that match the titles of other research notes.\n- New research notes start from your research template.\n\n[🖼 Picture: The Research tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/research-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#research"},"people":{"title":"People","md":"Keep in touch with the people you work with, from notes as you already write them.\n\n- **Who:** any note with the `person` tag (*Settings → People*; optionally only in some folders). It works well with the [At People](https://github.com/backmind/obsidian-at-people) plugin's `@Name` notes and `[[@Name]]` links, but doesn't need it.\n- **Last contact** is the latest of: a dated heading in the person's own note (`## 2026-11-19 Thu quick call`); a dated note in a **contact folder** that links them (each folder is either *every link counts*, as in a time log, or *attendees only*, as in meeting notes: the `attendees` property or a link in a dated heading itself, so passing mentions don't count); and the `last_contact` property, which **Spoke today** sets. Dates after today never count.\n- **Due:** *Contact every* (`1w`, `2w`, `4w`, `10d`, `3m`) for everyone, or a person's own `contact_every` (`never` to stop). Due soon is within three days; overdue is past due, or never contacted.\n- **Dates:** the date properties you choose, written `YYYY-MM-DD`, each yearly (a birthday or a start date, with the years since: \"Jordan Lee · 10 years · 3 Mar\") or once (a leaving date), two weeks ahead.\n- **The People card** on the dashboard: who is overdue, due soon and dates coming up; a name opens the **People tab**: everyone by customer with a status dot, and for each person their details, last contact, dates, open tasks that link them, projects they own tasks in (with their late tasks), coming time off from the Holidays notes, and the last dated heading in their note.\n- Read only, apart from **Spoke today**, which writes `last_contact` (refused while read-only is on).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#people"},"time":{"title":"Time","md":"- **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.\n- **Time tab** and a **Time today** card; *Wrap up the day* at the end.\n- An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.\n\n[🖼 Picture: The Time tab ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/time-tab.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#time"},"write":{"title":"Write","md":"- **Table picker** (`Insert table…`), merged table cells, styled tables, lime dividers, sub-titles and page breaks for PDF export.\n- **Locked callouts and maths blocks:** lock one so it can't be edited by accident.\n- **Lifted writing window:** the note sits on a raised card over the dashboard pattern (full width when Obsidian's *Readable line length* is off).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#write"},"layouts":{"title":"Other vault layouts","md":"Neon Work started with a vault organised by customer, but the customer is just a group: rename it (Area, Client, Team…), choose the property it's read from and the folder whose subfolders are the groups, in *Settings → Neon Work → Projects*. For a PARA vault, for example: group name `Area`, group properties `area, parent` (names or links such as `[[Photography]]`), groups folder `2.Areas`, project tag `projects`, project folders `1.Projects` (each folder there is a project too), New note types for area notes and resources, and the **Areas card** on the dashboard (projects, tasks and recent notes per area, quietest first). Several task tags (`#task, #todo`) and ignored tags (e.g. `vault_index` folder index notes) help with vaults that have many checklists or generated notes. Folders whose name starts with `_` (such as `_claude`, for tools and scripts) are left out of stats, Recently touched, the Activity calendar, tasks, projects and the graph, like excluded folders (*Settings → Dashboard → Leave out folders starting with _*).","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#other-vault-layouts"},"mobile":{"title":"On phones and tablets","md":"Dashboard, Tasks, Projects and Research also run on mobile: one column on a phone held upright, two on a phone turned sideways or a tablet, and long press for the menus that right-click opens on the desktop. The dashboard's buttons along the top are icons only there (press and hold one for its name), or short labels if you prefer (*New / note*, *This / week*, *Edit*): *Settings → Dashboard → Buttons on phones and tablets*. Time tracking, Write, the card explorer and the note graph are desktop-only. To preview the mobile layouts on the desktop, run `app.emulateMobile(true)` in the developer console.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#on-phones-and-tablets"},"settings":{"title":"Settings","md":"Everything is on one page, *Settings → Neon Work*, on three levels:\n\n- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the dashboard's look, and which notes are projects.\n- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, writing).\n- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.\n\nEach part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.\n\n**Synced settings:** the settings live in the plugin's folder and sync with the vault. When another device changes them (a tablet's layout, say), this device takes the change in within half a minute or when you come back to Obsidian, and its own next save merges rather than overwrites: what each device changed is kept.\n\nThe **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.\n\n[🖼 Picture: Settings: search, the Basic / Customize / Advanced levels, Do this first, and folding groups ↗](https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/screenshots/settings.png)","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/README.md#settings"}};
 /* @src docs/release-notes (tools/release-notes.mjs) */
-const NEON_NOTES = [{"version":"1.16.0","md":"The Tasks card takes in Next 7 days, the dashboard fits better on a phone or tablet, and what's new in each version is now in the help.\n\n- **What's new, inside Obsidian.** The help window (the **?** in the dashboard's header) has a **What's new** tab: what changed in the last five versions, opening at the one you have, with a link to every release on GitHub. It works offline. After an update, What's new opens by itself the first time the dashboard is in view; until you've read it, the **?** and the version in the dashboard's footer carry a dot, and clicking the version opens it too. New commands: *Open help* and *Show release notes*.\n- **The help leaves out Install**, since you've already installed the plugin.\n\n- **Tasks and Next 7 days are one card.** The Tasks card has a **7 days / All** button. **7 days**, the view it opens on, is what the Next 7 days card showed: overdue tasks, oldest first, then today and the next six days, with every 🛫 start, ⏳ scheduled and 📅 due date on its day, project tasks included. **All** is the Tasks card as before: every open task, Overdue · Today · Later. You can tick off or edit any task in either view, project tasks included, and the choice is remembered on each device. The Next 7 days card is gone; on your dashboard the Calendar widens into its place.\n- **The Calendar's markers on every task.** Both views show each task's marker in Planning's colours: ● start, ■ scheduled, ▲ due, ◆ milestone, and a small dot for a task with no date, with a red ring when it is overdue and an amber one when it should have started. Project tasks get their state from their plan (waiting, blocked, in progress…). Hover a marker for the details; right-click, or press and hold on a phone or tablet, for *Open* and *Open in Planning*.\n- **A filter on the Tasks card:** all tasks, project tasks or tasks outside projects; in 7 days, also whether to show done and cancelled ones. *Tasks in projects* in the Tasks settings now decides only the Tasks tab's timeline and the open-task counts.\n\n- **Narrower dashboard buttons on phones and tablets.** The buttons along the top of the dashboard (New note, Today, Tasks, Projects, This week, Edit layout…) take less room. They are **icons only** now, as on the desktop but without the names; press and hold one to see its name. If you'd rather have words, *Settings → Dashboard → Buttons on phones and tablets* offers **short labels** instead: *New note* and *This week* on two lines (New / note, This / week), and *Edit layout* as *Edit*. Screen readers still get the full names. The desktop is unchanged.\n- **Icons spaced out and on the right.** In icons-only mode the buttons have more room between them and sit at the right of the screen.\n- **Paused tasks off the Calendar.** A paused task (`- [~]`) is off Planning's schedule, so the Calendar and Next 7 days cards no longer show it; nor a summary task whose subtasks are all paused.\n- **Pages open in their own tab.** Projects, Tasks, Research, Time, This week, the graph and the dashboard itself now open in a tab of their own and take the focus, or go to the tab they are already open in (a blank new tab is used rather than left behind). Before, they took the dashboard's place in its tab, and the Back button didn't lead back to it; now the dashboard stays in its tab, so closing the page or switching tabs gets you back to it. Notes opened from these pages still open as before.\n- **New icons.** *Edit layout* has a pencil, and the dashboard's Projects button and Planning (its tab, the button in a project note's header and the menus) have the four-panel layout icon *Edit layout* used to have.\n- **Research card: only what's left to do.** The dashboard's Research card no longer lists researched notes (a status such as completed, done or evergreen: *Settings → Research*); its counts still include them, and the Research tab shows every note as before.\n- **For people who build the plugin from its source:** `node tools/build.mjs` now builds a development version, numbered after the next release with the commits since the last one (`1.16.0-beta.7`), so each new build shows its notes in What's new; `tools/release.sh` and the release workflow build with `--release`, which keeps the plain version.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.16.0/docs/release-notes/1.16.0.md"},{"version":"1.15.0","md":"Two new dashboard cards show what is coming up across all your tasks, project tasks included.\n\n- **Calendar card.** Every task with a date, in a project or not (whatever *Tasks in projects* says), and each open project's own due date, as markers on a calendar: two weeks from this week's Monday, or four with the **2w / 4w** button. ‹ › move a page; the calendar button brings you back to this week.\n  - **Shape says which date:** ● 🛫 start, ■ ⏳ scheduled, ▲ 📅 due, ✓ ✅ done (when done tasks are shown), ◆ a milestone, ◇ a project's due date.\n  - **One marker per task and day.** A task with several dates on the same day (starting, scheduled and due on one day, then done that day too) shows one marker there: done first, then due, scheduled and start. Its hover text names the dates it stands for: \"▲ Due (also scheduled, start)\".\n  - **Colour says the state,** in Planning's fixed colours rather than the theme's: ready, waiting, blocked, in progress, paused, done. A red ring marks an overdue date and an amber ring a start that has passed without the task starting, as on the Gantt chart. Project tasks get their state as Planning works it out (what they are waiting for); other tasks from their checkbox.\n  - **Hover** a marker for the task, which date it is, its project or note, and how it stands. **Click** to open the note at that line (Ctrl or Cmd: a new tab). **Right-click**, or press and hold on a phone or tablet, for the details, *Open* and *Open in Planning*.\n  - A busy day shows its first markers and **+N**; click the day's number for the whole list. Weekends and the days off in your base folder's *Holidays* note are shaded, and today is outlined.\n  - On a narrow card or a phone, the days are shown as a list.\n- **Next 7 days card.** A narrow list for beside the Calendar: open tasks past their due date (oldest first), then today and the next six days, each date with its marker.\n- **Filters** on both cards: all tasks, project tasks and project dates, or tasks outside projects; and whether to show done and cancelled tasks. The range and filter are remembered on each device.\n- **Only what is written.** The cards show the dates in your notes, never Planning's forecasts, and change nothing.\n- **Your layout.** On a dashboard laid out with an earlier version, both cards arrive as a row of their own at the bottom (the Calendar three columns wide, Next 7 days one); move, widen or hide them in *Edit layout*. The standard layout has the same row.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/release-notes/1.15.0.md"},{"version":"1.14.0","md":"Planning fields stand out in project notes, tasks can follow one another in note order, a parent task keeps its own duration, and the task editor can move a task under another.\n\n- **Planning fields shaded.** In a project note, a task's planning fields (`[duration:: 1d]`, `[owner:: …]`, `[starts-with:: …]`, `[ends-with:: …]`, the 🆔 id and the ⛔ list) get a light grey background, so they read as planning information rather than as part of the task's text. It works while you edit (source and Live Preview) and on what Dataview and the Tasks plugin draw in their place. Only project notes, and only the display: nothing is written. Turn it off in *Settings → Projects → Shade planning fields in project notes*.\n- **Tasks in note order.** Add `plan-order: sequence` to a project note's properties and a task with no ⛔ of its own follows the task above it at its own level: top-level tasks one after another, and subtasks one after another under their parent. It works as if each had a ⛔ on the task above; nothing is written to the note, and a task's own ⛔ still wins. Without the property, only ⛔ orders tasks, as before.\n- **A parent keeps its own duration.** A task with subtasks used to span only its subtasks, so a parent with `[duration:: 5d]` and just a milestone under it shrank to a day. It now runs for at least its own duration from its start, tasks waiting for it wait for that, and it is on the critical path when that duration sets the end.\n- **After a milestone, the next day.** A milestone takes no time, so what followed it started the same day and a run of milestones piled up on one date. What waits for a milestone (by ⛔, or in sequence) now starts the next working day, so an undated plan shows its flow: one step, then the next.\n- **Parent and Add subtask in the task editor.** A *Parent* field moves the task under another task, with its own subtasks and steps, one level in, at the end of that task's block (the indent follows the note's: tabs or spaces); choosing none moves it back out to a task of its own. The task itself and anything under it can't be chosen. *Add subtask* opens a new task under the one you are editing.\n- **Planned when it follows from a date.** The grey hatching for tasks without dates now leaves out tasks whose place follows from a real date: one that waits (by ⛔, in sequence, or through its parent) for a task with a 🛫, ⏳ or 📅 date, or for one already done. Put a date on the first task of a chain and the rest of the chain firms up with it.\n- **Arrows from milestones don't loop back.** When days are narrow, a milestone's diamond is wider than its day, so a task starting the day after it looked as if it started before it, and its arrow went round to the left and back. Arrows now go by the days themselves: from a milestone to the next day's task they drop straight in. Arrows that cross a phase heading are drawn over its grey band instead of disappearing under it.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.14.0/docs/release-notes/1.14.0.md"},{"version":"1.13.2","md":"Planning shows which tasks aren't planned yet, stops guessing that work in progress started in the past, and moves on to a new day by itself.\n\n- **Tasks without dates are marked.** An open task with no 🛫 start, ⏳ scheduled or 📅 due date (and no parent with a 🛫 or ⏳ date) has only the schedule's guess for where it sits: from today, after whatever it waits for. Its row now has a faint grey cross-hatch, on the Gantt across the whole row and in the List; Board cards say \"no dates\"; the summary counts them (\"3 without dates\"); and the colour key explains the hatching. Add dates in the task editor and the hatching goes.\n- **Work in progress without a start date runs from today.** A task marked in progress with no 🛫 date was placed at the project's start, so it often showed as finished in the past and overdue. As when it started isn't known, it now runs from today, like a task not started yet. A task with a 🛫 date stays where it started.\n- **A new day shows without reopening the plan.** A Planning tab left open overnight kept yesterday's date: the today line, what counts as late and the forecast stayed where they were until you left the tab and came back. The tab now checks the date every few minutes and whenever Obsidian is shown again, and draws again once the day has changed.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.13.2/docs/release-notes/1.13.2.md"},{"version":"1.13.1","md":"Two fixes for Planning, from using 1.13.0 on a real plan.\n\n- **Fill in a done date first.** The task editor's ✅ Done date is always there now, not only once the task's status is Done. Entering a date marks the task Done, so the dates of work already finished can be filled in one go. Setting the status back to To do or In progress clears the date.\n- **Open subtasks don't get folded away.** *Fit* folds groups that are finished, but it took a ticked parent as finished even when a subtask under it was still open, which hid that subtask. A group now counts as finished only when everything under it is done.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.13.1/docs/release-notes/1.13.1.md"}];
+const NEON_NOTES = [{"version":"1.16.0","md":"The Tasks card takes in Next 7 days, the dashboard fits better on a phone or tablet, and what's new in each version is now in the help.\n\n- **People, a new section.** Keep in touch with the people you work with, from notes as you already write them. Any note tagged `person` is a person (it works well with the At People plugin's `@Name` notes, but doesn't need it). Their last contact is the latest dated heading in their own note, a dated note in a contact folder that links them (a time log, where every link counts, or meeting notes, where only the attendees do), or **Spoke today**. Set how often to be in touch (`2w`, or a person's own `contact_every`), and which date properties to watch (birthdays and start dates yearly, with the years since; one-off dates), two weeks ahead. The dashboard's **People** card shows who is overdue, due soon and dates coming up; the **People** tab shows each person's details, open tasks that link them, projects they own tasks in, coming time off and the last time you spoke. Settings: *Settings → People*.\n- **What's new, inside Obsidian.** The help window (the **?** in the dashboard's header) has a **What's new** tab: what changed in the last five versions, opening at the one you have, with a link to every release on GitHub. It works offline. After an update, What's new opens by itself the first time the dashboard is in view; until you've read it, the **?** and the version in the dashboard's footer carry a dot, and clicking the version opens it too. New commands: *Open help* and *Show release notes*.\n- **The help leaves out Install**, since you've already installed the plugin.\n\n- **Tasks and Next 7 days are one card.** The Tasks card has a **7 days / All** button. **7 days**, the view it opens on, is what the Next 7 days card showed: overdue tasks, oldest first, then today and the next six days, with every 🛫 start, ⏳ scheduled and 📅 due date on its day, project tasks included. **All** is the Tasks card as before: every open task, Overdue · Today · Later. You can tick off or edit any task in either view, project tasks included, and the choice is remembered on each device. The Next 7 days card is gone; on your dashboard the Calendar widens into its place.\n- **The Calendar's markers on every task.** Both views show each task's marker in Planning's colours: ● start, ■ scheduled, ▲ due, ◆ milestone, and a small dot for a task with no date, with a red ring when it is overdue and an amber one when it should have started. Project tasks get their state from their plan (waiting, blocked, in progress…). Hover a marker for the details; right-click, or press and hold on a phone or tablet, for *Open* and *Open in Planning*.\n- **A filter on the Tasks card:** all tasks, project tasks or tasks outside projects; in 7 days, also whether to show done and cancelled ones. *Tasks in projects* in the Tasks settings now decides only the Tasks tab's timeline and the open-task counts.\n\n- **Narrower dashboard buttons on phones and tablets.** The buttons along the top of the dashboard (New note, Today, Tasks, Projects, This week, Edit layout…) take less room. They are **icons only** now, as on the desktop but without the names; press and hold one to see its name. If you'd rather have words, *Settings → Dashboard → Buttons on phones and tablets* offers **short labels** instead: *New note* and *This week* on two lines (New / note, This / week), and *Edit layout* as *Edit*. Screen readers still get the full names. The desktop is unchanged.\n- **Icons spaced out and on the right.** In icons-only mode the buttons have more room between them and sit at the right of the screen.\n- **Paused tasks off the Calendar.** A paused task (`- [~]`) is off Planning's schedule, so the Calendar and Next 7 days cards no longer show it; nor a summary task whose subtasks are all paused.\n- **Pages open in their own tab.** Projects, Tasks, Research, Time, This week, the graph and the dashboard itself now open in a tab of their own and take the focus, or go to the tab they are already open in (a blank new tab is used rather than left behind). Before, they took the dashboard's place in its tab, and the Back button didn't lead back to it; now the dashboard stays in its tab, so closing the page or switching tabs gets you back to it. Notes opened from these pages still open as before.\n- **New icons.** *Edit layout* has a pencil, and the dashboard's Projects button and Planning (its tab, the button in a project note's header and the menus) have the four-panel layout icon *Edit layout* used to have.\n- **Research card: only what's left to do.** The dashboard's Research card no longer lists researched notes (a status such as completed, done or evergreen: *Settings → Research*); its counts still include them, and the Research tab shows every note as before.\n- **For people who build the plugin from its source:** `node tools/build.mjs` now builds a development version, numbered after the next release with the commits since the last one (`1.16.0-beta.7`), so each new build shows its notes in What's new; `tools/release.sh` and the release workflow build with `--release`, which keeps the plain version.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.16.0/docs/release-notes/1.16.0.md"},{"version":"1.15.0","md":"Two new dashboard cards show what is coming up across all your tasks, project tasks included.\n\n- **Calendar card.** Every task with a date, in a project or not (whatever *Tasks in projects* says), and each open project's own due date, as markers on a calendar: two weeks from this week's Monday, or four with the **2w / 4w** button. ‹ › move a page; the calendar button brings you back to this week.\n  - **Shape says which date:** ● 🛫 start, ■ ⏳ scheduled, ▲ 📅 due, ✓ ✅ done (when done tasks are shown), ◆ a milestone, ◇ a project's due date.\n  - **One marker per task and day.** A task with several dates on the same day (starting, scheduled and due on one day, then done that day too) shows one marker there: done first, then due, scheduled and start. Its hover text names the dates it stands for: \"▲ Due (also scheduled, start)\".\n  - **Colour says the state,** in Planning's fixed colours rather than the theme's: ready, waiting, blocked, in progress, paused, done. A red ring marks an overdue date and an amber ring a start that has passed without the task starting, as on the Gantt chart. Project tasks get their state as Planning works it out (what they are waiting for); other tasks from their checkbox.\n  - **Hover** a marker for the task, which date it is, its project or note, and how it stands. **Click** to open the note at that line (Ctrl or Cmd: a new tab). **Right-click**, or press and hold on a phone or tablet, for the details, *Open* and *Open in Planning*.\n  - A busy day shows its first markers and **+N**; click the day's number for the whole list. Weekends and the days off in your base folder's *Holidays* note are shaded, and today is outlined.\n  - On a narrow card or a phone, the days are shown as a list.\n- **Next 7 days card.** A narrow list for beside the Calendar: open tasks past their due date (oldest first), then today and the next six days, each date with its marker.\n- **Filters** on both cards: all tasks, project tasks and project dates, or tasks outside projects; and whether to show done and cancelled tasks. The range and filter are remembered on each device.\n- **Only what is written.** The cards show the dates in your notes, never Planning's forecasts, and change nothing.\n- **Your layout.** On a dashboard laid out with an earlier version, both cards arrive as a row of their own at the bottom (the Calendar three columns wide, Next 7 days one); move, widen or hide them in *Edit layout*. The standard layout has the same row.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.15.0/docs/release-notes/1.15.0.md"},{"version":"1.14.0","md":"Planning fields stand out in project notes, tasks can follow one another in note order, a parent task keeps its own duration, and the task editor can move a task under another.\n\n- **Planning fields shaded.** In a project note, a task's planning fields (`[duration:: 1d]`, `[owner:: …]`, `[starts-with:: …]`, `[ends-with:: …]`, the 🆔 id and the ⛔ list) get a light grey background, so they read as planning information rather than as part of the task's text. It works while you edit (source and Live Preview) and on what Dataview and the Tasks plugin draw in their place. Only project notes, and only the display: nothing is written. Turn it off in *Settings → Projects → Shade planning fields in project notes*.\n- **Tasks in note order.** Add `plan-order: sequence` to a project note's properties and a task with no ⛔ of its own follows the task above it at its own level: top-level tasks one after another, and subtasks one after another under their parent. It works as if each had a ⛔ on the task above; nothing is written to the note, and a task's own ⛔ still wins. Without the property, only ⛔ orders tasks, as before.\n- **A parent keeps its own duration.** A task with subtasks used to span only its subtasks, so a parent with `[duration:: 5d]` and just a milestone under it shrank to a day. It now runs for at least its own duration from its start, tasks waiting for it wait for that, and it is on the critical path when that duration sets the end.\n- **After a milestone, the next day.** A milestone takes no time, so what followed it started the same day and a run of milestones piled up on one date. What waits for a milestone (by ⛔, or in sequence) now starts the next working day, so an undated plan shows its flow: one step, then the next.\n- **Parent and Add subtask in the task editor.** A *Parent* field moves the task under another task, with its own subtasks and steps, one level in, at the end of that task's block (the indent follows the note's: tabs or spaces); choosing none moves it back out to a task of its own. The task itself and anything under it can't be chosen. *Add subtask* opens a new task under the one you are editing.\n- **Planned when it follows from a date.** The grey hatching for tasks without dates now leaves out tasks whose place follows from a real date: one that waits (by ⛔, in sequence, or through its parent) for a task with a 🛫, ⏳ or 📅 date, or for one already done. Put a date on the first task of a chain and the rest of the chain firms up with it.\n- **Arrows from milestones don't loop back.** When days are narrow, a milestone's diamond is wider than its day, so a task starting the day after it looked as if it started before it, and its arrow went round to the left and back. Arrows now go by the days themselves: from a milestone to the next day's task they drop straight in. Arrows that cross a phase heading are drawn over its grey band instead of disappearing under it.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.14.0/docs/release-notes/1.14.0.md"},{"version":"1.13.2","md":"Planning shows which tasks aren't planned yet, stops guessing that work in progress started in the past, and moves on to a new day by itself.\n\n- **Tasks without dates are marked.** An open task with no 🛫 start, ⏳ scheduled or 📅 due date (and no parent with a 🛫 or ⏳ date) has only the schedule's guess for where it sits: from today, after whatever it waits for. Its row now has a faint grey cross-hatch, on the Gantt across the whole row and in the List; Board cards say \"no dates\"; the summary counts them (\"3 without dates\"); and the colour key explains the hatching. Add dates in the task editor and the hatching goes.\n- **Work in progress without a start date runs from today.** A task marked in progress with no 🛫 date was placed at the project's start, so it often showed as finished in the past and overdue. As when it started isn't known, it now runs from today, like a task not started yet. A task with a 🛫 date stays where it started.\n- **A new day shows without reopening the plan.** A Planning tab left open overnight kept yesterday's date: the today line, what counts as late and the forecast stayed where they were until you left the tab and came back. The tab now checks the date every few minutes and whenever Obsidian is shown again, and draws again once the day has changed.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.13.2/docs/release-notes/1.13.2.md"},{"version":"1.13.1","md":"Two fixes for Planning, from using 1.13.0 on a real plan.\n\n- **Fill in a done date first.** The task editor's ✅ Done date is always there now, not only once the task's status is Done. Entering a date marks the task Done, so the dates of work already finished can be filled in one go. Setting the status back to To do or In progress clears the date.\n- **Open subtasks don't get folded away.** *Fit* folds groups that are finished, but it took a ticked parent as finished even when a subtask under it was still open, which hid that subtask. A group now counts as finished only when everything under it is done.","url":"https://github.com/27escape/neon-work-obsidian/blob/1.13.1/docs/release-notes/1.13.1.md"}];
 /* ==== module neon-deck ==== */
 const NeonDeckModule = (() => {
 /* @src src/deck/helpers.js */
@@ -4698,9 +4698,9 @@ class FolderColorModal extends Modal {
  * Before 1.8 (1.6, 1.7) the layout was a 4 × 4 grid of named areas (dashLayout); the helpers below that read it are
  * kept to turn a saved grid into rows (dashFromGrid). */
 
-const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research', calendar: 'Calendar' }; // 1.15.1: Next 7 days became the Tasks card's 7 days view
+const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research', calendar: 'Calendar', people: 'People' }; // 1.16: People // 1.15.1: Next 7 days became the Tasks card's 7 days view
 /** The cards a 1.6–1.7 grid can hold (those of 1.8 and earlier): later ones join through the rows (dashRowsClean). */
-const DASH_GRID_CARDS = Object.keys(DASH_CARDS).filter((n) => n !== 'calendar');
+const DASH_GRID_CARDS = Object.keys(DASH_CARDS).filter((n) => n !== 'calendar' && n !== 'people'); // cards the 1.6–1.7 grid knew
 
 /** The cells of a name in a grid: { top, left, bottom, right } (inclusive), or null (pure). */
 function dashRect(grid, name) {
@@ -4764,7 +4764,7 @@ const DASH_MAX_PER_ROW = 4;
 const DASH_ROWS = [
   { cols: 4, w: 2, cards: [{ id: 'inbox', span: 1 }, { id: 'tasks', span: 1 }, { id: 'global', span: 1 }, { id: 'tickets', span: 1 }] },
   { cols: 4, w: 1.4, cards: [{ id: 'recent', span: 1 }, { id: 'activity', span: 2 }, { id: 'time', span: 1 }] },
-  { cols: 3, w: 1, cards: [{ id: 'claude', span: 1 }, { id: 'pulse', span: 1 }, { id: 'research', span: 1 }] },
+  { cols: 4, w: 1, cards: [{ id: 'claude', span: 1 }, { id: 'pulse', span: 1 }, { id: 'research', span: 1 }, { id: 'people', span: 1 }] }, // 1.16: People
   { cols: 4, w: 1.4, cards: [{ id: 'calendar', span: 4 }] }, // 1.15.0; 1.15.1: the whole row (Next 7 days went into the Tasks card)
 ];
 /** How many of the standard rows at the end came after layouts were first saved as rows (1.15.0: the Calendar's). */
@@ -10794,6 +10794,7 @@ class NeonTasks extends Plugin {
       api.unregisterActivity && api.unregisterActivity('tasks');
       api.unregisterWeekLine('tasks');
       api.unprovide('newNote');
+      api.unprovide('peopleTasks');
       api.unregisterExcluded('tasks');
     }
     document.querySelectorAll('.nt-nocat-bar').forEach((el) => el.remove());
@@ -10848,6 +10849,7 @@ class NeonTasks extends Plugin {
       return n ? [`${n} task${n === 1 ? '' : 's'} done`] : [];
     });
     api.provide('newNote', (folder) => this.newNote(folder));
+    api.provide('peopleTasks', (path) => this.peopleTasks(path)); // 1.16: the People tab (people-service.js)
     api.registerExcluded('tasks', () => []);
   }
   doneOn(m) {
@@ -11770,6 +11772,26 @@ Object.assign(NeonTasks.prototype, {
     return (this.doneTasks || []).filter((x) => x.date >= a && x.date < b).length;
   },
 });
+/* @src src/tasks/people-service.js */
+/* ---- People's service from Tasks (1.16) ---------------------------------------------------------------------------
+ * peopleTasks(path): open tasks (as the Tasks section counts them, project tasks included) in the person's own note
+ * or linking to it. Offered as a Deck API service by hookDeck; People hides the part when Tasks is off. */
+Object.assign(NeonTasks.prototype, {
+  async peopleTasks(path) {
+    const all = await this.collectTasks({ projects: true });
+    const mc = this.app.metadataCache;
+    return all.filter((t) => t.file.path === path || peopleLinkTargets(t.raw).some((x) => { const f = mc.getFirstLinkpathDest(x, t.file.path); return f && f.path === path; }));
+  },
+});
+
+/** Wiki-link targets in a task's text (no embeds). */
+function peopleLinkTargets(text) {
+  const out = [];
+  const re = /(!?)\[\[([^\]|#]+)/g;
+  let m;
+  while ((m = re.exec(String(text || '')))) if (!m[1]) out.push(m[2].trim());
+  return out;
+}
 return NeonTasks;
 })();
 /* ==== module neon-time ==== */
@@ -13813,7 +13835,7 @@ class NeonProjects extends Plugin {
     if (api) {
       api.unregisterWidget('tickets');
       api.unregisterWidget('calendar');
-      if (api.unprovide) (api.unprovide('calendar'), api.unprovide('openPlan'));
+      if (api.unprovide) (api.unprovide('calendar'), api.unprovide('openPlan'), api.unprovide('peopleProjects'), api.unprovide('peopleTimeOff'));
       api.unregisterCapture('ticket');
       api.unregisterAction('tickets');
       api.unregisterFacts('tickets');
@@ -13850,6 +13872,8 @@ class NeonProjects extends Plugin {
     // 1.15.1: the Tasks card's 7 days view and its project tasks' colours come from here (calendar-data.js)
     if (api.provide) api.provide('calendar', () => this.collectCalendar());
     if (api.provide) api.provide('openPlan', (scope) => this.openPlan(scope, 'gantt'));
+    // 1.16: for the People section (people-service.js)
+    if (api.provide) (api.provide('peopleProjects', (key) => this.peopleProjects(key)), api.provide('peopleTimeOff', (key, name) => this.peopleTimeOff(key, name)));
     api.registerCapture({ id: 'ticket', label: 'Project', short: 'Project', icon: 'briefcase', order: 20, allowEmpty: true, run: (v) => this.newProject({ title: v }) });
     api.registerAction({ id: 'tickets', icon: 'layout-dashboard', label: 'Projects', order: 20, view: VIEW_TICKETS, run: () => this.openTracker() });
     if (api.registerActivity)
@@ -18749,6 +18773,50 @@ Object.assign(NeonProjects.prototype, {
     return row;
   },
 });
+/* @src src/tickets/people-service.js */
+/* ---- People's services from Projects (1.16) ---------------------------------------------------------------------
+ * For the People section (src/people): the projects a person owns tasks in, with how many of their own tasks are late
+ * there, and their coming time off from every Holidays note. Offered as Deck API services (peopleProjects,
+ * peopleTimeOff) by hookCore; People hides those parts when Projects is off. */
+
+/** A person's coming time off (pure): dated days from today up to `horizon` days ahead as runs, and weekly days off. */
+function peopleLeaveRuns(entry, today, horizon = 90) {
+  if (!entry) return { runs: [], weekdays: [] };
+  const end = ymdAdd(today, horizon);
+  const days = [...entry.dates].filter((d) => d >= today && d <= end).sort();
+  const runs = [];
+  for (const d of days) {
+    const last = runs[runs.length - 1];
+    if (last && ymdAdd(last.to, 1) === d) last.to = d;
+    else runs.push({ from: d, to: d });
+  }
+  return { runs, weekdays: [...entry.weekdays].sort() };
+}
+
+Object.assign(NeonProjects.prototype, {
+  /** Open projects where `key` (a person's name, lower case, no @) owns a task: [{ file, name, tasks, late }]. */
+  async peopleProjects(key) {
+    const items = await this.collectCalendar(); // fills calCache with each open project's plan
+    const lateAt = new Set(items.filter((i) => i.late && i.line != null).map((i) => i.key));
+    const out = [];
+    for (const p of this.collectProjects()) {
+      const stage = projectStage(p);
+      if (stage === 'done' || stage === 'cancelled') continue;
+      const scope = this.planScope(p);
+      const job = this.calCache && this.calCache.get(`${scope.kind}:${scope.path}`);
+      const tasks = job ? await job : [];
+      const mine = tasks.filter((t) => !t.external && planOwners(t.raw).some((o) => o.key === key));
+      if (mine.length) out.push({ file: p.file, name: p.title, tasks: mine.length, late: mine.filter((t) => lateAt.has(`${t.file.path}:${t.line}`)).length });
+    }
+    return out;
+  },
+  /** `key`'s coming time off from every Holidays note (and project notes' own Holidays sections are Planning's). */
+  async peopleTimeOff(key, name) {
+    const leave = [];
+    for (const f of this.app.vault.getMarkdownFiles()) if (f.basename === NEON_PLAN.holidayName) leave.push(planHolidayFile(await this.app.vault.cachedRead(f)).people);
+    return peopleLeaveRuns(planLeaveFor(planLeaveMerge(...leave), { key, name }), moment().format('YYYY-MM-DD'));
+  },
+});
 return NeonProjects;
 })();
 /* ==== module neon-research ==== */
@@ -20380,6 +20448,694 @@ class NeonWrite extends Plugin {
 }
 return NeonWrite;
 })();
+/* ==== module neon-people ==== */
+const NeonPeopleModule = (() => {
+/* @src src/people/constants.js */
+/* ---- People (1.16): settings and names --------------------------------------------------------------------------
+ * The People section: who is due for contact, dates coming up, a Dashboard card and a People tab. Design:
+ * docs/superpowers/specs/2026-12-15-people-design.md. */
+
+const VIEW_PEOPLE = 'neon-people';
+
+const NP_DEFAULTS = {
+  personTag: 'person', // notes with this tag are people
+  folders: '', // folders to look in, comma separated; empty: the whole vault
+  showProps: 'jobtitle, reportsto, customer, location', // properties shown on a person
+  dateProps: 'birthday: yearly, started: yearly', // date properties, each yearly or once
+  every: '', // the default contact interval (1w, 2w, 4w, 10d, 3m); empty: only people with their own
+  everyProp: 'contact_every', // a person's own interval (or never)
+  lastProp: 'last_contact', // written by Spoke today
+  ownHeadings: true, // dated headings in the person's own note count as contact
+  contactFolders: [], // [{ path, rule: 'all' | 'attendees' }]
+  attendeesProp: 'attendees',
+  notice: 14, // days' notice for dates
+};
+
+/** Days before due that a person is "due soon". */
+const NP_SOON = 3;
+/* @src src/people/model.js */
+/* ---- People (1.16): intervals, names, dates and status (pure) ----------------------------------------------------
+ * Dates are 'YYYY-MM-DD' strings; day arithmetic in UTC so no time zone moves a day. */
+
+const NP_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const npDay = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const npIso = (t) => new Date(t).toISOString().slice(0, 10);
+/** Whole days from a to b (b later: positive). */
+const npDiff = (a, b) => Math.round((npDay(b) - npDay(a)) / 86400000);
+const npAdd = (s, n) => npIso(npDay(s) + n * 86400000);
+
+/** A contact interval in days: 10d, 2w, 3m (30 days a month); 'never'; null when empty or not understood. */
+function peopleEvery(text) {
+  const s = String(text == null ? '' : text).trim().toLowerCase();
+  if (s === 'never') return 'never';
+  const m = s.match(/^(\d+)\s*([dwm])$/);
+  return m ? +m[1] * { d: 1, w: 7, m: 30 }[m[2]] : null;
+}
+
+/** A person's name: the title property, else the file name; without a leading @. */
+const peopleName = (basename, fm) => String((fm && typeof fm.title === 'string' && fm.title.trim()) || basename).replace(/^@\s*/, '');
+
+/** The date properties setting: "birthday: yearly, leaving: once" → [{ key, yearly }]. */
+const peopleDateDefs = (text) =>
+  String(text || '')
+    .split(',')
+    .map((x) => x.split(':').map((y) => y.trim()))
+    .filter(([k]) => k)
+    .map(([key, kind]) => ({ key, yearly: !/^(once|one-off|oneoff)$/i.test(kind || 'yearly') }));
+
+/** A yearly date's day in a given year: 29 Feb is 28 Feb in a year without it. */
+function npInYear(date, y) {
+  let md = date.slice(5);
+  if (md === '02-29' && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))) md = '02-28';
+  return `${y}-${md}`;
+}
+
+/**
+ * Dates coming up within `notice` days (today included), nearest first: [{ key, date, next, days, years, yearly }];
+ * values that aren't a full YYYY-MM-DD come back as { key, date, bad: true } (shown as "not a date"), at the end.
+ */
+function peopleDates(fm, defs, today, notice) {
+  const out = [];
+  const bad = [];
+  for (const { key, yearly } of defs) {
+    let v = fm && fm[key];
+    if (v == null || v === '') continue;
+    if (v instanceof Date) v = npIso(v.getTime());
+    v = String(v).trim();
+    if (!NP_DATE_RE.test(v)) {
+      bad.push({ key, date: v, bad: true });
+      continue;
+    }
+    let next = v;
+    if (yearly) {
+      const y = +today.slice(0, 4);
+      next = npInYear(v, y);
+      if (next < today) next = npInYear(v, y + 1);
+    }
+    const days = npDiff(today, next);
+    if (days < 0 || days > notice) continue;
+    out.push({ key, date: v, next, days, years: yearly ? +next.slice(0, 4) - +v.slice(0, 4) : 0, yearly });
+  }
+  return [...out.sort((a, b) => a.days - b.days), ...bad];
+}
+
+/**
+ * Contact status: off (not followed), never (followed, no contact found), overdue (days past due), soon (within
+ * NP_SOON days of due), ok. every: days, 'never' or null.
+ */
+function peopleStatus(last, every, today) {
+  if (!every || every === 'never') return { state: 'off', due: null, days: 0 };
+  if (!last) return { state: 'never', due: null, days: 0 };
+  const due = npAdd(last, every);
+  const left = npDiff(today, due);
+  if (left < 0) return { state: 'overdue', due, days: -left };
+  return { state: left <= NP_SOON ? 'soon' : 'ok', due, days: left };
+}
+/* @src src/people/contact.js */
+/* ---- People (1.16): last contact from note text (pure) ------------------------------------------------------------
+ * Three sources (design: docs/superpowers/specs/2026-12-15-people-design.md, "Last contact"):
+ *   - dated headings in the person's own note (## 2026-11-19 Thu quick call);
+ *   - contact folders, each with a rule: 'all' (every link counts, at the dated heading above it, else the date in the
+ *     file name) or 'attendees' (links in the attendees property, at the file name's date or the date property; and
+ *     links on a dated heading's own line);
+ *   - the last_contact property (collect.js).
+ * Dates after today never count; links inside code fences and embeds (![[…]]) don't count. */
+
+const NP_ISO_IN = /(\d{4}-\d{2}-\d{2})/;
+const NP_HEADING = /^#{1,6}\s/;
+
+/** Body lines with their index, front matter and code fences left out: [{ i, line }]. */
+function npBody(text) {
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  let start = 0;
+  if (lines[0] === '---') {
+    const end = lines.indexOf('---', 1);
+    if (end > 0) start = end + 1;
+  }
+  const out = [];
+  let fence = false;
+  for (let i = start; i < lines.length; i++) {
+    if (/^\s*(```|~~~)/.test(lines[i])) {
+      fence = !fence;
+      continue;
+    }
+    if (!fence) out.push({ i, line: lines[i] });
+  }
+  return out;
+}
+
+/** Headings with a date in them: [{ line, date }]. */
+const peopleHeadingDates = (text) =>
+  npBody(text)
+    .filter(({ line }) => NP_HEADING.test(line) && NP_ISO_IN.test(line))
+    .map(({ i, line }) => ({ line: i, date: line.match(NP_ISO_IN)[1] }));
+
+/** The latest dated heading on or before today, or null. */
+function peopleOwnLast(text, today) {
+  let best = null;
+  for (const { date } of peopleHeadingDates(text)) if (date <= today && (!best || date > best)) best = date;
+  return best;
+}
+
+/** Wiki-link targets in a line, without alias, heading or .md; embeds left out. */
+function peopleLinksIn(line) {
+  const out = [];
+  const re = /(!?)\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
+  let m;
+  while ((m = re.exec(String(line || '')))) if (!m[1]) out.push(m[2].trim().replace(/\.md$/i, ''));
+  return out;
+}
+
+/** Links in a property's value (a string or a list of strings). */
+const npPropLinks = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]).flatMap((x) => peopleLinksIn(String(x)));
+
+/** Contacts in one contact-folder note: Map target → latest date (on or before today). See the header. */
+function peopleNoteContacts(text, fm, { rule, attendeesProp, fileName, today }) {
+  const out = new Map();
+  const add = (target, date) => {
+    if (!date || date > today) return;
+    if (!out.has(target) || out.get(target) < date) out.set(target, date);
+  };
+  const nameDate = (String(fileName || '').match(NP_ISO_IN) || [])[1] || null;
+  let heading = null; // the date of the nearest dated heading above
+  for (const { line } of npBody(text)) {
+    const isHeading = NP_HEADING.test(line);
+    if (isHeading) heading = (line.match(NP_ISO_IN) || [])[1] || null;
+    if (rule === 'attendees') {
+      if (isHeading && heading) for (const t of peopleLinksIn(line)) add(t, heading);
+    } else for (const t of peopleLinksIn(line)) add(t, heading || nameDate);
+  }
+  if (rule === 'attendees' && fm) {
+    let d = nameDate;
+    if (!d && fm.date) d = (String(fm.date instanceof Date ? fm.date.toISOString() : fm.date).match(NP_ISO_IN) || [])[1] || null;
+    for (const t of npPropLinks(fm[attendeesProp])) add(t, d);
+  }
+  return out;
+}
+/* @src src/people/collect.js */
+/* ---- People (1.16): every source joined into each person (peopleBuild, pure), and reading them from the vault ----
+ * People are notes with the person tag (in the folders setting, if any). Last contact is the latest of: dated headings
+ * in their own note (ownHeadings), links in the contact folders' notes (contact.js) and the last_contact property.
+ * Notes are read once and kept until they change (by path and modified time). */
+
+const NP_ORDER = { overdue: 0, never: 1, soon: 2, ok: 3, off: 4 };
+const npKey = (name) => String(name || '').replace(/^@/, '').trim().toLowerCase();
+const npDateOf = (v) => {
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  const m = String(v == null ? '' : v).match(/^\s*(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : null;
+};
+const npText = (v) => (Array.isArray(v) ? v.map(String).join(', ') : v == null ? '' : String(v));
+
+/**
+ * people: [{ path, basename, fm, text }]; notes: [{ path, basename, fm, text, rule }] (the contact folders' notes);
+ * resolve(target, fromPath) → a person's path or null (default: the last part of the link names the file).
+ * Returns [{ path, name, key, customer, props, every, last, lastFrom, status, dates }], overdue first (longest
+ * first), then never, due soon, ok and not followed.
+ */
+function peopleBuild({ people, notes, settings, today, me, resolve }) {
+  const s = settings;
+  const byBase = new Map(people.map((p) => [p.basename.toLowerCase(), p.path]));
+  const find = resolve || ((target) => byBase.get(String(target).split('/').pop().toLowerCase()) || null);
+  const fromNotes = new Map(); // person path → { date, path }
+  for (const n of notes) {
+    for (const [target, date] of peopleNoteContacts(n.text, n.fm || {}, { rule: n.rule, attendeesProp: s.attendeesProp, fileName: n.basename, today })) {
+      const path = find(target, n.path);
+      if (!path) continue;
+      const was = fromNotes.get(path);
+      if (!was || was.date < date) fromNotes.set(path, { date, path: n.path });
+    }
+  }
+  const defs = peopleDateDefs(s.dateProps);
+  const shown = String(s.showProps || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const def = peopleEvery(s.every);
+  const meKey = npKey(me);
+  const out = people.map((p) => {
+    const fm = p.fm || {};
+    const name = peopleName(p.basename, fm);
+    const key = npKey(name);
+    const cands = [];
+    if (s.ownHeadings) {
+      const d = peopleOwnLast(p.text, today);
+      if (d) cands.push({ date: d, path: p.path });
+    }
+    const n = fromNotes.get(p.path);
+    if (n) cands.push(n);
+    const prop = npDateOf(fm[s.lastProp]);
+    if (prop && prop <= today) cands.push({ date: prop, path: null });
+    const best = cands.reduce((a, c) => (!a || c.date > a.date ? c : a), null);
+    const own = peopleEvery(fm[s.everyProp]);
+    const every = meKey && (key === meKey || npKey(p.basename) === meKey) ? null : own || def;
+    return {
+      path: p.path,
+      name,
+      key,
+      customer: npText(fm.customer),
+      props: shown.filter((k) => fm[k] != null && fm[k] !== '').map((k) => [k, npText(fm[k])]),
+      every,
+      last: best ? best.date : null,
+      lastFrom: best && best.path ? { path: best.path } : null,
+      status: peopleStatus(best ? best.date : null, every, today),
+      dates: peopleDates(fm, defs, today, +s.notice || 14),
+    };
+  });
+  return out.sort((a, b) => NP_ORDER[a.status.state] - NP_ORDER[b.status.state] || (a.status.state === 'overdue' ? b.status.days - a.status.days : a.status.days - b.status.days) || a.name.localeCompare(b.name));
+}
+/* @src src/people/settings.js */
+/* ---- People (1.16): settings ---- */
+class NeonPeopleSettingTab extends PluginSettingTab {
+  constructor(app, plugin) {
+    super(app, plugin);
+    this.plugin = plugin;
+  }
+  display() {
+    const { containerEl } = this;
+    const p = this.plugin;
+    const s = p.settings;
+    const save = debounce(() => p.saveSettings(), 600, true);
+    containerEl.empty();
+    containerEl.addClass('nd-settings');
+    containerEl.createEl('p', { cls: 'setting-item-description', text: 'Works well with the At People plugin (@Name notes and [[@Name]] links), but doesn’t need it: any note with the person tag is a person.' });
+    const text = (name, desc, key, ph) => new Setting(containerEl).setName(name).setDesc(desc).addText((t) => t.setPlaceholder(ph || '').setValue(String(s[key] ?? '')).onChange((v) => ((s[key] = v.trim()), save())));
+    new Setting(containerEl).setName('Who is a person').setHeading();
+    text('Person tag', 'Notes with this tag in their tags property are people.', 'personTag', 'person');
+    text('Folders', 'Only look for people in these folders (comma separated). Empty: the whole vault.', 'folders', '1.Customers');
+    new Setting(containerEl).setName('What to show').setHeading();
+    text('Properties', 'Properties shown on a person, comma separated.', 'showProps', 'jobtitle, reportsto, customer, location');
+    text('Date properties', 'Dates written YYYY-MM-DD, each yearly (birthdays, start dates: shows the years since) or once (a leaving date). Example: birthday: yearly, leaving: once', 'dateProps', 'birthday: yearly, started: yearly');
+    new Setting(containerEl)
+      .setName('Notice for dates')
+      .setDesc('Days ahead that a date shows as coming up.')
+      .addText((t) => t.setValue(String(s.notice)).onChange((v) => ((s.notice = Math.max(0, parseInt(v, 10) || 14)), save())));
+    new Setting(containerEl).setName('Keeping in touch').setHeading();
+    text('Contact every', 'How often to be in touch with everyone: 1w, 2w, 4w, 10d, 3m. Empty: only people with their own interval.', 'every', '2w');
+    text('Interval property', 'A person’s own interval (2w), or never to stop following them.', 'everyProp', 'contact_every');
+    text('Last contact property', 'Written by Spoke today (the only thing this section writes).', 'lastProp', 'last_contact');
+    new Setting(containerEl)
+      .setName('Dated headings in a person’s note')
+      .setDesc('A heading with a date in a person’s own note (## 2026-11-19 quick call) counts as speaking to them.')
+      .addToggle((t) => t.setValue(!!s.ownHeadings).onChange((v) => ((s.ownHeadings = v), save())));
+    new Setting(containerEl)
+      .setName('Contact folders')
+      .setDesc('Dated notes in these folders count as contact. Every link counts: each link to a person, at the dated heading above it (or the date in the file name), as in a time log. Attendees only: people in the attendees property, or linked in a dated heading itself, as in meeting notes; passing mentions don’t count.');
+    s.contactFolders.forEach((c, i) => {
+      new Setting(containerEl)
+        .addText((t) => suggestPaths(p.app, t.setPlaceholder('Folder').setValue(c.path || '').onChange((v) => ((c.path = normalizePath(v.trim())), save())), 'folder'))
+        .addDropdown((d) => d.addOption('all', 'Every link counts').addOption('attendees', 'Attendees only').setValue(c.rule === 'attendees' ? 'attendees' : 'all').onChange((v) => ((c.rule = v), save())))
+        .addExtraButton((b) => b.setIcon('trash-2').setTooltip('Remove').onClick(() => (s.contactFolders.splice(i, 1), save(), this.display())));
+    });
+    new Setting(containerEl).addButton((b) => b.setButtonText('Add a contact folder').onClick(() => (s.contactFolders.push({ path: '', rule: 'all' }), this.display())));
+    text('Attendees property', 'The property that lists who was at a meeting.', 'attendeesProp', 'attendees');
+  }
+}
+/* @src src/people/detail.js */
+/* ---- People (1.16): one person on the People tab -----------------------------------------------------------------
+ * Name and buttons; the chosen properties; last spoke, interval and due; dates coming up; open tasks (Tasks), projects
+ * they own tasks in and their time off (Projects); the last dated heading in their note. A part with nothing to show
+ * is left out; Tasks' and Projects' parts only when those sections are on. */
+
+const NP_STATE_TEXT = { overdue: 'overdue', never: 'never contacted', soon: 'due soon', ok: 'in touch', off: 'not followed' };
+const NP_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** The latest dated heading on or before today in a note, with up to four non-empty lines under it, or null (pure). */
+function peopleLastTime(text, today) {
+  const body = npBody(text);
+  let best = null;
+  for (let k = 0; k < body.length; k++) {
+    const { line } = body[k];
+    if (!NP_HEADING.test(line)) continue;
+    const d = (line.match(NP_ISO_IN) || [])[1];
+    if (d && d <= today && (!best || d > best.date)) best = { date: d, k };
+  }
+  if (!best) return null;
+  const lines = [];
+  for (let k = best.k + 1; k < body.length && lines.length < 4; k++) {
+    const { line } = body[k];
+    if (NP_HEADING.test(line)) break;
+    if (line.trim()) lines.push(line.replace(/\s+$/, ''));
+  }
+  return { heading: body[best.k].line.replace(/^#+\s*/, '').trim(), lines };
+}
+
+/** A property value as text, with [[links]] shown by their alias or name. */
+const npPlain = (v) => String(v).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, t, a) => (a || t.split('/').pop()).replace(/^@/, ''));
+
+/** Draw one person into el (async: tasks, projects and time off come from the other sections). */
+async function peopleRenderPerson(plugin, el, person, isCurrent) {
+  const app = plugin.app;
+  const api = deckApi(app);
+  const svc = (n) => (api && api.service ? api.service(n) : null);
+  const file = app.vault.getAbstractFileByPath(person.path);
+  el.empty();
+  const head = el.createDiv('np-head');
+  head.createSpan({ cls: `np-dot is-${person.status.state}` });
+  head.createEl('h2', { cls: 'np-name', text: person.name });
+  if (person.customer) head.createSpan({ cls: 'np-sub', text: npPlain(person.customer) });
+  const acts = head.createDiv('np-acts');
+  if (file) button(acts, { icon: 'file-text', text: 'Open note', cls: 'nd-action', onClick: (e) => openFile(app, file, e) });
+  button(acts, { icon: 'message-circle', text: 'Spoke today', cls: 'nd-action', onClick: () => plugin.spokeToday(person.path) });
+  if (person.props.length) el.createDiv({ cls: 'np-props', text: person.props.filter(([k]) => k !== 'customer').map(([k, v]) => `${k} ${npPlain(v)}`).join(' · ') });
+  // last spoke · every · due · state
+  const from = !person.last ? '' : !person.lastFrom ? ' (Spoke today)' : person.lastFrom.path === person.path ? ' (in their note)' : ` (${person.lastFrom.path.split('/').pop().replace(/\.md$/, '')})`;
+  const every = typeof person.every === 'number' ? `every ${person.every % 7 ? `${person.every} days` : `${person.every / 7}w`}` : '';
+  const due = person.status.due ? `due ${npShort(person.status.due)}` : '';
+  const line = [person.last ? `Last spoke ${npShort(person.last)}${from}` : 'No contact found', every, due, NP_STATE_TEXT[person.status.state]].filter(Boolean).join(' · ');
+  el.createDiv({ cls: `np-status is-${person.status.state}`, text: line });
+  const section = (title) => {
+    const s = el.createDiv('np-section');
+    s.createDiv({ cls: 'np-section-title', text: title });
+    return s.createDiv('np-section-body');
+  };
+  if (person.dates.length) {
+    const b = section('Coming up');
+    for (const d of person.dates) b.createDiv({ cls: 'np-row', text: d.bad ? `${d.key}: ${d.date} (not a date: write YYYY-MM-DD)` : `${d.key} · ${npDateLabel(d)} · ${d.days ? npShort(d.next) : 'today'}` });
+  }
+  const parts = await Promise.all([
+    svc('peopleTasks') ? svc('peopleTasks')(person.path).catch(() => []) : null,
+    svc('peopleProjects') ? svc('peopleProjects')(person.key).catch(() => []) : null,
+    svc('peopleTimeOff') ? svc('peopleTimeOff')(person.key, person.name).catch(() => null) : null,
+    file ? plugin.readText(file) : '',
+  ]);
+  if (!isCurrent()) return;
+  const [tasks, projects, off, text] = parts;
+  if (tasks && tasks.length) {
+    const b = section('Open tasks');
+    for (const t of tasks.slice(0, 12)) {
+      const r = b.createDiv({ cls: 'np-row np-link', text: `${(t.display || t.raw || '').trim()}  ·  ${t.file.basename}` });
+      clickable(r).addEventListener('click', (e) => openFile(app, t.file, e, t.line));
+    }
+    if (tasks.length > 12) b.createDiv({ cls: 'np-more', text: `and ${tasks.length - 12} more` });
+  }
+  if (projects && projects.length) {
+    const b = section('Projects');
+    for (const p of projects) {
+      const r = b.createDiv({ cls: 'np-row np-link', text: `${p.name} · ${p.tasks} task${p.tasks === 1 ? '' : 's'}${p.late ? ` (${p.late} late)` : ''}` });
+      clickable(r).addEventListener('click', (e) => openFile(app, p.file, e));
+    }
+  }
+  if (off && (off.runs.length || off.weekdays.length)) {
+    const b = section('Time off');
+    const runs = off.runs.map((r) => (r.from === r.to ? npShort(r.from) : `${npShort(r.from)} – ${npShort(r.to)}`));
+    if (off.weekdays.length) runs.push(`every ${off.weekdays.map((d) => NP_DOW[d]).join(', ')}`);
+    b.createDiv({ cls: 'np-row', text: runs.join(' · ') });
+  }
+  const last = peopleLastTime(text, moment().format('YYYY-MM-DD'));
+  if (last) {
+    const b = section('Last time');
+    b.createDiv({ cls: 'np-last-heading', text: last.heading });
+    for (const l of last.lines) b.createDiv({ cls: 'np-last-line', text: l });
+  }
+  if (person.lastFrom && person.lastFrom.path !== person.path) {
+    const f = app.vault.getAbstractFileByPath(person.lastFrom.path);
+    if (f) {
+      const b = last ? el.querySelector('.np-section:last-child .np-section-body') || section('Last time') : section('Last time');
+      const r = b.createDiv({ cls: 'np-row np-link', text: `Latest: ${f.basename} · ${npShort(person.last)}` });
+      clickable(r).addEventListener('click', (e) => openFile(app, f, e));
+    }
+  }
+}
+/* @src src/people/view.js */
+/* ---- People (1.16): the People tab --------------------------------------------------------------------------------
+ * Everyone on the left (search; grouped by customer, else Others; a status dot each, most due first), the chosen
+ * person on the right (detail.js). On a phone: the list, then the person on a page of its own with a back button. */
+class PeopleView extends ItemView {
+  constructor(leaf, plugin) {
+    super(leaf);
+    this.plugin = plugin;
+    this.current = null; // the shown person's path
+    this.query = '';
+  }
+  getViewType() {
+    return VIEW_PEOPLE;
+  }
+  getDisplayText() {
+    return 'People';
+  }
+  getIcon() {
+    return 'users';
+  }
+  async onOpen() {
+    addHelpAction(this, 'people');
+    const root = this.contentEl;
+    root.empty();
+    root.addClass('nd-root', 'np-view');
+    this.listEl = root.createDiv('np-list');
+    const search = this.listEl.createEl('input', { cls: 'np-search', attr: { type: 'search', placeholder: 'Find a person' } });
+    search.addEventListener('input', () => ((this.query = search.value.trim().toLowerCase()), this.renderList()));
+    this.rowsEl = this.listEl.createDiv('np-rows');
+    this.personEl = root.createDiv('np-person');
+    this.register(this.plugin.onChange(() => this.render()));
+    this.render();
+  }
+  async onClose() {
+    this.contentEl.empty();
+  }
+  showPerson(path) {
+    this.current = path;
+    this.contentEl.toggleClass('is-person', !!path);
+    this.render();
+  }
+  async render() {
+    this.people = await this.plugin.people();
+    this.renderList();
+    await this.renderPerson();
+  }
+  renderList() {
+    const el = this.rowsEl;
+    if (!el) return;
+    el.empty();
+    const people = (this.people || []).filter((p) => !this.query || p.name.toLowerCase().includes(this.query) || p.customer.toLowerCase().includes(this.query));
+    if (!(this.people || []).length) return void emptyState(el, `No people yet: tag a note ${this.plugin.settings.personTag || 'person'}`);
+    const groups = new Map();
+    for (const p of people) {
+      const g = p.customer ? npPlain(p.customer) : 'Others';
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(p);
+    }
+    for (const g of [...groups.keys()].sort((a, b) => (a === 'Others') - (b === 'Others') || a.localeCompare(b))) {
+      el.createDiv({ cls: 'np-group', text: g });
+      for (const p of groups.get(g)) {
+        const r = el.createDiv('np-list-row');
+        r.toggleClass('is-on', p.path === this.current);
+        r.createSpan({ cls: `np-dot is-${p.status.state}` });
+        r.createSpan({ cls: 'np-list-name', text: p.name });
+        tip(r, NP_STATE_TEXT[p.status.state]);
+        clickable(r).addEventListener('click', () => this.showPerson(p.path));
+      }
+    }
+  }
+  async renderPerson() {
+    const el = this.personEl;
+    if (!el) return;
+    const person = (this.people || []).find((p) => p.path === this.current);
+    if (!person) {
+      el.empty();
+      this.contentEl.removeClass('is-person');
+      return void emptyState(el, (this.people || []).length ? 'Pick someone on the left' : '');
+    }
+    const token = (this.token = (this.token || 0) + 1);
+    const holder = createDiv();
+    if (NEON_MOBILE.phone) button(el.empty() || el, { icon: 'chevron-left', text: 'Everyone', cls: 'nd-action np-back', onClick: () => this.showPerson(null) });
+    await peopleRenderPerson(this.plugin, holder, person, () => token === this.token);
+    if (token !== this.token) return;
+    if (!NEON_MOBILE.phone) el.empty();
+    el.appendChild(holder);
+  }
+}
+/* @src src/people/plugin.js */
+/* ---- People (1.16): the module ----------------------------------------------------------------------------------
+ * Loads its settings, the People tab (view.js) and its Dashboard card (card.js); rebuilds people when a person note,
+ * a contact-folder note or a Holidays note changes (read.js). The only write: Spoke today (last_contact). */
+class NeonPeople extends Plugin {
+  async onload() {
+    const raw = (await this.loadData()) || {};
+    this.settings = Object.assign({}, NP_DEFAULTS, raw);
+    if (!Array.isArray(this.settings.contactFolders)) this.settings.contactFolders = [];
+    this.listeners = new Set();
+    this.texts = new Map(); // path → { mtime, text }
+    if (typeof PeopleView === 'function') {
+      this.registerView(VIEW_PEOPLE, (leaf) => new PeopleView(leaf, this));
+      this.registerHoverLinkSource(VIEW_PEOPLE, { display: `${appName()} people`, defaultMod: true });
+    }
+    this.addRibbonIcon('users', 'People', () => this.openTab());
+    this.addCommand({ id: 'open-people', name: 'Open the People tab', callback: () => this.openTab() });
+    this.addSettingTab(new NeonPeopleSettingTab(this.app, this));
+    const touch = (f) => f && this.relevant(f) && this.emitSoon();
+    this.registerEvent(this.app.metadataCache.on('changed', touch));
+    this.registerEvent(this.app.vault.on('delete', touch));
+    this.registerEvent(this.app.vault.on('rename', (f, old) => (this.texts.delete(old), touch(f))));
+    this.registerEvent(this.app.workspace.on('neon-deck:core-ready', () => this.hookDeck()));
+    this.app.workspace.onLayoutReady(() => {
+      this.hookDeck();
+      this.emitSoon();
+    });
+  }
+  onunload() {
+    const api = deckApi(this.app);
+    if (api) {
+      api.unregisterAction('people');
+      api.unregisterWidget('people');
+    }
+  }
+  async saveSettings() {
+    await this.saveData(this.settings);
+    this.emitSoon();
+  }
+  hookDeck() {
+    const api = deckApi(this.app);
+    if (!api) return;
+    api.registerAction({ id: 'people', icon: 'users', label: 'People', order: 46, view: VIEW_PEOPLE, run: () => this.openTab() });
+    if (this.hookCard) this.hookCard(api); // the Dashboard's People card (card.js)
+  }
+  /** The People tab, at a person when given. */
+  async openTab(path) {
+    await activateView(this.app, VIEW_PEOPLE, 'tab');
+    const leaf = this.app.workspace.getLeavesOfType(VIEW_PEOPLE)[0];
+    if (path && leaf && leaf.view && leaf.view.showPerson) leaf.view.showPerson(path);
+  }
+  onChange(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+  emitSoon() {
+    if (!this._emit) this._emit = debounce(() => ((this.peopleJob = null), this.listeners.forEach((fn) => fn())), 1000, true);
+    this._emit();
+  }
+}
+/* @src src/people/read.js */
+/* ---- People (1.16): reading people from the vault, and Spoke today ------------------------------------------------
+ * People come from the note index (notes with the person tag); contact-folder notes from their folders. Texts are kept
+ * until the note's modified time changes. peopleBuild (collect.js) does the rest. */
+
+Object.assign(NeonPeople.prototype, {
+  /** The folders setting as a list ([] = the whole vault). */
+  peopleFolders() {
+    return String(this.settings.folders || '').split(',').map((x) => normalizePath(x.trim())).filter((x) => x && x !== '/');
+  },
+  /** A person note: the person tag in its tags property, inside the chosen folders. */
+  isPerson(file, fm) {
+    const tag = String(this.settings.personTag || '').replace(/^#/, '').trim().toLowerCase();
+    if (!tag || !file || file.extension !== 'md') return false;
+    const folders = this.peopleFolders();
+    if (folders.length && !folders.some((d) => file.path.startsWith(d + '/'))) return false;
+    if (fm === undefined) fm = (this.app.metadataCache.getFileCache(file) || {}).frontmatter;
+    return fmTags(fm).map((t) => t.replace(/^#/, '').toLowerCase()).includes(tag);
+  },
+  /** The contact folder a path is in ({ path, rule }) or null. */
+  contactFolderOf(path) {
+    return this.settings.contactFolders.find((c) => c && c.path && path.startsWith(normalizePath(c.path) + '/')) || null;
+  },
+  /** A change worth rebuilding for: a person, a contact-folder note or a Holidays note. */
+  relevant(f) {
+    return !!(f && f.path && (this.isPerson(f) || this.contactFolderOf(f.path) || f.basename === NEON_PLAN.holidayName));
+  },
+  async readText(f) {
+    const was = this.texts.get(f.path);
+    if (was && was.mtime === f.stat.mtime) return was.text;
+    const text = await this.app.vault.cachedRead(f);
+    this.texts.set(f.path, { mtime: f.stat.mtime, text });
+    return text;
+  },
+  /** Everyone, with their status (collect.js); one read at a time, kept until something changes. */
+  people() {
+    if (!this.peopleJob) this.peopleJob = this.readPeople().catch((e) => (console.error(`${appName()} – People`, e), []));
+    return this.peopleJob;
+  },
+  async readPeople() {
+    const app = this.app;
+    const people = [];
+    for (const e of noteIndex(app).entries()) if (this.isPerson(e.file, e.fm)) people.push({ path: e.file.path, basename: e.file.basename, fm: e.fm || {}, text: await this.readText(e.file) });
+    const notes = [];
+    for (const f of app.vault.getMarkdownFiles()) {
+      const c = this.contactFolderOf(f.path);
+      if (!c) continue;
+      notes.push({ path: f.path, basename: f.basename, fm: (app.metadataCache.getFileCache(f) || {}).frontmatter || {}, text: await this.readText(f), rule: c.rule === 'attendees' ? 'attendees' : 'all' });
+    }
+    const resolve = (target, from) => {
+      const f = app.metadataCache.getFirstLinkpathDest(target, from);
+      return f ? f.path : null;
+    };
+    return peopleBuild({ people, notes, settings: this.settings, today: moment().format('YYYY-MM-DD'), me: NEON_PLAN.me || '', resolve });
+  },
+  /** Spoke today: last_contact = today on the person's note (refused, with a notice, while read-only is on). */
+  async spokeToday(path) {
+    const f = this.app.vault.getAbstractFileByPath(path);
+    if (!(f instanceof TFile)) return false;
+    try {
+      await this.app.fileManager.processFrontMatter(f, (fm) => {
+        fm[this.settings.lastProp || 'last_contact'] = moment().format('YYYY-MM-DD');
+      });
+      this.emitSoon();
+      return true;
+    } catch (e) {
+      return false; // read-only: the guard has said so
+    }
+  },
+});
+/* @src src/people/card.js */
+/* ---- People (1.16): the Dashboard card ----------------------------------------------------------------------------
+ * Overdue (and never contacted) first, then due soon, then dates coming up; at most eight rows. A name opens the
+ * People tab at that person; overdue rows have Spoke today. */
+
+const NP_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 2027-03-03 → "3 Mar". */
+const npShort = (ymd) => `${+ymd.slice(8, 10)} ${NP_MONTHS[+ymd.slice(5, 7) - 1]}`;
+const npDays = (n) => `${n} day${n === 1 ? '' : 's'}`;
+/** How a date reads: "10 years" for a yearly one, else its property name. */
+const npDateLabel = (d) => (d.yearly ? `${d.years} year${d.years === 1 ? '' : 's'}` : d.key);
+
+/** The card's rows (pure): [{ group, person, text, kind }]. */
+function peopleCardRows(people, max = 8) {
+  const rows = [];
+  const due = people.filter((p) => p.status.state === 'overdue' || p.status.state === 'never');
+  due.sort((a, b) => (a.status.state === b.status.state ? b.status.days - a.status.days : a.status.state === 'overdue' ? -1 : 1));
+  for (const p of due) rows.push({ group: 'Overdue', person: p, kind: p.status.state, text: `${p.name} · ${p.status.state === 'never' ? 'never' : npDays(p.status.days)}` });
+  for (const p of people.filter((x) => x.status.state === 'soon').sort((a, b) => a.status.days - b.status.days)) rows.push({ group: 'Due soon', person: p, kind: 'soon', text: `${p.name} · ${p.status.days ? `in ${npDays(p.status.days)}` : 'today'}` });
+  const dates = people.flatMap((p) => (p.dates || []).filter((d) => !d.bad).map((d) => ({ p, d })));
+  dates.sort((a, b) => a.d.days - b.d.days || a.p.name.localeCompare(b.p.name));
+  for (const { p, d } of dates) rows.push({ group: 'Coming up', person: p, kind: 'date', text: `${p.name} · ${npDateLabel(d)} · ${d.days ? npShort(d.next) : 'today'}` });
+  return rows.slice(0, max);
+}
+
+Object.assign(NeonPeople.prototype, {
+  hookCard(api) {
+    api.registerWidget({ id: 'people', slot: 'people', title: 'People', icon: 'users', sub: 'Who is due · dates coming up', open: () => this.openTab(), openTitle: 'Open the People tab', mount: (card) => this.mountCard(card) });
+  },
+  mountCard(card) {
+    card.body.addClass('np-card-body');
+    const list = card.body.createDiv('nd-inbox np-card-list');
+    let token = 0;
+    const render = async () => {
+      const my = ++token;
+      const people = await this.people();
+      if (my !== token || !list.isConnected) return;
+      list.empty();
+      if (!people.length) {
+        card.badge.setText('');
+        return void emptyState(list, `Tag a note ${this.settings.personTag || 'person'} to add someone`);
+      }
+      const rows = peopleCardRows(people);
+      const due = people.filter((p) => p.status.state === 'overdue' || p.status.state === 'never').length;
+      card.badge.setText(due ? String(due) : '');
+      if (!rows.length) return void emptyState(list, 'No one is due ✦');
+      let group = '';
+      for (const r of rows) {
+        if (r.group !== group) list.createDiv({ cls: 'np-card-group', text: (group = r.group) });
+        const row = list.createDiv('nd-inbox-row np-card-row');
+        row.createSpan({ cls: `np-dot is-${r.kind}` });
+        const name = row.createSpan({ cls: 'nd-inbox-name', text: r.text });
+        tip(name, r.person.path);
+        clickable(name).addEventListener('click', () => this.openTab(r.person.path));
+        if (r.kind === 'overdue' || r.kind === 'never') button(row, { icon: 'message-circle', cls: 'nd-icon-btn np-spoke', title: 'Spoke today', onClick: () => this.spokeToday(r.person.path) });
+      }
+    };
+    const off = this.onChange(render);
+    render();
+    return { destroy: off };
+  },
+});
+return NeonPeople;
+})();
 const NEON_MODULES = [
   { id: 'neon-deck', name: 'Dashboard', old: 'Neon Deck', desc: 'Dashboard, card explorer, graph, themes', cls: NeonDeckModule },
   { id: 'neon-tasks', name: 'Tasks', old: 'Neon Tasks', desc: 'Tasks and global tasks', cls: NeonTasksModule },
@@ -20387,6 +21143,7 @@ const NEON_MODULES = [
   { id: 'neon-tickets', name: 'Projects', old: 'Neon Tickets', desc: 'Projects tab and card: your project notes by customer and status', cls: NeonProjectsModule },
   { id: 'neon-research', name: 'Research', old: 'Neon Research', desc: 'Research tab: topic trees from your folders, notes by status, link suggestions', cls: NeonResearchModule },
   { id: 'neon-write', name: 'Write', old: 'Neon Write', desc: 'Table picker, styled tables, dividers, locked callouts, the pattern behind notes', cls: NeonWriteModule },
+  { id: 'neon-people', name: 'People', old: 'People', desc: 'People: who is due for contact, dates coming up, a People tab', cls: NeonPeopleModule },
 ];
 /* @src src/kernel/mother.js */
 /* ---- the kernel: one plugin; each module is a child Plugin ------------------------
