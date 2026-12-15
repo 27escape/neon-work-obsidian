@@ -134,5 +134,5 @@ test('a filtered Tasks or Calendar card says what it is showing', () => {
   assert.equal(F.calFilterText({ which: 'all' }), '');
   assert.equal(F.calFilterText({ which: 'projects' }), 'Only project tasks');
   assert.equal(F.calFilterText({ which: 'other' }), 'Only non-project tasks');
-  assert.deepEqual(F.CAL_WHICH.map(([, l]) => l), ['All tasks', 'Project tasks', 'Non-project tasks']); // Kevin's wording
+  assert.deepEqual(JSON.parse(JSON.stringify(F.CAL_WHICH.map(([, l]) => l))), ['All tasks', 'Project tasks', 'Non-project tasks']); // Kevin's wording
 });
