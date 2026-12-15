@@ -46,11 +46,12 @@ Object.assign(NeonTasks.prototype, {
     const body = card.body;
     // fork: tasks from across your notes; the Todo note has its own card (with the add box)
     body.addClass('is-list'); // a column, the list filling it (styles.css)
+    const filterBar = body.createDiv('nd-filter-bar'); // 1.16: says when the list is filtered (calFilterMark)
     const list = body.createDiv('nt-list');
     const prefs = tasksCardPrefs(calLoadPrefs(this.app, TASKS_CARD_STORE));
     const save = () => calSavePrefs(this.app, TASKS_CARD_STORE, prefs);
     const viewBtn = button(card.actions, { text: '7 days', cls: 'nd-icon-btn nt-view-switch', title: 'Show the next 7 days, or all open tasks', onClick: () => ((prefs.view = prefs.view === '7' ? 'all' : '7'), save(), render()) });
-    button(card.actions, { icon: 'filter', cls: 'nd-icon-btn', title: 'Which tasks', onClick: (evt) => calFilterMenu(prefs, evt, () => (save(), render()), prefs.view === '7' ? 'Show done and cancelled' : '') });
+    const filterBtn = button(card.actions, { icon: 'filter', cls: 'nd-icon-btn', title: 'Which tasks', onClick: (evt) => calFilterMenu(prefs, evt, () => (save(), render()), prefs.view === '7' ? 'Show done and cancelled' : '') });
     button(card.actions, { icon: 'calendar-days', cls: 'nd-icon-btn', title: 'Open this period’s daily / weekly note', onClick: async () => openFile(this.app, await ensureToday(this.app)) });
     const sub = card.head.querySelector('.nd-card-sub');
     let token = 0;
@@ -69,6 +70,7 @@ Object.assign(NeonTasks.prototype, {
       this.openCount = counted.length;
       this.openTasks = counted;
       viewBtn.querySelector('.nd-btn-label').setText(prefs.view === '7' ? '7 days' : 'All');
+      calFilterMark(filterBtn, filterBar, prefs, () => ((prefs.which = 'all'), save(), render()));
       if (sub) sub.setText(`${prefs.view === '7' ? 'Overdue, today and the next 6 days' : `${this.settings.taskTag || 'Tasks'} across your notes · by date`}${prefs.which === 'projects' ? ' · projects' : prefs.which === 'other' ? ' · outside projects' : ''}`);
       const groups = prefs.view === '7' ? this.weekGroups(cal || tasksEntriesFrom(all, today), prefs, today) : this.allGroups(tasksAllItems(all, cal && cal.info, today, prefs.which));
       const n = groups.reduce((k, g) => k + g.items.length, 0);

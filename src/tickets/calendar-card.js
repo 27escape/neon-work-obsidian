@@ -72,7 +72,7 @@ Object.assign(NeonProjects.prototype, {
     const now = button(card.actions, { icon: 'calendar-check', cls: 'nd-icon-btn', title: 'Back to this week', onClick: () => ((anchor = moment().format('YYYY-MM-DD')), render()) });
     button(card.actions, { icon: 'chevron-right', cls: 'nd-icon-btn', title: 'Later', onClick: () => ((anchor = ymdAdd(anchor, 7 * prefs.weeks)), render()) });
     const span = button(card.actions, { text: '2w', cls: 'nd-icon-btn nc-weeks', title: 'Show 2 or 4 weeks', onClick: () => ((prefs.weeks = prefs.weeks === 2 ? 4 : 2), calSavePrefs(this.app, CAL_STORE, prefs), render()) });
-    button(card.actions, { icon: 'filter', cls: 'nd-icon-btn', title: 'Which tasks', onClick: (evt) => calFilterMenu(prefs, evt, () => (calSavePrefs(this.app, CAL_STORE, prefs), render())) });
+    const filterBtn = button(card.actions, { icon: 'filter', cls: 'nd-icon-btn', title: 'Which tasks', onClick: (evt) => calFilterMenu(prefs, evt, () => (calSavePrefs(this.app, CAL_STORE, prefs), render())) });
     let token = 0;
     let entries = null;
     let workCal = planCal();
@@ -92,6 +92,8 @@ Object.assign(NeonProjects.prototype, {
       card.w.toggleClass('has-overdue', !!over);
       if (sub) sub.setText(`${calDayLabel(range.from, '')} – ${calDayLabel(range.to, '')}${prefs.which === 'all' ? '' : prefs.which === 'projects' ? ' · projects' : ' · outside projects'}`);
       body.empty();
+      // 1.16: say when the card is filtered, with Show all (calFilterMark)
+      calFilterMark(filterBtn, body.createDiv('nd-filter-bar'), prefs, () => ((prefs.which = 'all'), calSavePrefs(this.app, CAL_STORE, prefs), render()));
       const narrow = NEON_MOBILE.phone || body.clientWidth < 420;
       if (narrow) return this.calDrawList(body, range.days, days, today, workCal);
       const grid = body.createDiv({ cls: `nc-grid is-w${prefs.weeks}` });

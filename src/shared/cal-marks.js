@@ -202,6 +202,22 @@ function calSavePrefs(app, key, prefs) {
   }
 }
 /** The filter menu: all / project / other tasks, and show done (prefs.which, prefs.done); changed() after a pick. */
+/** What a filtered card is showing, for its bar ('' when it shows all tasks) (pure, 1.16). */
+const calFilterText = (prefs) => (prefs.which === 'projects' ? 'Only project tasks and dates' : prefs.which === 'other' ? 'Only tasks outside projects' : '');
+/**
+ * Make a card's filter obvious (Kevin, 15 Dec): the funnel button is marked and a bar above the list says what it
+ * shows, with Show all to clear it. bar: an element above the list; reset(): set the filter back to all and redraw.
+ */
+function calFilterMark(btn, bar, prefs, reset) {
+  const text = calFilterText(prefs);
+  if (btn) btn.toggleClass('is-filtered', !!text);
+  bar.empty();
+  bar.toggle(!!text);
+  if (!text) return;
+  bar.createSpan({ text });
+  const all = bar.createSpan({ cls: 'nd-filter-all', text: 'Show all' });
+  clickable(all).addEventListener('click', () => reset());
+}
 function calFilterMenu(prefs, evt, changed, doneTitle = 'Show done and cancelled') {
   const m = new Menu();
   for (const [v, label] of [['all', 'All tasks'], ['projects', 'Project tasks and dates'], ['other', 'Tasks outside projects']]) m.addItem((i) => i.setTitle(label).setChecked(prefs.which === v).onClick(() => ((prefs.which = v), changed())));

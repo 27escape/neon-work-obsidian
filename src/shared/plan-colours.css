@@ -66,3 +66,28 @@ body {
 .np-plan .np-card-meta .np-no-dates {
   font-style: italic;
 }
+/* 1.16: a Tasks or Calendar card that is filtered says so (calFilterMark in cal-marks.js) */
+.nd-icon-btn.is-filtered {
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+}
+.nd-filter-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: none;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--background-modifier-hover);
+  border-radius: var(--nd-radius-s, 4px);
+  padding: 3px 8px;
+  margin-bottom: 6px;
+}
+.nd-filter-all {
+  margin-left: auto;
+  color: var(--text-accent);
+  cursor: pointer;
+}
+.nd-filter-all:hover {
+  text-decoration: underline;
+}
