@@ -140,7 +140,7 @@ function installLongPress(plugin) {
  * Clicking × or pressing Escape empties it; onChange gets the raw text each time. Returns the input.
  */
 function searchBox(parent, placeholder, onChange) {
-  const wrap = parent.createDiv({ cls: 'search-input-container nd-search' });
+  const wrap = parent.createDiv({ cls: 'search-input-container nd-searchbox' });
   const input = wrap.createEl('input', { attr: { type: 'text', placeholder, spellcheck: 'false', enterkeyhint: 'search' } });
   const clear = wrap.createDiv({ cls: 'search-input-clear-button', attr: { 'aria-label': 'Clear' } });
   const sync = () => clear.toggleClass('is-hidden', !input.value);

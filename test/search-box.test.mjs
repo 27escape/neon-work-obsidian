@@ -24,6 +24,7 @@ test('the clear button shows only with text, and clearing empties the box and th
   const wrap = parent.kids[0];
   const clear = wrap.kids.find((k) => k.cls.includes('search-input-clear-button'));
   assert.ok(wrap.cls.includes('search-input-container'));
+  assert.ok(!wrap.cls.includes('nd-search'), "not the Dashboard's nd-search (its styles hide the icon's space)");
   assert.equal(input.attr.placeholder, 'Find a person');
   assert.ok(clear, 'has a clear button');
   assert.equal(clear.attr['aria-label'], 'Clear');

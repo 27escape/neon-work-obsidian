@@ -53,7 +53,7 @@
 .np-view:not(.is-person) .np-person {
   display: none;
 }
-.np-grid-page > .nd-search {
+.np-grid-page > .nd-searchbox {
   width: min(100%, 360px);
   margin-bottom: 6px;
 }
