@@ -1,4 +1,4 @@
-/* ---- Help and What's new (1.16) --------------------------------------------------------------------------------
+/* ---- Help and What's new (2.0) --------------------------------------------------------------------------------
  * Commands for the in-app help (src/shared/help.js) and its What's new tab (src/shared/release-notes.js). Reading
  * What's new fires `neon:notes-seen`; the installed version goes into notesSeen (synced), which takes the dot off the
  * Dashboard's ? and the version in its footer. */

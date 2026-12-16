@@ -1,4 +1,4 @@
-/* ---- People (1.16): settings ----------------------------------------------------------------------------------
+/* ---- People (2.0): settings ----------------------------------------------------------------------------------
  * The items for the kernel's settings page (settingsPrefix / settingItems in src/kernel): Who is a person, Keeping in
  * touch, What to show, Advanced. Contact folders and date properties are lists of rows. */
 

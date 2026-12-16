@@ -29,7 +29,7 @@
 body.is-phone .nd-help-body {
   max-height: 65vh;
 }
-/* 1.16: the dot after an update, on the Dashboard's ? and the version in its footer (src/deck/help-actions.js) */
+/* 2.0: the dot after an update, on the Dashboard's ? and the version in its footer (src/deck/help-actions.js) */
 .view-action.has-dot,
 .nd-foot-version.has-dot {
   position: relative;

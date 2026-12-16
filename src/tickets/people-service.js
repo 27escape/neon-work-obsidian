@@ -1,4 +1,4 @@
-/* ---- People's services from Projects (1.16) ---------------------------------------------------------------------
+/* ---- People's services from Projects (2.0) ---------------------------------------------------------------------
  * For the People section (src/people): the projects a person owns tasks in, with how many of their own tasks are late
  * there, and their coming time off from every Holidays note. Offered as Deck API services (peopleProjects,
  * peopleTimeOff) by hookCore; People hides those parts when Projects is off. */

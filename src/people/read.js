@@ -1,4 +1,4 @@
-/* ---- People (1.16): reading people from the vault, and Spoke today ------------------------------------------------
+/* ---- People (2.0): reading people from the vault, and Spoke today ------------------------------------------------
  * People come from the note index (notes with the person tag); contact-folder notes from their folders. Texts are kept
  * until the note's modified time changes. peopleBuild (collect.js) does the rest. */
 

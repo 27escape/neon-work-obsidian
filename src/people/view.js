@@ -1,4 +1,4 @@
-/* ---- People (1.16): the People tab --------------------------------------------------------------------------------
+/* ---- People (2.0): the People tab --------------------------------------------------------------------------------
  * Two steps on every device (Kevin, 16 Dec): a grid of people (search; grouped by customer, else Others; each box with
  * the name, status and last contact, coloured by status, most due first), then one person's page (detail.js) with
  * ‹ Everyone to go back. */

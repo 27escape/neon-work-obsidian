@@ -1,4 +1,4 @@
-/* ---- People (1.16): intervals, names, dates and status (pure) ----------------------------------------------------
+/* ---- People (2.0): intervals, names, dates and status (pure) ----------------------------------------------------
  * Dates are 'YYYY-MM-DD' strings; day arithmetic in UTC so no time zone moves a day. */
 
 const NP_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

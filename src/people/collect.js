@@ -1,4 +1,4 @@
-/* ---- People (1.16): every source joined into each person (peopleBuild, pure), and reading them from the vault ----
+/* ---- People (2.0): every source joined into each person (peopleBuild, pure), and reading them from the vault ----
  * People are notes with the person tag (in the folders setting, if any). Last contact is the latest of: dated headings
  * in their own note (ownHeadings), links in the contact folders' notes (contact.js) and the last_contact property.
  * Notes are read once and kept until they change (by path and modified time). */

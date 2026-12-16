@@ -31,7 +31,7 @@ class DashboardView extends ItemView {
   }
 
   async onOpen() {
-    addHelpAction(this, () => dashHelpKey(notesDot(ND_VERSION, this.plugin.settings.notesSeen))); // fork: the ? (src/shared/help.js); 1.16: What's new first after an update
+    addHelpAction(this, () => dashHelpKey(notesDot(ND_VERSION, this.plugin.settings.notesSeen))); // fork: the ? (src/shared/help.js); 2.0: What's new first after an update
     if (neonMother) neonMother.step('opening the dashboard'); // fork: start-up trace
     const root = this.contentEl;
     root.empty();
@@ -71,7 +71,7 @@ class DashboardView extends ItemView {
     }, 1200, true);
     this.registerEvent(
       this.app.workspace.on('active-leaf-change', (leaf) => {
-        if (leaf === this.leaf) this.maybeShowNotes(); // 1.16: What's new after an update (help-actions.js)
+        if (leaf === this.leaf) this.maybeShowNotes(); // 2.0: What's new after an update (help-actions.js)
         if (leaf === this.leaf && this.stale) {
           this.stale = false;
           this.renderData();
@@ -97,7 +97,7 @@ class DashboardView extends ItemView {
     this.register(this.plugin.onLook(() => this.syncLook()));
     this.renderData();
     this.syncLook();
-    // 1.16: after an update, What's new opens once the workspace is ready and this dashboard is in view
+    // 2.0: after an update, What's new opens once the workspace is ready and this dashboard is in view
     this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.maybeShowNotes(), 800));
   }
   async onClose() {
@@ -188,7 +188,7 @@ class DashboardView extends ItemView {
     }
     this.applyLayout(); // fork 1.6: the saved layout, hidden cards and narrow order (dash-edit.js)
     this.renderHeroActions();
-    this.renderNotesDot(); // 1.16 (help-actions.js)
+    this.renderNotesDot(); // 2.0 (help-actions.js)
     this.renderTicker();
   }
 
@@ -240,7 +240,7 @@ class DashboardView extends ItemView {
     if (this.footEl) {
       this.footEl.empty();
       const pat = this.plugin.activePattern();
-      // 1.16: the version opens What's new in the help (help-actions.js)
+      // 2.0: the version opens What's new in the help (help-actions.js)
       const line = this.footEl.createSpan();
       line.appendText(`${appName()} `);
       this.footVerEl = line.createSpan({ cls: 'nd-foot-version', text: ND_VERSION, attr: { role: 'button', tabindex: '0' } });

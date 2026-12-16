@@ -45,7 +45,7 @@ const SIGNOFFS = [
 const DEFAULT_SETTINGS = {
   name: '',
   openDashboardOnStartup: true,
-  notesSeen: '', // 1.16: the last version whose release notes were opened (the Release notes button's dot)
+  notesSeen: '', // 2.0: the last version whose release notes were opened (the Release notes button's dot)
   mobileButtons: 'icons', // 1.15.1: the dashboard's top buttons on phones and tablets: 'icons' (icons only) or 'short' (short labels)
   theme: 'harbour',
   pattern: 'auto',

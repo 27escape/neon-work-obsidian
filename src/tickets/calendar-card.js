@@ -92,7 +92,7 @@ Object.assign(NeonProjects.prototype, {
       card.w.toggleClass('has-overdue', !!over);
       if (sub) sub.setText(`${calDayLabel(range.from, '')} – ${calDayLabel(range.to, '')}${prefs.which === 'all' ? '' : prefs.which === 'projects' ? ' · projects' : ' · non-project'}`);
       body.empty();
-      // 1.16: say when the card is filtered, with Show all (calFilterMark)
+      // 2.0: say when the card is filtered, with Show all (calFilterMark)
       calFilterMark(filterBtn, body.createDiv('nd-filter-bar'), prefs, () => ((prefs.which = 'all'), calSavePrefs(this.app, CAL_STORE, prefs), render()));
       const narrow = NEON_MOBILE.phone || body.clientWidth < 420;
       if (narrow) return this.calDrawList(body, range.days, days, today, workCal);

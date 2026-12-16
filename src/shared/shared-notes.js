@@ -35,7 +35,7 @@ async function createUnique(app, folder, name, content = '', { templater = false
 }
 /**
  * The main pane for the card explorer (openCardsAt): the most recently used tab in the main area. Notes no longer use
- * it: they open where Obsidian says (noteLeaf, 1.16). The plugin's own pages open in
+ * it: they open where Obsidian says (noteLeaf, 2.0). The plugin's own pages open in
  * tabs of their own (activateView, 1.15.1).
  * Never a pinned tab, and never a tab whose view isn't for navigating (View.navigation false, Obsidian's default:
  * Planning, which opens in a tab of its own): a note opened from the sidebar then gets the next tab, or a new one.
@@ -142,7 +142,7 @@ const isNeonPage = (leaf) => !!(leaf && leaf.view && typeof leaf.view.getViewTyp
  * The tab a note opens in (Kevin, 15 Dec 2026): Ctrl / Cmd or the middle button: a new tab; Shift: a split; otherwise
  * Obsidian's own choice (workspace.getLeaf(false)), as its file explorer does, so Open Tab Settings (new tab, no
  * duplicate tabs) and Back work as they do everywhere else; but never in place of one of the plugin's pages: then a
- * new tab. (Before 1.16 the plugin picked the most recent tab itself, so a note replaced whatever note was there.)
+ * new tab. (Before 2.0 the plugin picked the most recent tab itself, so a note replaced whatever note was there.)
  */
 function noteLeaf(app, evt) {
   const ws = app.workspace;

@@ -5,7 +5,7 @@ fictional names only.
 
 ## Now
 
-- **People section** (15 Dec, not released, in 1.16.0): `src/people/` (model, contact, collect, read, card, view, detail,
+- **People section** (15 Dec, not released, in 2.0.0): `src/people/` (model, contact, collect, read, card, view, detail,
   settings); services from Tasks and Projects (`people-service.js`); People card beside Research in the standard layout.
   Design and plan in `docs/superpowers/`. Sample vault: Sam (dated heading, start date), Priya (birthday, 4w, Time Log),
   Jordan (never: "you"); People settings in the sample vault's `people/data.json`. Kevin to try on desktop and phone;
@@ -23,7 +23,7 @@ fictional names only.
   sample vault and on his phone. Next: the People card (design discussion started 15 Dec: last contact from dated
   headings, chosen folders and a `last_contact` property; yearly dates with years since; person tag setting).
 - **1.15.0 released** (11 Dec, minor): Calendar and Next 7 days cards.
-- **For 1.16.0** (not released; was 1.15.1, renamed 15 Dec for the new features): the Tasks card took in Next 7 days (7 days / All button, 7 days first; markers and
+- **For 2.0.0** (not released; was 1.15.1, then 1.16.0; 2.0.0 from 16 Dec for the new settings and Obsidian 1.13.1): the Tasks card took in Next 7 days (7 days / All button, 7 days first; markers and
   Planning colours in both views; filter all / projects / other; Next 7 days card removed, the Calendar row stays).
   Also: the plugin's pages open in a tab of their own and take the focus (activateView; Kevin's choice after Back couldn't be made to work without Obsidian internals); Edit layout's
   icon is a pencil, Planning's the four-panel one. Closing a tab still closes it (not a step back). Also: on phones and tablets the dashboard's buttons are icons only (long press: the name), or

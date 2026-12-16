@@ -18,7 +18,7 @@ class HelpModal extends Modal {
     this.comp = new obsidian.Component();
     this.comp.load();
     const topics = helpTopics();
-    const keys = helpNavKeys(topics, releaseNotesList()); // 1.16: What's new after the README's topics (release-notes.js)
+    const keys = helpNavKeys(topics, releaseNotesList()); // 2.0: What's new after the README's topics (release-notes.js)
     if (!keys.length) return void this.contentEl.createDiv({ cls: 'nd-empty', text: 'There is no help in this build.' });
     this.navEl = this.contentEl.createDiv('nd-help-nav');
     for (const k of keys) this.navEl.createEl('button', { cls: 'nd-pill-btn', text: k === HELP_NOTES_KEY ? 'What’s new' : topics[k].title, attr: { 'data-key': k } }).addEventListener('click', () => this.show(k));
@@ -27,7 +27,7 @@ class HelpModal extends Modal {
     this.show(keys.includes(this.key) ? this.key : keys[0]);
   }
   async show(key) {
-    if (key === HELP_NOTES_KEY) return this.showNotes(); // 1.16 (release-notes.js)
+    if (key === HELP_NOTES_KEY) return this.showNotes(); // 2.0 (release-notes.js)
     const t = helpTopics()[key];
     if (!t) return;
     this.key = key;

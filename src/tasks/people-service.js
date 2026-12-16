@@ -1,4 +1,4 @@
-/* ---- People's service from Tasks (1.16) ---------------------------------------------------------------------------
+/* ---- People's service from Tasks (2.0) ---------------------------------------------------------------------------
  * peopleTasks(path): open tasks (as the Tasks section counts them, project tasks included) in the person's own note
  * or linking to it. Offered as a Deck API service by hookDeck; People hides the part when Tasks is off. */
 Object.assign(NeonTasks.prototype, {

@@ -46,7 +46,7 @@ Object.assign(NeonTasks.prototype, {
     const body = card.body;
     // fork: tasks from across your notes; the Todo note has its own card (with the add box)
     body.addClass('is-list'); // a column, the list filling it (styles.css)
-    const filterBar = body.createDiv('nd-filter-bar'); // 1.16: says when the list is filtered (calFilterMark)
+    const filterBar = body.createDiv('nd-filter-bar'); // 2.0: says when the list is filtered (calFilterMark)
     const list = body.createDiv('nt-list');
     const prefs = tasksCardPrefs(calLoadPrefs(this.app, TASKS_CARD_STORE));
     const save = () => calSavePrefs(this.app, TASKS_CARD_STORE, prefs);

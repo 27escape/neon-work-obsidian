@@ -69,7 +69,7 @@ Settings that several modules need live in small shared objects, filled by which
 ## How the parts meet
 
 - **Modules never import each other.** They meet through the Deck API (`deckApi(app)`: widgets, capture targets, sidebar actions, facts, week lines, recently done, exclusions, services) and workspace events (`neon:task-done`, `neon:project-changed`, `neon:time-entry`). A module that is off is simply absent; every caller handles `null`.
-- **Calls between modules.** Besides the Deck API's services (`provide` / `service`: `newNote` from Tasks, `inboxNote` from the Dashboard, `timeDay` and `timeRange` from Time; 1.16: `peopleTasks` from Tasks, `peopleProjects` and `peopleTimeOff` from Projects, for the People section), modules call a few of each other's methods through `neonPlugin(app, id)`, always checking for `null` (the module is off). These are the methods other modules may rely on; keep them stable or change their callers too:
+- **Calls between modules.** Besides the Deck API's services (`provide` / `service`: `newNote` from Tasks, `inboxNote` from the Dashboard, `timeDay` and `timeRange` from Time; 2.0: `peopleTasks` from Tasks, `peopleProjects` and `peopleTimeOff` from Projects, for the People section), modules call a few of each other's methods through `neonPlugin(app, id)`, always checking for `null` (the module is off). These are the methods other modules may rely on; keep them stable or change their callers too:
 
 | Module | Methods other modules call | Called from |
 |---|---|---|

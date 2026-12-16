@@ -1,4 +1,4 @@
-/* ---- Tasks (1.16): settings ------------------------------------------------------------------------------------
+/* ---- Tasks (2.0): settings ------------------------------------------------------------------------------------
  * The items for the kernel's settings page (settingsPrefix / settingItems in src/kernel): Tasks, Todo, New notes.
  * The note kinds are a list of pages, one per kind (add, delete, reorder). What the old tab explained at length is in the README's
  * Tasks section, which the Help for Tasks row opens. */

@@ -202,7 +202,7 @@ function calSavePrefs(app, key, prefs) {
   }
 }
 /** The filter menu: all / project / other tasks, and show done (prefs.which, prefs.done); changed() after a pick. */
-/** What a filtered card is showing, for its bar ('' when it shows all tasks) (pure, 1.16). */
+/** What a filtered card is showing, for its bar ('' when it shows all tasks) (pure, 2.0). */
 /** The filter's choices (Kevin, 15 Dec: all tasks, project tasks, non-project tasks). */
 const CAL_WHICH = [['all', 'All tasks'], ['projects', 'Project tasks'], ['other', 'Non-project tasks']];
 const calFilterText = (prefs) => (prefs.which === 'projects' ? 'Only project tasks' : prefs.which === 'other' ? 'Only non-project tasks' : '');

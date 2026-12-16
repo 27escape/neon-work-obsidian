@@ -1,4 +1,4 @@
-/* ---- People (1.16): the Dashboard card ----------------------------------------------------------------------------
+/* ---- People (2.0): the Dashboard card ----------------------------------------------------------------------------
  * Overdue (and never contacted) first, then due soon, then dates coming up; at most eight rows. A name opens the
  * People tab at that person; overdue rows have Spoke today. */
 

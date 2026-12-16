@@ -1,4 +1,4 @@
-/* ---- People (1.16): settings and names --------------------------------------------------------------------------
+/* ---- People (2.0): settings and names --------------------------------------------------------------------------
  * The People section: who is due for contact, dates coming up, a Dashboard card and a People tab. Design:
  * docs/superpowers/specs/2026-12-15-people-design.md. */
 

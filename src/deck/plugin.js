@@ -57,7 +57,7 @@ class NeonDeck extends Plugin {
       ['next-theme', 'Next theme', () => this.setLook({ theme: THEMES[(THEMES.indexOf(this.look().theme) + 1) % THEMES.length] }, true)],
       ['next-pattern', 'Next pattern', () => this.setLook({ pattern: PATTERNS[(PATTERNS.indexOf(this.activePattern()) + 1) % PATTERNS.length] }, true)],
       ['weekly-review', 'Open This week', () => this.openWeek()], // 1.8: the view, not a note (the id is kept)
-      ['open-help', 'Open help', () => this.openHelp()], // 1.16 (help-actions.js)
+      ['open-help', 'Open help', () => this.openHelp()], // 2.0 (help-actions.js)
       ['show-release-notes', 'Show release notes', () => this.openReleaseNotes()],
     ];
     const desktopOnly = new Set(['open-cards', 'open-cards-sidebar', 'open-graph', 'graph-active-note']); // fork: not on mobile
@@ -79,7 +79,7 @@ class NeonDeck extends Plugin {
       callback: () => (activeDocument !== document ? new QuickCaptureModal(this).open() : this.openIsland({ focus: true })),
     });
     this.addCommand({ id: 'toggle-pin-board', name: 'Toggle pin board', callback: () => this.toggleIsland() });
-    this.registerEvent(this.app.workspace.on('neon:notes-seen', () => this.markNotesSeen())); // 1.16 (help-actions.js)
+    this.registerEvent(this.app.workspace.on('neon:notes-seen', () => this.markNotesSeen())); // 2.0 (help-actions.js)
 
     // last, so Alt+1..4 stay Task, Global task, Ticket, Time entry as in the spec
     this.registerEvent(
@@ -122,7 +122,7 @@ class NeonDeck extends Plugin {
   async loadSettings() {
     const raw = (await this.loadData()) || {};
     this.settings = Object.assign({}, DEFAULT_SETTINGS, raw);
-    // 1.16: a fresh install has nothing new to show. Saved by the settingsVersion < 3 step below (empty data has no
+    // 2.0: a fresh install has nothing new to show. Saved by the settingsVersion < 3 step below (empty data has no
     // settingsVersion); test/release-notes-dot.test.mjs fails if that ever stops.
     if (!Object.keys(raw).length) this.settings.notesSeen = ND_VERSION;
     setIgnoredTags(this.settings.excludeTags); // fork

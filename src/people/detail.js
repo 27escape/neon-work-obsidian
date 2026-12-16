@@ -1,4 +1,4 @@
-/* ---- People (1.16): one person on the People tab -----------------------------------------------------------------
+/* ---- People (2.0): one person on the People tab -----------------------------------------------------------------
  * Option C (Kevin, 15 Dec): a name line, four tiles, then boxes: history, tasks, projects on the left, and on the right a
  * larger Last time with the last two contacts (see peopleRenderPerson). */
 

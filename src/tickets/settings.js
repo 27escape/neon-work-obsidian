@@ -1,4 +1,4 @@
-/* ---- Projects (1.16): settings ----------------------------------------------------------------------------------
+/* ---- Projects (2.0): settings ----------------------------------------------------------------------------------
  * The items for the kernel's settings page (settingsPrefix / settingItems in src/kernel): Projects, Planning, Dashboard and
  * reminders, then Advanced (groups, project folders and template, status values). What the old tab explained at length is in
  * the README's Projects section, which the Help for Projects row opens. */

@@ -1,4 +1,4 @@
-/* ---- release notes (1.16) ----------------------------------------------------------------------------------
+/* ---- release notes (2.0) ----------------------------------------------------------------------------------
  * The last few releases' notes, built into main.js as NEON_NOTES by tools/build.mjs (tools/release-notes.mjs):
  * [{ version, md, url }], newest first. They are the help window's What's new tab; while the installed version is newer
  * than the last notes read (the Dashboard's notesSeen setting, synced), the Dashboard's ? and the version in its footer
@@ -22,7 +22,7 @@ function notesCmp(a, b) {
   return x.beta - y.beta;
 }
 
-/** A version without its beta: 1.16.0-beta.7 → 1.16.0. */
+/** A version without its beta: 2.0.0-beta.7 → 2.0.0. */
 const notesBase = (v) => String(v || '').split('-')[0];
 
 /** The label after a release's button when it is the installed one: ' (yours)', or ' (yours, beta 7)' for a beta. */
@@ -52,7 +52,7 @@ const helpNavKeys = (topics, notes) => [...Object.keys(topics), ...(notes.length
 const dashHelpKey = (dot) => (dot ? HELP_NOTES_KEY : 'dashboard');
 
 /**
- * Open What's new by itself (1.16): there is something new, it hasn't been opened by itself since Obsidian started,
+ * Open What's new by itself (2.0): there is something new, it hasn't been opened by itself since Obsidian started,
  * and a dashboard is in view (a dashboard in a hidden tab waits until it is shown).
  */
 const notesAutoOpen = (dot, shown, visible) => !!(dot && !shown && visible);

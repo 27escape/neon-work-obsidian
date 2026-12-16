@@ -9,7 +9,7 @@
  * Before 1.8 (1.6, 1.7) the layout was a 4 × 4 grid of named areas (dashLayout); the helpers below that read it are
  * kept to turn a saved grid into rows (dashFromGrid). */
 
-const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research', calendar: 'Calendar', people: 'People' }; // 1.16: People // 1.15.1: Next 7 days became the Tasks card's 7 days view
+const DASH_CARDS = { inbox: 'Inbox', tasks: 'Tasks', global: 'Todo', tickets: 'Projects', recent: 'Recently done', activity: 'Activity', time: 'Time today', claude: 'Claude or Areas', pulse: 'Stats', research: 'Research', calendar: 'Calendar', people: 'People' }; // 2.0: People // 1.15.1: Next 7 days became the Tasks card's 7 days view
 /** The cards a 1.6–1.7 grid can hold (those of 1.8 and earlier): later ones join through the rows (dashRowsClean). */
 const DASH_GRID_CARDS = Object.keys(DASH_CARDS).filter((n) => n !== 'calendar' && n !== 'people'); // cards the 1.6–1.7 grid knew
 
@@ -75,7 +75,7 @@ const DASH_MAX_PER_ROW = 4;
 const DASH_ROWS = [
   { cols: 4, w: 2, cards: [{ id: 'inbox', span: 1 }, { id: 'tasks', span: 1 }, { id: 'global', span: 1 }, { id: 'tickets', span: 1 }] },
   { cols: 4, w: 1.4, cards: [{ id: 'recent', span: 1 }, { id: 'activity', span: 2 }, { id: 'time', span: 1 }] },
-  { cols: 4, w: 1, cards: [{ id: 'claude', span: 1 }, { id: 'pulse', span: 1 }, { id: 'research', span: 1 }, { id: 'people', span: 1 }] }, // 1.16: People
+  { cols: 4, w: 1, cards: [{ id: 'claude', span: 1 }, { id: 'pulse', span: 1 }, { id: 'research', span: 1 }, { id: 'people', span: 1 }] }, // 2.0: People
   { cols: 4, w: 1.4, cards: [{ id: 'calendar', span: 4 }] }, // 1.15.0; 1.15.1: the whole row (Next 7 days went into the Tasks card)
 ];
 /** How many of the standard rows at the end came after layouts were first saved as rows (1.15.0: the Calendar's). */
@@ -124,7 +124,7 @@ function dashRowsClean(rows) {
     if (seen.has(id)) continue;
     const active = out.filter((r) => !r.hidden);
     const last = active[active.length - 1];
-    // room: fewer than four cards and a free column (1.16: a full row, such as the Calendar's, isn't squeezed)
+    // room: fewer than four cards and a free column (2.0: a full row, such as the Calendar's, isn't squeezed)
     if (last && last.cards.length < DASH_MAX_PER_ROW && last.cards.reduce((n, c) => n + c.span, 0) < last.cols) last.cards.push({ id, span: 1 });
     else out.splice(active.length ? out.indexOf(last) + 1 : 0, 0, { cols: 2, h: null, w: 1, hidden: false, cards: [{ id, span: 1 }] });
   }

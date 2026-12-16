@@ -137,7 +137,7 @@ class NeonTasks extends Plugin {
       return n ? [`${n} task${n === 1 ? '' : 's'} done`] : [];
     });
     api.provide('newNote', (folder) => this.newNote(folder));
-    api.provide('peopleTasks', (path) => this.peopleTasks(path)); // 1.16: the People tab (people-service.js)
+    api.provide('peopleTasks', (path) => this.peopleTasks(path)); // 2.0: the People tab (people-service.js)
     api.registerExcluded('tasks', () => []);
   }
   doneOn(m) {

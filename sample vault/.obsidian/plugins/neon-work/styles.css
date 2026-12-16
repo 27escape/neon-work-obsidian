@@ -7222,7 +7222,7 @@ body.nw-fonts.nd-themed .print {
 }
 /* @src neon-people/styles.css */
 /* @css src/people/styles.css */
-/* ---- People (1.16) ---------------------------------------------------------------------------------------------
+/* ---- People (2.0) ---------------------------------------------------------------------------------------------
  * Status colours are fixed (not the theme's): they carry meaning. Red overdue, amber due soon, green in touch, an
  * outline for never contacted, grey for not followed. */
 .np-dot {
@@ -7557,7 +7557,7 @@ body.is-phone .np-main {
 body.is-phone .nd-help-body {
   max-height: 65vh;
 }
-/* 1.16: the dot after an update, on the Dashboard's ? and the version in its footer (src/deck/help-actions.js) */
+/* 2.0: the dot after an update, on the Dashboard's ? and the version in its footer (src/deck/help-actions.js) */
 .view-action.has-dot,
 .nd-foot-version.has-dot {
   position: relative;
@@ -7721,7 +7721,7 @@ body {
 .np-plan .np-card-meta .np-no-dates {
   font-style: italic;
 }
-/* 1.16: a Tasks or Calendar card that is filtered says so (calFilterMark in cal-marks.js) */
+/* 2.0: a Tasks or Calendar card that is filtered says so (calFilterMark in cal-marks.js) */
 .nd-icon-btn.is-filtered {
   color: var(--text-on-accent);
   background: var(--interactive-accent);

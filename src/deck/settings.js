@@ -1,4 +1,4 @@
-/* ---- Dashboard (1.16): settings ------------------------------------------------------------------------------------
+/* ---- Dashboard (2.0): settings ------------------------------------------------------------------------------------
  * The items for the kernel's settings page (settingsPrefix / settingItems in src/kernel): Look, Inbox, Left out, Areas
  * card, Claude card, Card explorer, Advanced (locations, daily notes, graph). The palette and pattern (themeItems) are
  * stored in the Dashboard's settings, per device kind (device.js), and get their own page with the Theme section.

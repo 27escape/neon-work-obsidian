@@ -1,4 +1,4 @@
-/* ---- People (1.16): the module ----------------------------------------------------------------------------------
+/* ---- People (2.0): the module ----------------------------------------------------------------------------------
  * Loads its settings, the People tab (view.js) and its Dashboard card (card.js); rebuilds people when a person note,
  * a contact-folder note or a Holidays note changes (read.js). The only write: Spoke today (last_contact). */
 class NeonPeople extends Plugin {

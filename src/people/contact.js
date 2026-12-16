@@ -1,4 +1,4 @@
-/* ---- People (1.16): last contact from note text (pure) ------------------------------------------------------------
+/* ---- People (2.0): last contact from note text (pure) ------------------------------------------------------------
  * Three sources (design: docs/superpowers/specs/2026-12-15-people-design.md, "Last contact"):
  *   - dated headings in the person's own note (## 2026-11-19 Thu quick call);
  *   - contact folders, each with a rule: 'all' (every link counts, at the dated heading above it, else the date in the
