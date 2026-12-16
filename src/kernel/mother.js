@@ -137,7 +137,11 @@ class NeonMother extends Plugin {
   }
   /** Redraw the settings page (a module's list changed). */
   redrawSettings() {
-    if (this.settingsTab) this.settingsTab.update();
+    try {
+      if (this.settingsTab) this.settingsTab.update();
+    } catch (e) {
+      /* Settings is not open: nothing to redraw */
+    }
   }
   isOn(id) {
     if (NEON_MOBILE.on && DESKTOP_ONLY_MODULES.has(id)) return false; // fork: not on phones and tablets (the saved switch is kept)

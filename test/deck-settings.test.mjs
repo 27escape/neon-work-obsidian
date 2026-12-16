@@ -98,7 +98,7 @@ test('repairs: trimmed names, # off the inbox tag, claude property falls back, f
   assert.equal(d.settings.mobileButtons, 'icons');
 });
 
-test('graph size: clamped, and an empty or non-numeric entry keeps the previous value', async () => {
+test('graph size: clamped on the way', async () => {
   const d = deck();
   d.settingItems();
   d.settings.graphMaxNodes = 9999;
@@ -109,10 +109,7 @@ test('graph size: clamped, and an empty or non-numeric entry keeps the previous 
   assert.equal(d.settings.graphMaxNodes, 20);
   d.settings.graphMaxNodes = NaN;
   await d.onSettingChanged('graphMaxNodes', NaN);
-  assert.equal(d.settings.graphMaxNodes, 20);
-  d.settings.graphMaxNodes = '';
-  await d.onSettingChanged('graphMaxNodes', '');
-  assert.equal(d.settings.graphMaxNodes, 20);
+  assert.equal(d.settings.graphMaxNodes, 120, 'the last committed (valid) value, not a clamp');
 });
 
 test('the look is stored per device kind, and read back from there', async () => {
@@ -160,4 +157,30 @@ test('the theme options are the palettes and patterns', () => {
   assert.deepEqual(plain(Object.keys(find(ti, 'Palette').control.options)), plain(D.THEMES));
   assert.ok('auto' in find(ti, 'Pattern').control.options);
   assert.deepEqual(plain(Object.keys(find(ti, 'Applies to').control.options)), ['kind', 'device']);
+});
+
+test('graph size: 0, empty, NaN and null keep the last committed value; only a valid entry becomes the new one', async () => {
+  const d = deck({ graphMaxNodes: 150 });
+  d.settingItems(); // commits 150
+  for (const bad of [0, '', NaN, null, undefined, 'abc']) {
+    d.settings.graphMaxNodes = bad;
+    await d.onSettingChanged('graphMaxNodes', bad);
+    assert.equal(d.settings.graphMaxNodes, 150, String(bad));
+  }
+  d.settings.graphMaxNodes = 200;
+  await d.onSettingChanged('graphMaxNodes', 200);
+  assert.equal(d.settings.graphMaxNodes, 200);
+  d.settings.graphMaxNodes = 0;
+  await d.onSettingChanged('graphMaxNodes', 0);
+  assert.equal(d.settings.graphMaxNodes, 200, 'back to the last valid, not the first');
+  // typing 5000 stores 400, but an intermediate clamp does not become the value a later empty entry returns to
+  d.settings.graphMaxNodes = 3;
+  await d.onSettingChanged('graphMaxNodes', 3);
+  assert.equal(d.settings.graphMaxNodes, 20);
+  d.settings.graphMaxNodes = 0;
+  await d.onSettingChanged('graphMaxNodes', 0);
+  assert.equal(d.settings.graphMaxNodes, 200, 'a clamped intermediate entry is not committed');
+  d.settings.graphMaxNodes = 40;
+  await d.onSettingChanged('graphMaxNodes', 40);
+  assert.equal(d.settings.graphMaxNodes, 40);
 });

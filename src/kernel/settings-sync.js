@@ -122,6 +122,7 @@ Object.assign(NeonMother.prototype, {
           } catch (e) {
             console.error(`${appName()}: ${id} settings reload`, e);
           }
+          this.redrawSettings(); // an open Settings page shows the new values
         }
       }
     } finally {

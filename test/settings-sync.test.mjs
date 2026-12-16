@@ -75,3 +75,19 @@ test('two devices: a check takes the other device’s change in, keeping unsaved
   await desktop.save();
   assert.deepEqual(plain(JSON.parse(await disk.read())), { theme: 'terminal', name: 'Jordan' });
 });
+
+test('after another device’s change is taken in, the settings page is redrawn', async () => {
+  const proto = {};
+  const ctx = { NeonMother: class {}, normalizePath: (p) => p, console: { info() {}, error() {} }, appName: () => 'Neon Work', SECTION_LABEL: {} };
+  vm.runInNewContext(fs.readFileSync(new URL('../src/kernel/settings-sync.js', import.meta.url), 'utf8') + '\nthis.proto = NeonMother.prototype;', Object.assign(ctx, { Object }));
+  const calls = [];
+  const child = { settings: {}, neonSettingsSync: { check: async () => true }, onExternalSettingsChange: async () => void calls.push('applied') };
+  const quiet = { settings: {}, neonSettingsSync: { check: async () => false } };
+  const mother = { modules: new Map([['a', child], ['b', quiet]]), redrawSettings: () => void calls.push('redraw') };
+  await ctx.proto.checkSettings.call(mother);
+  assert.deepEqual(calls, ['applied', 'redraw'], 'redrawn once, after the module applied it');
+  calls.length = 0;
+  child.neonSettingsSync.check = async () => false;
+  await ctx.proto.checkSettings.call(mother);
+  assert.deepEqual(calls, [], 'nothing changed: no redraw');
+});

@@ -169,10 +169,15 @@ Object.assign(NeonDeck.prototype, {
         this.applyDailyFallback();
         break;
       case 'graphMaxNodes': {
+        // Obsidian's number control sends 0 for a cleared field: 0, empty, NaN and null keep the last committed value
         const n = typeof value === 'number' ? value : value === '' || value == null ? NaN : Number(value);
-        const fixed = Number.isFinite(n) ? Math.min(400, Math.max(20, Math.round(n))) : this.graphPrev ?? DEFAULT_SETTINGS.graphMaxNodes;
-        this.graphPrev = fixed;
-        await fix(fixed);
+        const prev = this.graphPrev ?? DEFAULT_SETTINGS.graphMaxNodes;
+        if (!Number.isFinite(n) || n <= 0) await fix(prev);
+        else {
+          const fixed = Math.min(400, Math.max(20, Math.round(n)));
+          if (fixed === Math.round(n)) this.graphPrev = fixed; // only a valid entry is committed; a clamped one is a step on the way
+          await fix(fixed);
+        }
         break;
       }
     }
