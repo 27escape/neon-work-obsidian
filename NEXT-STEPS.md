@@ -5,6 +5,13 @@ fictional names only.
 
 ## Now
 
+- **2.0.0 ready to release** (16 Dec): everything below marked "in 2.0.0" plus settings on Obsidian's declarative
+  pages (a page per section, Write renamed Theme with the palette and pattern; needs Obsidian 1.13.1), links to People,
+  a person and a week (`open=people&person=`, `open=week&week=`), This week's time ring and day bars, every open task
+  status on the Tasks and Todo cards (drawn by the theme), Planning's tinted board cards, list chips and graph boxes,
+  People's Properties to show list (five at most), new screenshots. Release with `tools/release.sh major`.
+  Deferred minors from the settings review are in the 2.0.0 work's ledger notes: FORK.md still mentions Overview,
+  two dead local keys in mother.js (setLevel, setOpen), number fields handled slightly differently per section.
 - **People section** (15 Dec, not released, in 2.0.0): `src/people/` (model, contact, collect, read, card, view, detail,
   settings); services from Tasks and Projects (`people-service.js`); People card beside Research in the standard layout.
   Design and plan in `docs/superpowers/`. Sample vault: Sam (dated heading, start date), Priya (birthday, 4w, Time Log),
