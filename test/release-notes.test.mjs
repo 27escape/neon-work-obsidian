@@ -48,4 +48,5 @@ test('development builds: the next version, beta N (commits since the last relea
   assert.equal(betaVersion({ lastTag: '1.15.0', notes: ['1.14.0', '1.15.0', '1.16.0'], commits: 7 }), '1.16.0-beta.7');
   assert.equal(betaVersion({ lastTag: '1.15.0', notes: ['1.14.0', '1.15.0'], commits: 3 }), '1.15.1-beta.3'); // no draft: the next patch
   assert.equal(betaVersion({ lastTag: '', notes: [], commits: 2, manifest: '1.0.0' }), '1.0.0-beta.2'); // no release yet: the manifest's
+  assert.equal(betaVersion({ lastTag: '2.0.0', notes: ['2.0.0', '2.1.0'], commits: 0 }), '2.0.0'); // on the release commit itself: the release, not a beta of the next
 });
