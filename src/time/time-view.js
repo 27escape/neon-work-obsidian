@@ -113,34 +113,7 @@ class TimeView extends ItemView {
 
     // week strip
     const week = this.card(root, 'tm-week', `Week ${this.cursor.isoWeek()}`, 'calendar-days', 'click a day to open it').body;
-    const ws = this.cursor.clone().startOf('isoWeek');
-    const days = [...Array(7)].map((_, i) => ws.clone().add(i, 'days'));
-    const sums = days.map((d) => p.summary(d.format('YYYY-MM-DD'), d.isSame(moment(), 'day')));
-    // scale to the weekday target (not today's, which is 0 on weekends) so the target line stays inside the bar
-    const max = Math.max(Math.round(p.settings.dayHours * 60), ...sums.map((s) => s.total)) || 1;
-    for (let i = 0; i < 7; i++) {
-      const d = days[i];
-      const s = sums[i];
-      const col = week.createDiv('tm-col' + (d.isSame(this.cursor, 'day') ? ' is-cursor' : ''));
-      const bar = col.createDiv('tm-col-bar');
-      if (s.target) bar.createDiv('tm-col-target').style.bottom = `${(s.target / max) * 100}%`;
-      for (const k of timeCats()) {
-        if (!s.by[k]) continue;
-        const seg = bar.createDiv('tm-col-seg');
-        seg.style.height = `${(s.by[k] / max) * 100}%`;
-        seg.style.background = catColor(k);
-      }
-      // workday time not covered by an entry (issue 54)
-      if (s.untracked > 0) {
-        const seg = bar.createDiv('tm-col-seg');
-        seg.style.height = `${(s.untracked / max) * 100}%`;
-        seg.style.background = 'var(--nd-cat-untracked, var(--text-faint))';
-      }
-      col.createDiv({ cls: 'tm-col-v', text: s.total ? fmtMin(s.total) : '·' });
-      col.createDiv({ cls: 'tm-col-d', text: d.format('dd D') });
-      tip(col, `${d.format('ddd D MMM')} · ${fmtMin(s.total)}${s.over ? ` · +${fmtMin(s.over)} over` : ''}`);
-      clickable(col).addEventListener('click', () => ((this.cursor = d.clone()), this.render()));
-    }
+    p.weekStrip(week, this.cursor, key, (d) => ((this.cursor = d), this.render())); // week-cards.js (2.0)
 
     // entries
     const ec = this.card(root, 'tm-entries', 'Entries', 'list');

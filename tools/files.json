@@ -133,7 +133,8 @@
         "src/time/log-notes.js",
         "src/time/entries.js",
         "src/time/workday.js",
-        "src/time/tracker.js"
+        "src/time/tracker.js",
+        "src/time/week-cards.js"
       ],
       "css": [
         "src/time/styles.css",

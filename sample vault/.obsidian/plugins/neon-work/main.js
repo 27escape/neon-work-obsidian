@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '2.0.0-beta.91'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '2.0.0-beta.92'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -9427,11 +9427,23 @@ class WeekView extends ItemView {
         if (x.open) clickable(r).addEventListener('click', (e) => x.open(e));
       }
     }
-    // Time by customer
-    if (d.time) {
+    // Time: the week's ring and legend, and its day bars, as the Time tab draws them (2.0, Kevin 16 Dec); each day opens
+    // the Time tab on that day, the ring card at the week's Monday. Without the timeWeek service: bars by customer (1.8).
+    const tw = this.plugin.services.get('timeWeek');
+    const monday = moment().startOf('isoWeek').add(this.offset, 'weeks');
+    if (tw) {
+      const sum = tw.sum(monday);
+      const tm = widget(grid, 'nd-week-time', 'Time', 'pie-chart', sum.target ? `${weekMin(sum.total)} of ${weekMin(sum.target)}` : `${weekMin(sum.total)} worked`);
+      tm.body.addClass('tm-today');
+      tw.ring(tm.body, sum, 150);
+      tw.legend(tm.body.createDiv('tm-legend'), sum);
+      clickable(tm.head).addEventListener('click', () => this.openTimeWeek(d.id));
+      tip(tm.head, 'Open the Time tab at this week');
+      const days = widget(grid, 'nd-week-days', `Week ${d.id.split('-W')[1]}`, 'calendar-days', 'click a day to open it');
+      days.body.addClass('tm-week');
+      tw.strip(days.body, monday);
+    } else if (d.time) {
       const tm = widget(grid, 'nd-week-time', 'Time', 'clock', `${weekMin(d.time.total)} worked`);
-      clickable(tm.w).addEventListener('click', () => this.openTimeWeek(d.id)); // 2.0: the Time tab at this week's Monday (Kevin, 16 Dec)
-      tip(tm.w, 'Open the Time tab at this week');
       if (!d.time.rows.length) emptyState(tm.body, 'No time recorded this week');
       const max = Math.max(1, ...d.time.rows.map((r) => r.min));
       for (const r of d.time.rows) {
@@ -12274,34 +12286,7 @@ class TimeView extends ItemView {
 
     // week strip
     const week = this.card(root, 'tm-week', `Week ${this.cursor.isoWeek()}`, 'calendar-days', 'click a day to open it').body;
-    const ws = this.cursor.clone().startOf('isoWeek');
-    const days = [...Array(7)].map((_, i) => ws.clone().add(i, 'days'));
-    const sums = days.map((d) => p.summary(d.format('YYYY-MM-DD'), d.isSame(moment(), 'day')));
-    // scale to the weekday target (not today's, which is 0 on weekends) so the target line stays inside the bar
-    const max = Math.max(Math.round(p.settings.dayHours * 60), ...sums.map((s) => s.total)) || 1;
-    for (let i = 0; i < 7; i++) {
-      const d = days[i];
-      const s = sums[i];
-      const col = week.createDiv('tm-col' + (d.isSame(this.cursor, 'day') ? ' is-cursor' : ''));
-      const bar = col.createDiv('tm-col-bar');
-      if (s.target) bar.createDiv('tm-col-target').style.bottom = `${(s.target / max) * 100}%`;
-      for (const k of timeCats()) {
-        if (!s.by[k]) continue;
-        const seg = bar.createDiv('tm-col-seg');
-        seg.style.height = `${(s.by[k] / max) * 100}%`;
-        seg.style.background = catColor(k);
-      }
-      // workday time not covered by an entry (issue 54)
-      if (s.untracked > 0) {
-        const seg = bar.createDiv('tm-col-seg');
-        seg.style.height = `${(s.untracked / max) * 100}%`;
-        seg.style.background = 'var(--nd-cat-untracked, var(--text-faint))';
-      }
-      col.createDiv({ cls: 'tm-col-v', text: s.total ? fmtMin(s.total) : '·' });
-      col.createDiv({ cls: 'tm-col-d', text: d.format('dd D') });
-      tip(col, `${d.format('ddd D MMM')} · ${fmtMin(s.total)}${s.over ? ` · +${fmtMin(s.over)} over` : ''}`);
-      clickable(col).addEventListener('click', () => ((this.cursor = d.clone()), this.render()));
-    }
+    p.weekStrip(week, this.cursor, key, (d) => ((this.cursor = d), this.render())); // week-cards.js (2.0)
 
     // entries
     const ec = this.card(root, 'tm-entries', 'Entries', 'list');
@@ -12475,6 +12460,7 @@ class NeonTime extends Plugin {
       api.unregisterWeekLine('time');
       api.unprovide('timeDay');
       api.unprovide('timeRange');
+      api.unprovide('timeWeek');
       api.unregisterAction('time');
       api.unregisterExcluded('time');
     }
@@ -12546,6 +12532,7 @@ class NeonTime extends Plugin {
       return { worked: s.total, target: s.target, over: s.over, entries: this.entriesOf(key, false).map((e) => ({ start: e.start, min: entryMin(e), text: e.note || (e.path ? e.path.split('/').pop().replace(/\.md$/, '') : CAT_LABEL[e.cat] || 'Time') })) };
     });
     if (api.activityChanged) api.activityChanged(); // the Activity card can now show worked time
+    this.provideWeek(api); // 2.0: This week's ring and day bars (week-cards.js)
     // 1.8: the This week view: time worked over a range, by category (customer), largest first
     api.provide('timeRange', (start, end) => {
       const by = {};
@@ -13373,6 +13360,87 @@ Object.assign(NeonTime.prototype, {
     this.emit();
   },
 
+});
+/* @src src/time/week-cards.js */
+/* ---- Time (2.0): a week's ring and its day bars, for the Time tab and for This week -------------------------------
+ * The Time tab draws its week strip with weekStrip; This week (the Dashboard) reads the timeWeek service: the week's
+ * summary (timeWeekSum, pure, tested), the ring and legend the Time tab draws for a day, and the day bars, each day
+ * opening the Time tab on that day (openDay). Kevin, 16 Dec. */
+
+/** Seven day summaries joined into one (pure): minutes by category, worked, untracked and target added up; over is
+ * the week's; no breaks and no work timer (they belong to a day). */
+function timeWeekSum(sums) {
+  const by = Object.fromEntries(timeCats().map((k) => [k, 0]));
+  let tracked = 0;
+  let untracked = 0;
+  let total = 0;
+  let target = 0;
+  for (const s of sums) {
+    for (const k of timeCats()) by[k] += (s.by && s.by[k]) || 0;
+    tracked += s.tracked || 0;
+    untracked += Math.max(0, s.untracked || 0);
+    total += s.total || 0;
+    target += s.target || 0;
+  }
+  return { key: '', by, tracked, untracked, breaks: 0, total, target, over: Math.max(0, total - target), work: 'none' };
+}
+
+Object.assign(NeonTime.prototype, {
+  /** The week from start (a Monday): its seven days and their summaries. */
+  weekDays(start) {
+    const ws = moment(start).clone().startOf('isoWeek');
+    const days = [...Array(7)].map((_, i) => ws.clone().add(i, 'days'));
+    return days.map((d) => ({ d, s: this.summary(d.format('YYYY-MM-DD'), d.isSame(moment(), 'day')) }));
+  },
+  /** The week's summary, for the ring and legend. */
+  weekSummary(start) {
+    return timeWeekSum(this.weekDays(start).map((x) => x.s));
+  },
+  /** The day bars of a week into el (a .tm-week body); cursorKey marks a day; onDay(moment) when one is clicked. */
+  weekStrip(el, start, cursorKey, onDay) {
+    const all = this.weekDays(start);
+    // scale to the weekday target (not today's, which is 0 on weekends) so the target line stays inside the bar
+    const max = Math.max(Math.round(this.settings.dayHours * 60), ...all.map((x) => x.s.total)) || 1;
+    for (const { d, s } of all) {
+      const col = el.createDiv('tm-col' + (cursorKey && d.format('YYYY-MM-DD') === cursorKey ? ' is-cursor' : ''));
+      const bar = col.createDiv('tm-col-bar');
+      if (s.target) bar.createDiv('tm-col-target').style.bottom = `${(s.target / max) * 100}%`;
+      for (const k of timeCats()) {
+        if (!s.by[k]) continue;
+        const seg = bar.createDiv('tm-col-seg');
+        seg.style.height = `${(s.by[k] / max) * 100}%`;
+        seg.style.background = catColor(k);
+      }
+      // workday time not covered by an entry (issue 54)
+      if (s.untracked > 0) {
+        const seg = bar.createDiv('tm-col-seg');
+        seg.style.height = `${(s.untracked / max) * 100}%`;
+        seg.style.background = 'var(--nd-cat-untracked, var(--text-faint))';
+      }
+      col.createDiv({ cls: 'tm-col-v', text: s.total ? fmtMin(s.total) : '·' });
+      col.createDiv({ cls: 'tm-col-d', text: d.format('dd D') });
+      tip(col, `${d.format('ddd D MMM')} · ${fmtMin(s.total)}${s.over ? ` · +${fmtMin(s.over)} over` : ''}`);
+      clickable(col).addEventListener('click', () => onDay(d.clone()));
+    }
+  },
+  /** The Time tab on a day (YYYY-MM-DD). */
+  async openDay(key) {
+    await this.openTab();
+    const v = this.app.workspace.getActiveViewOfType(TimeView);
+    if (v) {
+      v.cursor = moment(key, 'YYYY-MM-DD').startOf('day');
+      v.render();
+    }
+  },
+  /** For This week: the week's summary, ring, legend and day bars (deckApi service timeWeek). */
+  provideWeek(api) {
+    api.provide('timeWeek', {
+      sum: (start) => this.weekSummary(start),
+      ring: (el, sum, size) => this.donut(el, sum, size),
+      legend: (el, sum) => this.legend(el, sum),
+      strip: (el, start) => this.weekStrip(el, start, '', (d) => this.openDay(d.format('YYYY-MM-DD'))),
+    });
+  },
 });
 return NeonTime;
 })();

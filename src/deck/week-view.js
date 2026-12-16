@@ -96,11 +96,23 @@ class WeekView extends ItemView {
         if (x.open) clickable(r).addEventListener('click', (e) => x.open(e));
       }
     }
-    // Time by customer
-    if (d.time) {
+    // Time: the week's ring and legend, and its day bars, as the Time tab draws them (2.0, Kevin 16 Dec); each day opens
+    // the Time tab on that day, the ring card at the week's Monday. Without the timeWeek service: bars by customer (1.8).
+    const tw = this.plugin.services.get('timeWeek');
+    const monday = moment().startOf('isoWeek').add(this.offset, 'weeks');
+    if (tw) {
+      const sum = tw.sum(monday);
+      const tm = widget(grid, 'nd-week-time', 'Time', 'pie-chart', sum.target ? `${weekMin(sum.total)} of ${weekMin(sum.target)}` : `${weekMin(sum.total)} worked`);
+      tm.body.addClass('tm-today');
+      tw.ring(tm.body, sum, 150);
+      tw.legend(tm.body.createDiv('tm-legend'), sum);
+      clickable(tm.head).addEventListener('click', () => this.openTimeWeek(d.id));
+      tip(tm.head, 'Open the Time tab at this week');
+      const days = widget(grid, 'nd-week-days', `Week ${d.id.split('-W')[1]}`, 'calendar-days', 'click a day to open it');
+      days.body.addClass('tm-week');
+      tw.strip(days.body, monday);
+    } else if (d.time) {
       const tm = widget(grid, 'nd-week-time', 'Time', 'clock', `${weekMin(d.time.total)} worked`);
-      clickable(tm.w).addEventListener('click', () => this.openTimeWeek(d.id)); // 2.0: the Time tab at this week's Monday (Kevin, 16 Dec)
-      tip(tm.w, 'Open the Time tab at this week');
       if (!d.time.rows.length) emptyState(tm.body, 'No time recorded this week');
       const max = Math.max(1, ...d.time.rows.map((r) => r.min));
       for (const r of d.time.rows) {

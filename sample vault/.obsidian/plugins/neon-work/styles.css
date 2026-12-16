@@ -1726,13 +1726,14 @@ body.is-phone .nd-inbox-view-inner {
   grid-template-rows: minmax(340px, 1fr) auto;
   grid-template-areas:
     'done edited new'
-    'time . .';
+    'time days days';
   gap: 14px;
 }
 .nd-week-grid > .nd-week-done { grid-area: done; }
 .nd-week-grid > .nd-week-edited { grid-area: edited; }
 .nd-week-grid > .nd-week-new { grid-area: new; }
 .nd-week-grid > .nd-week-time { grid-area: time; }
+.nd-week-grid > .nd-week-days { grid-area: days; }
 .nd-week-grid > .nd-week-done,
 .nd-week-grid > .nd-week-edited,
 .nd-week-grid > .nd-week-new {
@@ -1742,8 +1743,16 @@ body.is-phone .nd-inbox-view-inner {
   min-height: 0;
   overflow: auto;
 }
-.nd-week-grid > .nd-week-time .nd-card-body {
+.nd-week-grid > .nd-week-time .nd-card-body,
+.nd-week-grid > .nd-week-days .nd-card-body {
   overflow: visible;
+}
+.nd-week-time .tm-today {
+  flex-wrap: wrap;
+}
+.nd-week-time .tm-legend {
+  flex: 1 1 160px;
+  min-width: 0;
 }
 @container (max-width: 900px) {
   .nd-week-view .nd-week-inner {
@@ -1752,7 +1761,7 @@ body.is-phone .nd-inbox-view-inner {
   .nd-week-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    grid-template-areas: 'done' 'time' 'edited' 'new';
+    grid-template-areas: 'done' 'time' 'days' 'edited' 'new';
   }
   .nd-week-grid > .nd-card .nd-card-body {
     max-height: 420px;

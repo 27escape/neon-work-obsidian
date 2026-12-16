@@ -128,6 +128,7 @@ class NeonTime extends Plugin {
       api.unregisterWeekLine('time');
       api.unprovide('timeDay');
       api.unprovide('timeRange');
+      api.unprovide('timeWeek');
       api.unregisterAction('time');
       api.unregisterExcluded('time');
     }
@@ -199,6 +200,7 @@ class NeonTime extends Plugin {
       return { worked: s.total, target: s.target, over: s.over, entries: this.entriesOf(key, false).map((e) => ({ start: e.start, min: entryMin(e), text: e.note || (e.path ? e.path.split('/').pop().replace(/\.md$/, '') : CAT_LABEL[e.cat] || 'Time') })) };
     });
     if (api.activityChanged) api.activityChanged(); // the Activity card can now show worked time
+    this.provideWeek(api); // 2.0: This week's ring and day bars (week-cards.js)
     // 1.8: the This week view: time worked over a range, by category (customer), largest first
     api.provide('timeRange', (start, end) => {
       const by = {};
