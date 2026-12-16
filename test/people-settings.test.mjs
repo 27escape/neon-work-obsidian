@@ -76,3 +76,29 @@ test('a change rescans, and a bad number is repaired', async () => {
   await p.onSettingChanged('notice', -3);
   assert.equal(p.settings.notice, 0);
 });
+
+// a fake Setting that records what the row's controls do
+function renderRow(item) {
+  const h = {};
+  const chain = { setPlaceholder: () => chain, setValue: () => chain, addOption: () => chain, onChange: (f) => ((h.change = f), chain) };
+  const setting = { setClass() {}, addText: (f) => (f(chain), (h.text = h.change)), addDropdown: (f) => (f(chain), (h.drop = h.change)) };
+  item.render(setting);
+  return h;
+}
+
+test('date properties: clearing a name and typing a new one keeps the other rows intact', async () => {
+  const p = person({ dateProps: 'birthday: yearly, started: yearly' });
+  const rows = find(p, 'Date properties').items.map(renderRow);
+  await rows[0].text(''); // select all and type: the first keystroke empties the name
+  await rows[0].text('x');
+  await rows[0].text('xy');
+  assert.equal(p.settings.dateProps, 'xy: yearly, started: yearly');
+  await rows[0].drop('once'); // the dropdown after a cleared name
+  await rows[0].text('');
+  await rows[0].drop('yearly');
+  await rows[0].text('z');
+  assert.equal(p.settings.dateProps, 'z: yearly, started: yearly');
+  await rows[1].text('');
+  await rows[1].text('later');
+  assert.equal(p.settings.dateProps, 'z: yearly, later: yearly');
+});

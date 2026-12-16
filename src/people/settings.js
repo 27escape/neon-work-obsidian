@@ -22,29 +22,26 @@ Object.assign(NeonPeople.prototype, {
   },
   settingItems() {
     const s = this.settings;
-    const dateRows = () => peopleDateDefs(s.dateProps);
-    const setDates = (rows) => ((s.dateProps = npDateDefsText(rows)), this.changedList());
-    const editDate = (i, patch) => {
-      const rows = dateRows();
-      if (!rows[i]) return;
-      Object.assign(rows[i], patch);
-      s.dateProps = npDateDefsText(rows);
-      return this.saveSettings();
-    };
+    if (!this.saveSoon) this.saveSoon = debounce(() => this.saveSettings(), 600, true);
+    // row objects stay put between redraws, so a name cleared while typing keeps its place (as the old tab's did)
+    const rows = peopleDateDefs(s.dateProps);
+    const keep = () => (s.dateProps = npDateDefsText(rows));
+    const editDate = (r, patch) => (Object.assign(r, patch), keep(), this.saveSoon());
+    const setDates = () => (keep(), this.changedList());
     const folderRow = (c) => ({
       name: 'Contact folder',
       render: (setting) => {
         setting.setClass('np-set-row');
-        setting.addText((t) => suggestPaths(this.app, t.setPlaceholder('Folder').setValue(c.path || '').onChange((v) => ((c.path = normalizePath(v.trim())), this.saveSettings())), 'folder'));
-        setting.addDropdown((d) => d.addOption('all', 'Every link counts').addOption('attendees', 'Attendees only').setValue(c.rule === 'attendees' ? 'attendees' : 'all').onChange((v) => ((c.rule = v), this.saveSettings())));
+        setting.addText((t) => suggestPaths(this.app, t.setPlaceholder('Folder').setValue(c.path || '').onChange((v) => ((c.path = normalizePath(v.trim())), this.saveSoon())), 'folder'));
+        setting.addDropdown((d) => d.addOption('all', 'Every link counts').addOption('attendees', 'Attendees only').setValue(c.rule === 'attendees' ? 'attendees' : 'all').onChange((v) => ((c.rule = v), this.saveSoon())));
       },
     });
-    const dateRow = (r, i) => ({
+    const dateRow = (r) => ({
       name: 'Date property',
       render: (setting) => {
         setting.setClass('np-set-row');
-        setting.addText((t) => t.setPlaceholder('Property').setValue(r.key).onChange((v) => editDate(i, { key: v.trim() })));
-        setting.addDropdown((d) => d.addOption('yearly', 'Yearly').addOption('once', 'Once').setValue(r.yearly ? 'yearly' : 'once').onChange((v) => editDate(i, { yearly: v === 'yearly' })));
+        setting.addText((t) => t.setPlaceholder('Property').setValue(r.key).onChange((v) => editDate(r, { key: v.trim() })));
+        setting.addDropdown((d) => d.addOption('yearly', 'Yearly').addOption('once', 'Once').setValue(r.yearly ? 'yearly' : 'once').onChange((v) => editDate(r, { yearly: v === 'yearly' })));
       },
     });
     return [
@@ -82,9 +79,9 @@ Object.assign(NeonPeople.prototype, {
         type: 'list',
         heading: 'Date properties',
         emptyState: 'No date properties. Dates are written YYYY-MM-DD.',
-        items: dateRows().map(dateRow),
-        addItem: { name: 'Add a date property', action: () => setDates([...dateRows(), { key: 'date', yearly: true }]) },
-        onDelete: (i) => setDates(dateRows().filter((_, j) => j !== i)),
+        items: rows.map(dateRow),
+        addItem: { name: 'Add a date property', action: () => (rows.push({ key: 'date', yearly: true }), setDates()) },
+        onDelete: (i) => (rows.splice(i, 1), setDates()),
       },
       {
         type: 'group',
