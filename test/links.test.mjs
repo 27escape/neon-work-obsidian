@@ -9,7 +9,7 @@ const o = JSON.parse(fs.readFileSync(new URL('../tools/files.json', import.meta.
 const src = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 class Stub {}
 const obsidian = new Proxy({ moment: () => ({}), normalizePath: (p) => p, debounce: (f) => f, getAllTags: () => [], Platform: {} }, { get: (t, k) => (k in t ? t[k] : Stub) });
-const code = [...o.shared, ...o.kernel].map(src).join('\n') + '\n;({ neonLinkFor, neonLinkParams, neonPersonMatch })';
+const code = [...o.shared, ...o.kernel].map(src).join('\n') + '\n;({ neonLinkFor, neonLinkParams, neonPersonMatch, neonWeekKey })';
 const L = vm.runInNewContext(code, { require: (r) => (r === 'obsidian' ? obsidian : {}), module: {}, window: { setTimeout: () => 0, clearTimeout() {} }, document: {}, console });
 
 test('links to tabs: from a tab, and what a link asks for', () => {
@@ -20,8 +20,8 @@ test('links to tabs: from a tab, and what a link asks for', () => {
   assert.equal(L.neonLinkFor('neon-plan', {}), ''); // a Planning tab without a project
   assert.equal(L.neonLinkFor('markdown'), '');
   const p = (x) => JSON.parse(JSON.stringify(L.neonLinkParams(x)));
-  assert.deepEqual(p({ open: 'Projects' }), { name: 'projects', tab: ['neon-tickets', 'neon-deck-tickets'], project: '', mode: 'gantt', person: '' });
-  assert.deepEqual(p({ open: 'planning', project: 'Pilot - Live Analytics', mode: 'list' }), { name: 'planning', tab: ['neon-tickets', 'neon-plan'], project: 'Pilot - Live Analytics', mode: 'list', person: '' });
+  assert.deepEqual(p({ open: 'Projects' }), { name: 'projects', tab: ['neon-tickets', 'neon-deck-tickets'], project: '', mode: 'gantt', person: '', week: '' });
+  assert.deepEqual(p({ open: 'planning', project: 'Pilot - Live Analytics', mode: 'list' }), { name: 'planning', tab: ['neon-tickets', 'neon-plan'], project: 'Pilot - Live Analytics', mode: 'list', person: '', week: '' });
   assert.equal(p({}).name, 'dashboard');
   assert.equal(p({ open: 'nothing' }).tab, null);
   assert.equal(p({ open: 'planning', mode: 'x' }).mode, 'gantt');
@@ -31,7 +31,7 @@ test('People links: the page, or one person by name or path (2.0)', () => {
   assert.equal(L.neonLinkFor('neon-people'), 'obsidian://neon-work?open=people');
   assert.equal(L.neonLinkFor('neon-people', { person: 'People/@Sam Taylor.md' }), 'obsidian://neon-work?open=people&person=Sam%20Taylor');
   const p = (x) => JSON.parse(JSON.stringify(L.neonLinkParams(x)));
-  assert.deepEqual(p({ open: 'people', person: ' Sam Taylor ' }), { name: 'people', tab: ['neon-people', 'neon-people'], project: '', mode: 'gantt', person: 'Sam Taylor' });
+  assert.deepEqual(p({ open: 'people', person: ' Sam Taylor ' }), { name: 'people', tab: ['neon-people', 'neon-people'], project: '', mode: 'gantt', person: 'Sam Taylor', week: '' });
   const people = [{ path: 'People/@Sam Taylor.md', name: 'Sam Taylor' }, { path: 'Team/Priya Shah.md', name: 'Priya Shah' }];
   const m = (q) => (L.neonPersonMatch(people, q) || {}).path || null;
   assert.equal(m('Sam Taylor'), 'People/@Sam Taylor.md');
@@ -68,4 +68,18 @@ test('folders starting with "_" (left out by default): only folders count, not a
   assert.equal(graphHiddenPath('Notes/_draft.md', false), false); // a note's own name doesn't count, only folders
   assert.equal(graphHiddenPath('2.Resources/_claude', true), true);
   assert.equal(graphHiddenPath('2.Resources', true), false);
+});
+
+test('Time links: a week, as a weekly note names it (2.0)', () => {
+  assert.equal(L.neonWeekKey('2026-51'), '2026-51'); // a weekly note's title (GGGG-WW)
+  assert.equal(L.neonWeekKey('2026-W51'), '2026-51');
+  assert.equal(L.neonWeekKey('2026w3'), '2026-03');
+  assert.equal(L.neonWeekKey('2026-54'), ''); // no week 54
+  assert.equal(L.neonWeekKey('2026-00'), '');
+  assert.equal(L.neonWeekKey('soon'), '');
+  assert.equal(L.neonWeekKey(''), '');
+  assert.equal(L.neonLinkFor('neon-time'), 'obsidian://neon-work?open=time');
+  assert.equal(L.neonLinkFor('neon-time', { week: '2026-51' }), 'obsidian://neon-work?open=time&week=2026-51');
+  assert.equal(L.neonLinkParams({ open: 'time', week: '2026-W51' }).week, '2026-51');
+  assert.equal(L.neonLinkParams({ open: 'time', week: 'x' }).week, '');
 });

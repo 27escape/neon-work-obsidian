@@ -1,9 +1,10 @@
 /* ---- links to the plugin's tabs (fork) ---------------------------------------------------------------------------
  * A note can link to a tab with an Obsidian URL, as a Markdown link: [Projects](obsidian://neon-work?open=projects).
  *   open: dashboard, projects, tasks, research, time, inbox, cards, graph, week, planning (with &project=<note path or
- *         name>, and &mode=gantt, board, graph or list), or people (2.0; with &person=<name or note path> for one person)
+ *         name>, and &mode=gantt, board, graph or list), or people (2.0; with &person=<name or note path> for one person);
+ *         time can add &week=GGGG-WW (2.0; as a weekly note's title, 2026-51 or 2026-W51)
  * The command "Copy a link to this tab" puts such a link for the tab in front on the clipboard, ready to paste.
- * neonLinkFor / neonLinkParams / neonPersonMatch are pure (tested). */
+ * neonLinkFor / neonLinkParams / neonPersonMatch / neonWeekKey are pure (tested). */
 
 // the tabs a link can open: name → [module id, view type]
 const NEON_LINK_TABS = {
@@ -31,8 +32,16 @@ function neonLinkFor(type, state = {}) {
     url += `&project=${encodeURIComponent(state.path)}`;
     if (NEON_LINK_MODES.includes(state.mode) && state.mode !== 'gantt') url += `&mode=${state.mode}`;
   }
+  if (name === 'time' && neonWeekKey(state.week)) url += `&week=${neonWeekKey(state.week)}`;
   if (name === 'people' && state.person) url += `&person=${encodeURIComponent(neonPersonName(state.person))}`;
   return url;
+}
+/** An ISO week as GGGG-WW from 2026-51, 2026-W51 or 2026w51 (pure); '' when it isn't one (weeks 1–53). */
+function neonWeekKey(text) {
+  const m = /^(\d{4})-?[Ww]?(\d{1,2})$/.exec(String(text || '').trim());
+  if (!m) return '';
+  const wk = parseInt(m[2], 10);
+  return wk >= 1 && wk <= 53 ? `${m[1]}-${String(wk).padStart(2, '0')}` : '';
 }
 /** A person's name from their note's path: the file name without .md and a leading @ (as People names them). */
 function neonPersonName(path) {
@@ -49,7 +58,7 @@ function neonPersonMatch(people, q) {
 /** What a link asks for (pure): { name, tab: [module, view] | null, project, mode, person }. */
 function neonLinkParams(params) {
   const name = String((params && (params.open || params.view)) || 'dashboard').trim().toLowerCase();
-  return { name, tab: NEON_LINK_TABS[name] || null, project: String((params && params.project) || '').trim(), mode: NEON_LINK_MODES.includes(params && params.mode) ? params.mode : 'gantt', person: String((params && params.person) || '').trim() };
+  return { name, tab: NEON_LINK_TABS[name] || null, project: String((params && params.project) || '').trim(), mode: NEON_LINK_MODES.includes(params && params.mode) ? params.mode : 'gantt', person: String((params && params.person) || '').trim(), week: neonWeekKey(params && params.week) };
 }
 
 Object.assign(NeonMother.prototype, {
@@ -77,12 +86,18 @@ Object.assign(NeonMother.prototype, {
   },
   /** Open the tab a link asks for. */
   async openFromLink(params) {
-    const { name, tab, project, mode, person } = neonLinkParams(params);
+    const { name, tab, project, mode, person, week } = neonLinkParams(params);
     if (!tab) return void new Notice(`${appName()}: no tab called "${name}". Links can open ${Object.keys(NEON_LINK_TABS).join(', ')}.`);
     const [id, type] = tab;
     const mod = this.modules.get(id);
     if (!mod) return void new Notice(`${appName()}: ${SECTION_LABEL[id] || id} is switched off (Settings → ${appName()}).`);
     if (name === 'people') return this.openPersonLink(mod, type, person);
+    if (name === 'time' && week) {
+      await activateView(this.app, type, 'tab');
+      const view = this.app.workspace.getActiveViewOfType(ItemView);
+      if (view && view.getViewType() === type && view.showWeek) view.showWeek(week);
+      return;
+    }
     if (name !== 'planning') return void (await activateView(this.app, type, 'tab'));
     const f = project ? this.app.metadataCache.getFirstLinkpathDest(project.replace(/\.md$/i, ''), '') || this.app.vault.getAbstractFileByPath(normalizePath(project)) : null;
     const scope = f ? planScopeOf(this.app, f) || (f instanceof TFolder ? { kind: 'folder', path: f.path } : null) : null;

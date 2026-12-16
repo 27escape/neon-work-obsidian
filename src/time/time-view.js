@@ -33,6 +33,18 @@ class TimeView extends ItemView {
     this.unmountPattern();
     this.contentEl.empty();
   }
+  /** Show a week (GGGG-WW, from a link; 2.0): today when it is this week, else that week's Monday. */
+  showWeek(week) {
+    const mon = moment(week, 'GGGG-WW').startOf('isoWeek');
+    if (!mon.isValid()) return;
+    const today = moment().startOf('day');
+    this.cursor = today.isSame(mon, 'isoWeek') ? today : mon;
+    this.render();
+  }
+  /** For "Copy a link to this tab": the week shown, when it isn't this week (kernel links.js, 2.0). */
+  linkState() {
+    return this.cursor.isSame(moment(), 'isoWeek') ? {} : { week: this.cursor.format('GGGG-WW') };
+  }
   /** The dashboard's dot pattern behind the cards, when the Dashboard module is on. */
   mountPattern() {
     this.unmountPattern();
