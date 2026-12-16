@@ -137,7 +137,7 @@ Object.assign(NeonTasks.prototype, {
   },
   /** A Calendar entry as a row the tick box and pencil work on. */
   entryTask(e, meta) {
-    return { file: e.file, line: e.line, raw: e.raw || e.text, display: e.text, due: e.mark === 'due' ? e.date : null, group: 'later', doing: e.kind === 'doing', quick: e.note === 'Todo', mark: e, projectName: e.project, scope: e.scope || null, metaText: meta.filter(Boolean).join(' · '), closed: e.kind === 'done' || e.kind === 'cancelled', fixed: e.mark === 'project' || !e.raw };
+    return { file: e.file, line: e.line, raw: e.raw || e.text, display: e.text, due: e.mark === 'due' ? e.date : null, group: 'later', doing: e.kind === 'doing', box: e.box, quick: e.note === 'Todo', mark: e, projectName: e.project, scope: e.scope || null, metaText: meta.filter(Boolean).join(' · '), closed: e.kind === 'done' || e.kind === 'cancelled', fixed: e.mark === 'project' || !e.raw };
   },
   /** The All view's groups: Overdue, Today, Later (by the 📅 date, as before). */
   allGroups(items) {
@@ -169,7 +169,13 @@ Object.assign(NeonTasks.prototype, {
       const d = moment(t.due);
       meta.createSpan({ cls: `nt-due is-${t.group}`, text: t.group === 'today' ? 'today' : d.format('D MMM') });
     } else if (t.carried) meta.createSpan({ cls: 'nt-due is-carried', text: `from ${t.carried.format('ddd')}` });
-    if (t.doing) tip(box, 'In progress · click when done');
+    const status = taskBoxName(t.box || (t.doing ? '/' : ' ')); // 2.0: [/], [>], [<], [!], [?] show in the box
+    if (status) {
+      box.addClass('has-status');
+      box.dataset.task = t.box || '/';
+      if (t.box && t.box !== '/') box.createSpan({ cls: 'nt-check-sign', text: t.box });
+      tip(box, `${status} · click when done`);
+    }
     const src = t.metaText ? meta.lastChild : meta.createSpan({ cls: 'nt-src', text: inTodo ? '' : t.quick ? 'Todo' : t.projectName || t.file.basename });
     if (!meta.textContent) meta.remove();
     tip(src, t.file.path);

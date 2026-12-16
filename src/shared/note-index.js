@@ -14,7 +14,7 @@ class NoteIndex {
     const cache = this.app.metadataCache.getFileCache(file) || null;
     const fm = (cache && cache.frontmatter) || null;
     const lis = (cache && cache.listItems) || [];
-    return { file, cache, fm, tags: fmTags(fm), openTasks: lis.some((li) => li.task === ' ' || li.task === '/'), doneTasks: lis.some((li) => li.task === 'x' || li.task === 'X') };
+    return { file, cache, fm, tags: fmTags(fm), openTasks: lis.some((li) => taskBoxOpen(li.task)), doneTasks: lis.some((li) => li.task === 'x' || li.task === 'X') };
   }
   build() {
     this.map = new Map();

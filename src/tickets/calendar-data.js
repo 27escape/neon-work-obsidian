@@ -43,7 +43,7 @@ Object.assign(NeonProjects.prototype, {
         const kind = planBarKind(t, planState(t, byId, today));
         info.set(`${t.file.path}:${t.line}`, { kind, project: p.title, scope, customer: base.customer });
         if (!(t.due || t.start || t.scheduled || t.done)) continue;
-        for (const m of calMarkers(t, kind, today)) out.push({ ...base, ...m, key: `${t.file.path}:${t.line}`, text: planText(t.raw) || t.raw, raw: t.raw, note: t.file.basename, file: t.file, line: t.line });
+        for (const m of calMarkers(t, kind, today)) out.push({ ...base, ...m, key: `${t.file.path}:${t.line}`, text: planText(t.raw) || t.raw, raw: t.raw, box: t.box, note: t.file.basename, file: t.file, line: t.line });
       }
     }
     out.push(...(await this.calOtherTasks(inProjects, today)));

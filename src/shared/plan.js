@@ -45,6 +45,18 @@ function planOwners(raw) {
 // [~]: paused (maybe never): in the plan, off the schedule (no days), never overdue; what waits for it waits
 const PLAN_STATES = { ' ': 'todo', '/': 'doing', '!': 'todo', '?': 'todo', '>': 'todo', '<': 'todo', '~': 'paused', x: 'done', X: 'done', '-': 'cancelled' };
 
+// 2.0: the Tasks and Todo cards list every open box (todo or in progress here), so [>], [<], [!] and [?] too;
+// paused, cancelled and done boxes stay off them (Kevin, 16 Dec). Names for the card's tip:
+const TASK_BOX_NAMES = { '/': 'In progress', '>': 'Rescheduled', '<': 'Scheduled', '!': 'Important', '?': 'Question' };
+/** Whether a checkbox character is an open task (pure). */
+function taskBoxOpen(c) {
+  return PLAN_STATES[c] === 'todo' || PLAN_STATES[c] === 'doing';
+}
+/** The name of an open box's status, '' for a plain [ ] (pure). */
+function taskBoxName(c) {
+  return TASK_BOX_NAMES[c] || '';
+}
+
 /** A task from one line (the text after the checkbox is `raw`), or null. `at` adds file, line, phase… */
 function planTask(line, at = {}) {
   const m = String(line || '').replace(/\r$/, '').match(PLAN_BOX_RE);

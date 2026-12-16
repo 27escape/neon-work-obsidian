@@ -41,6 +41,29 @@
 .nt-check:hover {
   border-color: var(--nd-go, var(--interactive-accent));
 }
+/* 2.0: a task's status in its box: [/] half filled, [>] [<] [!] [?] as their sign (Kevin, 16 Dec) */
+.nt-check.has-status {
+  display: grid;
+  place-items: center;
+  border-color: var(--nd-info, var(--interactive-accent));
+}
+.nt-check.has-status[data-task='/'] {
+  background: linear-gradient(to top, var(--nd-info, var(--interactive-accent)) 50%, transparent 50%);
+}
+.nt-check-sign {
+  font: 700 10px / 1 var(--nd-mono, var(--font-monospace));
+  color: var(--nd-info, var(--interactive-accent));
+  pointer-events: none;
+}
+.nt-check.has-status[data-task='!'] {
+  border-color: var(--nd-warn, var(--text-warning));
+}
+.nt-check.has-status[data-task='!'] .nt-check-sign {
+  color: var(--nd-warn, var(--text-warning));
+}
+.nt-task.is-done .nt-check-sign {
+  display: none;
+}
 .nt-task.is-done .nt-check {
   background: var(--nd-go, var(--interactive-accent));
   border-color: var(--nd-go, var(--interactive-accent));

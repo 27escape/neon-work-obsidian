@@ -12,7 +12,7 @@ Object.assign(NeonTasks.prototype, {
   },
   /** Could this note hold tasks we show? (cheap: metadata only) */
   mayHoldTasks(f, cache) {
-    return !!(cache && cache.listItems && cache.listItems.some((li) => li.task === ' ' || li.task === '/'));
+    return !!(cache && cache.listItems && cache.listItems.some((li) => taskBoxOpen(li.task)));
   },
   /**
    * Open tasks ([ ] and [/]) from: lines with the task tag anywhere (fork, Tasks-plugin style), notes tagged
@@ -43,7 +43,7 @@ Object.assign(NeonTasks.prototype, {
     }
     const out = [];
     for (const { f, cache, daily, all, inProject } of sources.values()) {
-      const lis = cache.listItems.filter((li) => li.task === ' ' || li.task === '/');
+      const lis = cache.listItems.filter((li) => taskBoxOpen(li.task));
       const lines = (await app.vault.cachedRead(f)).split('\n');
       for (const li of lis) {
         const line = (lines[li.position.start.line] || '').replace(/\r$/, '');
@@ -93,10 +93,10 @@ Object.assign(NeonTasks.prototype, {
     const lines = (await this.app.vault.cachedRead(f)).split('\n');
     const out = [];
     for (const li of cache.listItems) {
-      if (li.task !== ' ' && li.task !== '/') continue;
+      if (!taskBoxOpen(li.task)) continue;
       const m = (lines[li.position.start.line] || '').replace(/\r$/, '').match(TASK_LINE_RE);
       if (!m || !m[1].trim()) continue;
-      out.push({ file: f, line: li.position.start.line, raw: m[1], ...taskGroup(m[1], null, todayKey), doing: li.task === '/', carried: null, display: taskDisplay(m[1], tag), quick: true });
+      out.push({ file: f, line: li.position.start.line, raw: m[1], ...taskGroup(m[1], null, todayKey), doing: li.task === '/', box: li.task, carried: null, display: taskDisplay(m[1], tag), quick: true });
     }
     return out;
   },

@@ -12,6 +12,9 @@ modified: 2026-11-13
 - [ ] #task renew the professional membership ➕ 2026-11-02 📅 2027-04-30
 - [ ] #task expenses for the Acme site visits ➕ 2026-11-06 ⏳ 2026-11-14 📅 2027-01-31
 - [x] #task update the laptop to the new build ➕ 2026-11-02 ✅ 2026-11-16
+- [>] #task move the Globex renewal call to the new year ➕ 2026-11-12 📅 2027-01-12
+- [?] #task which expenses tool do Northwind Traders use? ➕ 2026-11-12
+- [~] #task tidy the old photo archive ➕ 2026-11-12
 
 ## Learning
 

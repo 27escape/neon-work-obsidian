@@ -36,9 +36,9 @@ const PROP_ORDER = [
   'projects', 'school', 'admin', 'operations', 'untracked',
   'created', 'due', 'remind', 'completed', 'waiting_on', 'follow_up', 'waiting_since', 'jira', 'cover',
 ];
-// fork: "[/]" (in progress, Tasks plugin) is an open task too
-const TASK_LINE_RE = /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[[ /]\]\s+(.*)$/;
-const OPEN_BOX_RE = /\[[ /]\]/;
+// fork: "[/]" (in progress, Tasks plugin) is an open task too; 2.0: so are [>], [<], [!] and [?] (taskBoxOpen)
+const TASK_LINE_RE = /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[[ \/><!?]\]\s+(.*)$/;
+const OPEN_BOX_RE = /\[[ \/><!?]\]/;
 const escTag = (tag) => tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** fork: the task tag setting may list several tags ("#task, #todo"); the first is used for new tasks. */
 function taskTags(tag) {
