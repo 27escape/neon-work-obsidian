@@ -68,6 +68,17 @@ each; anything longer moves to the README section the help shows.
 **Removed:** our search box, levels, "Do this first" block, folding groups, `settings-groups.js`, the module tabs'
 `display()` code and `SettingsCapture` in the kernel. Settings synced from another device call the tab's `update()`.
 
+## Theme (Kevin, 16 Dec)
+
+- The Write section is renamed **Theme** in the UI (section label, module name in `tools/files.json` with `old` kept,
+  README heading and help topic title); its id stays `neon-write`, so saved settings carry on.
+- The **Theme** page has two groups: **Palette and pattern** — the Dashboard's *Applies to*, *Theme* (shown as
+  *Palette*) and *Pattern*, moved from the Dashboard's Look group, still stored in the Dashboard's settings (keys routed
+  to `neon-deck`) — and **In notes** — today's Write settings, with *Use theme in notes* as the module switch.
+- The Theme page shows on phones and tablets (palettes are set per device kind); *In notes* is desktop only, as Write is.
+- The Dashboard keeps *Your name*, *Buttons on phones and tablets* and *Open dashboard on startup*.
+- Kevin's calls: the module switch is the first row inside each section page; *Detect settings* stays on the main page.
+
 ## Tests
 
 - Every module's `settingItems()` is pure and loads in the unit tests: each control key exists in that module's
