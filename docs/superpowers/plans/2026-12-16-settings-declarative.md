@@ -55,7 +55,13 @@
 - [ ] **Step 2–4:** fail, implement, pass (all tests, build, check).
 - [ ] **Step 5: Commit** "Settings: People on the new page".
 
-### Task 3: Tasks · Task 4: Projects (incl. Planning) · Task 5: Research · Task 6: Dashboard · Task 7: Time and Write
+### Task 3: Tasks · Task 4: Projects (incl. Planning) · Task 5: Research · Task 6: Dashboard · Task 7: Time and Theme
+Task 6 (Dashboard) leaves *Applies to*, *Theme* and *Pattern* out of its own page and offers them as `themeItems()` (keys
+local to `neon-deck`). Task 7 renames Write to **Theme** (SECTION_LABEL, `tools/files.json` module name with `old: 'Write'`
+kept, README heading `### Theme`, help topic title) and builds the Theme page: group **Palette and pattern** = the
+Dashboard's `themeItems()` prefixed `neon-deck`, shown whenever the Dashboard runs; group **In notes** = *Use theme in
+notes* (the `neon-write` switch, hidden on phones and tablets) and Write's own items. The Theme page is visible on every
+device; the kernel's page builder allows a page to take items from more than one module (each prefixed by its own id).
 Each as Task 2: rewrite the module's `settings.js` into `settingItems()` + `onSettingChanged` (today's `onChange` side effects), drop its `addSettingTab`, keep every key the old tab set (the test lists them, taken from the old file's `s.<key> =` assignments before it is rewritten), `settingsLint` clean, descriptions cut to one sentence (anything longer moves into the README section the help shows), groups marked `adv` today go under **Advanced**, lists use `type: 'list'`. Test files `test/<module>-settings.test.mjs`. Commit per module.
 
 ### Task 8: Remove the old page; docs
