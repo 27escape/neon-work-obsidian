@@ -2,6 +2,16 @@
  * Option C (Kevin, 15 Dec): a name line, four tiles, then boxes: history, tasks, projects on the left, and on the right a
  * larger Last time with the last two contacts (see peopleRenderPerson). */
 
+// 2.0: property names as words beside a person's name: jobtitle → Job title, reports_to → Reports to (Kevin, 16 Dec)
+const NP_PROP_WORDS = { jobtitle: 'job title', reportsto: 'reports to', startdate: 'start date', enddate: 'end date', phonenumber: 'phone number', linemanager: 'line manager', workphone: 'work phone' };
+/** A property's name for people to read (pure): words split at _, -, spaces and capitals, a few run-together ones known. */
+function npPropLabel(key) {
+  const k = String(key || '').trim();
+  const flat = k.toLowerCase().replace(/[\s_-]+/g, '');
+  const words = NP_PROP_WORDS[flat] || k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').toLowerCase().trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : '';
+}
+
 const NP_STATE_TEXT = { overdue: 'overdue', never: 'never contacted', soon: 'due soon', ok: 'in touch', off: 'no contact interval set' };
 const NP_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -117,7 +127,14 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
   head.createEl('h2', { cls: 'np-name', text: person.name });
   if (person.customer) head.createSpan({ cls: 'np-chip', text: npPlain(person.customer) });
   const props = person.props.filter(([k]) => k !== 'customer');
-  if (props.length) head.createSpan({ cls: 'np-props', text: props.map(([k, v]) => `${k} ${npPlain(v)}`).join(' · ') });
+  if (props.length) {
+    const el = head.createSpan('np-props');
+    props.forEach(([k, v], i) => {
+      if (i) el.appendText(' · ');
+      el.createSpan({ cls: 'np-prop-k', text: `${npPropLabel(k)} ` });
+      el.appendText(npPlain(v));
+    });
+  }
   const acts = head.createDiv('np-acts');
   if (file) button(acts, { icon: 'file-text', text: 'Open note', cls: 'nd-action', onClick: (e) => openFile(app, file, e) });
   button(acts, { icon: 'message-circle', text: 'Spoke today', cls: 'nd-action', onClick: () => plugin.spokeToday(person.path) });

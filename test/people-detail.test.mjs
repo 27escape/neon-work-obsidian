@@ -73,3 +73,15 @@ test('Kevin (16 Dec): a person box in the grid shows the status and the last con
   assert.deepEqual(plain(P5.peopleBoxText({ status: { state: 'never', days: 0 }, last: null })), { status: 'Never contacted', last: 'No contact found' });
   assert.deepEqual(plain(P5.peopleBoxText({ status: { state: 'ok', days: 9 }, last: '2026-12-10' })), { status: 'In touch · due in 9 days', last: 'Last spoke 10 Dec' });
 });
+
+test('property names read as words on a person’s page (2.0)', () => {
+  const { npPropLabel } = load('neon-people', ['npPropLabel']);
+  assert.equal(npPropLabel('jobtitle'), 'Job title');
+  assert.equal(npPropLabel('reportsto'), 'Reports to');
+  assert.equal(npPropLabel('reports_to'), 'Reports to');
+  assert.equal(npPropLabel('job-title'), 'Job title');
+  assert.equal(npPropLabel('startDate'), 'Start date');
+  assert.equal(npPropLabel('location'), 'Location');
+  assert.equal(npPropLabel('phone number'), 'Phone number');
+  assert.equal(npPropLabel(''), '');
+});

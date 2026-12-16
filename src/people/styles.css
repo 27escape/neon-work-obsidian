@@ -304,3 +304,7 @@ body.is-phone .np-main {
   min-width: 260px;
   min-height: 3.2em;
 }
+.np-prop-k {
+  color: var(--text-faint);
+  font-size: 0.85em;
+}
