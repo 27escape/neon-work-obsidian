@@ -71,7 +71,7 @@ The plugin has six parts (Planning is part of Projects). Each can be switched of
 - **Reminders** appear inside Obsidian, once a day per project, when a project is overdue, due soon or past its remind date.
 - **Settings** (*Settings → Neon Work → Projects*): the *Advanced* group holds the group name (Customer by default, Area for a PARA vault), the group properties (tried in order; a value can be a name, a link such as `[[Photography]]` or a link to a note inside a group folder, and without one the folder the note is in decides), the groups folder (each folder inside it is a group, and a note in one, at any depth, belongs to it), *Not groups*, the project folders (each folder directly inside is a project too, unless it already holds a tagged project note; its status and dates come from a note named like the folder, else one with a status, else its index note), where new projects go (`<groups folder>/<group>/<projects folder name>/`, else *Project folder*), and the project template (`{{title}}`, `{{date}}`, `<% tp.file.title %>` and `<% tp.date.now() %>` are filled in; empty gives title, tags, started, due, completed and status). The status values are comma-separated and in the order offered; their group decides how a project is counted and coloured, unknown values count as not started, and changing a status only updates properties. Planning's *Planning reports folder* is also used when a project has no suitable folder of its own (a note at the vault root, or directly in the project folders); *Copy into reports* never copies tags, aliases, status, started, due, completed and cancelled, so a report never counts as a project; the *Holidays notes* name, the *You* setting, plan problems and field shading are described under Planning below.
 
-![The Projects tab with its timeline](docs/screenshots/projects-tab.png)
+![The Projects tab: counts, the timeline by customer, and each project with its state and forecast](docs/screenshots/projects.png)
 
 ### Links to the plugin's tabs
 
@@ -92,6 +92,8 @@ A lightweight planner over the tasks already in a project note (or a project fol
 ![Planning: the board, by phase](docs/screenshots/planning-board.png)
 
 ![Planning: the list, with priority and slip](docs/screenshots/planning-list.png)
+
+![Planning: the graph, tasks grouped by phase, arrows from what each one waits for](docs/screenshots/planning-graph.png)
 
 - **Task editor:** click any task (or right-click in the note: *Planning: edit this task*; also a command, so it can have a hotkey). Description, status, priority, phase, owners, duration or milestone, markers, depends on / blocks (loops can't be made), dates (type them, or pick from the plugin's calendar with the button beside each: weekends, holidays and closures greyed, your own time off striped on your tasks (set **You** in *Settings → Projects*) and anyone else's underlined in orange, named on tap, the plan's own start and finish outlined, the reason shown on hover or tap; any day can still be picked; on phones and tablets the field opens this calendar too; a ✅ Done date marks the task done, so finished work can be filled in afterwards), and an id given automatically; a preview shows exactly what will be written. A **Parent** field moves the task under another one (with its own subtasks and steps, one level in) or back out to a task of its own; **Add subtask** opens a new task under the one you are editing. **New task** follows the selected task. **Cancel task** marks it ❌ (it stays in the note); **Delete task…** removes it and its steps, takes its id out of the tasks that depend on it, and asks first, listing all of that.
 
@@ -149,6 +151,10 @@ Keep in touch with the people you work with, from notes as you already write the
 - **The People card** on the dashboard: who is overdue, due soon and dates coming up; a name opens the **People tab**: a grid of everyone by customer, each box coloured by status with their last contact; click one for their page (‹ Everyone goes back), with their details, last contact, dates, open tasks that link them, projects they own tasks in (with their late tasks), coming time off from the Holidays notes, and the last dated heading in their note.
 - Read only, apart from **Spoke today**, which writes `last_contact` (refused while read-only is on).
 
+![The People tab: everyone by customer, coloured by whether they are due](docs/screenshots/people.png)
+
+![One person: status, last spoke, due and open tasks; contact history, the last two conversations, projects, dates and time off](docs/screenshots/people-person.png)
+
 ### Time
 
 - **Automatic time** per customer while you work in a note, plus manual entries, breaks, a workday timer and overtime.
@@ -187,7 +193,11 @@ Everything is under *Settings → Neon Work*, drawn by Obsidian itself (it needs
 - **Start-up:** safe mode and the last start-up details for this device.
 - **Version.**
 
+![Settings → Neon Work: read-only, base folder, a page per section, start-up and version](docs/screenshots/settings.png)
+
 Each section's page starts with *Use <Section>* (its switch), then its settings in groups, with an **Advanced** group at the end for paths, conventions and other things you rarely change, and finishes with *Help for <Section>*. Switch a section off and its page shows only *Use <Section>* and its help. Time and Theme's notes options are hidden on phones and tablets.
+
+![The Projects page: Use Projects, then Projects, Planning and Dashboard and reminders](docs/screenshots/settings-projects.png)
 
 The **Theme** page holds the palette and pattern (they need the Dashboard on) and, under *In notes*, the theme in your notes: fonts, tables, dividers and the writing window.
 
