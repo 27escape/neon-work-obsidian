@@ -28,7 +28,6 @@ class NeonTasks extends Plugin {
     // they deleted empty properties (e.g. due: and completed: from your templates) and imposed upstream categories
     this.addCommand({ id: 'add-global-task', name: 'Add a task to Todo', callback: () => new PromptModal(this.app, { title: 'Add to Todo', placeholder: 'Goes at the top of your Todo note', cta: 'Add', onSubmit: (v) => this.addQuickTask(v) }).open() });
     this.addCommand({ id: 'uncategorised', name: 'Show new notes without a category', callback: () => new UncategorisedModal(this, this.uncategorised()).open() });
-    this.addSettingTab(new NeonTasksSettingTab(this.app, this));
     this.buildStatus();
 
     const changed = debounce(() => this.emit(), 250, true);
