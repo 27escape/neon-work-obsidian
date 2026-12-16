@@ -33,6 +33,10 @@ class PeopleView extends ItemView {
   async onClose() {
     this.contentEl.empty();
   }
+  /** For "Copy a link to this tab": the person shown, if any (kernel links.js, 2.0). */
+  linkState() {
+    return this.current ? { person: this.current } : {};
+  }
   /** A person's page, or the grid (path null). */
   showPerson(path) {
     this.current = path || null;

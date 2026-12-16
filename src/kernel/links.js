@@ -1,9 +1,9 @@
 /* ---- links to the plugin's tabs (fork) ---------------------------------------------------------------------------
  * A note can link to a tab with an Obsidian URL, as a Markdown link: [Projects](obsidian://neon-work?open=projects).
- *   open: dashboard, projects, tasks, research, time, inbox, cards, graph, or planning (with &project=<note path or
- *         name>, and &mode=gantt, board, graph or list)
+ *   open: dashboard, projects, tasks, research, time, inbox, cards, graph, week, planning (with &project=<note path or
+ *         name>, and &mode=gantt, board, graph or list), or people (2.0; with &person=<name or note path> for one person)
  * The command "Copy a link to this tab" puts such a link for the tab in front on the clipboard, ready to paste.
- * neonLinkFor / neonLinkParams are pure (tested). */
+ * neonLinkFor / neonLinkParams / neonPersonMatch are pure (tested). */
 
 // the tabs a link can open: name → [module id, view type]
 const NEON_LINK_TABS = {
@@ -17,6 +17,7 @@ const NEON_LINK_TABS = {
   research: ['neon-research', 'neon-research'],
   time: ['neon-time', 'neon-time'],
   week: ['neon-deck', 'neon-week'], // 1.8: This week
+  people: ['neon-people', 'neon-people'], // 2.0: People (&person= for one person)
 };
 const NEON_LINK_MODES = ['gantt', 'board', 'graph', 'list'];
 
@@ -30,12 +31,25 @@ function neonLinkFor(type, state = {}) {
     url += `&project=${encodeURIComponent(state.path)}`;
     if (NEON_LINK_MODES.includes(state.mode) && state.mode !== 'gantt') url += `&mode=${state.mode}`;
   }
+  if (name === 'people' && state.person) url += `&person=${encodeURIComponent(neonPersonName(state.person))}`;
   return url;
 }
-/** What a link asks for (pure): { name, tab: [module, view] | null, project, mode }. */
+/** A person's name from their note's path: the file name without .md and a leading @ (as People names them). */
+function neonPersonName(path) {
+  return String(path || '').split('/').pop().replace(/\.md$/i, '').replace(/^@/, '').trim();
+}
+/** The person a link names (pure): by name (any case, with or without @) or by note path (with or without .md); null if none. */
+function neonPersonMatch(people, q) {
+  const key = String(q || '').trim().toLowerCase();
+  if (!key) return null;
+  const path = key.endsWith('.md') ? key : `${key}.md`;
+  const bare = key.replace(/^@/, '');
+  return (people || []).find((p) => p.path.toLowerCase() === path) || (people || []).find((p) => String(p.name).toLowerCase() === bare || neonPersonName(p.path).toLowerCase() === bare) || null;
+}
+/** What a link asks for (pure): { name, tab: [module, view] | null, project, mode, person }. */
 function neonLinkParams(params) {
   const name = String((params && (params.open || params.view)) || 'dashboard').trim().toLowerCase();
-  return { name, tab: NEON_LINK_TABS[name] || null, project: String((params && params.project) || '').trim(), mode: NEON_LINK_MODES.includes(params && params.mode) ? params.mode : 'gantt' };
+  return { name, tab: NEON_LINK_TABS[name] || null, project: String((params && params.project) || '').trim(), mode: NEON_LINK_MODES.includes(params && params.mode) ? params.mode : 'gantt', person: String((params && params.person) || '').trim() };
 }
 
 Object.assign(NeonMother.prototype, {
@@ -47,10 +61,11 @@ Object.assign(NeonMother.prototype, {
       name: 'Copy a link to this tab',
       checkCallback: (checking) => {
         const view = this.app.workspace.getActiveViewOfType(ItemView);
-        const url = view ? neonLinkFor(view.getViewType(), view.plan || {}) : '';
+        const state = view ? view.plan || (view.linkState && view.linkState()) || {} : {};
+        const url = view ? neonLinkFor(view.getViewType(), state) : '';
         if (!url) return false;
         if (!checking) {
-          const md = `[${view.getDisplayText()}](${url})`;
+          const md = `[${state.person ? neonPersonName(state.person) : view.getDisplayText()}](${url})`;
           navigator.clipboard.writeText(md).then(
             () => new Notice(`Copied: ${md}`),
             () => new Notice(`Couldn't copy. The link is: ${md}`, 10000),
@@ -62,15 +77,24 @@ Object.assign(NeonMother.prototype, {
   },
   /** Open the tab a link asks for. */
   async openFromLink(params) {
-    const { name, tab, project, mode } = neonLinkParams(params);
+    const { name, tab, project, mode, person } = neonLinkParams(params);
     if (!tab) return void new Notice(`${appName()}: no tab called "${name}". Links can open ${Object.keys(NEON_LINK_TABS).join(', ')}.`);
     const [id, type] = tab;
     const mod = this.modules.get(id);
     if (!mod) return void new Notice(`${appName()}: ${SECTION_LABEL[id] || id} is switched off (Settings → ${appName()}).`);
+    if (name === 'people') return this.openPersonLink(mod, type, person);
     if (name !== 'planning') return void (await activateView(this.app, type, 'tab'));
     const f = project ? this.app.metadataCache.getFirstLinkpathDest(project.replace(/\.md$/i, ''), '') || this.app.vault.getAbstractFileByPath(normalizePath(project)) : null;
     const scope = f ? planScopeOf(this.app, f) || (f instanceof TFolder ? { kind: 'folder', path: f.path } : null) : null;
     if (!scope) return void new Notice(`${appName()}: no project "${project || '?'}" to plan. Use &project= with the project note's name or path.`);
     if (mod.openPlan) await mod.openPlan(scope, mode);
+  },
+  /** People: the page, then the person a link names (2.0); a notice when no one matches. */
+  async openPersonLink(mod, type, person) {
+    const p = person ? neonPersonMatch(await mod.people(), person) : null;
+    if (person && !p) new Notice(`${appName()}: no person "${person}". Use &person= with their name or note path.`);
+    await activateView(this.app, type, 'tab');
+    const view = this.app.workspace.getActiveViewOfType(ItemView); // the People tab activateView just brought forward
+    if (view && view.getViewType() === type && view.showPerson) view.showPerson(p ? p.path : null);
   },
 });

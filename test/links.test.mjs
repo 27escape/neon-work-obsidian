@@ -9,7 +9,7 @@ const o = JSON.parse(fs.readFileSync(new URL('../tools/files.json', import.meta.
 const src = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 class Stub {}
 const obsidian = new Proxy({ moment: () => ({}), normalizePath: (p) => p, debounce: (f) => f, getAllTags: () => [], Platform: {} }, { get: (t, k) => (k in t ? t[k] : Stub) });
-const code = [...o.shared, ...o.kernel].map(src).join('\n') + '\n;({ neonLinkFor, neonLinkParams })';
+const code = [...o.shared, ...o.kernel].map(src).join('\n') + '\n;({ neonLinkFor, neonLinkParams, neonPersonMatch })';
 const L = vm.runInNewContext(code, { require: (r) => (r === 'obsidian' ? obsidian : {}), module: {}, window: { setTimeout: () => 0, clearTimeout() {} }, document: {}, console });
 
 test('links to tabs: from a tab, and what a link asks for', () => {
@@ -20,11 +20,27 @@ test('links to tabs: from a tab, and what a link asks for', () => {
   assert.equal(L.neonLinkFor('neon-plan', {}), ''); // a Planning tab without a project
   assert.equal(L.neonLinkFor('markdown'), '');
   const p = (x) => JSON.parse(JSON.stringify(L.neonLinkParams(x)));
-  assert.deepEqual(p({ open: 'Projects' }), { name: 'projects', tab: ['neon-tickets', 'neon-deck-tickets'], project: '', mode: 'gantt' });
-  assert.deepEqual(p({ open: 'planning', project: 'Pilot - Live Analytics', mode: 'list' }), { name: 'planning', tab: ['neon-tickets', 'neon-plan'], project: 'Pilot - Live Analytics', mode: 'list' });
+  assert.deepEqual(p({ open: 'Projects' }), { name: 'projects', tab: ['neon-tickets', 'neon-deck-tickets'], project: '', mode: 'gantt', person: '' });
+  assert.deepEqual(p({ open: 'planning', project: 'Pilot - Live Analytics', mode: 'list' }), { name: 'planning', tab: ['neon-tickets', 'neon-plan'], project: 'Pilot - Live Analytics', mode: 'list', person: '' });
   assert.equal(p({}).name, 'dashboard');
   assert.equal(p({ open: 'nothing' }).tab, null);
   assert.equal(p({ open: 'planning', mode: 'x' }).mode, 'gantt');
+});
+
+test('People links: the page, or one person by name or path (2.0)', () => {
+  assert.equal(L.neonLinkFor('neon-people'), 'obsidian://neon-work?open=people');
+  assert.equal(L.neonLinkFor('neon-people', { person: 'People/@Sam Taylor.md' }), 'obsidian://neon-work?open=people&person=Sam%20Taylor');
+  const p = (x) => JSON.parse(JSON.stringify(L.neonLinkParams(x)));
+  assert.deepEqual(p({ open: 'people', person: ' Sam Taylor ' }), { name: 'people', tab: ['neon-people', 'neon-people'], project: '', mode: 'gantt', person: 'Sam Taylor' });
+  const people = [{ path: 'People/@Sam Taylor.md', name: 'Sam Taylor' }, { path: 'Team/Priya Shah.md', name: 'Priya Shah' }];
+  const m = (q) => (L.neonPersonMatch(people, q) || {}).path || null;
+  assert.equal(m('Sam Taylor'), 'People/@Sam Taylor.md');
+  assert.equal(m('sam taylor'), 'People/@Sam Taylor.md'); // any case
+  assert.equal(m('@Sam Taylor'), 'People/@Sam Taylor.md'); // with the @
+  assert.equal(m('People/@Sam Taylor.md'), 'People/@Sam Taylor.md'); // the path
+  assert.equal(m('Team/Priya Shah'), 'Team/Priya Shah.md'); // the path without .md
+  assert.equal(m('Jordan Lee'), null);
+  assert.equal(m(''), null);
 });
 
 test('page preview on hover: the row’s tab is the source', () => {
