@@ -41,7 +41,6 @@ class NeonProjects extends Plugin {
     cur('ticket-postpone-7', 'Project: postpone current project by 1 week', (t) => this.postpone(t, 7));
     cur('ticket-due', 'Project: set due date of current project', (t) => this.promptDate(t, 'due'));
     cur('project-note', 'Project: set note of current project', (t) => this.promptNote(t));
-    this.addSettingTab(new NeonProjectsSettingTab(this.app, this));
     this.buildStatus();
 
     // only project notes invalidate the list: typing in other notes costs nothing
