@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '2.0.0-beta.89'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '2.0.0-beta.90'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -9350,6 +9350,12 @@ class WeekView extends ItemView {
   linkState() {
     return this.offset ? { week: moment().startOf('isoWeek').add(this.offset, 'weeks').format('GGGG-WW') } : {};
   }
+  /** The Time tab at this week's Monday (2.0). */
+  async openTimeWeek(id) {
+    await activateView(this.app, 'neon-time', 'tab');
+    const v = this.app.workspace.getActiveViewOfType(ItemView);
+    if (v && v.getViewType() === 'neon-time' && v.showWeek) v.showWeek(id.replace('-W', '-'), true);
+  }
   async onOpen() {
     addHelpAction(this, 'dashboard');
     const root = this.contentEl;
@@ -9414,6 +9420,8 @@ class WeekView extends ItemView {
     // Time by customer
     if (d.time) {
       const tm = widget(grid, 'nd-week-time', 'Time', 'clock', `${weekMin(d.time.total)} worked`);
+      clickable(tm.w).addEventListener('click', () => this.openTimeWeek(d.id)); // 2.0: the Time tab at this week's Monday (Kevin, 16 Dec)
+      tip(tm.w, 'Open the Time tab at this week');
       if (!d.time.rows.length) emptyState(tm.body, 'No time recorded this week');
       const max = Math.max(1, ...d.time.rows.map((r) => r.min));
       for (const r of d.time.rows) {
@@ -12175,12 +12183,13 @@ class TimeView extends ItemView {
     this.unmountPattern();
     this.contentEl.empty();
   }
-  /** Show a week (GGGG-WW, from a link; 2.0): today when it is this week, else that week's Monday. */
-  showWeek(week) {
+  /** Show a week (GGGG-WW, from a link; 2.0): today when it is this week, else that week's Monday (always Monday with
+   * monday, as This week's Time card asks). */
+  showWeek(week, monday = false) {
     const mon = moment(week, 'GGGG-WW').startOf('isoWeek');
     if (!mon.isValid()) return;
     const today = moment().startOf('day');
-    this.cursor = today.isSame(mon, 'isoWeek') ? today : mon;
+    this.cursor = !monday && today.isSame(mon, 'isoWeek') ? today : mon;
     this.render();
   }
   /** For "Copy a link to this tab": the week shown, when it isn't this week (kernel links.js, 2.0). */

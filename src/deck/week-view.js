@@ -29,6 +29,12 @@ class WeekView extends ItemView {
   linkState() {
     return this.offset ? { week: moment().startOf('isoWeek').add(this.offset, 'weeks').format('GGGG-WW') } : {};
   }
+  /** The Time tab at this week's Monday (2.0). */
+  async openTimeWeek(id) {
+    await activateView(this.app, 'neon-time', 'tab');
+    const v = this.app.workspace.getActiveViewOfType(ItemView);
+    if (v && v.getViewType() === 'neon-time' && v.showWeek) v.showWeek(id.replace('-W', '-'), true);
+  }
   async onOpen() {
     addHelpAction(this, 'dashboard');
     const root = this.contentEl;
@@ -93,6 +99,8 @@ class WeekView extends ItemView {
     // Time by customer
     if (d.time) {
       const tm = widget(grid, 'nd-week-time', 'Time', 'clock', `${weekMin(d.time.total)} worked`);
+      clickable(tm.w).addEventListener('click', () => this.openTimeWeek(d.id)); // 2.0: the Time tab at this week's Monday (Kevin, 16 Dec)
+      tip(tm.w, 'Open the Time tab at this week');
       if (!d.time.rows.length) emptyState(tm.body, 'No time recorded this week');
       const max = Math.max(1, ...d.time.rows.map((r) => r.min));
       for (const r of d.time.rows) {

@@ -33,12 +33,13 @@ class TimeView extends ItemView {
     this.unmountPattern();
     this.contentEl.empty();
   }
-  /** Show a week (GGGG-WW, from a link; 2.0): today when it is this week, else that week's Monday. */
-  showWeek(week) {
+  /** Show a week (GGGG-WW, from a link; 2.0): today when it is this week, else that week's Monday (always Monday with
+   * monday, as This week's Time card asks). */
+  showWeek(week, monday = false) {
     const mon = moment(week, 'GGGG-WW').startOf('isoWeek');
     if (!mon.isValid()) return;
     const today = moment().startOf('day');
-    this.cursor = today.isSame(mon, 'isoWeek') ? today : mon;
+    this.cursor = !monday && today.isSame(mon, 'isoWeek') ? today : mon;
     this.render();
   }
   /** For "Copy a link to this tab": the week shown, when it isn't this week (kernel links.js, 2.0). */

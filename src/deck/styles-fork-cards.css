@@ -282,7 +282,5 @@ body.is-phone .nd-week-inner {
 .nd-week-note-folder {
   font: 11px var(--nd-mono);
   color: var(--nd-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere; /* 2.0: the whole folder, wrapped, not cut short (Kevin, 16 Dec) */
 }
