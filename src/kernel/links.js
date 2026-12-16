@@ -2,7 +2,7 @@
  * A note can link to a tab with an Obsidian URL, as a Markdown link: [Projects](obsidian://neon-work?open=projects).
  *   open: dashboard, projects, tasks, research, time, inbox, cards, graph, week, planning (with &project=<note path or
  *         name>, and &mode=gantt, board, graph or list), or people (2.0; with &person=<name or note path> for one person);
- *         time can add &week=GGGG-WW (2.0; as a weekly note's title, 2026-51 or 2026-W51)
+ *         week (This week) and time can add &week=GGGG-WW (2.0; as a weekly note's title, 2026-51 or 2026-W51)
  * The command "Copy a link to this tab" puts such a link for the tab in front on the clipboard, ready to paste.
  * neonLinkFor / neonLinkParams / neonPersonMatch / neonWeekKey are pure (tested). */
 
@@ -32,7 +32,7 @@ function neonLinkFor(type, state = {}) {
     url += `&project=${encodeURIComponent(state.path)}`;
     if (NEON_LINK_MODES.includes(state.mode) && state.mode !== 'gantt') url += `&mode=${state.mode}`;
   }
-  if (name === 'time' && neonWeekKey(state.week)) url += `&week=${neonWeekKey(state.week)}`;
+  if ((name === 'time' || name === 'week') && neonWeekKey(state.week)) url += `&week=${neonWeekKey(state.week)}`;
   if (name === 'people' && state.person) url += `&person=${encodeURIComponent(neonPersonName(state.person))}`;
   return url;
 }
@@ -92,7 +92,7 @@ Object.assign(NeonMother.prototype, {
     const mod = this.modules.get(id);
     if (!mod) return void new Notice(`${appName()}: ${SECTION_LABEL[id] || id} is switched off (Settings → ${appName()}).`);
     if (name === 'people') return this.openPersonLink(mod, type, person);
-    if (name === 'time' && week) {
+    if ((name === 'time' || name === 'week') && week) {
       await activateView(this.app, type, 'tab');
       const view = this.app.workspace.getActiveViewOfType(ItemView);
       if (view && view.getViewType() === type && view.showWeek) view.showWeek(week);

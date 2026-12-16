@@ -16,6 +16,19 @@ class WeekView extends ItemView {
   getIcon() {
     return 'calendar-range';
   }
+  /** Show a week (GGGG-WW, from a link; 2.0): this week back to WEEK_BACK weeks; a notice when it is further back. */
+  showWeek(week) {
+    const mon = moment(week, 'GGGG-WW').startOf('isoWeek');
+    if (!mon.isValid()) return;
+    const n = mon.diff(moment().startOf('isoWeek'), 'weeks');
+    if (n < -WEEK_BACK) new Notice(`This week goes back ${WEEK_BACK} weeks, so week ${mon.isoWeek()} can't be shown: showing the oldest.`);
+    this.offset = Math.max(-WEEK_BACK, Math.min(0, n));
+    this.render();
+  }
+  /** For "Copy a link to this tab": the week shown, when it isn't this one (kernel links.js, 2.0). */
+  linkState() {
+    return this.offset ? { week: moment().startOf('isoWeek').add(this.offset, 'weeks').format('GGGG-WW') } : {};
+  }
   async onOpen() {
     addHelpAction(this, 'dashboard');
     const root = this.contentEl;

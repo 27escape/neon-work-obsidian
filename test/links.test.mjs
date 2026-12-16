@@ -83,3 +83,9 @@ test('Time links: a week, as a weekly note names it (2.0)', () => {
   assert.equal(L.neonLinkParams({ open: 'time', week: '2026-W51' }).week, '2026-51');
   assert.equal(L.neonLinkParams({ open: 'time', week: 'x' }).week, '');
 });
+
+test('This week links: a week too (2.0)', () => {
+  assert.equal(L.neonLinkFor('neon-week'), 'obsidian://neon-work?open=week');
+  assert.equal(L.neonLinkFor('neon-week', { week: '2026-49' }), 'obsidian://neon-work?open=week&week=2026-49');
+  assert.equal(L.neonLinkParams({ open: 'week', week: '2026-W49' }).week, '2026-49');
+});
