@@ -1,5 +1,12 @@
 {
+  "personTag": "person",
+  "folders": "",
+  "showProps": "jobtitle, reportsto, customer, location",
+  "dateProps": "birthday: yearly, started: yearly",
   "every": "2w",
+  "everyProp": "contact_every",
+  "lastProp": "last_contact",
+  "ownHeadings": true,
   "contactFolders": [
     {
       "path": "2.Resources/Time Log",
@@ -17,5 +24,8 @@
       "path": "1.Customers/Globex Corporation/Meetings",
       "rule": "attendees"
     }
-  ]
+  ],
+  "attendeesProp": "attendees",
+  "groupSize": 4,
+  "notice": 14
 }

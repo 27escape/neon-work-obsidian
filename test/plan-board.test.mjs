@@ -45,7 +45,7 @@ test('graph: groups per phase, arrows from dependency to task, thick on the crit
     Object.assign(P.planTask('- [ ] Outside 🆔 x ⛔ b'), { external: true }),
   ];
   const kinds = new Map([[tasks[0], 'ready'], [tasks[1], 'blocked'], [tasks[2], 'blocked'], [tasks[3], 'outside']]);
-  const { text, nodes } = P.planGraphText(tasks, P.planSchedule(tasks), { kinds, colours: { ready: '#0000ff', blocked: '#800080', outside: '#999999' }, edge: '#111111', dir: 'LR' });
+  const { text, nodes } = P.planGraphText(tasks, P.planSchedule(tasks), { kinds, colours: { ready: '#0000ff', blocked: '#800080', outside: '#999999', bg: '#ffffff' }, edge: '#111111', dir: 'LR' });
   const lines = text.split('\n');
   assert.equal(lines[0], 'flowchart LR');
   assert.ok(lines.includes('  subgraph s1["1. Scope"]'));
@@ -54,7 +54,8 @@ test('graph: groups per phase, arrows from dependency to task, thick on the crit
   assert.ok(lines.includes('  n1 ==> n2'));
   assert.ok(lines.includes('  n1 --> n3'));
   assert.ok(lines.includes('  n2 --> n4'));
-  assert.ok(lines.includes('  classDef blocked fill:#800080,stroke:#800080,color:#1a1a1a')); // dark text on the orange
+  // 2.0: a pale tint of the state's colour, outlined in it, with the theme's text colour (as the board's cards)
+  assert.ok(lines.includes('  classDef blocked fill:#ecd9ec,stroke:#800080,stroke-width:2px,color:#111111'), lines.filter((l) => l.includes('classDef')).join('\n'));
   assert.ok(lines.includes('  class n2,n3 blocked'));
   assert.ok(lines.includes('  class n1,n2 crit'));
   assert.equal(nodes.length, 4);

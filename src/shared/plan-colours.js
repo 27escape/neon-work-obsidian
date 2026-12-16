@@ -86,7 +86,7 @@ function planColourMap() {
   return Object.assign(
     Object.fromEntries(PLAN_KINDS.map(([k, , c]) => [k, c])),
     Object.fromEntries(PLAN_LATE.map(([k, , c]) => [`late-${k}`, c])),
-    { edge: planCssHex('--text-normal', '#222222') },
+    { edge: planCssHex('--text-normal', '#222222'), bg: planCssHex('--background-primary', '#ffffff') },
   );
 }
 

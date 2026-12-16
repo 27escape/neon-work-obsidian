@@ -1,7 +1,7 @@
 {
   "name": "Jordan",
   "openDashboardOnStartup": true,
-  "notesSeen": "2.0.0-beta.94",
+  "notesSeen": "2.0.0-beta.97",
   "mobileButtons": "icons",
   "theme": "sandstone",
   "pattern": "graph",
@@ -60,7 +60,7 @@
     "2.Resources/Bridges/Bridge – 2026-11-05 ERP Kick-off × 2026-11-10 Portal Discovery Workshop.md": 1794831616187,
     "2.Resources/Theme showcase.md": 1796045953768,
     "1.Customers/Contoso/Projects/AI Assistant Pilot.md": 1796834563579,
-    "1.Customers/Contoso/Projects/Office Move.md": 1797428579109
+    "1.Customers/Contoso/Projects/Office Move.md": 1797429950676
   },
   "graphMaxNodes": 120,
   "graphWindow": 4,

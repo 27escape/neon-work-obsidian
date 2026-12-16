@@ -34,10 +34,11 @@ test('Planning reads no theme colour for meaning: only ink and neutrals come fro
   // the drawing and the colour table: no theme colour variables at all
   for (const f of ['shared/plan-colours.js', 'shared/plan-draw.js', 'tickets/plan-gantt.js', 'tickets/plan-graph.js', 'tickets/plan-board.js', 'tickets/plan-header.js', 'tickets/timeline.js', 'tasks/timeline.js', 'shared/plan-colours.css'])
     assert.doesNotMatch(src(f), /--color-(red|orange|yellow|green|cyan|blue|purple|pink)/, f);
-  // the theme is asked for the text colour only (ink: the critical path and markers)
-  assert.deepEqual(src('shared/plan-colours.js').match(/planCssHex\('[^']+'/g), ["planCssHex('--text-normal'"]);
+  // the theme is asked for the text colour (ink: the critical path and markers) and, 2.0, the background the graph's
+  // pale tints are mixed with: neutrals, never a colour that means something
+  assert.deepEqual(src('shared/plan-colours.js').match(/planCssHex\('[^']+'/g), ["planCssHex('--text-normal'", "planCssHex('--background-primary'"]);
   // the Planning view's own styles: lateness, markers and the summary chips use the fixed colours
-  const css = src('tickets/styles-plan.css') + src('tickets/styles-plan-extra.css');
+  const css = src('tickets/styles-plan.css') + src('tickets/styles-plan-extra.css') + src('tickets/styles-plan-tint.css');
   for (const rule of ['.np-plan .np-num.is-late', '.np-plan .np-sum-chip.is-late', '.np-plan .np-mark ', '.tk-pill.is-blocked']) {
     const body = css.slice(css.indexOf(rule), css.indexOf('}', css.indexOf(rule)));
     assert.ok(css.includes(rule), rule);

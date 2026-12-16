@@ -5703,6 +5703,8 @@ body:not(.nd-themed) .nd-empty {
   text-decoration: underline;
 }
 
+/* @css src/tickets/styles-plan-tint.css */
+/* ---- Planning (2.0): tinted cards and state chips, so text reads clearly (Kevin, 16 Dec) ---------------------- */
 /* 2.0: board cards readable: a pale tint of the state's colour, the colour, hatching and lateness on a band at the
  * left (plan-board.js); overdue cards outlined red (Kevin, 16 Dec) */
 .np-plan .np-card {
@@ -5738,6 +5740,25 @@ body:not(.nd-themed) .nd-empty {
 }
 .np-plan .np-card-meta .is-late {
   color: var(--np-late);
+}
+
+/* 2.0: the list's state, as the board's cards: a pale tint, a swatch with the colour, hatching and lateness */
+.np-plan .np-state.np-state-tint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-normal);
+  background: color-mix(in srgb, var(--np-c, var(--nd-line)) 16%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--np-c, var(--nd-line)) 55%, transparent);
+}
+.np-plan .np-state.np-state-tint.is-overdue {
+  border: 1.5px solid var(--np-late);
+}
+.np-plan .np-state-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--nd-radius-xs, 3px);
 }
 /* @css src/tickets/styles-plan-editor.css */
 /* the task editor */

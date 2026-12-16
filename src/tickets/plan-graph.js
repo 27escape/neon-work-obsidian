@@ -71,8 +71,10 @@ function planGraphText(tasks, sched, { kinds = new Map(), lates = new Map(), col
   }
   for (const [k, list] of byKind) {
     const fill = colours[k] || '#888888';
-    // cancelled: an outline only, in the text colour
-    lines.push(k === 'cancelled' ? `  classDef ${k} fill:none,stroke:${fill},color:${edge}` : `  classDef ${k} fill:${fill},stroke:${fill},color:${planInk(k)}`, `  class ${list.join(',')} ${k}`);
+    // cancelled: an outline only, in the text colour; 2.0: the rest a pale tint of the state's colour, outlined in it,
+    // with the theme's text, so the words read clearly (as the board's cards; Kevin, 16 Dec)
+    const tint = planMix(fill, colours.bg || '#ffffff', 0.85);
+    lines.push(k === 'cancelled' ? `  classDef ${k} fill:none,stroke:${fill},color:${edge}` : `  classDef ${k} fill:${tint},stroke:${fill},stroke-width:2px,color:${edge}`, `  class ${list.join(',')} ${k}`);
   }
   const critIds = sched.rows.filter((r) => r.crit && !r.task.external && !planClosed(r.task) && !planIsParent(r.task)).map((r) => ids.get(r.task));
   if (critIds.length) lines.push(`  classDef crit stroke:${edge},stroke-width:3px`, `  class ${critIds.join(',')} crit`);

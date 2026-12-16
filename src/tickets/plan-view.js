@@ -366,8 +366,13 @@ class PlanView extends ItemView {
       tr.createEl('td', { cls: 'np-owner', text: pr[0] === 2 ? '' : `${pr[1]} ${pr[2]}` });
       const kind = this.kinds.get(t) || planBarKind(t, st);
       const late = this.lates.get(t) || null;
-      const chip = tr.createEl('td').createSpan({ cls: `np-state is-${st}`, text: kind === 'cancelled' ? 'Cancelled' : PLAN_STATE_LABEL[st] });
-      planFill(chip, kind, late);
+      // 2.0: the state as on the board's cards: a pale tint with a swatch carrying the colour, hatching and lateness,
+      // so the word reads clearly (Kevin, 16 Dec)
+      const chip = tr.createEl('td').createSpan({ cls: `np-state np-state-tint is-${st}` });
+      chip.style.setProperty('--np-c', planColour(kind));
+      if (late && late.late === 'overdue') chip.addClass('is-overdue');
+      planFill(chip.createSpan('np-state-swatch'), kind, late);
+      chip.createSpan({ text: kind === 'cancelled' ? 'Cancelled' : PLAN_STATE_LABEL[st] });
       const why = [planBlockedText(t, byId, this.today), late ? planLateText(late) : ''].filter(Boolean).join('; ');
       if (why) tip(chip, why);
       // the checkboxes under the task: 2/4; all done but the task open: ✓, click to tick it
