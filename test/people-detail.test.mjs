@@ -65,3 +65,11 @@ test('Kevin: Last time leaves out time logs and Spoke today; two different notes
   ];
   assert.deepEqual(JSON.parse(JSON.stringify(P4.npLastTwo(h).map((x) => x.date))), ['2026-12-10', '2026-12-01']);
 });
+
+test('Kevin (16 Dec): a person box in the grid shows the status and the last contact', () => {
+  const P5 = load('neon-people', ['peopleBoxText']);
+  const plain = (x) => JSON.parse(JSON.stringify(x));
+  assert.deepEqual(plain(P5.peopleBoxText({ status: { state: 'overdue', days: 5 }, last: '2026-12-04' })), { status: 'Overdue · 5 days', last: 'Last spoke 4 Dec' });
+  assert.deepEqual(plain(P5.peopleBoxText({ status: { state: 'never', days: 0 }, last: null })), { status: 'Never contacted', last: 'No contact found' });
+  assert.deepEqual(plain(P5.peopleBoxText({ status: { state: 'ok', days: 9 }, last: '2026-12-10' })), { status: 'In touch · due in 9 days', last: 'Last spoke 10 Dec' });
+});

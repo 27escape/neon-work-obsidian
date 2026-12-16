@@ -71,6 +71,13 @@ function npLastTwo(history) {
 /** "every 1 week", "every 2 weeks", "every 10 days" (pure). */
 const npEveryText = (every) => (typeof every !== 'number' ? '' : every % 7 ? `every ${every} days` : `every ${every / 7} week${every === 7 ? '' : 's'}`);
 
+/** A person's box in the grid (Kevin, 16 Dec) (pure): { status, last } as one line each. */
+function peopleBoxText(person) {
+  const [big, small] = npStatusTile(person.status);
+  const status = person.status.state === 'never' || person.status.state === 'off' ? big : `${big} · ${small}`;
+  return { status, last: person.last ? `Last spoke ${npShort(person.last)}` : 'No contact found' };
+}
+
 /** The Status tile's two lines (pure): [big, small]. */
 function npStatusTile(status) {
   const d = status.days;

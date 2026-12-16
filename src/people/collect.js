@@ -95,7 +95,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     }
     for (const e of both.events) {
       const path = find(e.target, n.path);
-      if (path) hist(path, { date: e.date, kind: e.kind, path: n.path, label: n.basename, source: n.rule === 'all' ? 'log' : 'meeting' }); // 'all' folders are time logs
+      if (path) hist(path, { date: e.date, kind: e.kind, path: n.path, label: n.rule === 'all' ? 'Time log' : n.basename, source: n.rule === 'all' ? 'log' : 'meeting' }); // 'all' folders are time logs (Kevin: say so, not the date again)
     }
   }
   const defs = peopleDateDefs(s.dateProps);

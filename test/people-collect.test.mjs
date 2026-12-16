@@ -147,3 +147,9 @@ test('Kevin: each history entry says where it came from (a time log, a meeting, 
   const [s] = P.peopleBuild({ people: [sam], notes, settings: settings(), today: T, me: '' });
   assert.deepEqual(JSON.parse(JSON.stringify(s.history.map((h) => [h.date, h.source]))), [['2026-12-18', 'spoke'], ['2026-12-10', 'meeting'], ['2026-12-01', 'note'], ['2026-11-19', 'log']]);
 });
+
+test('Kevin (16 Dec): a time-log entry in the history is labelled Time log, not its date', () => {
+  const notes = [{ path: 'Time Log/2026-12-04.md', basename: '2026-12-04', fm: {}, text: '| 08:29 | [[@Sam Taylor]] |', rule: 'all' }];
+  const [s] = P.peopleBuild({ people: [person('Sam Taylor')], notes, settings: settings(), today: T, me: '' });
+  assert.equal(s.history[0].label, 'Time log');
+});

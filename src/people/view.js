@@ -1,11 +1,12 @@
 /* ---- People (1.16): the People tab --------------------------------------------------------------------------------
- * Everyone on the left (search; grouped by customer, else Others; a status dot each, most due first), the chosen
- * person on the right (detail.js). On a phone: the list, then the person on a page of its own with a back button. */
+ * Two steps on every device (Kevin, 16 Dec): a grid of people (search; grouped by customer, else Others; each box with
+ * the name, status and last contact, coloured by status, most due first), then one person's page (detail.js) with
+ * ‹ Everyone to go back. */
 class PeopleView extends ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
-    this.current = null; // the shown person's path
+    this.current = null; // the shown person's path, or null for the grid
     this.query = '';
   }
   getViewType() {
@@ -22,10 +23,10 @@ class PeopleView extends ItemView {
     const root = this.contentEl;
     root.empty();
     root.addClass('nd-root', 'np-view');
-    this.listEl = root.createDiv('np-list');
-    const search = this.listEl.createEl('input', { cls: 'np-search', attr: { type: 'search', placeholder: 'Find a person' } });
-    search.addEventListener('input', () => ((this.query = search.value.trim().toLowerCase()), this.renderList()));
-    this.rowsEl = this.listEl.createDiv('np-rows');
+    this.gridEl = root.createDiv('np-grid-page');
+    const search = this.gridEl.createEl('input', { cls: 'np-search', attr: { type: 'search', placeholder: 'Find a person' } });
+    search.addEventListener('input', () => ((this.query = search.value.trim().toLowerCase()), this.renderGrid()));
+    this.boxesEl = this.gridEl.createDiv('np-groups');
     this.personEl = root.createDiv('np-person');
     this.register(this.plugin.onChange(() => this.render()));
     this.render();
@@ -33,22 +34,28 @@ class PeopleView extends ItemView {
   async onClose() {
     this.contentEl.empty();
   }
+  /** A person's page, or the grid (path null). */
   showPerson(path) {
-    this.current = path;
-    this.contentEl.toggleClass('is-person', !!path);
+    this.current = path || null;
     this.render();
   }
   async render() {
     this.people = await this.plugin.people();
-    this.renderList();
-    await this.renderPerson();
+    const person = this.current && this.people.find((p) => p.path === this.current);
+    if (this.current && !person) this.current = null; // gone (deleted, no longer a person)
+    this.contentEl.toggleClass('is-person', !!this.current);
+    if (this.current) await this.renderPerson(person);
+    else this.renderGrid();
   }
-  renderList() {
-    const el = this.rowsEl;
+  renderGrid() {
+    const el = this.boxesEl;
     if (!el) return;
     el.empty();
-    const people = (this.people || []).filter((p) => !this.query || p.name.toLowerCase().includes(this.query) || p.customer.toLowerCase().includes(this.query));
-    if (!(this.people || []).length) return void emptyState(el, `No people yet: tag a note ${this.plugin.settings.personTag || 'person'}`);
+    const all = this.people || [];
+    if (!all.length) return void emptyState(el, `No people yet: tag a note ${this.plugin.settings.personTag || 'person'}`);
+    const q = this.query;
+    const people = all.filter((p) => !q || p.name.toLowerCase().includes(q) || p.customer.toLowerCase().includes(q));
+    if (!people.length) return void emptyState(el, 'No one matches');
     const groups = new Map();
     for (const p of people) {
       const g = p.customer ? npPlain(p.customer) : 'Others';
@@ -57,31 +64,29 @@ class PeopleView extends ItemView {
     }
     for (const g of [...groups.keys()].sort((a, b) => (a === 'Others') - (b === 'Others') || a.localeCompare(b))) {
       el.createDiv({ cls: 'np-group', text: g });
+      const grid = el.createDiv('np-grid');
       for (const p of groups.get(g)) {
-        const r = el.createDiv('np-list-row');
-        r.toggleClass('is-on', p.path === this.current);
-        r.createSpan({ cls: `np-dot is-${p.status.state}` });
-        r.createSpan({ cls: 'np-list-name', text: p.name });
-        tip(r, NP_STATE_TEXT[p.status.state]);
-        clickable(r).addEventListener('click', () => this.showPerson(p.path));
+        const t = peopleBoxText(p);
+        const box = grid.createDiv(`np-pbox is-${p.status.state}`);
+        const head = box.createDiv('np-pbox-head');
+        head.createSpan({ cls: `np-dot is-${p.status.state}` });
+        head.createSpan({ cls: 'np-pbox-name', text: p.name });
+        box.createDiv({ cls: 'np-pbox-status', text: t.status });
+        box.createDiv({ cls: 'np-pbox-last', text: t.last });
+        clickable(box, { label: `${p.name}: ${t.status}` }).addEventListener('click', () => this.showPerson(p.path));
       }
     }
   }
-  async renderPerson() {
+  async renderPerson(person) {
     const el = this.personEl;
-    if (!el) return;
-    const person = (this.people || []).find((p) => p.path === this.current);
-    if (!person) {
-      el.empty();
-      this.contentEl.removeClass('is-person');
-      return void emptyState(el, (this.people || []).length ? 'Pick someone on the left' : '');
-    }
     const token = (this.token = (this.token || 0) + 1);
     const holder = createDiv();
-    if (NEON_MOBILE.phone) button(el.empty() || el, { icon: 'chevron-left', text: 'Everyone', cls: 'nd-action np-back', onClick: () => this.showPerson(null) });
-    await peopleRenderPerson(this.plugin, holder, person, () => token === this.token);
+    button(holder, { icon: 'chevron-left', text: 'Everyone', cls: 'nd-action np-back', onClick: () => this.showPerson(null) });
+    const page = holder.createDiv();
+    await peopleRenderPerson(this.plugin, page, person, () => token === this.token);
     if (token !== this.token) return;
-    if (!NEON_MOBILE.phone) el.empty();
+    el.empty();
     el.appendChild(holder);
+    el.scrollTop = 0;
   }
 }
