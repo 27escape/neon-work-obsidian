@@ -31,7 +31,6 @@ class NeonTime extends Plugin {
         new Notice(this.settings.tracking ? '⏱ Time tracking on' : '⏸ Time tracking paused');
       },
     });
-    this.addSettingTab(new NeonTimeSettingTab(this.app, this));
 
     // activity in the focused note keeps the session alive
     // every window counts: the main one and notes moved to a new window (popouts)

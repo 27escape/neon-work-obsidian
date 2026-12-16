@@ -128,8 +128,8 @@
         "src/time/entry-modal.js",
         "src/time/wrap-up.js",
         "src/time/time-view.js",
-        "src/time/settings.js",
         "src/time/plugin.js",
+        "src/time/settings.js",
         "src/time/widget.js",
         "src/time/log-notes.js",
         "src/time/entries.js",
@@ -232,8 +232,8 @@
         "src/write/table-merge.js",
         "src/write/callout-lock.js",
         "src/write/table-picker.js",
-        "src/write/settings.js",
-        "src/write/plugin.js"
+        "src/write/plugin.js",
+        "src/write/settings.js"
       ],
       "css": [
         "src/write/styles.css",

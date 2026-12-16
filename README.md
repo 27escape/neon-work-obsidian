@@ -155,6 +155,9 @@ Keep in touch with the people you work with, from notes as you already write the
 - **Time tab** and a **Time today** card; *Wrap up the day* at the end.
 - An optional **daily time log note** with totals per customer and a table of entries, for you or an AI agent to read. Nothing is sent anywhere.
 
+- **How time is counted** (*Settings → Time*): time counts while a note is the focused tab and you type, scroll or click in it. The category comes from the projects / school / admin / operations checkbox (or tag); a note with `untracked: true` is never logged. Time keeps counting while you are in another app; after the **idle cutoff** without typing, scrolling or clicking in Obsidian it stops at your last activity, and the idle time is dropped. A started workday ends by itself at your last activity after **End an idle workday after** hours without input. The **workday** is the weekday target: time past it is overtime, and weekend time is all overtime. **Wrap up shows** says how many minutes before the target the wrap-up prompt appears.
+- **The log note** (*Advanced*): totals, a *Done today* list and a table of entries, for an AI agent (or you) to read, in the log folder (empty means `Time Log` in the base folder). Nothing is sent anywhere.
+
 ![The Time tab](docs/screenshots/time-tab.png)
 
 ### Write
