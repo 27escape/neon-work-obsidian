@@ -1,4 +1,4 @@
-// fork 1.6: the settings page's groups and levels, its search, and Detect settings from my vault.
+// Detect settings from my vault.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,30 +7,8 @@ import vm from 'node:vm';
 const src = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 class Stub {}
 const obsidian = new Proxy({}, { get: () => Stub });
-const K = vm.runInNewContext(src('src/kernel/settings-groups.js') + '\n' + src('src/kernel/detect.js') + '\n;({ SETTINGS_GROUPS, SETTINGS_LEVELS, settingsGroupInfo, settingsMatch, detectConventions, detectTop })', { Modal: Stub, TFolder: Stub, getAllTags: () => [], require: () => obsidian });
+const K = vm.runInNewContext(src('src/kernel/detect.js') + '\n;({ detectConventions, detectTop })', { Modal: Stub, TFolder: Stub, getAllTags: () => [], require: () => obsidian });
 const plain = (x) => JSON.parse(JSON.stringify(x));
-
-test('every heading in every module’s settings has a group, on a real level', () => {
-  const files = { 'neon-deck': 'deck', 'neon-tasks': 'tasks', 'neon-tickets': 'tickets', 'neon-research': 'research', 'neon-time': 'time', 'neon-write': 'write', 'neon-people': 'people' };
-  const levels = K.SETTINGS_LEVELS.map(([k]) => k);
-  for (const [id, dir] of Object.entries(files)) {
-    const code = src(`src/${dir}/settings.js`);
-    for (const m of code.matchAll(/setName\('([^']+)'\)\.setHeading\(\)/g)) assert.ok(K.SETTINGS_GROUPS[`${id}:${m[1]}`], `${id}:${m[1]} is not in SETTINGS_GROUPS`);
-    // settings before the first heading make a group of their own
-    const firstHeading = code.indexOf('.setHeading()');
-    const firstSetting = code.search(/new Setting\(containerEl\)\s*\n?\s*\.setName\(/);
-    if (firstSetting >= 0 && (firstHeading < 0 || firstSetting < firstHeading - 60)) assert.ok(K.SETTINGS_GROUPS[`${id}:`], `${id}: (before the first heading) is not in SETTINGS_GROUPS`);
-  }
-  for (const [k, [lv]] of Object.entries(K.SETTINGS_GROUPS)) assert.ok(levels.includes(lv), k);
-  assert.equal(K.settingsGroupInfo('nobody:Nothing')[0], 'more'); // unknown: Customize
-});
-
-test('search: every word, any order, any case', () => {
-  assert.equal(K.settingsMatch('Planning reports folder Where Report saves', 'report folder'), true);
-  assert.equal(K.settingsMatch('Planning reports folder', 'FOLDER planning'), true);
-  assert.equal(K.settingsMatch('Planning reports folder', 'holiday'), false);
-  assert.equal(K.settingsMatch('anything', ''), true);
-});
 
 test('detect: a customer vault', () => {
   const snap = {

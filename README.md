@@ -180,19 +180,22 @@ Dashboard, Tasks, Projects and Research also run on mobile: one column on a phon
 
 ## Settings
 
-Everything is on one page, *Settings → Neon Work*, on three levels:
+Everything is under *Settings → Neon Work*, drawn by Obsidian itself (it needs Obsidian 1.13 or later), so Obsidian's settings search finds every setting, in every section. The main page is short:
 
-- **Basic:** *Do this first* (Detect settings from my vault, the base folder, read-only), the switches for each part, the palette and pattern, and which notes are projects.
-- **Customize:** each part's options (inbox, cards, tasks, New note, Planning, reminders, research, time tracking, the theme in notes).
-- **Advanced:** locations, groups and project folders, status values, daily notes, the graph, start-up and safe mode.
+- **Read-only**, the **base folder**, and **Detect settings from my vault**.
+- **Sections:** one page for each part (Dashboard, Tasks, Projects, Research, Time, Theme, People), each showing whether it is off.
+- **Start-up:** safe mode and the last start-up details for this device.
+- **Version.**
 
-Each part is a folding group with a one-line summary, and the search box at the top finds any setting on any level. **Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.
+Each section's page starts with *Use <Section>* (its switch), then its settings in groups, with an **Advanced** group at the end for paths, conventions and other things you rarely change, and finishes with *Help for <Section>*. Switch a section off and its page shows only *Use <Section>* and its help. Time and Theme's notes options are hidden on phones and tablets.
+
+The **Theme** page holds the palette and pattern (they need the Dashboard on) and, under *In notes*, the theme in your notes: fonts, tables, dividers and the writing window.
+
+**Detect settings from my vault** looks at your folders, properties, tags and task lines and suggests your groups folder, project and task tags, templates, inbox and base folder, showing what is set now; only the rows you tick change, and never your notes. Folder and file fields suggest matching vault paths as you type.
 
 **Synced settings:** the settings live in the plugin's folder and sync with the vault. When another device changes them (a tablet's layout, say), this device takes the change in within half a minute or when you come back to Obsidian, and its own next save merges rather than overwrites: what each device changed is kept.
 
 The **base folder** (asked on first start) is where the plugin keeps what it makes for itself when a location is left empty: Projects without a customer, Reviews, Time Log, `Todo.md`, the pin board and graph bridges.
-
-![Settings: search, the Basic / Customize / Advanced levels, Do this first, and folding groups](docs/screenshots/settings.png)
 
 ## Try it first
 
@@ -203,11 +206,11 @@ The repo includes a **sample vault** (`sample vault/`) with made-up customers, p
 1. Build it (`node tools/build.mjs`) or take the three files from a release: `main.js`, `manifest.json`, `styles.css`.
 2. Put them in `<your vault>/.obsidian/plugins/neon-work/` (create the folder if needed).
 3. In Obsidian, open **Settings → Community plugins**, turn off Restricted mode if needed, and enable **Neon Work**.
-4. On first start it asks for a **base folder** (for example `2.Resources`). Read-only stays on until you switch it off in *Overview*; commit or back up your vault first, so you can see exactly what changes.
+4. On first start it asks for a **base folder** (for example `2.Resources`). Read-only stays on until you switch it off in *Settings → Neon Work*; commit or back up your vault first, so you can see exactly what changes.
 
 **Updating:** copy the three files over the ones in `.obsidian/plugins/neon-work/` and switch the plugin off and on. Keep the folder: it also holds your settings.
 
-**Safe mode:** if the plugin fails while starting, the next start keeps every part off; switch them back on in *Overview*.
+**Safe mode:** if the plugin fails while starting, the next start keeps every part off; switch them back on under *Sections* in *Settings → Neon Work*.
 
 **Hotkeys:** none by default (community plugin rule); set them in *Settings → Hotkeys*. *Project: open Planning* is a good one to give a key (for example Ctrl/Cmd+Shift+G), and so are the task editor's *Planning: edit this task*, *Planning: new task here* and *Planning: new task after this* (in a project note, on the line under the cursor). Commands are listed as "Neon Work – Tasks: …", "… – Projects: …" and so on.
 

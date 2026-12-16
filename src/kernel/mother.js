@@ -12,7 +12,6 @@ const UNFINISHED_LIMIT = 2; // two starts in a row that never finished (closing 
 class NeonMother extends Plugin {
   async onload() {
     this.modules = new Map(); // id -> running child plugin
-    this.moduleTabs = new Map(); // fork: id -> the module's settings tab, shown inside this plugin's one settings page
     neonMother = this;
     this.failed = new Map(); // id -> error message
     this.t0 = Date.now(); // fork: start-up timing, kept per device and shown in settings
@@ -160,11 +159,6 @@ class NeonMother extends Plugin {
       await this.adoptData(m.id, dir);
       // fork: a module is named "<plugin name> – <section>" (command palette, notices)
       const child = new m.cls(this.guardedApp, { ...this.manifest, id: m.id, name: `${this.manifest.name} – ${SECTION_LABEL[m.id] || m.name}`, dir });
-      // fork: a module's settings appear as a section of this plugin's settings page, not a page of their own
-      child.addSettingTab = (tab) => {
-        this.moduleTabs.set(m.id, tab);
-        child.register(() => this.moduleTabs.get(m.id) === tab && this.moduleTabs.delete(m.id));
-      };
       this.hookSettingsSync(child, dir); // 1.11: another device's settings changes are merged, not overwritten
       const types = new Set(); // fork: its view types, to reopen tabs left as placeholders (src/kernel/views.js)
       this.hookViews(child, types);

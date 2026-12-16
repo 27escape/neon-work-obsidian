@@ -74,7 +74,7 @@ const fakePlugin = (over = {}) => {
   const calls = [];
   const child = { settings: { taskTag: '#task' }, async saveSettings() { calls.push('save'); }, onSettingChanged: (k, v) => calls.push(['changed', k, v]), settingItems: () => [{ name: 'Task tag', control: { type: 'text', key: 'taskTag' } }] };
   return Object.assign({
-    manifest: { id: 'neon-work', name: 'Neon Work', version: '1.0' }, app: {}, state: { readOnly: true }, modules: new Map([['neon-tasks', child]]), moduleTabs: new Map(), calls,
+    manifest: { id: 'neon-work', name: 'Neon Work', version: '1.0' }, app: {}, state: { readOnly: true }, modules: new Map([['neon-tasks', child]]), calls,
     isOn: (id) => id === 'neon-tasks', setOn: async (id, v) => calls.push(['on', id, v]), safeMode: () => false, setSafe: async (v) => calls.push(['safe', v]),
     setReadOnly: async (v) => calls.push(['ro', v]), setBaseFolder: async (v) => calls.push(['base', v]), local: () => null, setLocal() {},
   }, over);
@@ -97,19 +97,6 @@ test('the tab: main page, a page per module, converted modules give their items,
 
 function settingsKeys(items) { return K.settingsKeys(items); }
 function settingsLint(items) { return K.settingsLint(items); }
-
-test('the tab: an unconverted module gets its old tab as one sub-page', () => {
-  const p = fakePlugin();
-  p.modules.get('neon-tasks').settingItems = undefined;
-  p.moduleTabs.set('neon-tasks', {});
-  const { tab } = tabFor(p);
-  const tasks = tab.getSettingDefinitions().find((d) => d.heading === 'Sections').items[0];
-  const pages = tasks.items.filter((i) => i.type === 'page');
-  assert.equal(pages.length, 1);
-  assert.equal(pages[0].name, 'Tasks options');
-  assert.equal(tasks.items[1], pages[0]); // after Use Tasks
-  assert.equal(typeof pages[0].page, 'function');
-});
 
 test('the tab: time is hidden on a phone', () => {
   const { tab, ctx } = tabFor(fakePlugin());
@@ -140,7 +127,7 @@ test('the tab: values route to the kernel and to the module', async () => {
 test('the real Use rows: one short sentence each, lint clean', () => {
   const ctx = {};
   vm.createContext(ctx);
-  vm.runInContext(src('src/kernel/settings-defs.js') + src('src/kernel/settings-page.js').split('/** A page that runs')[0] + ';this.U = SECTION_USE; this.L = SECTION_LABEL;', ctx);
+  vm.runInContext(src('src/kernel/settings-defs.js') + src('src/kernel/settings-page.js').split('class NeonModulesTab')[0] + ';this.U = SECTION_USE; this.L = SECTION_LABEL;', ctx);
   const ids = Object.keys(plain(ctx.L));
   assert.equal(ids.length, 7);
   for (const id of ids) assert.ok(ctx.U[id], id);
@@ -171,4 +158,24 @@ test('a module can answer and store a value itself (getSettingValue / setSetting
   assert.deepEqual(plain(p.calls.at(-1)), ['changed', 'taskTag', '#mine'], 'the change handler still runs');
   own.tag = undefined; // an undefined answer falls back to the settings
   assert.equal(tab.getControlValue('neon-tasks.taskTag'), '#task');
+});
+
+test('every module gives settingItems, and the kernel tab is the only PluginSettingTab left', () => {
+  for (const dir of ['deck', 'tasks', 'tickets', 'research', 'time', 'write', 'people']) {
+    assert.match(src(`src/${dir}/settings.js`), /settingItems\(\)/, dir);
+    assert.doesNotMatch(src(`src/${dir}/plugin.js`), /addSettingTab/, dir);
+  }
+  const tabs = [];
+  const walk = (d) => {
+    for (const e of fs.readdirSync(new URL(`../${d}`, import.meta.url), { withFileTypes: true })) {
+      const f = `${d}/${e.name}`;
+      if (e.isDirectory()) walk(f);
+      else if (f.endsWith('.js') && /extends\s+PluginSettingTab/.test(src(f))) tabs.push(f);
+    }
+  };
+  walk('src');
+  assert.deepEqual(tabs, ['src/kernel/settings-page.js']);
+  assert.doesNotMatch(src('src/kernel/settings-page.js'), /LegacySettingsPage/);
+  assert.doesNotMatch(src('src/kernel/mother.js'), /moduleTabs/);
+  assert.equal(fs.existsSync(new URL('../src/kernel/settings-groups.js', import.meta.url)), false);
 });

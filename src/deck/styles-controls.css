@@ -201,10 +201,6 @@ textarea.nd-input {
   text-transform: uppercase;
   color: var(--nd-muted);
 }
-.nd-settings .nd-madewith {
-  margin-top: 24px;
-  text-align: right;
-}
 .nd-modal .modal-title {
   font-family: var(--nd-font-display);
   font-size: 16px;

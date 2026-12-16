@@ -1,8 +1,7 @@
 /* ---- fork: one settings tab, drawn by Obsidian from definitions -----------------------------------------------------
  * The plugin has a single tab in Settings. getSettingDefinitions() returns a short main page (read-only, base folder,
  * Detect) and a page per module under Sections; Obsidian draws them and searches them. A module that has converted
- * gives settingItems() (local keys; settings-defs.js prefixes them with the module id and routes the values back);
- * one that has not is shown through LegacySettingsPage, which runs its old tab (removed when the last one converts). */
+ * gives settingItems() (local keys; settings-defs.js prefixes them with the module id and routes the values back). */
 const SECTION_LABEL = { 'neon-deck': 'Dashboard', 'neon-tasks': 'Tasks', 'neon-tickets': 'Projects', 'neon-research': 'Research', 'neon-time': 'Time', 'neon-write': 'Theme', 'neon-people': 'People' };
 /** One short sentence for each section's Use row. */
 const SECTION_USE = {
@@ -15,32 +14,6 @@ const SECTION_USE = {
   'neon-people': 'Who is due for contact, dates coming up, and the People tab.',
 };
 const SECTION_HELP = { 'neon-deck': 'dashboard', 'neon-tasks': 'tasks', 'neon-tickets': 'projects', 'neon-research': 'research', 'neon-time': 'time', 'neon-write': 'theme', 'neon-people': 'people' };
-
-/** A page that runs a module's old settings tab inside it. */
-class LegacySettingsPage extends SettingPage {
-  constructor(tab, label) {
-    super();
-    this.tab = tab;
-    this.title = label;
-  }
-  display() {
-    const tab = this.tab;
-    const el = this.containerEl;
-    el.addClass('nd-settings');
-    tab.containerEl = el;
-    const draw = () => {
-      try {
-        Object.getPrototypeOf(tab).display.call(tab);
-      } catch (e) {
-        console.error(`${appName()}: settings page`, e);
-        el.createEl('p', { text: `These settings could not be shown. Details in the console.` });
-      }
-    };
-    tab.display = draw; // the old tab redraws itself after a change
-    el.empty();
-    draw();
-  }
-}
 
 class NeonModulesTab extends PluginSettingTab {
   constructor(app, plugin) {
@@ -61,7 +34,7 @@ class NeonModulesTab extends PluginSettingTab {
       { name: 'Version', render: (s) => versionLine(s.infoEl, p.manifest.name) },
     ];
   }
-  /** The page of one module: its switch, its settings (or its old tab), its help. */
+  /** The page of one module: its switch, its settings, its help. */
   sectionPage(m) {
     const p = this.plugin;
     if (m.id === 'neon-write') return this.themePage(m);
@@ -71,9 +44,7 @@ class NeonModulesTab extends PluginSettingTab {
     const items = [{ name: `Use ${label}`, desc: SECTION_USE[m.id] || m.desc, control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
     if (on) {
       const own = child && typeof child.settingItems === 'function' ? child.settingItems() : null;
-      const tab = p.moduleTabs.get(m.id);
       if (own && own.length) items.push(...settingsPrefix(own, m.id));
-      else if (child && tab) items.push({ type: 'page', name: `${label} options`, page: () => new LegacySettingsPage(tab, label) });
     }
     const topic = (child && child.helpTopic) || SECTION_HELP[m.id];
     if (topic) items.push({ name: `Help for ${label}`, action: () => new HelpModal(p.app, topic).open() });
@@ -97,6 +68,7 @@ class NeonModulesTab extends PluginSettingTab {
     const write = p.isOn(m.id) ? p.modules.get(m.id) : null;
     const items = [];
     if (deck && typeof deck.themeItems === 'function') items.push({ type: 'group', heading: 'Palette and pattern', items: settingsPrefix(deck.themeItems(), 'neon-deck') });
+    else if (!deck) items.push({ name: 'Palette and pattern', desc: 'These need the Dashboard: turn it on under Sections.' });
     const notes = [{ name: 'Use theme in notes', desc: SECTION_USE[m.id], control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
     if (write && typeof write.settingItems === 'function') notes.push(...settingsPrefix(write.settingItems(), m.id));
     items.push({ type: 'group', heading: 'In notes', visible: () => !(NEON_MOBILE.on && DESKTOP_ONLY_MODULES.has(m.id)), items: notes });

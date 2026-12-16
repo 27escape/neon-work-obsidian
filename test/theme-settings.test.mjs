@@ -75,7 +75,7 @@ function plugin({ deckOn = true, writeOn = true } = {}) {
   const on = { 'neon-deck': deckOn, 'neon-write': writeOn };
   return {
     manifest: { id: 'neon-work', name: 'Neon Work', version: '1.0' }, app: {}, state: { readOnly: true }, calls,
-    modules: new Map([['neon-deck', deck], ['neon-write', wr], ['neon-time', { settings: {}, settingItems: () => [] }]]), moduleTabs: new Map(),
+    modules: new Map([['neon-deck', deck], ['neon-write', wr], ['neon-time', { settings: {}, settingItems: () => [] }]]),
     isOn: (id) => !!on[id], setOn: async () => {}, safeMode: () => false, local: () => null, setLocal() {},
   };
 }
@@ -138,7 +138,7 @@ test('routing: neon-deck.theme goes through the deck’s get/setSettingValue, ne
 test('the names: Theme everywhere the user sees it', () => {
   const ctx = {};
   vm.createContext(ctx);
-  vm.runInContext(src('src/kernel/settings-defs.js') + src('src/kernel/settings-page.js').split('/** A page that runs')[0] + ';this.U = SECTION_USE; this.L = SECTION_LABEL; this.H = SECTION_HELP;', ctx);
+  vm.runInContext(src('src/kernel/settings-defs.js') + src('src/kernel/settings-page.js').split('class NeonModulesTab')[0] + ';this.U = SECTION_USE; this.L = SECTION_LABEL; this.H = SECTION_HELP;', ctx);
   assert.equal(ctx.L['neon-write'], 'Theme');
   assert.equal(ctx.H['neon-write'], 'theme');
   assert.doesNotMatch(ctx.U['neon-write'], /writing view/);
@@ -150,4 +150,17 @@ test('the names: Theme everywhere the user sees it', () => {
   assert.doesNotMatch(src('README.md'), /^### Write$/m);
   assert.doesNotMatch(src('README.md'), /Dashboard → Theme → Applies to/);
   assert.match(src('README.md'), /Settings → Theme → Palette and pattern/);
+});
+
+test('the Theme page says the palette and pattern need the Dashboard, only while it is off', () => {
+  let { tab } = tabFor(plugin({ deckOn: false }));
+  let theme = sections(tab).find((s) => s.name === 'Theme');
+  const hint = theme.items.find((i) => i.name === 'Palette and pattern');
+  assert.ok(hint, 'a note row');
+  assert.equal(hint.control, undefined);
+  assert.match(hint.desc, /Dashboard/);
+  assert.deepEqual(plain(K.settingsLint(tab.getSettingDefinitions())), []);
+  ({ tab } = tabFor(plugin({ deckOn: true })));
+  theme = sections(tab).find((s) => s.name === 'Theme');
+  assert.equal(theme.items.some((i) => i.name === 'Palette and pattern'), false);
 });
