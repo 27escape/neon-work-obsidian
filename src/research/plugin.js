@@ -26,7 +26,6 @@ class NeonResearch extends Plugin {
       });
     });
     this.addCommand({ id: 'link-suggestions', name: 'Suggest links in this note', callback: () => this.showLinkSuggestions(true) });
-    this.addSettingTab(new NeonResearchSettingTab(this.app, this));
 
     // status bar: "N possible links" for the open research note
     this.linkEl = this.addStatusBarItem();

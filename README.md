@@ -128,6 +128,9 @@ Planning writes only when you act (a drag, a save, a menu choice), only the task
 ### Research
 
 - **Research tab:** each section is a folder shown as a topic tree. A pattern such as `1.Customers/*/Research` gathers every customer's research folder into one section, labelled by customer.
+- **Sections:** switch between them at the top of the tab; a `*` in a folder path stands for any one folder; removing a section never touches its notes.
+- **Status:** the status property is only read, never written (except for new notes made from the tab); *Done statuses* are the values that count as researched, any other value is still to research.
+- **New notes:** an optional template note (`{{title}}`, `{{date}}` and `{{time}}` are filled in); with no template, notes get title, created, modified, status and tags properties. *Count research as work time* off adds `untracked: true`, so time tracking skips them.
 - **By status:** the section's notes grouped by their `status` property, with "N to research · N researched" in the header.
 - **Link suggestions:** the status bar offers to link words that match the titles of other research notes.
 - New research notes start from your research template.
