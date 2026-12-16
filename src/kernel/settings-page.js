@@ -34,6 +34,23 @@ class NeonModulesTab extends PluginSettingTab {
       { name: 'Version', render: (s) => versionLine(s.infoEl, p.manifest.name) },
     ];
   }
+  /** Why a module that is switched on is not running; '' when it runs (or is off). One short sentence, no full stop. */
+  notRunning(id) {
+    const p = this.plugin;
+    if (!p.isOn(id)) return '';
+    if (p.safeMode()) return 'Not running: safe mode is on';
+    const why = p.failed && p.failed.get(id);
+    if (why) return `Not running: ${String(why).replace(/\s+/g, ' ').replace(/[.!?]+$/, '').slice(0, 90)}`;
+    if (!p.modules.has(id)) return 'Not running: it did not start';
+    return '';
+  }
+  /** The Sections list entry's value: Off, Safe mode, Not running, or nothing while it runs. */
+  sectionState(id) {
+    const p = this.plugin;
+    if (!p.isOn(id)) return 'Off';
+    if (p.safeMode()) return 'Safe mode';
+    return this.notRunning(id) ? 'Not running' : '';
+  }
   /** The page of one module: its switch, its settings, its help. */
   sectionPage(m) {
     const p = this.plugin;
@@ -41,9 +58,10 @@ class NeonModulesTab extends PluginSettingTab {
     const label = SECTION_LABEL[m.id] || m.name;
     const on = p.isOn(m.id);
     const child = p.modules.get(m.id);
-    const items = [{ name: `Use ${label}`, desc: SECTION_USE[m.id] || m.desc, control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
-    if (on) {
-      const own = child && typeof child.settingItems === 'function' ? child.settingItems() : null;
+    const items = [{ name: `Use ${label}`, desc: (on && this.notRunning(m.id) ? `${this.notRunning(m.id)}.` : '') || SECTION_USE[m.id] || m.desc, control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
+    // a module sets its settings in onload(): until then it has no items
+    if (on && child && child.settings) {
+      const own = typeof child.settingItems === 'function' ? child.settingItems() : null;
       if (own && own.length) items.push(...settingsPrefix(own, m.id));
     }
     const topic = (child && child.helpTopic) || SECTION_HELP[m.id];
@@ -51,7 +69,8 @@ class NeonModulesTab extends PluginSettingTab {
     return {
       type: 'page',
       name: label,
-      displayValue: () => (p.isOn(m.id) ? '' : 'Off'),
+      displayValue: () => this.sectionState(m.id),
+      status: () => (this.sectionState(m.id) && p.isOn(m.id) ? 'warning' : null),
       visible: () => !(NEON_MOBILE.on && DESKTOP_ONLY_MODULES.has(m.id)),
       items,
     };
@@ -64,12 +83,15 @@ class NeonModulesTab extends PluginSettingTab {
   themePage(m) {
     const p = this.plugin;
     const label = SECTION_LABEL[m.id] || m.name;
-    const deck = p.isOn('neon-deck') ? p.modules.get('neon-deck') : null;
-    const write = p.isOn(m.id) ? p.modules.get(m.id) : null;
+    const loaded = (c) => (c && c.settings ? c : null); // a module has no items until its onload() has set its settings
+    const deck = p.isOn('neon-deck') ? loaded(p.modules.get('neon-deck')) : null;
+    const write = p.isOn(m.id) ? loaded(p.modules.get(m.id)) : null;
+    const deckOn = p.isOn('neon-deck');
     const items = [];
     if (deck && typeof deck.themeItems === 'function') items.push({ type: 'group', heading: 'Palette and pattern', items: settingsPrefix(deck.themeItems(), 'neon-deck') });
-    else if (!deck) items.push({ name: 'Palette and pattern', desc: 'These need the Dashboard: turn it on under Sections.' });
-    const notes = [{ name: 'Use theme in notes', desc: SECTION_USE[m.id], control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
+    else if (!deckOn) items.push({ name: 'Palette and pattern', desc: 'These need the Dashboard: turn it on under Sections.' });
+    const why = NEON_MOBILE.on && DESKTOP_ONLY_MODULES.has(m.id) ? 'Desktop only.' : p.isOn(m.id) && this.notRunning(m.id) ? `${this.notRunning(m.id)}.` : '';
+    const notes = [{ name: 'Use theme in notes', desc: why || SECTION_USE[m.id], control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
     if (write && typeof write.settingItems === 'function') notes.push(...settingsPrefix(write.settingItems(), m.id));
     items.push({ type: 'group', heading: 'In notes', visible: () => !(NEON_MOBILE.on && DESKTOP_ONLY_MODULES.has(m.id)), items: notes });
     items.push({ name: `Help for ${label}`, action: () => new HelpModal(p.app, SECTION_HELP[m.id]).open() });

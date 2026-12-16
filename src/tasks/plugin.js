@@ -70,6 +70,7 @@ class NeonTasks extends Plugin {
     });
   }
   onunload() {
+    if (this.saveSoon && this.saveSoon.cancel && this.settings) (this.saveSoon.cancel(), this.saveSettings()); // don't lose the last 0.6 s of changes
     const api = deckApi(this.app);
     if (api) {
       api.unregisterWidget('tasks');

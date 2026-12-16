@@ -62,6 +62,7 @@ class NeonResearch extends Plugin {
   }
   onunload() {
     if (this._save) (this._save.cancel(), this.saveData(this.settings)); // don't lose the last 1.5 s of changes
+    if (this._rescan && this.settings) (this._rescan.cancel(), this.saveSettings()); // and a folder path typed in the last 0.6 s
     const api = deckApi(this.app);
     if (api) {
       api.unregisterAction('research');

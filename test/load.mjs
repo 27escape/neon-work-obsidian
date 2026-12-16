@@ -24,7 +24,7 @@ function run(files, names, after = '', over = null) {
     if (fn) fn(f);
     return f;
   };
-  const ctx = vm.createContext({ require, module: {}, window: { setTimeout, clearTimeout }, document: {}, console: { ...console, info() {} }, setTimeout, clearTimeout, queueMicrotask, createFragment, createDiv: el, createEl: el });
+  const ctx = vm.createContext({ require, module: {}, window: { setTimeout, clearTimeout }, document: { querySelectorAll: () => [] }, console: { ...console, info() {} }, setTimeout, clearTimeout, queueMicrotask, createFragment, createDiv: el, createEl: el });
   // each source file runs as its own script in one shared context (top-level names are shared, as in the one-file
   // build), under its own file name, so stack traces and coverage (node --test --experimental-test-coverage) name the file
   for (const f of files) {

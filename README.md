@@ -180,7 +180,7 @@ Dashboard, Tasks, Projects and Research also run on mobile: one column on a phon
 
 ## Settings
 
-Everything is under *Settings → Neon Work*, drawn by Obsidian itself (it needs Obsidian 1.13 or later), so Obsidian's settings search finds every setting, in every section. The main page is short:
+Everything is under *Settings → Neon Work*, drawn by Obsidian itself (it needs Obsidian 1.13.1 or later), so Obsidian's settings search finds every setting, in every section. The main page is short:
 
 - **Read-only**, the **base folder**, and **Detect settings from my vault**.
 - **Sections:** one page for each part (Dashboard, Tasks, Projects, Research, Time, Theme, People), each showing whether it is off.

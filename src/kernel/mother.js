@@ -170,6 +170,7 @@ class NeonMother extends Plugin {
         try {
           this.step(`${label} starting`);
           await load.call(child);
+          this.redrawSettings(); // its settings exist now: the page and Obsidian's settings search can list them
           this.step(`${label} started`);
           this.app.workspace.onLayoutReady(() => this.reviveViews(types));
           this.timing.push(`${label} ${Date.now() - t} ms`);
@@ -178,6 +179,7 @@ class NeonMother extends Plugin {
           this.failed.set(m.id, String((e && e.message) || e));
           this.noteError(m.name, e);
           new Notice(`${appName()}: ${m.name} failed to start and was stopped. Details in the console.`);
+          this.redrawSettings();
           window.setTimeout(() => this.stop(m.id), 0);
         }
       };
