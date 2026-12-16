@@ -92,7 +92,7 @@ test('the tab: main page, a page per module, converted modules give their items,
   assert.equal(tasks.items.at(-1).name, 'Help for Tasks');
   assert.equal(tasks.displayValue(), '');
   assert.equal(sections[1].displayValue(), 'Off');
-  assert.deepEqual(plain(sections[1].items.map((i) => i.name)), ['Use Time']); // off: only the switch
+  assert.deepEqual(plain(sections[1].items.map((i) => i.name)), ['Use Time', 'Help for Time']); // off: the switch and the help
 });
 
 function settingsKeys(items) { return K.settingsKeys(items); }
@@ -135,4 +135,23 @@ test('the tab: values route to the kernel and to the module', async () => {
   await tab.setControlValue('neon-time.x', 1); // not running: ignored
   assert.deepEqual(plain(p.calls), [['ro', false], ['base', '2.Resources'], ['safe', true], ['on', 'neon-time', true], 'save', ['changed', 'taskTag', '#todo']]);
   assert.equal(p.modules.get('neon-tasks').settings.taskTag, '#todo');
+});
+
+test('the real Use rows: one short sentence each, lint clean', () => {
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(src('src/kernel/settings-defs.js') + src('src/kernel/settings-page.js').split('/** A page that runs')[0] + ';this.U = SECTION_USE; this.L = SECTION_LABEL;', ctx);
+  const ids = Object.keys(plain(ctx.L));
+  assert.equal(ids.length, 7);
+  for (const id of ids) assert.ok(ctx.U[id], id);
+  assert.deepEqual(plain(K.settingsLint(ids.map((id) => ({ name: `Use ${ctx.L[id]}`, desc: ctx.U[id] })))), []);
+});
+
+test('a module whose change handler fails does not break the page', async () => {
+  const p = fakePlugin();
+  p.modules.get('neon-tasks').onSettingChanged = async () => { throw new Error('boom'); };
+  const { tab, ctx } = tabFor(p);
+  ctx.console = { error() {} };
+  await tab.setControlValue('neon-tasks.taskTag', '#x');
+  assert.equal(p.modules.get('neon-tasks').settings.taskTag, '#x');
 });

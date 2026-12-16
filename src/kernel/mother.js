@@ -60,7 +60,8 @@ class NeonMother extends Plugin {
       return;
     }
     await readDailyOpts(this.app);
-    this.addSettingTab(new NeonModulesTab(this.app, this));
+    this.settingsTab = new NeonModulesTab(this.app, this);
+    this.addSettingTab(this.settingsTab);
     this.addCommand({ id: 'safe-mode', name: 'Restart in safe mode (modules off)', callback: () => this.setSafe(true) });
     this.registerLinks(); // obsidian://neon-work?open=projects in notes, and "Copy a link to this tab" (links.js)
     if (this.safeMode()) {
@@ -133,6 +134,10 @@ class NeonMother extends Plugin {
   get api() {
     const deck = this.modules.get('neon-deck');
     return (deck && deck.api) || null;
+  }
+  /** Redraw the settings page (a module's list changed). */
+  redrawSettings() {
+    if (this.settingsTab) this.settingsTab.update();
   }
   isOn(id) {
     if (NEON_MOBILE.on && DESKTOP_ONLY_MODULES.has(id)) return false; // fork: not on phones and tablets (the saved switch is kept)

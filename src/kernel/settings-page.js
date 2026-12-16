@@ -4,6 +4,16 @@
  * gives settingItems() (local keys; settings-defs.js prefixes them with the module id and routes the values back);
  * one that has not is shown through LegacySettingsPage, which runs its old tab (removed when the last one converts). */
 const SECTION_LABEL = { 'neon-deck': 'Dashboard', 'neon-tasks': 'Tasks', 'neon-tickets': 'Projects', 'neon-research': 'Research', 'neon-time': 'Time', 'neon-write': 'Write', 'neon-people': 'People' };
+/** One short sentence for each section's Use row. */
+const SECTION_USE = {
+  'neon-deck': 'The home page: cards, shortcuts and the look of everything.',
+  'neon-tasks': 'Your tasks from across the vault, by day, project and tag.',
+  'neon-tickets': 'Projects, planning boards, calendars and timelines.',
+  'neon-research': 'Research notes, sources and the sections you keep for them.',
+  'neon-time': 'Time recording and timesheets from your notes.',
+  'neon-write': 'The theme: palettes, patterns and the writing view.',
+  'neon-people': 'Who is due for contact, dates coming up, and the People tab.',
+};
 const SECTION_HELP = { 'neon-deck': 'dashboard', 'neon-tasks': 'tasks', 'neon-tickets': 'projects', 'neon-research': 'research', 'neon-time': 'time', 'neon-write': 'write', 'neon-people': 'people' };
 
 /** A page that runs a module's old settings tab inside it. */
@@ -57,15 +67,15 @@ class NeonModulesTab extends PluginSettingTab {
     const label = SECTION_LABEL[m.id] || m.name;
     const on = p.isOn(m.id);
     const child = p.modules.get(m.id);
-    const items = [{ name: `Use ${label}`, desc: m.desc, control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
+    const items = [{ name: `Use ${label}`, desc: SECTION_USE[m.id] || m.desc, control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
     if (on) {
       const own = child && typeof child.settingItems === 'function' ? child.settingItems() : null;
       const tab = p.moduleTabs.get(m.id);
       if (own && own.length) items.push(...settingsPrefix(own, m.id));
       else if (child && tab) items.push({ type: 'page', name: `${label} options`, page: () => new LegacySettingsPage(tab, label) });
-      const topic = (child && child.helpTopic) || SECTION_HELP[m.id];
-      if (topic) items.push({ name: `Help for ${label}`, action: () => new HelpModal(p.app, topic).open() });
     }
+    const topic = (child && child.helpTopic) || SECTION_HELP[m.id];
+    if (topic) items.push({ name: `Help for ${label}`, action: () => new HelpModal(p.app, topic).open() });
     return {
       type: 'page',
       name: label,
@@ -120,7 +130,13 @@ class NeonModulesTab extends PluginSettingTab {
     if (!child) return; // the module is not running: nothing to save
     child.settings[r.key] = value;
     await child.saveSettings();
-    if (typeof child.onSettingChanged === 'function') child.onSettingChanged(r.key, value);
+    if (typeof child.onSettingChanged === 'function') {
+      try {
+        await child.onSettingChanged(r.key, value);
+      } catch (e) {
+        console.error(`${appName()}: setting ${r.key}`, e);
+      }
+    }
   }
 }
 

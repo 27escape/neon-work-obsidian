@@ -14,7 +14,6 @@ class NeonPeople extends Plugin {
     }
     this.addRibbonIcon('users', 'People', () => this.openTab());
     this.addCommand({ id: 'open-people', name: 'Open the People tab', callback: () => this.openTab() });
-    this.addSettingTab(new NeonPeopleSettingTab(this.app, this));
     const touch = (f, old) => f && this.relevant(f, old) && this.emitSoon();
     this.registerEvent(this.app.metadataCache.on('changed', (f) => touch(f)));
     this.registerEvent(this.app.vault.on('delete', (f) => (f && this.texts.delete(f.path), touch(f))));

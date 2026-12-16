@@ -1,6 +1,6 @@
 /* ---- People (1.16): settings ----------------------------------------------------------------------------------
- * Four groups (src/kernel/settings-groups.js): Who is a person and Keeping in touch (Basic), What to show (Customize),
- * Property names (Advanced). Lists are rows (contact folders, date properties) rather than comma-separated text. */
+ * The items for the kernel's settings page (settingsPrefix / settingItems in src/kernel): Who is a person, Keeping in
+ * touch, What to show, Advanced. Contact folders and date properties are lists of rows. */
 
 /** Date property rows back to the setting's text: "birthday: yearly, leaving: once" (pure). */
 const npDateDefsText = (rows) =>
@@ -10,78 +10,113 @@ const npDateDefsText = (rows) =>
     .map((r) => `${r.key}: ${r.yearly ? 'yearly' : 'once'}`)
     .join(', ');
 
-class NeonPeopleSettingTab extends PluginSettingTab {
-  constructor(app, plugin) {
-    super(app, plugin);
-    this.plugin = plugin;
-  }
-  display() {
-    const { containerEl } = this;
-    const p = this.plugin;
-    const s = p.settings;
-    const save = debounce(() => p.saveSettings(), 600, true);
-    containerEl.empty();
-    containerEl.addClass('nd-settings');
-    const text = (name, desc, key, ph, el = containerEl) => new Setting(el).setName(name).setDesc(desc).addText((t) => t.setPlaceholder(ph || '').setValue(String(s[key] ?? '')).onChange((v) => ((s[key] = v.trim()), save())));
-
-    new Setting(containerEl).setName('Who is a person').setHeading();
-    text('Person tag', 'Notes with this tag in their tags property are people, named by their file name. Works well with the At People plugin (@Name notes and [[@Name]] links), but doesn’t need it.', 'personTag', 'person');
-    text('Folders', 'Only look for people in these folders, comma separated. Empty: the whole vault. Folders the dashboard leaves out (templates, archive) never count.', 'folders', '1.Customers');
-
-    new Setting(containerEl).setName('Keeping in touch').setHeading();
-    text('Contact every', 'How often to be in touch with everyone: 1w, 2w, 4w, 10d or 3m. Empty: only people with their own interval are followed.', 'every', '2w');
-    new Setting(containerEl)
-      .setName('Dated headings in a person’s note')
-      .setDesc('A heading with a date in a person’s own note (## 2026-11-19 quick call) counts as speaking to them.')
-      .addToggle((t) => t.setValue(!!s.ownHeadings).onChange((v) => ((s.ownHeadings = v), save())));
-    new Setting(containerEl)
-      .setName('Contact folders')
-      .setDesc('Dated notes in these folders count as contact. Every link counts: each link to a person, at the dated heading above it or the date in the file name (a time log). Attendees only: people in the attendees property, or linked in a dated heading itself (meeting notes); passing mentions don’t count.');
-    s.contactFolders.forEach((c, i) => {
-      new Setting(containerEl)
-        .setClass('np-set-row')
-        .addText((t) => suggestPaths(p.app, t.setPlaceholder('Folder').setValue(c.path || '').onChange((v) => ((c.path = normalizePath(v.trim())), save())), 'folder'))
-        .addDropdown((d) => d.addOption('all', 'Every link counts').addOption('attendees', 'Attendees only').setValue(c.rule === 'attendees' ? 'attendees' : 'all').onChange((v) => ((c.rule = v), save())))
-        .addExtraButton((b) => b.setIcon('trash-2').setTooltip('Remove').onClick(() => (s.contactFolders.splice(i, 1), save(), this.display())));
+Object.assign(NeonPeople.prototype, {
+  /** Redraw the settings page after a list changed (the kernel's tab). */
+  redraw() {
+    if (neonMother && typeof neonMother.redrawSettings === 'function') neonMother.redrawSettings();
+  },
+  /** Save, then redraw: the list actions. */
+  async changedList() {
+    await this.saveSettings();
+    this.redraw();
+  },
+  settingItems() {
+    const s = this.settings;
+    const dateRows = () => peopleDateDefs(s.dateProps);
+    const setDates = (rows) => ((s.dateProps = npDateDefsText(rows)), this.changedList());
+    const editDate = (i, patch) => {
+      const rows = dateRows();
+      if (!rows[i]) return;
+      Object.assign(rows[i], patch);
+      s.dateProps = npDateDefsText(rows);
+      return this.saveSettings();
+    };
+    const folderRow = (c) => ({
+      name: 'Contact folder',
+      render: (setting) => {
+        setting.setClass('np-set-row');
+        setting.addText((t) => suggestPaths(this.app, t.setPlaceholder('Folder').setValue(c.path || '').onChange((v) => ((c.path = normalizePath(v.trim())), this.saveSettings())), 'folder'));
+        setting.addDropdown((d) => d.addOption('all', 'Every link counts').addOption('attendees', 'Attendees only').setValue(c.rule === 'attendees' ? 'attendees' : 'all').onChange((v) => ((c.rule = v), this.saveSettings())));
+      },
     });
-    new Setting(containerEl).setClass('np-set-row').addButton((b) => b.setButtonText('Add a contact folder').onClick(() => (s.contactFolders.push({ path: '', rule: 'all' }), this.display())));
-
-    new Setting(containerEl)
-      .setName('Largest conversation')
-      .setDesc('A meeting with up to this many attendees counts as speaking to them; a larger one shows on their page as “in a meeting” but doesn’t count. contact: direct, group or none on a meeting note, or as a line in a dated section, overrides it.')
-      .addText((t) => t.setValue(String(s.groupSize)).onChange((v) => ((s.groupSize = Math.max(1, parseInt(v, 10) || 4)), save())));
-
-    new Setting(containerEl).setName('What to show').setHeading();
-    new Setting(containerEl)
-      .setName('Properties')
-      .setDesc('Properties shown on a person, comma separated; empty ones are left out.')
-      .setClass('np-set-wide')
-      .addTextArea((t) => t.setPlaceholder('jobtitle, reportsto, customer, location').setValue(s.showProps || '').onChange((v) => ((s.showProps = v.trim()), save())));
-    new Setting(containerEl).setName('Date properties').setDesc('Dates written YYYY-MM-DD. Yearly: birthdays and start dates, with the years since. Once: a leaving date.');
-    const rows = peopleDateDefs(s.dateProps);
-    const keep = () => ((s.dateProps = npDateDefsText(rows)), save());
-    rows.forEach((r, i) => {
-      new Setting(containerEl)
-        .setClass('np-set-row')
-        .addText((t) => t.setPlaceholder('Property').setValue(r.key).onChange((v) => ((r.key = v.trim()), keep())))
-        .addDropdown((d) => d.addOption('yearly', 'Yearly').addOption('once', 'Once').setValue(r.yearly ? 'yearly' : 'once').onChange((v) => ((r.yearly = v === 'yearly'), keep())))
-        .addExtraButton((b) => b.setIcon('trash-2').setTooltip('Remove').onClick(() => (rows.splice(i, 1), keep(), this.display())));
+    const dateRow = (r, i) => ({
+      name: 'Date property',
+      render: (setting) => {
+        setting.setClass('np-set-row');
+        setting.addText((t) => t.setPlaceholder('Property').setValue(r.key).onChange((v) => editDate(i, { key: v.trim() })));
+        setting.addDropdown((d) => d.addOption('yearly', 'Yearly').addOption('once', 'Once').setValue(r.yearly ? 'yearly' : 'once').onChange((v) => editDate(i, { yearly: v === 'yearly' })));
+      },
     });
-    new Setting(containerEl).setClass('np-set-row').addButton((b) =>
-      b.setButtonText('Add a date property').onClick(() => {
-        rows.push({ key: 'date', yearly: true });
-        keep();
-        this.display();
-      }),
-    );
-    new Setting(containerEl)
-      .setName('Notice for dates')
-      .setDesc('Days ahead that a date shows as coming up.')
-      .addText((t) => t.setValue(String(s.notice)).onChange((v) => ((s.notice = Math.max(0, parseInt(v, 10) || 14)), save())));
-
-    new Setting(containerEl).setName('Property names').setHeading();
-    text('Interval property', 'A person’s own interval (2w), or never to stop following them.', 'everyProp', 'contact_every');
-    text('Last contact property', 'Written by Spoke today, the only thing People writes.', 'lastProp', 'last_contact');
-    text('Attendees property', 'Who was at a meeting, for contact folders set to Attendees only.', 'attendeesProp', 'attendees');
-  }
-}
+    return [
+      {
+        type: 'group',
+        heading: 'Who is a person',
+        items: [
+          { name: 'Person tag', desc: 'Notes with this tag in their tags property are people.', control: { type: 'text', key: 'personTag', placeholder: 'person' } },
+          { name: 'Folders', desc: 'Only look in these folders, comma separated; empty is the whole vault.', control: { type: 'text', key: 'folders', placeholder: '1.Customers' } },
+        ],
+      },
+      {
+        type: 'group',
+        heading: 'Keeping in touch',
+        items: [
+          { name: 'Contact every', desc: 'How often to be in touch: 1w, 2w, 4w, 10d or 3m; empty follows only people with their own.', control: { type: 'text', key: 'every', placeholder: '2w' } },
+          { name: 'Dated headings in a person’s note', desc: 'A dated heading in their own note counts as speaking to them.', control: { type: 'toggle', key: 'ownHeadings' } },
+          { name: 'Largest conversation', desc: 'A meeting with up to this many attendees counts as speaking to them.', control: { type: 'number', key: 'groupSize', min: 1 } },
+        ],
+      },
+      {
+        type: 'list',
+        heading: 'Contact folders',
+        emptyState: 'No contact folders. Dated notes in a folder you add count as contact.',
+        items: s.contactFolders.map(folderRow),
+        addItem: { name: 'Add a contact folder', action: () => (s.contactFolders.push({ path: '', rule: 'all' }), this.changedList()) },
+        onDelete: (i) => (s.contactFolders.splice(i, 1), this.changedList()),
+      },
+      {
+        type: 'group',
+        heading: 'What to show',
+        items: [{ name: 'Properties', desc: 'Properties shown on a person, comma separated; empty ones are left out.', control: { type: 'text', key: 'showProps', placeholder: 'jobtitle, reportsto, customer, location' } }],
+      },
+      {
+        type: 'list',
+        heading: 'Date properties',
+        emptyState: 'No date properties. Dates are written YYYY-MM-DD.',
+        items: dateRows().map(dateRow),
+        addItem: { name: 'Add a date property', action: () => setDates([...dateRows(), { key: 'date', yearly: true }]) },
+        onDelete: (i) => setDates(dateRows().filter((_, j) => j !== i)),
+      },
+      {
+        type: 'group',
+        heading: 'Dates',
+        items: [{ name: 'Notice for dates', desc: 'Days ahead that a date shows as coming up.', control: { type: 'number', key: 'notice', min: 0 } }],
+      },
+      {
+        type: 'group',
+        heading: 'Advanced',
+        items: [
+          { name: 'Interval property', desc: 'A person’s own interval (2w), or never to stop following them.', control: { type: 'text', key: 'everyProp', placeholder: 'contact_every' } },
+          { name: 'Last contact property', desc: 'Written by Spoke today, the only thing People writes.', control: { type: 'text', key: 'lastProp', placeholder: 'last_contact' } },
+          { name: 'Attendees property', desc: 'Who was at a meeting, for folders set to Attendees only.', control: { type: 'text', key: 'attendeesProp', placeholder: 'attendees' } },
+        ],
+      },
+    ];
+  },
+  /** A setting changed on the page (already stored and saved): repair what the old tab repaired, then rescan. */
+  async onSettingChanged(key, value) {
+    const s = this.settings;
+    if (typeof value === 'string' && value !== value.trim()) {
+      s[key] = value.trim();
+      await this.saveSettings();
+    }
+    if (key === 'groupSize') {
+      const n = Math.max(1, parseInt(value, 10) || 4);
+      if (n !== value) ((s.groupSize = n), await this.saveSettings());
+    }
+    if (key === 'notice') {
+      const n = Math.max(0, Number.isNaN(parseInt(value, 10)) ? 14 : parseInt(value, 10));
+      if (n !== value) ((s.notice = n), await this.saveSettings());
+    }
+    this.emitSoon();
+  },
+});

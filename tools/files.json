@@ -251,10 +251,10 @@
         "src/people/model.js",
         "src/people/contact.js",
         "src/people/collect.js",
-        "src/people/settings.js",
         "src/people/detail.js",
         "src/people/view.js",
         "src/people/plugin.js",
+        "src/people/settings.js",
         "src/people/read.js",
         "src/people/card.js"
       ],
