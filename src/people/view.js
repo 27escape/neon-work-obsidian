@@ -24,8 +24,7 @@ class PeopleView extends ItemView {
     root.empty();
     root.addClass('nd-root', 'np-view');
     this.gridEl = root.createDiv('np-grid-page');
-    const search = this.gridEl.createEl('input', { cls: 'np-search', attr: { type: 'search', placeholder: 'Find a person' } });
-    search.addEventListener('input', () => ((this.query = search.value.trim().toLowerCase()), this.renderGrid()));
+    searchBox(this.gridEl, 'Find a person', (v) => ((this.query = v.trim().toLowerCase()), this.renderGrid())).addClass('np-search');
     this.boxesEl = this.gridEl.createDiv('np-groups');
     this.personEl = root.createDiv('np-person');
     this.register(this.plugin.onChange(() => this.render()));

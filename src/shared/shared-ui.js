@@ -134,3 +134,27 @@ function installLongPress(plugin) {
   }, true);
   plugin.register(cancel);
 }
+
+/**
+ * A search box with Obsidian's clear (×) button, shown only while something is typed (2.0, Kevin 16 Dec).
+ * Clicking × or pressing Escape empties it; onChange gets the raw text each time. Returns the input.
+ */
+function searchBox(parent, placeholder, onChange) {
+  const wrap = parent.createDiv({ cls: 'search-input-container nd-search' });
+  const input = wrap.createEl('input', { attr: { type: 'text', placeholder, spellcheck: 'false', enterkeyhint: 'search' } });
+  const clear = wrap.createDiv({ cls: 'search-input-clear-button', attr: { 'aria-label': 'Clear' } });
+  const sync = () => clear.toggleClass('is-hidden', !input.value);
+  const empty = () => {
+    input.value = '';
+    sync();
+    onChange('');
+    input.focus();
+  };
+  input.addEventListener('input', () => (sync(), onChange(input.value)));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && input.value) (e.preventDefault(), empty());
+  });
+  clear.addEventListener('click', empty);
+  sync();
+  return input;
+}

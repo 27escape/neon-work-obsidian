@@ -53,9 +53,12 @@
 .np-view:not(.is-person) .np-person {
   display: none;
 }
-.np-search {
+.np-grid-page > .nd-search {
   width: min(100%, 360px);
   margin-bottom: 6px;
+}
+.np-search {
+  width: 100%;
 }
 .np-group {
   font-size: 11px;

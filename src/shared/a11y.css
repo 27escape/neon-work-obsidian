@@ -61,3 +61,8 @@ svg .nd-key:focus-visible .np-g-hit {
     scroll-behavior: auto;
   }
 }
+
+/* searchBox (shared-ui.js): Obsidian's clear button, hidden while the box is empty */
+.nd-search .search-input-clear-button.is-hidden {
+  display: none;
+}

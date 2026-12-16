@@ -7277,9 +7277,12 @@ body.nw-fonts.nd-themed .print {
 .np-view:not(.is-person) .np-person {
   display: none;
 }
-.np-search {
+.np-grid-page > .nd-search {
   width: min(100%, 360px);
   margin-bottom: 6px;
+}
+.np-search {
+  width: 100%;
 }
 .np-group {
   font-size: 11px;
@@ -7651,6 +7654,11 @@ svg .nd-key:focus-visible .np-g-hit {
     transition-duration: 0.01ms;
     scroll-behavior: auto;
   }
+}
+
+/* searchBox (shared-ui.js): Obsidian's clear button, hidden while the box is empty */
+.nd-search .search-input-clear-button.is-hidden {
+  display: none;
 }
 /* @css src/shared/plan-colours.css */
 /* Planning's colours (1.13.0): fixed, never the theme's; the values match plan-colours.js. The fill is the state;

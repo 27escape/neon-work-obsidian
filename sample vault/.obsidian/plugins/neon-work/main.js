@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '2.0.0-beta.83'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '2.0.0-beta.84'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -918,6 +918,30 @@ function installLongPress(plugin) {
     if (e.isTrusted && recent() && inNeon(e.target)) (e.preventDefault(), e.stopPropagation());
   }, true);
   plugin.register(cancel);
+}
+
+/**
+ * A search box with Obsidian's clear (×) button, shown only while something is typed (2.0, Kevin 16 Dec).
+ * Clicking × or pressing Escape empties it; onChange gets the raw text each time. Returns the input.
+ */
+function searchBox(parent, placeholder, onChange) {
+  const wrap = parent.createDiv({ cls: 'search-input-container nd-search' });
+  const input = wrap.createEl('input', { attr: { type: 'text', placeholder, spellcheck: 'false', enterkeyhint: 'search' } });
+  const clear = wrap.createDiv({ cls: 'search-input-clear-button', attr: { 'aria-label': 'Clear' } });
+  const sync = () => clear.toggleClass('is-hidden', !input.value);
+  const empty = () => {
+    input.value = '';
+    sync();
+    onChange('');
+    input.focus();
+  };
+  input.addEventListener('input', () => (sync(), onChange(input.value)));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && input.value) (e.preventDefault(), empty());
+  });
+  clear.addEventListener('click', empty);
+  sync();
+  return input;
 }
 /* @src src/shared/date-picker.js */
 /* ---- Date fields with the plugin's own calendar (fork) --------------------------------------------------------------
@@ -21287,8 +21311,7 @@ class PeopleView extends ItemView {
     root.empty();
     root.addClass('nd-root', 'np-view');
     this.gridEl = root.createDiv('np-grid-page');
-    const search = this.gridEl.createEl('input', { cls: 'np-search', attr: { type: 'search', placeholder: 'Find a person' } });
-    search.addEventListener('input', () => ((this.query = search.value.trim().toLowerCase()), this.renderGrid()));
+    searchBox(this.gridEl, 'Find a person', (v) => ((this.query = v.trim().toLowerCase()), this.renderGrid())).addClass('np-search');
     this.boxesEl = this.gridEl.createDiv('np-groups');
     this.personEl = root.createDiv('np-person');
     this.register(this.plugin.onChange(() => this.render()));
