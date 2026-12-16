@@ -19,6 +19,8 @@ function res(over = {}) {
   p.hints = 0;
   p.redrawn = 0;
   p.saveSettings = async () => void p.saved++;
+  p.soon = 0;
+  p.saveSoon = () => void p.soon++; // the debounced save
   p.emitSoon = () => void p.emitted++;
   p.updateLinkHint = () => void p.hints++;
   p.redraw = () => void p.redrawn++;
@@ -51,7 +53,12 @@ test('a section row edits the stored object: name falls back to the folder, path
   const fns = [];
   const setting = { setClass() {}, addText: (f) => f(chain(fns)) };
   items[1].render(setting);
+  const before = p.saved;
   fns[0]('  New name ');
+  fns[0]('  New name 2');
+  fns[0]('  New name ');
+  assert.equal(p.saved, before, 'name keystrokes never save directly');
+  assert.equal(p.soon, 3, 'they go through the debounced save');
   assert.equal(p.settings.roots[1].name, 'New name');
   fns[0]('   ');
   assert.equal(p.settings.roots[1].name, 'B');
@@ -121,4 +128,16 @@ test('link suggestions toggle refreshes the status bar hint', async () => {
   const p = res();
   await p.onSettingChanged('linkSuggest', false);
   assert.equal(p.hints, 1);
+});
+
+test('the template note is a file picker limited to markdown notes', () => {
+  const item = all(res().settingItems()).find((i) => i.control && i.control.key === 'noteTemplate');
+  assert.equal(item.control.type, 'file');
+  assert.equal(item.control.filter({ extension: 'md' }), true);
+  assert.equal(item.control.filter({ extension: 'png' }), false);
+});
+
+test('research styles hide the info column of a section row', () => {
+  const css = fs.readFileSync(new URL('../src/research/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.nr-set-row \.setting-item-info\s*\{\s*display:\s*none/);
 });

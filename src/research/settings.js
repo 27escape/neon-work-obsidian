@@ -34,7 +34,7 @@ Object.assign(NeonResearch.prototype, {
       name: 'Section',
       render: (setting) => {
         setting.setClass('nr-set-row');
-        setting.addText((t) => t.setPlaceholder('Name').setValue(r.name).onChange((v) => ((r.name = v.trim() || r.path.split('/').pop()), this.saveSettings(), this.emitSoon())));
+        setting.addText((t) => t.setPlaceholder('Name').setValue(r.name).onChange((v) => ((r.name = v.trim() || r.path.split('/').pop()), this.saveSoon(), this.emitSoon())));
         setting.addText((t) =>
           suggestPaths(this.app, t.setPlaceholder('Folder, or a pattern like 1.Customers/*/Research').setValue(r.path).onChange((v) => ((r.path = normalizePath(v.trim() || r.path)), this.rescanSoon())), 'folder'),
         );
@@ -61,7 +61,7 @@ Object.assign(NeonResearch.prototype, {
         type: 'group',
         heading: 'New notes',
         items: [
-          { name: 'Template note', desc: 'A note new research notes start from; {{title}}, {{date}} and {{time}} are filled in.', control: { type: 'text', key: 'noteTemplate', placeholder: 'templates/research_template.md' } },
+          { name: 'Template note', desc: 'A note new research notes start from; {{title}}, {{date}} and {{time}} are filled in.', control: { type: 'file', key: 'noteTemplate', placeholder: 'templates/research_template.md', filter: (f) => f.extension === 'md' } },
           { name: 'Status for new notes', desc: 'Used when there is no template; empty means no status property.', control: { type: 'text', key: 'newStatus', placeholder: 'init' } },
           { name: 'Tags for new notes', desc: 'Comma separated; used when there is no template.', control: { type: 'text', key: 'newNoteTags', placeholder: 'research' } },
         ],

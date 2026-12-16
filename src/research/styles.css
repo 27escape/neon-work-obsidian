@@ -324,3 +324,11 @@
 .nd-inbox-status.nr-card-status.is-none {
   color: var(--text-muted);
 }
+
+/* settings: a section row is a name and a folder, no label */
+.nr-set-row .setting-item-info {
+  display: none;
+}
+.nr-set-row .setting-item-control {
+  justify-content: flex-start;
+}
