@@ -20,7 +20,7 @@ const npCustomer = (v) => {
 /** How many contacts a person's history keeps. */
 const NP_HISTORY = 8;
 /** A dated heading as a history label: its text without the #s and the date ("## 121 2026-11-10 Tue" → "121 Tue"). */
-const npHeadingLabel = (line, date) => String(line || '').replace(/^#+\s*/, '').replace(date, '').replace(/\s+/g, ' ').trim() || 'their note';
+const npHeadingLabel = (line, date) => String(line || '').replace(/^#+\s*/, '').replace(date, '').replace(/\s+/g, ' ').trim() || 'dated heading';
 /** Newest first; one entry per date and note (speaking to them wins); at most NP_HISTORY (pure). */
 function npHistory(list) {
   const seen = new Map();

@@ -132,7 +132,7 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
   };
   const [sBig, sSmall] = npStatusTile(person.status);
   tile('Status', sBig, sSmall, `is-${st}`);
-  const from = !person.last ? '' : !person.lastFrom ? 'Spoke today' : person.lastFrom.path === person.path ? 'in their note' : person.lastFrom.path.split('/').pop().replace(/\.md$/, '');
+  const from = !person.last ? '' : !person.lastFrom ? 'Spoke today' : person.lastFrom.path.split('/').pop().replace(/\.md$/, ''); // the note's name, theirs too (Kevin)
   tile('Last spoke', person.last ? npShort(person.last) : '—', from || 'no contact found');
   tile('Due', person.status.due ? npShort(person.status.due) : '—', npEveryText(person.every) || 'no contact interval set');
   const taskTile = tile('Open tasks', '…', '');
@@ -152,7 +152,8 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
       const [ic, what] = NP_SOURCE_ICON[h.source] || NP_SOURCE_ICON.note;
       tip(icon(r, ic, 'np-history-icon'), what);
       r.createSpan({ cls: 'np-history-date', text: npShort(h.date) });
-      r.appendText(` · ${h.path === person.path ? `${h.label} (their note)` : h.label}${h.kind === 'met' ? ' (in a meeting)' : ''}`);
+      const own = h.path === person.path ? `${person.path.split('/').pop().replace(/\.md$/, '')} · ${h.label}` : h.label; // their note by its name (Kevin)
+      r.appendText(` · ${own}${h.kind === 'met' ? ' (in a meeting)' : ''}`);
       if (h.path) clickable(r).addEventListener('click', (e) => open(h.path, e));
     }
   }
@@ -206,7 +207,7 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
       const part = b.createDiv('np-excerpt');
       const t = part.createDiv({ cls: 'np-excerpt-title np-link' });
       t.createSpan({ cls: 'np-history-date', text: npShort(h.date) });
-      t.appendText(` · ${f.path === person.path ? 'their note' : f.basename}${h.kind === 'met' ? ' (in a meeting)' : ''}`);
+      t.appendText(` · ${f.basename}${h.kind === 'met' ? ' (in a meeting)' : ''}`);
       clickable(t).addEventListener('click', (e) => openFile(app, f, e));
       if (ex.heading) part.createDiv({ cls: 'np-last-heading', text: ex.heading });
       for (const l of ex.lines) part.createDiv({ cls: 'np-last-line', text: l });

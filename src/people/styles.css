@@ -69,33 +69,16 @@
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 10px;
 }
-/* a person's box, coloured by status (fixed colours: they carry meaning) */
+/* a person's box: the same style as the person page's tiles (Kevin, 16 Dec), tinted by status (fixed colours) */
 .np-pbox {
   border: 1px solid var(--background-modifier-border);
-  border-left-width: 5px;
-  border-radius: var(--nd-radius, 10px);
+  border-radius: 6px;
   background: var(--background-secondary);
   padding: 10px 12px;
   cursor: pointer;
 }
 .np-pbox:hover {
-  border-color: var(--interactive-accent);
-}
-.np-pbox.is-overdue,
-.np-pbox.is-never {
-  border-left-color: #d93b3b;
-  background: rgba(217, 59, 59, 0.07);
-}
-.np-pbox.is-soon {
-  border-left-color: #e3a008;
-  background: rgba(227, 160, 8, 0.09);
-}
-.np-pbox.is-ok {
-  border-left-color: #2f9e5b;
-  background: rgba(47, 158, 91, 0.07);
-}
-.np-pbox.is-off {
-  border-left-color: #9a9893;
+  box-shadow: 0 0 0 1px var(--interactive-accent);
 }
 .np-pbox-head {
   display: flex;
@@ -161,7 +144,7 @@
 .np-box {
   background: var(--background-secondary);
   border: 1px solid var(--background-modifier-border);
-  border-radius: var(--nd-radius, 10px);
+  border-radius: 6px; /* small corners (Kevin): the palettes' radius is too round for these boxes */
   padding: 12px 14px;
 }
 .np-tile-key,
@@ -184,20 +167,28 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* the status tile carries meaning: fixed colours, not the theme's */
+/* status tints, for the Status tile and the people grid's boxes: fixed colours, they carry meaning */
 .np-tile.is-overdue,
-.np-tile.is-never {
+.np-tile.is-never,
+.np-pbox.is-overdue,
+.np-pbox.is-never {
   background: rgba(217, 59, 59, 0.08);
   border-color: rgba(217, 59, 59, 0.45);
+}
+.np-tile.is-soon,
+.np-pbox.is-soon {
+  background: rgba(227, 160, 8, 0.1);
+  border-color: rgba(227, 160, 8, 0.5);
+}
+.np-tile.is-ok,
+.np-pbox.is-ok {
+  background: rgba(47, 158, 91, 0.09);
+  border-color: rgba(47, 158, 91, 0.45);
 }
 .np-tile.is-overdue .np-tile-big,
 .np-tile.is-overdue .np-tile-small,
 .np-tile.is-never .np-tile-big {
   color: #d93b3b;
-}
-.np-tile.is-soon {
-  background: rgba(227, 160, 8, 0.1);
-  border-color: rgba(227, 160, 8, 0.5);
 }
 .np-tile.is-ok .np-tile-big {
   color: #2f9e5b;
