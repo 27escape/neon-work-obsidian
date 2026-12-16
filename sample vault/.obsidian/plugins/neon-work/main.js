@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '2.0.0-beta.93'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '2.0.0-beta.94'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -11613,11 +11613,16 @@ Object.assign(NeonTasks.prototype, {
       const d = moment(t.due);
       meta.createSpan({ cls: `nt-due is-${t.group}`, text: t.group === 'today' ? 'today' : d.format('D MMM') });
     } else if (t.carried) meta.createSpan({ cls: 'nt-due is-carried', text: `from ${t.carried.format('ddd')}` });
-    const status = taskBoxName(t.box || (t.doing ? '/' : ' ')); // 2.0: [/], [>], [<], [!], [?] show in the box
+    const c = t.box || (t.doing ? '/' : ' ');
+    const status = taskBoxName(c); // 2.0: [/], [>], [<], [!], [?] drawn as the theme draws them in notes
     if (status) {
       box.addClass('has-status');
-      box.dataset.task = t.box || '/';
-      if (t.box && t.box !== '/') box.createSpan({ cls: 'nt-check-sign', text: t.box });
+      box.dataset.task = c;
+      // the markup Obsidian gives a task in reading view, so the theme's own status icons apply
+      const li = box.createDiv('markdown-rendered').createEl('ul', 'contains-task-list').createEl('li', { cls: 'task-list-item is-checked', attr: { 'data-task': c } });
+      const inp = li.createEl('input', { cls: 'task-list-item-checkbox', attr: { type: 'checkbox', 'data-task': c, tabindex: '-1', 'aria-hidden': 'true' } });
+      inp.checked = true;
+      inp.addEventListener('click', (e) => e.preventDefault()); // the box's own click marks it done
       tip(box, `${status} · click when done`);
     }
     const src = t.metaText ? meta.lastChild : meta.createSpan({ cls: 'nt-src', text: inTodo ? '' : t.quick ? 'Todo' : t.projectName || t.file.basename });

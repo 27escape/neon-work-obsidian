@@ -41,27 +41,30 @@
 .nt-check:hover {
   border-color: var(--nd-go, var(--interactive-accent));
 }
-/* 2.0: a task's status in its box: [/] half filled, [>] [<] [!] [?] as their sign (Kevin, 16 Dec) */
+/* 2.0: a task's status ([/], [>], [<], [!], [?]) drawn by the theme: Obsidian's own task checkbox inside the box */
 .nt-check.has-status {
   display: grid;
   place-items: center;
-  border-color: var(--nd-info, var(--interactive-accent));
+  border: none;
 }
-.nt-check.has-status[data-task='/'] {
-  background: linear-gradient(to top, var(--nd-info, var(--interactive-accent)) 50%, transparent 50%);
+.nt-check.has-status .markdown-rendered,
+.nt-check.has-status ul,
+.nt-check.has-status li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1;
 }
-.nt-check-sign {
-  font: 700 10px / 1 var(--nd-mono, var(--font-monospace));
-  color: var(--nd-info, var(--interactive-accent));
+.nt-check.has-status li::before,
+.nt-check.has-status li::marker {
+  display: none;
+  content: none;
+}
+.nt-check.has-status .task-list-item-checkbox {
+  margin: 0;
   pointer-events: none;
 }
-.nt-check.has-status[data-task='!'] {
-  border-color: var(--nd-warn, var(--text-warning));
-}
-.nt-check.has-status[data-task='!'] .nt-check-sign {
-  color: var(--nd-warn, var(--text-warning));
-}
-.nt-task.is-done .nt-check-sign {
+.nt-task.is-done .nt-check.has-status .markdown-rendered {
   display: none;
 }
 .nt-task.is-done .nt-check {
@@ -297,4 +300,7 @@
 }
 .nt-status {
   color: var(--nd-warn, var(--text-muted));
+}
+.nt-task.is-done .nt-check.has-status {
+  border: 1.6px solid var(--nd-go, var(--interactive-accent));
 }
