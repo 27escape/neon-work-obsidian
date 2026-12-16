@@ -82,7 +82,6 @@ class NeonDeck extends Plugin {
     this.registerEvent(this.app.workspace.on('neon:notes-seen', () => this.markNotesSeen())); // 1.16 (help-actions.js)
 
     // last, so Alt+1..4 stay Task, Global task, Ticket, Time entry as in the spec
-    this.addSettingTab(new NeonSettingTab(this.app, this));
     this.registerEvent(
       this.app.workspace.on('file-open', (f) => {
         if (!f) return;

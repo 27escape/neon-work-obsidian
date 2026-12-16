@@ -110,6 +110,11 @@ class NeonModulesTab extends PluginSettingTab {
       return undefined;
     }
     const child = p.modules.get(r.owner);
+    // a module whose value is not simply settings[key] (the Dashboard's look, kept per device kind) answers itself
+    if (child && typeof child.getSettingValue === 'function') {
+      const own = child.getSettingValue(r.key);
+      if (own !== undefined) return own;
+    }
     return child && child.settings ? child.settings[r.key] : undefined;
   }
   async setControlValue(key, value) {
@@ -128,8 +133,12 @@ class NeonModulesTab extends PluginSettingTab {
     }
     const child = p.modules.get(r.owner);
     if (!child) return; // the module is not running: nothing to save
-    child.settings[r.key] = value;
-    await child.saveSettings();
+    // setSettingValue(key, value) returns true when the module stored (and saved) the value itself
+    const own = typeof child.setSettingValue === 'function' ? await child.setSettingValue(r.key, value) : false;
+    if (own !== true) {
+      child.settings[r.key] = value;
+      await child.saveSettings();
+    }
     if (typeof child.onSettingChanged === 'function') {
       try {
         await child.onSettingChanged(r.key, value);

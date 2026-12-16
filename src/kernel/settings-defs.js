@@ -28,7 +28,7 @@ function settingsKeys(items) {
   return out;
 }
 
-const LINT_PROPER = new Set(['Obsidian', 'Neon', 'Work', 'Templater', 'Dataview', 'At', 'People', 'Planning', 'Todo', 'Inbox', 'Claude', 'PARA', 'UK', 'ISO', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Dashboard', 'Tasks', 'Projects', 'Research', 'Time', 'Theme', 'Write']);
+const LINT_PROPER = new Set(['Obsidian', 'Neon', 'Work', 'Templater', 'Dataview', 'At', 'People', 'Planning', 'Todo', 'Inbox', 'Areas', 'Claude', 'PARA', 'UK', 'ISO', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Dashboard', 'Tasks', 'Projects', 'Research', 'Time', 'Theme', 'Write']);
 
 /** Problems with the items' wording against the settings guidelines (sentence case, short one-sentence descriptions). */
 function settingsLint(items, depth = 0) {

@@ -155,3 +155,20 @@ test('a module whose change handler fails does not break the page', async () => 
   await tab.setControlValue('neon-tasks.taskTag', '#x');
   assert.equal(p.modules.get('neon-tasks').settings.taskTag, '#x');
 });
+
+test('a module can answer and store a value itself (getSettingValue / setSettingValue)', async () => {
+  const p = fakePlugin();
+  const child = p.modules.get('neon-tasks');
+  const own = {};
+  child.getSettingValue = (k) => (k === 'taskTag' ? own.tag : undefined);
+  child.setSettingValue = async (k, v) => (k === 'taskTag' ? ((own.tag = v), true) : false);
+  const { tab } = tabFor(p);
+  await tab.setControlValue('neon-tasks.taskTag', '#mine');
+  assert.equal(own.tag, '#mine');
+  assert.equal(child.settings.taskTag, '#task', 'not written to settings: the module kept it');
+  assert.equal(tab.getControlValue('neon-tasks.taskTag'), '#mine');
+  assert.ok(!p.calls.includes('save'), 'the module saved it, not the kernel');
+  assert.deepEqual(plain(p.calls.at(-1)), ['changed', 'taskTag', '#mine'], 'the change handler still runs');
+  own.tag = undefined; // an undefined answer falls back to the settings
+  assert.equal(tab.getControlValue('neon-tasks.taskTag'), '#task');
+});
