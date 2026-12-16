@@ -6,6 +6,16 @@
 
 const WEEK_BACK = 5; // Tasks keeps ticked tasks for 42 days, so five weeks back are complete
 
+/** When a note was made (ms): its created property (YYYY-MM-DD, with a time if given) when it holds a date, else the
+ * file's ctime, which a sync or a tool rewriting the file can reset (2.0, Kevin 16 Dec). */
+function weekCreated(fm, ctime) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(String((fm && fm.created) || '').trim());
+  if (!m) return ctime;
+  const [y, mo, d, h, mi, s] = m.slice(1).map((x) => parseInt(x || '0', 10));
+  const t = new Date(y, mo - 1, d, h, mi, s);
+  return t.getFullYear() === y && t.getMonth() === mo - 1 && t.getDate() === d ? t.getTime() : ctime;
+}
+
 /** Minutes as "12h 30m", "45m", "0m". */
 function weekMin(min) {
   const m = Math.max(0, Math.round(min || 0));

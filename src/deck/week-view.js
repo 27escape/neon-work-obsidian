@@ -162,8 +162,9 @@ Object.assign(NeonDeck.prototype, {
     const md = this.includedNotes();
     const inWeek = (t) => t >= a && t < b;
     const entry = (f) => ({ file: f, name: f.basename, folder: f.parent && f.parent.path !== '/' ? f.parent.path : '' });
-    const created = md.filter((f) => inWeek(f.stat.ctime)).sort((x, y) => y.stat.ctime - x.stat.ctime).map(entry);
-    const edited = md.filter((f) => inWeek(f.stat.mtime) && !inWeek(f.stat.ctime)).sort((x, y) => y.stat.mtime - x.stat.mtime).map(entry);
+    const born = new Map(md.map((f) => [f, weekCreated((this.app.metadataCache.getFileCache(f) || {}).frontmatter, f.stat.ctime)])); // 2.0: created property first
+    const created = md.filter((f) => inWeek(born.get(f))).sort((x, y) => born.get(y) - born.get(x)).map(entry);
+    const edited = md.filter((f) => inWeek(f.stat.mtime) && !inWeek(born.get(f))).sort((x, y) => y.stat.mtime - x.stat.mtime).map(entry);
     const last = end.clone().subtract(1, 'day');
     return {
       id: start.format('GGGG-[W]WW'),

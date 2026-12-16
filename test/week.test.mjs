@@ -47,3 +47,15 @@ test('the view can only go back as far as ticked tasks are kept', () => {
   const days = Number(/const DONE_DAYS = (\d+)/.exec(src)[1]);
   assert.ok((W.WEEK_BACK + 1) * 7 <= days, `${W.WEEK_BACK} weeks back needs ${(W.WEEK_BACK + 1) * 7} days of ticked tasks; Tasks keeps ${days}`);
 });
+
+test('a note is created when its created property says, else when its file was (2.0)', () => {
+  const { weekCreated } = load('neon-deck', ['weekCreated']);
+  const ctime = new Date(2026, 11, 16, 11, 0).getTime(); // rewritten today
+  assert.equal(weekCreated({ created: '2026-11-09' }, ctime), new Date(2026, 10, 9).getTime());
+  assert.equal(weekCreated({ created: '2026-11-09T08:30' }, ctime), new Date(2026, 10, 9, 8, 30).getTime());
+  assert.equal(weekCreated({ created: '2026-11-09 08:30:15' }, ctime), new Date(2026, 10, 9, 8, 30, 15).getTime());
+  assert.equal(weekCreated({ created: 'last week' }, ctime), ctime); // not a date: the file's
+  assert.equal(weekCreated({ created: '2026-13-40' }, ctime), ctime);
+  assert.equal(weekCreated({}, ctime), ctime);
+  assert.equal(weekCreated(null, ctime), ctime);
+});
