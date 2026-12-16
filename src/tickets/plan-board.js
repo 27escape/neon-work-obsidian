@@ -68,7 +68,11 @@ Object.assign(PlanView.prototype, {
     const kind = this.kinds.get(t) || 'ready';
     const late = this.lates.get(t) || null;
     const c = cell.createDiv({ cls: `np-card is-${kind}${t.status === 'cancelled' ? ' is-cancelled' : ''}`, attr: { 'data-key': planKey(t) } });
-    planFill(c, kind, late); // same colours and lateness marks as the Gantt bars and graph boxes
+    // 2.0: the state's colour, hatching and lateness marks fill a band down the left (as on the Gantt bars and graph
+    // boxes); the card itself is a pale tint of that colour, so its text stays easy to read (Kevin, 16 Dec)
+    planFill(c.createDiv('np-card-band'), kind, late);
+    c.style.setProperty('--np-c', planColour(kind));
+    if (late && late.late === 'overdue') c.addClass('is-overdue');
     if (t.parent) c.createDiv({ cls: 'np-card-parent', text: planAncestors(t).reverse().map((a) => planClip(planText(a.raw), 28)).join(' › ') });
     c.createDiv({ cls: 'np-card-text', text: planText(t.raw) });
     const meta = c.createDiv('np-card-meta');
