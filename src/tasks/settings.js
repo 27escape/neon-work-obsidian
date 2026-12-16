@@ -1,6 +1,6 @@
 /* ---- Tasks (1.16): settings ------------------------------------------------------------------------------------
  * The items for the kernel's settings page (settingsPrefix / settingItems in src/kernel): Tasks, Todo, New notes.
- * The note kinds are a list of rows (add, delete, reorder). What the old tab explained at length is in the README's
+ * The note kinds are a list of pages, one per kind (add, delete, reorder). What the old tab explained at length is in the README's
  * Tasks section, which the Help for Tasks row opens. */
 
 Object.assign(NeonTasks.prototype, {
@@ -17,17 +17,33 @@ Object.assign(NeonTasks.prototype, {
     const s = this.settings;
     if (!this.saveSoon) this.saveSoon = debounce(() => this.saveSettings(), 600, true);
     const types = s.noteTypes;
-    // row objects are the stored ones, so a name cleared while typing keeps its place
-    const typeRow = (ty) => ({
-      name: 'Note kind',
-      render: (setting) => {
-        setting.setClass('nt-type-row');
-        setting.addText((t) => t.setPlaceholder('Name').setValue(ty.name || '').onChange((v) => ((ty.name = v.trim()), this.saveSoon())));
-        setting.addText((t) => t.setPlaceholder('Folder, such as {group}/Meetings').setValue(ty.folder || '').onChange((v) => ((ty.folder = v.trim()), this.saveSoon())));
-        setting.addText((t) => suggestPaths(this.app, t.setPlaceholder('Template (optional)').setValue(ty.template || '').onChange((v) => ((ty.template = v.trim()), this.saveSoon())), 'file'));
-        setting.addText((t) => t.setPlaceholder('Tag').setValue(ty.tag || '').onChange((v) => ((ty.tag = v.trim().replace(/^#/, '')), this.saveSoon())));
-        setting.addToggle((t) => t.setTooltip('Person: named @Name, with aliases').setValue(!!ty.person).onChange((v) => ((ty.person = v), this.saveSoon())));
-      },
+    this.carryPrev = s.carryDays; // an empty or non-numeric entry goes back to this
+    // each kind is a page of its own; its rows edit the stored kind object, so identity holds between redraws
+    const field = (ty, name, desc, key, placeholder, clean = (v) => v.trim(), file) => ({
+      name,
+      desc,
+      render: (setting) =>
+        setting.addText((t) => {
+          t.setPlaceholder(placeholder).setValue(ty[key] || '').onChange((v) => ((ty[key] = clean(v)), this.saveSoon()));
+          if (file) suggestPaths(this.app, t, 'file');
+        }),
+    });
+    const typePage = (ty, i) => ({
+      type: 'page',
+      id: `kind-${i}`,
+      name: ty.name || 'Unnamed kind',
+      displayValue: () => ty.folder || '',
+      items: [
+        field(ty, 'Name', 'What New note calls this kind.', 'name', 'Meeting'),
+        field(ty, 'Folder', 'Where it goes; {group} stands for the group’s folder.', 'folder', '{group}/Meetings'),
+        field(ty, 'Template', 'A note to copy for it; empty gives a plain note.', 'template', 'Templates/Meeting.md', undefined, true),
+        field(ty, 'Tag', 'Added to the new note, without the #.', 'tag', 'meeting', (v) => v.trim().replace(/^#/, '')),
+        {
+          name: 'Person',
+          desc: 'Name the note @Name and give it aliases.',
+          render: (setting) => setting.addToggle((t) => t.setValue(!!ty.person).onChange((v) => ((ty.person = v), this.saveSoon()))),
+        },
+      ],
     });
     return [
       {
@@ -50,7 +66,7 @@ Object.assign(NeonTasks.prototype, {
         type: 'list',
         heading: 'Note kinds',
         emptyState: 'No note kinds.',
-        items: types.map(typeRow),
+        items: types.map(typePage),
         addItem: { name: 'Add a note kind', action: () => (types.push({ name: '', folder: '{group}', template: '', tag: '', person: false }), this.changedList()) },
         onDelete: (i) => {
           if (types.length <= 1) return new Notice('Keep at least one note kind');
@@ -87,8 +103,9 @@ Object.assign(NeonTasks.prototype, {
       await this.saveSettings();
       this.emit();
     } else if (key === 'carryDays') {
-      const n = Number(value);
-      const fixed = Number.isFinite(n) ? Math.min(90, Math.max(0, Math.round(n))) : TASKS_DEFAULTS.carryDays;
+      const ok = typeof value === 'number' && Number.isFinite(value);
+      const fixed = ok ? Math.min(90, Math.max(0, Math.round(value))) : this.carryPrev ?? TASKS_DEFAULTS.carryDays;
+      this.carryPrev = fixed;
       if (fixed !== value) ((s.carryDays = fixed), await this.saveSettings());
     } else if (key === 'quickTasksPath') {
       if (typeof value === 'string' && value !== value.trim()) ((s.quickTasksPath = value.trim()), await this.saveSettings());

@@ -57,8 +57,6 @@ test('project tasks, Todo note, carry-over and the reminder bar', async () => {
   p.settings.carryDays = 500;
   await p.onSettingChanged('carryDays', 500);
   assert.equal(p.settings.carryDays, 90);
-  await p.onSettingChanged('carryDays', NaN);
-  assert.equal(p.settings.carryDays, 14);
   await p.onSettingChanged('showNoCategoryBar', true);
   assert.equal(p.bars, 1);
 });
@@ -82,17 +80,62 @@ test('note kinds: add, delete (keeping one), reorder', async () => {
   assert.ok(p.saved >= 3);
 });
 
-test('a note kind row edits the stored kind', () => {
-  const p = tasks();
+// a fake Setting that records what the row's controls do
+function renderRow(item) {
   const h = {};
-  const chain = { setPlaceholder: () => chain, setValue: () => chain, setTooltip: () => chain, onChange: (f) => ((h.last = f), chain) };
-  const cb = [];
-  const setting = { setClass() {}, addText: (f) => (f(chain), cb.push(h.last)), addToggle: (f) => (f(chain), cb.push(h.last)) };
-  find(p, 'Note kinds').items[1].render(setting);
-  cb[0](' Call ');
-  cb[3]('#mtg');
-  cb[4](true);
-  assert.equal(p.settings.noteTypes[1].name, 'Call');
-  assert.equal(p.settings.noteTypes[1].tag, 'mtg');
-  assert.equal(p.settings.noteTypes[1].person, true);
+  const chain = { setPlaceholder: () => chain, setValue: () => chain, setTooltip: () => chain, onChange: (f) => ((h.change = f), chain) };
+  const setting = { setClass() {}, addText: (f) => (f(chain), (h.change0 = h.change)), addToggle: (f) => (f(chain), (h.change0 = h.change)) };
+  item.render(setting);
+  return h.change0;
+}
+const kindPage = (p, i) => find(p, 'Note kinds').items[i];
+
+test('each note kind is a page: name, folder as its value, one control per row', () => {
+  const p = tasks();
+  const pg = kindPage(p, 1);
+  assert.equal(pg.type, 'page');
+  assert.equal(pg.name, 'Meeting');
+  assert.equal(pg.displayValue(), '{group}/Meetings');
+  assert.deepEqual(plain(pg.items.map((r) => r.name)), ['Name', 'Folder', 'Template', 'Tag', 'Person']);
+  for (const r of pg.items) assert.ok(typeof r.render === 'function' && r.desc && r.desc.length <= 120, r.name);
+  assert.deepEqual(plain(K.settingsLint(p.settingItems())), []);
+  assert.notEqual(kindPage(p, 0).id, pg.id);
+});
+
+test('kind page rows edit the stored kind', () => {
+  const p = tasks();
+  const pg = kindPage(p, 1);
+  const [name, folder, template, tag, person] = pg.items.map(renderRow);
+  name(' Call ');
+  folder(' {group}/Calls ');
+  template(' T.md ');
+  tag('#mtg');
+  person(true);
+  assert.deepEqual(plain(p.settings.noteTypes[1]), { name: 'Call', folder: '{group}/Calls', template: 'T.md', tag: 'mtg', person: true });
+});
+
+test('clearing the first kind’s name and typing keeps the second kind as it was', () => {
+  const p = tasks();
+  const rows = p.settingItems() && kindPage(p, 0).items.map(renderRow);
+  rows[0]('');
+  rows[0]('N');
+  rows[0]('Notes');
+  assert.equal(p.settings.noteTypes[0].name, 'Notes');
+  assert.deepEqual(plain(p.settings.noteTypes[1]), { name: 'Meeting', folder: '{group}/Meetings' });
+});
+
+test('carry-over: an empty or non-numeric entry keeps the previous value', async () => {
+  const p = tasks({ carryDays: 7 });
+  p.settingItems();
+  for (const bad of [null, '', 'abc', NaN, undefined]) {
+    p.settings.carryDays = bad;
+    await p.onSettingChanged('carryDays', bad);
+    assert.equal(p.settings.carryDays, 7, String(bad));
+  }
+  p.settings.carryDays = 0;
+  await p.onSettingChanged('carryDays', 0);
+  assert.equal(p.settings.carryDays, 0);
+  p.settings.carryDays = null;
+  await p.onSettingChanged('carryDays', null);
+  assert.equal(p.settings.carryDays, 0);
 });
