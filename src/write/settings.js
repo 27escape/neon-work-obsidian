@@ -1,39 +1,42 @@
-/* ---- settings ---------------------------------------------------------- */
-class NeonWriteSettingTab extends PluginSettingTab {
-  constructor(app, plugin) {
-    super(app, plugin);
-    this.plugin = plugin;
-  }
-  display() {
-    const { containerEl } = this;
-    const p = this.plugin;
-    const s = p.settings;
-    containerEl.empty();
-    containerEl.addClass('nd-settings');
-    new Setting(containerEl)
-      .setName('Lifted writing window')
-      .setDesc('The note sits on a rounded, slightly raised card, with the pattern around it.')
-      .addToggle((t) => t.setValue(s.liftedWindow).onChange((v) => ((s.liftedWindow = v), p.saveSettings(), p.applyLook())));
-    new Setting(containerEl)
-      .setName('Theme fonts in notes')
-      .setDesc('Body text, headings and code use the fonts of the theme you picked on the dashboard.')
-      .addToggle((t) => t.setValue(s.themeFonts).onChange((v) => ((s.themeFonts = v), p.saveSettings(), p.applyLook())));
-    new Setting(containerEl)
-      .setName('Styled tables')
-      .setDesc('Tables in notes get a rounded card, a tinted header and soft row lines in the theme colours.')
-      .addToggle((t) => t.setValue(s.styledTables).onChange((v) => ((s.styledTables = v), p.saveSettings(), p.applyLook())));
-    new Setting(containerEl)
-      .setName('Lime dividers')
-      .setDesc('A --- line in a note is drawn as a thin lime line that fades out at both ends. Also keeps --- typed under text a divider instead of a heading.')
-      .addToggle((t) => t.setValue(s.limeDividers).onChange((v) => ((s.limeDividers = v), p.saveSettings(), p.applyLook())));
-    new Setting(containerEl)
-      .setName('Pattern behind notes')
-      .setDesc('The dashboard pattern, dimmed right down, behind the note you are writing. Needs the Dashboard section on.')
-      .addToggle((t) => t.setValue(s.notePattern).onChange((v) => ((s.notePattern = v), p.saveSettings(), p.mountNotePattern())));
-    new Setting(containerEl)
-      .setName('Pattern strength behind notes')
-      .setDesc('Percent of the dashboard pattern. Low values are barely visible.')
-      .addSlider((sl) => sl.setLimits(5, 100, 5).setValue(s.patternOpacity).setDynamicTooltip().onChange((v) => ((s.patternOpacity = v), p.saveSettings(), p.applyPatternOpacity())));
-  }
-}
+/* ---- Theme (module neon-write): settings ---------------------------------------------------------------------------
+ * Write's own items, for the Theme page's "In notes" group (the kernel's themePage in src/kernel/settings-page.js adds
+ * the Use switch above them and the Dashboard's palette and pattern in the group before). Keys are local to neon-write.
+ * What the old tab explained at length is in the README's Theme section, which the Help for Theme row opens. */
 
+Object.assign(NeonWrite.prototype, {
+  settingItems() {
+    return [
+      { name: 'Lifted writing window', desc: 'The note sits on a rounded, slightly raised card, with the pattern around it.', control: { type: 'toggle', key: 'liftedWindow' } },
+      { name: 'Theme fonts in notes', desc: 'Body text, headings and code use the fonts of your palette.', control: { type: 'toggle', key: 'themeFonts' } },
+      { name: 'Styled tables', desc: 'Tables get a rounded card, a tinted header and soft row lines in the palette colours.', control: { type: 'toggle', key: 'styledTables' } },
+      { name: 'Lime dividers', desc: 'A --- line is drawn as a thin lime line that fades out at both ends.', control: { type: 'toggle', key: 'limeDividers' } },
+      { name: 'Pattern behind notes', desc: 'The dashboard pattern, dimmed right down, behind the note you write; needs Dashboard on.', control: { type: 'toggle', key: 'notePattern' } },
+      { name: 'Pattern strength behind notes', desc: 'Percent of the dashboard pattern; low values are barely visible.', control: { type: 'slider', key: 'patternOpacity', min: 5, max: 100, step: 5 } },
+    ];
+  },
+  /** A setting changed on the page (already stored and saved): what the old tab did on change. */
+  async onSettingChanged(key, value) {
+    switch (key) {
+      case 'liftedWindow':
+      case 'themeFonts':
+      case 'styledTables':
+      case 'limeDividers':
+        this.applyLook();
+        break;
+      case 'notePattern':
+        this.mountNotePattern();
+        break;
+      case 'patternOpacity': {
+        const n = Number(value);
+        if (!Number.isFinite(n) || n < 5 || n > 100) {
+          this.settings.patternOpacity = Math.min(100, Math.max(5, Number.isFinite(n) ? n : NW_DEFAULTS.patternOpacity));
+          await this.saveSettings();
+        }
+        this.applyPatternOpacity();
+        break;
+      }
+      default:
+        break;
+    }
+  },
+});

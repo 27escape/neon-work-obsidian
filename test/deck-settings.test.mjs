@@ -51,11 +51,12 @@ test('the items and themeItems hold every key the old tab set, real keys, lint c
   assert.ok('notesSeen' in D.DEFAULT_SETTINGS);
 });
 
-test('groups: Advanced last, with the groups marked adv; theme items kept visible until the Theme page', () => {
+test('groups: Advanced last, with the groups marked adv; the theme items live on the Theme page', () => {
   const d = deck();
   const groups = d.settingItems().map((g) => g.heading);
-  assert.equal(groups.at(-1), 'Theme', 'temporary: Task 7 moves these to the Theme page');
-  assert.equal(groups.at(-2), 'Advanced');
+  assert.equal(groups.at(-1), 'Advanced');
+  assert.ok(!groups.includes('Theme'));
+  assert.ok(!K.settingsKeys(d.settingItems()).some((k) => ['theme', 'pattern', 'lookApplies'].includes(k)));
   for (const g of ['Look', 'Inbox', 'Left out', 'Areas card', 'Claude card', 'Card explorer']) assert.ok(groups.includes(g), g);
   const adv = all(d.settingItems().find((g) => g.heading === 'Advanced').items).map((i) => i.control && i.control.key);
   for (const k of ['reviewFolder', 'dailyFolder', 'graphMaxNodes', 'weaveSkip']) assert.ok(adv.includes(k), k);

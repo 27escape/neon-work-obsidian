@@ -55,8 +55,7 @@ Object.assign(NeonDeck.prototype, {
       ] },
     ];
     this.graphPrev = this.settings.graphMaxNodes; // an empty or non-numeric entry goes back to this
-    // TEMPORARY (Task 6 to Task 7): until the Theme page exists, the palette and pattern stay reachable here
-    return [...kinds, { type: 'group', heading: 'Theme', items: this.themeItems() }];
+    return kinds;
   },
   /** Applies to, Palette, Pattern: the Theme page takes these (keys local to neon-deck). Stored per device kind. */
   themeItems() {

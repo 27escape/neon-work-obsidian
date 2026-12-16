@@ -16,7 +16,7 @@ export const HELP_TOPICS = [
   ['research', 'Research'],
   ['people', 'People'],
   ['time', 'Time'],
-  ['write', 'Write'],
+  ['theme', 'Theme'],
   ['layouts', 'Other vault layouts'],
   ['mobile', 'On phones and tablets'],
   ['settings', 'Settings'],

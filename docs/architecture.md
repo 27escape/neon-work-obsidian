@@ -12,7 +12,7 @@ flowchart TB
   K -->|guarded app| P["Projects<br/>src/tickets"]
   K -->|guarded app| R["Research<br/>src/research"]
   K -->|guarded app| TI["Time<br/>src/time"]
-  K -->|guarded app| W["Write<br/>src/write"]
+  K -->|guarded app| W["Theme<br/>src/write"]
   K --> S["Settings page<br/>src/kernel/settings-page.js"]
   T & P & R & TI & W -->|deckApi: widgets, captures, actions, facts| D
   SH["Shared helpers<br/>src/shared/shared*.js, guard.js"] -.-> K & D & T & P & R & TI & W
@@ -35,7 +35,7 @@ flowchart TB
 | Projects | `neon-tickets` | `src/tickets` | `NeonProjects` | `neon-deck-tickets` |
 | Research | `neon-research` | `src/research` | `NeonResearch` | `neon-research` |
 | Time | `neon-time` | `src/time` | `NeonTime` | `neon-time` |
-| Write | `neon-write` | `src/write` | `NeonWrite` | — |
+| Theme (was Write) | `neon-write` | `src/write` | `NeonWrite` | — |
 | People | `neon-people` | `src/people` | `NeonPeople` | `neon-people` |
 
 - **Shared** (`src/shared/shared.js`: format, DOM, categories, mobile; `shared-notes.js`: files, daily notes, `writeNote`, the base folder, ignored tags; `shared-ui.js`: modals, path suggestions, long press; plus `guard.js`, `note-index.js`, `task-done.js` (completing a task line: ✅ before a block id, recurring tasks through the Tasks plugin's API) and the `plan*.js` planning helpers): helpers every module uses, the read-only guard and the note index. One copy, loaded before the modules.
@@ -108,7 +108,7 @@ Settings that several modules need live in small shared objects, filled by which
 - **100% local:** no network, no system notifications, no `child_process`, no `eval`, no `innerHTML` with data. Fonts are embedded in `styles.css`.
 - **Isolation:** a module that throws while starting is stopped alone; if the plugin crashed while starting, the next start is safe mode (all modules off).
 - **Keep formats:** settings keys, note formats, command ids and view types don't change without a migration. Settings from earlier builds are migrated on load (for example `dropOldDefaults` clears unused `Neon/…` paths).
-- **UI text** names the plugin with `appName()` and the parts by their section names (Dashboard, Tasks, Projects, Research, Time, Write).
+- **UI text** names the plugin with `appName()` and the parts by their section names (Dashboard, Tasks, Projects, Research, Time, Theme).
 
 ## Build and checks
 

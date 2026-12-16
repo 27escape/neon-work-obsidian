@@ -3,7 +3,7 @@
  * Detect) and a page per module under Sections; Obsidian draws them and searches them. A module that has converted
  * gives settingItems() (local keys; settings-defs.js prefixes them with the module id and routes the values back);
  * one that has not is shown through LegacySettingsPage, which runs its old tab (removed when the last one converts). */
-const SECTION_LABEL = { 'neon-deck': 'Dashboard', 'neon-tasks': 'Tasks', 'neon-tickets': 'Projects', 'neon-research': 'Research', 'neon-time': 'Time', 'neon-write': 'Write', 'neon-people': 'People' };
+const SECTION_LABEL = { 'neon-deck': 'Dashboard', 'neon-tasks': 'Tasks', 'neon-tickets': 'Projects', 'neon-research': 'Research', 'neon-time': 'Time', 'neon-write': 'Theme', 'neon-people': 'People' };
 /** One short sentence for each section's Use row. */
 const SECTION_USE = {
   'neon-deck': 'The home page: cards, shortcuts and the look of everything.',
@@ -11,10 +11,10 @@ const SECTION_USE = {
   'neon-tickets': 'Projects, planning boards, calendars and timelines.',
   'neon-research': 'Research notes, sources and the sections you keep for them.',
   'neon-time': 'Time recording and timesheets from your notes.',
-  'neon-write': 'The theme: palettes, patterns and the writing view.',
+  'neon-write': 'The theme in your notes: fonts, tables, dividers and the pattern.',
   'neon-people': 'Who is due for contact, dates coming up, and the People tab.',
 };
-const SECTION_HELP = { 'neon-deck': 'dashboard', 'neon-tasks': 'tasks', 'neon-tickets': 'projects', 'neon-research': 'research', 'neon-time': 'time', 'neon-write': 'write', 'neon-people': 'people' };
+const SECTION_HELP = { 'neon-deck': 'dashboard', 'neon-tasks': 'tasks', 'neon-tickets': 'projects', 'neon-research': 'research', 'neon-time': 'time', 'neon-write': 'theme', 'neon-people': 'people' };
 
 /** A page that runs a module's old settings tab inside it. */
 class LegacySettingsPage extends SettingPage {
@@ -64,6 +64,7 @@ class NeonModulesTab extends PluginSettingTab {
   /** The page of one module: its switch, its settings (or its old tab), its help. */
   sectionPage(m) {
     const p = this.plugin;
+    if (m.id === 'neon-write') return this.themePage(m);
     const label = SECTION_LABEL[m.id] || m.name;
     const on = p.isOn(m.id);
     const child = p.modules.get(m.id);
@@ -83,6 +84,24 @@ class NeonModulesTab extends PluginSettingTab {
       visible: () => !(NEON_MOBILE.on && DESKTOP_ONLY_MODULES.has(m.id)),
       items,
     };
+  }
+  /**
+   * The Theme page takes items from two modules, each prefixed by its own id: the Dashboard's palette and pattern
+   * (while the Dashboard runs) and, under In notes, the Use switch and Write's items (desktop only, while Write runs).
+   * The page shows on every device: palettes are set per device kind.
+   */
+  themePage(m) {
+    const p = this.plugin;
+    const label = SECTION_LABEL[m.id] || m.name;
+    const deck = p.isOn('neon-deck') ? p.modules.get('neon-deck') : null;
+    const write = p.isOn(m.id) ? p.modules.get(m.id) : null;
+    const items = [];
+    if (deck && typeof deck.themeItems === 'function') items.push({ type: 'group', heading: 'Palette and pattern', items: settingsPrefix(deck.themeItems(), 'neon-deck') });
+    const notes = [{ name: 'Use theme in notes', desc: SECTION_USE[m.id], control: { type: 'toggle', key: `kernel.on.${m.id}` } }];
+    if (write && typeof write.settingItems === 'function') notes.push(...settingsPrefix(write.settingItems(), m.id));
+    items.push({ type: 'group', heading: 'In notes', visible: () => !(NEON_MOBILE.on && DESKTOP_ONLY_MODULES.has(m.id)), items: notes });
+    items.push({ name: `Help for ${label}`, action: () => new HelpModal(p.app, SECTION_HELP[m.id]).open() });
+    return { type: 'page', name: label, displayValue: () => '', items };
   }
   startupPage() {
     const p = this.plugin;

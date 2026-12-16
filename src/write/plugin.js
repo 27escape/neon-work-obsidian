@@ -110,7 +110,6 @@ class NeonWrite extends Plugin {
       if (v && v.getMode() === 'source' && v.editor.hasFocus()) keepDivider(v.editor);
     });
     this.applyLook();
-    this.addSettingTab(new NeonWriteSettingTab(this.app, this));
   }
   onunload() {
     if (this.picker) this.picker.close(); // its document listeners go with it

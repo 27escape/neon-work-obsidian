@@ -223,7 +223,7 @@
     },
     {
       "id": "neon-write",
-      "name": "Write",
+      "name": "Theme",
       "desc": "Table picker, styled tables, dividers, locked callouts, the pattern behind notes",
       "cls": "NeonWrite",
       "files": [
