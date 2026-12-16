@@ -2,7 +2,7 @@
 const obsidian = require('obsidian');
 const {
   Plugin, ItemView, FileView, Modal, SuggestModal, Notice, Menu, TFile, TFolder,
-  PluginSettingTab, Setting, setIcon, normalizePath, moment, debounce, getAllTags,
+  PluginSettingTab, SettingPage, Setting, setIcon, normalizePath, moment, debounce, getAllTags,
 } = obsidian;
 
 /* fork: phones and tablets. Obsidian decides the platform at start-up (app.emulateMobile(true) restarts the app as

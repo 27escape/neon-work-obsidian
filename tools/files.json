@@ -30,6 +30,7 @@
     "src/kernel/views.js",
     "src/kernel/links.js",
     "src/kernel/settings-groups.js",
+    "src/kernel/settings-defs.js",
     "src/kernel/detect.js",
     "src/kernel/settings-page.js"
   ],
