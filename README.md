@@ -4,9 +4,9 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
-> **1.15.0:** new **Calendar** and **Next 7 days** dashboard cards show every task with a date, project tasks included: a marker for each start, scheduled, due or done date, in Planning's colours, with red and amber rings for overdue and late starts; hover for the task, click to open it. See [the release notes](docs/release-notes/1.15.0.md).
+> **2.0.0:** settings move onto Obsidian's own settings pages (searchable, a page per section) and Write becomes **Theme**, with the palette and pattern; a new **People** section keeps track of when you last spoke to someone; **What's new** opens in the help after an update; This week shows time as the Time tab does; the Tasks and Todo cards list every open status. Needs Obsidian 1.13.1 or later. See [the release notes](docs/release-notes/2.0.0.md).
 >
-> **1.14.0:** planning fields (`[duration:: ]`, `[owner:: ]`, 🆔, ⛔…) get a light grey background in project notes; `plan-order: sequence` makes tasks follow the one above them; what follows a milestone starts the next day; a parent task runs for at least its own duration; the task editor has a Parent field and Add subtask; a task waiting for dated work no longer counts as without dates. See [the release notes](docs/release-notes/1.14.0.md).
+> **1.15.0:** new **Calendar** and **Next 7 days** dashboard cards show every task with a date, project tasks included: a marker for each start, scheduled, due or done date, in Planning's colours, with red and amber rings for overdue and late starts; hover for the task, click to open it. See [the release notes](docs/release-notes/1.15.0.md).
 >
 > Earlier releases: see [all the releases on GitHub](https://github.com/27escape/neon-work-obsidian/releases).
 
