@@ -24,11 +24,11 @@ const find = (p, heading) => all(p.settingItems()).find((i) => i.heading === hea
 test('the items hold every setting the old tab had, all real keys, and lint clean', () => {
   const p = person();
   const keys = K.settingsKeys(p.settingItems());
-  for (const k of ['personTag', 'folders', 'every', 'ownHeadings', 'groupSize', 'showProps', 'notice', 'everyProp', 'lastProp', 'attendeesProp']) assert.ok(keys.includes(k), k);
+  for (const k of ['personTag', 'folders', 'every', 'ownHeadings', 'groupSize', 'notice', 'everyProp', 'lastProp', 'attendeesProp']) assert.ok(keys.includes(k), k); // 2.0: showProps is a list of rows
   for (const k of keys) assert.ok(k in P.NP_DEFAULTS, `${k} is a setting`);
   assert.deepEqual(plain(K.settingsLint(p.settingItems())), []);
   const lists = all(p.settingItems()).filter((i) => i.type === 'list').map((i) => i.heading);
-  assert.deepEqual(plain(lists), ['Contact folders', 'Date properties']);
+  assert.deepEqual(plain(lists), ['Contact folders', 'Properties to show', 'Date properties']);
   assert.equal(p.settingItems().at(-1).heading, 'Advanced');
 });
 
@@ -101,4 +101,32 @@ test('date properties: clearing a name and typing a new one keeps the other rows
   await rows[1].text('');
   await rows[1].text('later');
   assert.equal(p.settings.dateProps, 'z: yearly, later: yearly');
+});
+
+test('properties to show: picked from the people’s own properties, most used first, five at most (2.0)', () => {
+  const { npKnownProps, npShowList, NP_SHOW_MAX } = load('neon-people', ['npKnownProps', 'npShowList', 'NP_SHOW_MAX']);
+  assert.equal(NP_SHOW_MAX, 5);
+  const fms = [
+    { tags: ['person'], jobtitle: 'Lead', location: 'Leeds', contact_every: '2w', aliases: ['S'] },
+    { tags: ['person'], jobtitle: 'PM', team: 'Ops', position: 'x' },
+    { tags: ['person'], jobtitle: 'Dev', location: 'York', cssclasses: ['a'] },
+    null,
+  ];
+  // tags, aliases, cssclasses and the plugin's own properties are not offered; customer always is
+  assert.deepEqual(plain(npKnownProps(fms, ['contact_every', 'last_contact'])), ['jobtitle', 'location', 'position', 'team', 'customer']);
+  assert.deepEqual(plain(npShowList('jobtitle, reportsto , , customer')), ['jobtitle', 'reportsto', 'customer']);
+  assert.deepEqual(plain(npShowList('a, b, c, d, e, f, g')), ['a', 'b', 'c', 'd', 'e']); // five at most
+});
+
+test('properties to show: add, change, reorder and delete keep the setting as text', async () => {
+  const p = person();
+  p.settings.showProps = 'jobtitle, location';
+  const list = find(p, 'Properties to show');
+  assert.equal(list.items.length, 2);
+  list.onReorder(1, 0);
+  assert.equal(p.settings.showProps, 'location, jobtitle');
+  list.onDelete(0);
+  assert.equal(p.settings.showProps, 'jobtitle');
+  for (let i = 0; i < 6; i++) await find(p, 'Properties to show').addItem.action();
+  assert.equal(plain(p.settings.showProps.split(', ')).length, 5); // no sixth
 });

@@ -75,3 +75,19 @@ function peopleStatus(last, every, today) {
   if (left < 0) return { state: 'overdue', due, days: -left };
   return { state: left <= NP_SOON ? 'soon' : 'ok', due, days: left };
 }
+
+/* ---- 2.0: the properties shown on a person: a list in the settings, picked from the people's own (Kevin, 16 Dec) ---- */
+const NP_SHOW_MAX = 5; // more wraps on a normal monitor
+const NP_NOT_SHOWN = new Set(['tags', 'tag', 'aliases', 'alias', 'cssclasses', 'cssclass', 'title']);
+/** The showProps text as a list of names, five at most (pure). */
+function npShowList(text) {
+  return String(text || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, NP_SHOW_MAX);
+}
+/** The properties people's notes use, most used first then by name, with customer always offered (pure). own: the
+ * plugin's own properties (interval, last contact), not offered. */
+function npKnownProps(fms, own = []) {
+  const skip = new Set([...NP_NOT_SHOWN, ...own.map((x) => String(x || '').toLowerCase())]);
+  const count = new Map([['customer', 0]]);
+  for (const fm of fms) for (const k of Object.keys(fm || {})) if (!skip.has(k.toLowerCase())) count.set(k, (count.get(k) || 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
+}

@@ -149,6 +149,7 @@ Keep in touch with the people you work with, from notes as you already write the
 - **Due:** *Contact every* (`1w`, `2w`, `4w`, `10d`, `3m`) for everyone, or a person's own `contact_every` (`never` to stop). Due soon is within three days; overdue is past due, or never contacted.
 - **Dates:** the date properties you choose, written `YYYY-MM-DD`, each yearly (a birthday or a start date, with the years since: "Jordan Lee · 10 years · 3 Mar") or once (a leaving date), two weeks ahead.
 - **The People card** on the dashboard: who is overdue, due soon and dates coming up; a name opens the **People tab**: a grid of everyone by customer, each box coloured by status with their last contact; click one for their page (‹ Everyone goes back), with their details, last contact, dates, open tasks that link them, projects they own tasks in (with their late tasks), coming time off from the Holidays notes, and the last dated heading in their note.
+- **What shows beside a name:** up to five properties, picked in *Settings → People → Properties to show* from the ones your people notes use, in the order you drag them to. Names read as words (`jobtitle` as *Job title*); a list shows its first three values and *+2* for the rest (hover for them all).
 - Read only, apart from **Spoke today**, which writes `last_contact` (refused while read-only is on).
 
 ![The People tab: everyone by customer, coloured by whether they are due](docs/screenshots/people.png)

@@ -15,6 +15,12 @@ Object.assign(NeonPeople.prototype, {
   redraw() {
     if (neonMother && typeof neonMother.redrawSettings === 'function') neonMother.redrawSettings();
   },
+  /** The properties people's notes use, for the Properties to show list (model.js npKnownProps). */
+  knownProps() {
+    if (!this.app || !this.app.vault) return npKnownProps([], [this.settings.everyProp, this.settings.lastProp]);
+    const fms = this.app.vault.getMarkdownFiles().filter((f) => this.isPerson(f)).map((f) => (this.app.metadataCache.getFileCache(f) || {}).frontmatter);
+    return npKnownProps(fms, [this.settings.everyProp, this.settings.lastProp, ...peopleDateDefs(this.settings.dateProps).map((d) => d.key)]);
+  },
   /** Save, then redraw: the list actions. */
   async changedList() {
     await this.saveSettings();
@@ -36,6 +42,28 @@ Object.assign(NeonPeople.prototype, {
         setting.addDropdown((d) => d.addOption('all', 'Every link counts').addOption('attendees', 'Attendees only').setValue(c.rule === 'attendees' ? 'attendees' : 'all').onChange((v) => ((c.rule = v), this.saveSoon())));
       },
     });
+    // 2.0: properties to show, as a list of rows picked from the people's own properties, five at most, in order
+    const shows = (this.showRows = this.showRows && this.showRows.text === s.showProps ? this.showRows : { text: s.showProps, rows: npShowList(s.showProps).map((key) => ({ key })) });
+    const keepShow = () => (shows.text = s.showProps = shows.rows.map((r) => r.key).filter(Boolean).join(', '));
+    const known = this.knownProps();
+    const showRow = (r) => ({
+      name: 'Property',
+      render: (setting) => {
+        setting.setClass('np-set-row');
+        setting.addDropdown((d) => {
+          for (const k of known.includes(r.key) ? known : [r.key, ...known]) d.addOption(k, npPropLabel(k) === k ? k : `${npPropLabel(k)} (${k})`);
+          d.setValue(r.key).onChange((v) => ((r.key = v), keepShow(), this.saveSoon()));
+        });
+      },
+    });
+    const addShow = () => {
+      if (shows.rows.length >= NP_SHOW_MAX) return void new Notice(`${NP_SHOW_MAX} properties at most: more would wrap on a normal screen.`);
+      const used = new Set(shows.rows.map((r) => r.key));
+      const pick = [...known, ...npShowList(NP_DEFAULTS.showProps)].find((k) => !used.has(k)) || [...Array(NP_SHOW_MAX + 1)].map((_, i) => `property${i ? i + 1 : ''}`).find((k) => !used.has(k));
+      shows.rows.push({ key: pick });
+      keepShow();
+      return this.changedList();
+    };
     const dateRow = (r) => ({
       name: 'Date property',
       render: (setting) => {
@@ -71,9 +99,13 @@ Object.assign(NeonPeople.prototype, {
         onDelete: (i) => (s.contactFolders.splice(i, 1), this.changedList()),
       },
       {
-        type: 'group',
-        heading: 'What to show',
-        items: [{ name: 'Properties', desc: 'Properties shown on a person, comma separated; empty ones are left out.', control: { type: 'text', key: 'showProps', placeholder: 'jobtitle, reportsto, customer, location' } }],
+        type: 'list',
+        heading: 'Properties to show',
+        emptyState: `None. Add up to ${NP_SHOW_MAX} of the properties your people notes use; empty ones are left out.`,
+        items: shows.rows.map(showRow),
+        addItem: { name: 'Add a property', action: addShow },
+        onDelete: (i) => (shows.rows.splice(i, 1), keepShow(), this.changedList()),
+        onReorder: (a, b) => (shows.rows.splice(b, 0, ...shows.rows.splice(a, 1)), keepShow(), this.changedList()),
       },
       {
         type: 'list',

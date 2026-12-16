@@ -99,7 +99,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
     }
   }
   const defs = peopleDateDefs(s.dateProps);
-  const shown = String(s.showProps || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const shown = npShowList(s.showProps); // 2.0: five at most
   const def = peopleEvery(s.every);
   const meKey = npMeKey(me);
   const out = people.map((p) => {
@@ -128,7 +128,8 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
       name,
       key,
       customer: npCustomer(fm.customer),
-      props: shown.map((k) => [k, k === 'customer' ? npCustomer(fm[k]) : npText(fm[k]).trim()]).filter(([, v]) => v), // empty ones (null, '', []) left out
+      // empty ones (null, '', []) left out; 2.0: a list stays a list, for the page to shorten (npPropValue)
+      props: shown.map((k) => [k, k === 'customer' ? npCustomer(fm[k]) : Array.isArray(fm[k]) ? fm[k].map(String).filter((x) => x.trim()) : npText(fm[k]).trim()]).filter(([, v]) => v && v.length),
       every,
       last: best ? best.date : null,
       lastFrom: best && best.path ? { path: best.path } : null,

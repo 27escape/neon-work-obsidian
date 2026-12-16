@@ -66,6 +66,12 @@ function peopleExcerpt(text, date, { max = 10, mentions = null } = {}) {
 }
 
 /** A property value as text, with [[links]] shown by their alias or name. */
+/** A property's value for the name line (pure): links as their names; a list as its first three and how many more,
+ * with the whole list for the tip (2.0). */
+function npPropValue(v) {
+  const list = (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map((x) => npPlain(x).trim()).filter(Boolean);
+  return { text: list.slice(0, 3).join(', '), more: Math.max(0, list.length - 3), all: list.join(', ') };
+}
 const npPlain = (v) => String(v).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, t, a) => (a || t.split('/').pop()).replace(/^@/, ''));
 
 /** A history entry's icon by where it came from: a time log, a meeting, their own note, Spoke today. */
@@ -132,7 +138,9 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
     props.forEach(([k, v], i) => {
       if (i) el.appendText(' · ');
       el.createSpan({ cls: 'np-prop-k', text: `${npPropLabel(k)} ` });
-      el.appendText(npPlain(v));
+      const val = npPropValue(v);
+      el.appendText(val.text);
+      if (val.more) tip(el.createSpan({ cls: 'np-prop-more', text: ` +${val.more}` }), val.all);
     });
   }
   const acts = head.createDiv('np-acts');

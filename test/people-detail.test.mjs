@@ -85,3 +85,12 @@ test('property names read as words on a person’s page (2.0)', () => {
   assert.equal(npPropLabel('phone number'), 'Phone number');
   assert.equal(npPropLabel(''), '');
 });
+
+test('a list property shows its first three values and how many more (2.0)', () => {
+  const { npPropValue } = load('neon-people', ['npPropValue']);
+  assert.deepEqual(JSON.parse(JSON.stringify(npPropValue(['[[@Sam Taylor]]', 'Priya Shah']))), { text: 'Sam Taylor, Priya Shah', more: 0, all: 'Sam Taylor, Priya Shah' });
+  assert.deepEqual(JSON.parse(JSON.stringify(npPropValue(['a', 'b', 'c', 'd', 'e']))), { text: 'a, b, c', more: 2, all: 'a, b, c, d, e' });
+  assert.deepEqual(JSON.parse(JSON.stringify(npPropValue('[[Leeds|Leeds office]]'))), { text: 'Leeds office', more: 0, all: 'Leeds office' });
+  assert.equal(npPropValue(null).text, '');
+  assert.equal(npPropValue([]).text, '');
+});
