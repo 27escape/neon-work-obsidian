@@ -5,6 +5,9 @@ fictional names only.
 
 ## Now
 
+- **Theme named colours** (18 Dec): `tools/palettes.mjs` makes Obsidian's eight named colours for the theme (NAMED,
+  `--nwt-c-*`): own hues, red = danger, contrast ≥ 2.6 on each background. Theme 1.1.3 (notes written) uses them for
+  `--color-*`; the plugin's own palette CSS is unchanged.
 - **2.0.0 ready to release** (16 Dec): everything below marked "in 2.0.0" plus settings on Obsidian's declarative
   pages (a page per section, Write renamed Theme with the palette and pattern; needs Obsidian 1.13.1), links to People,
   a person and a week (`open=people&person=`, `open=week&week=`), This week's time ring and day bars, every open task

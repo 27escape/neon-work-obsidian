@@ -72,6 +72,7 @@ export function build(p, dark) {
   const [ah, ac] = p.a;
   const N = (L, c = nc) => oklch(S(L), c, nh);
   const t = {};
+  Object.defineProperty(t, 'dark', { value: dark }); // for themeExtras (not a colour)
   if (dark) {
     Object.assign(t, { bg: N(0.17), bg2: N(0.15), surface: N(0.205), surface2: N(0.235), line: N(0.29), 'line-strong': N(0.36), text: N(0.94, nc * 0.5) });
   } else {
@@ -110,6 +111,20 @@ export function build(p, dark) {
   return t;
 }
 
+// ---- Obsidian's named colours (theme only; 18 Dec 2026) -----------------------------------------------------------
+// --color-red … --color-pink, which Obsidian's highlight colours, callouts, tags and the graph use. Each has its own hue,
+// so "orange" is orange and "purple" purple whatever the palette (they used to point at the palette's roles: orange and
+// yellow were both its warning colour, purple its accent, which is green in Moss). The lightness moves until the colour
+// stands out on the background (NAMED_MIN, like faint text: these are mostly tints and marks, and a yellow at 3:1 on a
+// light page is mustard); chroma as the warning colour's. Red is the palette's danger red, already readable as text.
+export const NAMED = [['red', null], ['orange', 55], ['yellow', 92], ['green', 148], ['cyan', 205], ['blue', 255], ['purple', 305], ['pink', 350]];
+export const NAMED_MIN = 2.6;
+export function named(t, dark) {
+  const out = {};
+  for (const [k, h] of NAMED) out[k] = h == null ? t.danger : reach(S(dark ? 0.8 : 0.66), 0.15, h, t.bg, NAMED_MIN, dark);
+  return out;
+}
+
 const ORDER = ['bg', 'bg2', 'surface', 'surface2', 'line', 'line-strong', 'text', 'muted', 'faint', 'accent', 'on-accent', 'go', 'on-go', 'link', 'info', 'warn', 'pattern', 'cat-projects', 'cat-school', 'cat-admin', 'cat-operations', 'cat-other', 'cat-untracked', 'cat-break', 'cat-over', 'danger'];
 
 /** The contrast rules: [token, against, minimum]. */
@@ -123,6 +138,10 @@ export function check() {
       for (const [a, b, min] of RULES) {
         const c = contrast(t[a], t[b]);
         if (c < min) bad.push(`${p.id} ${dark ? 'dark' : 'light'}: ${a} on ${b} is ${c.toFixed(2)} (needs ${min})`);
+      }
+      for (const [k, v] of Object.entries(named(t, dark))) {
+        const c = contrast(v, t.bg);
+        if (c < NAMED_MIN) bad.push(`${p.id} ${dark ? 'dark' : 'light'}: --color-${k} on bg is ${c.toFixed(2)} (needs ${NAMED_MIN})`);
       }
     }
   return bad;
@@ -144,12 +163,17 @@ const rgbList = (rgb) => rgb.map((v) => Math.round(v * 255)).join(', ');
 
 /**
  * Theme-only lines (the plugin leaves Obsidian's own accent alone): the accent as Obsidian's --accent-h/-s/-l, from which
- * it works out its other accent shades, and the status colours as "r, g, b" for Obsidian's callouts (--color-*-rgb).
+ * it works out its other accent shades, the status colours as "r, g, b", and Obsidian's named colours (NAMED) as
+ * --nwt-c-<name> and --nwt-c-<name>-rgb, for its --color-<name> and --color-<name>-rgb.
  */
 export function themeExtras(t) {
   const [h, s, l] = hsl(t.accent);
   const rgb = ['accent', 'danger', 'warn', 'go', 'info'].map((k) => `--nwt-${k}-rgb: ${rgbList(t[k])};`);
-  return [`  --accent-h: ${h}; --accent-s: ${s}%; --accent-l: ${l}%;`, `  ${rgb.join(' ')}`];
+  // Obsidian's named colours, each as #rrggbb and "r, g, b" (its callouts and highlights use the -rgb form)
+  const n = Object.entries(named(t, t.dark)).map(([k, v]) => `--nwt-c-${k}: ${hex(v)}; --nwt-c-${k}-rgb: ${rgbList(v)};`);
+  const lines = [];
+  for (let i = 0; i < n.length; i += 2) lines.push(`  ${n.slice(i, i + 2).join(' ')}`);
+  return [`  --accent-h: ${h}; --accent-s: ${s}%; --accent-l: ${l}%;`, `  ${rgb.join(' ')}`, ...lines];
 }
 
 /** The CSS blocks. sel(id, mode) gives the selector for a palette; extras(t) adds lines to each block (the theme's). */
