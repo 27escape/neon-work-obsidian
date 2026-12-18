@@ -28,7 +28,7 @@ function mobileOnlyNote(el, what) {
   el.createDiv({ cls: 'nd-empty', text: `${what} is only on the desktop. Close this tab.` });
 }
 
-const ND_VERSION = '2.0.0'; // set from the manifest by tools/build.mjs
+const ND_VERSION = '2.0.1-beta.1'; // set from the manifest by tools/build.mjs
 // Categories colour notes and split tracked time. Upstream: four fixed ones (UPSTREAM_CATS).
 // fork: your customers instead — one per folder in the customers folder (1.Customers), keyed in lower case;
 // a note's category is its customer property, else the customer folder it is in. CATS, CAT_LABEL and
@@ -20972,6 +20972,10 @@ function peopleOwnLast(text, today) {
 }
 
 /** Wiki-link targets in a line, without alias, heading or .md; embeds left out. */
+/** A line the Time section writes for time spent in a note (pure): "- Worked on [[note]] (4m)" or a log table row
+ * marked auto. Time in a person's own note is working on it, not speaking to them (2.0, Kevin 18 Dec). */
+const NP_AUTO_TIME = /^\s*[-*]\s+Worked on \[\[[^\]]+\]\]\s*\(\s*\d|\|\s*auto\s*\|\s*$/i;
+
 function peopleLinksIn(line) {
   const out = [];
   const re = /(!?)\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
@@ -21056,7 +21060,7 @@ function peopleNoteContactsBoth(text, fm, { rule, attendeesProp, fileName, today
       sec.units.push({ targets: npAttendees(att) }); // a section's own attendees line (any rule)
       continue;
     }
-    if (rule !== 'attendees') sec.links.push(...peopleLinksIn(line));
+    if (rule !== 'attendees' && !NP_AUTO_TIME.test(line)) sec.links.push(...peopleLinksIn(line)); // 2.0: not the Time section's own lines
   }
   flush();
   if (fm) {

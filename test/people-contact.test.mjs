@@ -105,3 +105,22 @@ test('option C: every contact in a note, for the history (not only the latest)',
   const steve = r.events.filter((e) => e.target === '@Steve Cotton').map((e) => `${e.date} ${e.kind}`);
   assert.deepEqual(JSON.parse(JSON.stringify(steve)), ['2026-12-04 spoke', '2026-11-27 spoke', '2026-11-20 met']);
 });
+
+test('a time log: the Time section’s own entries for time spent in a person’s note are not contact (2.0, Andrew, 18 Dec)', () => {
+  const log = [
+    '## Done',
+    '- Worked on [[1.Customers/E2I/People/@Andrew Rogers|@Andrew Rogers]] (4m)',
+    '- Worked on [[Technical Lead Meetings]] (1h 55m)',
+    '- call with [[@Sam Taylor]] about the move',
+    '',
+    '| Time | Min | Category | Note | Source |',
+    '| --- | --- | --- | --- | --- |',
+    '| 08:56 | 4 | e2i | [[@Andrew Rogers]] | auto |',
+    '| 10:00 | 30 | e2i | [[@Priya Shah]] | manual |',
+  ].join('\n');
+  const m = obj(P.peopleNoteContacts(log, {}, { rule: 'all', attendeesProp: 'attendees', fileName: '2026-12-18', today: T }));
+  const keys = Object.keys(m).join(' ');
+  assert.doesNotMatch(keys, /andrew/i, keys);
+  assert.match(keys, /sam taylor/i, keys); // written by hand: still counts
+  assert.match(keys, /priya shah/i, keys); // time added by hand: still counts
+});
