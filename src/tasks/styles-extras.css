@@ -253,3 +253,19 @@ body:not(.nd-themed) .nd-empty {
   font: 600 11px var(--nd-mono, monospace);
   white-space: nowrap;
 }
+
+/* 20 Dec: "N tasks in paused or closed projects", under the list (widget-tasks.js) */
+.nt-quiet {
+  margin-top: 8px;
+  padding: 2px 6px;
+  font-size: 11px;
+  color: var(--nd-faint, var(--text-faint));
+  cursor: pointer;
+  align-self: flex-start;
+  border-radius: var(--nd-radius-xs, 8px);
+}
+.nt-quiet:hover,
+.nt-quiet:focus-visible {
+  color: var(--nd-muted, var(--text-muted));
+  background: color-mix(in srgb, var(--nd-text, var(--text-normal)) 4%, transparent);
+}

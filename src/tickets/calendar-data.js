@@ -3,6 +3,12 @@
  * src/shared/cal-marks.js; project tasks get their state as Planning works it out (what they wait for), other tasks
  * from their checkbox. The Tasks module asks for them through the dashboard's services ('calendar'). Read only. */
 
+/**
+ * 20 Dec: a project whose tasks stay off the Tasks and Calendar cards (pure): paused (on hold) or closed (done,
+ * cancelled). Blocked stays: blocked usually means waiting on someone, and its tasks often need chasing.
+ */
+const calQuiet = (stage) => stage === 'hold' || stage === 'done' || stage === 'cancelled';
+
 Object.assign(NeonProjects.prototype, {
   /**
    * Every dated entry for the Calendar cards: project tasks (state from their plan), projects' own due dates and
@@ -10,7 +16,8 @@ Object.assign(NeonProjects.prototype, {
    * every checkbox counts, as on the Tasks card). Closed projects are left out. Plans are cached until a project
    * note changes (calCache, cleared with the plan counts); other notes by their last change. The list also carries
    * info: Map "path:line" → { kind, project, scope, customer } for every task of an open project, dated or not (the
-   * Tasks card colours its rows with it).
+   * Tasks card colours its rows with it), and quiet: Map path → status for the notes of paused and closed projects,
+   * whose tasks the cards leave out (calQuiet; a paused project's own due date is still shown).
    */
   collectCalendar() {
     // the Calendar and the Tasks card ask at the same moment: one read for both
@@ -25,15 +32,21 @@ Object.assign(NeonProjects.prototype, {
     const out = [];
     const inProjects = new Set();
     const info = new Map();
+    const quiet = new Map(); // 20 Dec: the notes of paused and closed projects → the project's status (calQuiet)
     if (!this.calCache) this.calCache = new Map();
     for (const p of this.collectProjects()) {
       const scope = this.planScope(p);
-      for (const f of planScopeFiles(app, scope)) inProjects.add(f.path);
       const stage = projectStage(p);
+      const isQuiet = calQuiet(stage);
+      for (const f of planScopeFiles(app, scope)) {
+        inProjects.add(f.path);
+        if (isQuiet) quiet.set(f.path, p.statusRaw || stage);
+      }
       if (stage === 'done' || stage === 'cancelled') continue;
       const base = { project: p.title, customer: p.customer || '', scope, status: p.statusRaw };
       const due = p.due ? p.due.format('YYYY-MM-DD') : null;
       if (due) out.push({ ...base, key: `project:${p.file.path}`, date: due, mark: 'project', kind: PLAN_STAGE_KIND[stage] || 'ready', late: due < today ? 'overdue' : null, text: `${p.title} due`, note: p.file.basename, file: p.file, line: null });
+      if (isQuiet) continue; // paused: its own due date stays, its tasks don't
       const key = `${scope.kind}:${scope.path}`;
       if (!this.calCache.has(key)) this.calCache.set(key, planCollect(app, scope, { neighbours: false }).catch(() => []));
       const tasks = await this.calCache.get(key);
@@ -48,6 +61,7 @@ Object.assign(NeonProjects.prototype, {
     }
     out.push(...(await this.calOtherTasks(inProjects, today)));
     out.info = info;
+    out.quiet = quiet;
     return out;
   },
   /** Dated tasks outside projects (see collectCalendar). */

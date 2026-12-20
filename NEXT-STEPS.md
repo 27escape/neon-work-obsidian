@@ -5,6 +5,9 @@ fictional names only.
 
 ## Now
 
+- **For 2.0.2** (20 Dec, not released): paused (hold), done and cancelled projects' open tasks off the Tasks card (both
+  views) and the Calendar (a paused project's ◇ due date stays); blocked stays; a quiet line on the Tasks card counts
+  them and opens Projects (calQuiet, cal.quiet, tasksQuiet; 'openProjects' service).
 - **Theme named colours** (18 Dec): `tools/palettes.mjs` makes Obsidian's eight named colours for the theme (NAMED,
   `--nwt-c-*`): own hues, red = danger, contrast ≥ 2.6 on each background. Theme 1.1.3 (notes written) uses them for
   `--color-*`; the plugin's own palette CSS is unchanged.

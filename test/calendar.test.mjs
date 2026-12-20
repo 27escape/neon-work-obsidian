@@ -136,3 +136,8 @@ test('a filtered Tasks or Calendar card says what it is showing', () => {
   assert.equal(F.calFilterText({ which: 'other' }), 'Only non-project tasks');
   assert.deepEqual(JSON.parse(JSON.stringify(F.CAL_WHICH.map(([, l]) => l))), ['All tasks', 'Project tasks', 'Non-project tasks']); // Kevin's wording
 });
+
+test('20 Dec: paused and closed projects are quiet (their tasks off the cards); blocked and active ones are not', () => {
+  const { calQuiet } = load('neon-tickets', ['calQuiet']);
+  assert.deepEqual(['notStarted', 'active', 'blocked', 'hold', 'done', 'cancelled'].map(calQuiet), [false, false, false, true, true, true]);
+});

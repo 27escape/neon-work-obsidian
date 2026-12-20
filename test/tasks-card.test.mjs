@@ -49,3 +49,20 @@ test('7 days without the Projects module: the open tasks’ own dates, grouped a
 test('a paused task has no marker in either view', () => {
   assert.equal(T.calTaskMark(T.planTask('- [~] #task Maybe later 📅 2026-12-20'), 'paused', TODAY), null);
 });
+
+test('20 Dec: a paused or closed project’s open tasks stay off the card; the quiet line counts them', () => {
+  const Q = load('neon-tasks', ['tasksAllItems', 'tasksQuiet']);
+  const tasks = [
+    row('#task Pack the Contoso crates', { path: 'Contoso/Office Move.md', line: 4, project: true }),
+    row('#task Old Globex follow-up', { path: 'Globex/Done project.md', line: 9, project: true }),
+    row('#task Chase Acme Widgets', { path: 'Acme/Blocked project.md', line: 2, project: true }),
+    row('#task Call Priya', { line: 1 }),
+  ];
+  const quiet = new Map([['Contoso/Office Move.md', 'paused'], ['Globex/Done project.md', 'completed']]);
+  assert.deepEqual(plain(Q.tasksAllItems(tasks, null, TODAY, 'all', quiet)).map((t) => t.line), [2, 1], 'blocked projects and other tasks stay');
+  assert.deepEqual(plain(Q.tasksQuiet(tasks, quiet)), { n: 2, text: '2 tasks in paused or closed projects' });
+  assert.equal(Q.tasksQuiet(tasks.slice(0, 1), quiet).text, '1 task in paused or closed projects');
+  assert.equal(Q.tasksQuiet(tasks, quiet, 'other').n, 0, 'nothing to say when only tasks outside projects are shown');
+  assert.equal(Q.tasksQuiet(tasks, null).n, 0, 'without the Projects module nothing is left out');
+  assert.equal(plain(Q.tasksAllItems(tasks, null, TODAY, 'all', null)).length, 4);
+});

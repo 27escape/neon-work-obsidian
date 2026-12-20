@@ -17,10 +17,11 @@ const tasksWhich = (which, project) => which === 'all' || (which === 'projects')
  * The All view's rows (pure): the open tasks (not Todo's), each with its marker (calTaskMark) and, for a project's,
  * the project's name and plan. info: the Calendar data's Map "path:line" → { kind, project, scope } (may be null).
  */
-function tasksAllItems(tasks, info, today, which = 'all') {
+function tasksAllItems(tasks, info, today, which = 'all', quiet = null) {
   const out = [];
   for (const t of tasks) {
     if (t.quick || !tasksWhich(which, t.project)) continue;
+    if (t.project && quiet && quiet.has(t.file.path)) continue; // a paused or closed project's (tasksQuiet)
     const pt = planTask(`- [${t.box || ' '}] ${t.raw}`);
     if (!pt) continue;
     const inf = (info && info.get(`${t.file.path}:${t.line}`)) || null;
@@ -28,6 +29,16 @@ function tasksAllItems(tasks, info, today, which = 'all') {
     if (mark) out.push({ ...t, mark, projectName: inf ? inf.project : '', scope: inf ? inf.scope : null });
   }
   return out;
+}
+/**
+ * The card's quiet line (20 Dec, pure): how many open tasks belong to paused or closed projects, left off the card.
+ * quiet: the Calendar data's Map path → project status (null without the Projects module: nothing is left out).
+ * 0 when the filter shows only tasks outside projects. → { n, text }
+ */
+function tasksQuiet(tasks, quiet, which = 'all') {
+  if (!quiet || which === 'other') return { n: 0, text: '' };
+  const n = tasks.filter((t) => !t.quick && t.project && quiet.has(t.file.path)).length;
+  return { n, text: n ? `${n} task${n === 1 ? '' : 's'} in paused or closed projects` : '' };
 }
 /** The 7 days view's entries without the Projects module (pure): the open tasks' dates, states from their checkbox. */
 function tasksEntriesFrom(tasks, today) {
@@ -72,7 +83,8 @@ Object.assign(NeonTasks.prototype, {
       viewBtn.querySelector('.nd-btn-label').setText(prefs.view === '7' ? '7 days' : 'All');
       calFilterMark(filterBtn, filterBar, prefs, () => ((prefs.which = 'all'), save(), render()));
       if (sub) sub.setText(`${prefs.view === '7' ? 'Overdue, today and the next 6 days' : `${this.settings.taskTag || 'Tasks'} across your notes · by date`}${prefs.which === 'projects' ? ' · projects' : prefs.which === 'other' ? ' · non-project' : ''}`);
-      const groups = prefs.view === '7' ? this.weekGroups(cal || tasksEntriesFrom(all, today), prefs, today) : this.allGroups(tasksAllItems(all, cal && cal.info, today, prefs.which));
+      const groups = prefs.view === '7' ? this.weekGroups(cal || tasksEntriesFrom(all, today), prefs, today) : this.allGroups(tasksAllItems(all, cal && cal.info, today, prefs.which, cal && cal.quiet));
+      const hush = tasksQuiet(all, cal && cal.quiet, prefs.which);
       const n = groups.reduce((k, g) => k + g.items.length, 0);
       countUp(card.badge, count, n, (v) => (Math.round(v) ? String(Math.round(v)) : ''), 300);
       count = n;
@@ -118,6 +130,22 @@ Object.assign(NeonTasks.prototype, {
           i++;
           want.push(row);
         }
+      }
+      // 20 Dec: the open tasks of paused and closed projects are left out; one quiet line says how many, and opens Projects
+      if (hush.n) {
+        const qk = `quiet:${hush.n}`;
+        let q = old.get(qk);
+        if (!q) {
+          q = list.createDiv({ cls: 'nt-quiet', text: hush.text });
+          q.dataset.key = qk;
+          tip(q, 'Left off this card: the projects are paused, done or cancelled. Open Projects to see them');
+          clickable(q).addEventListener('click', () => {
+            const api = deckApi(this.app);
+            const open = api && api.service ? api.service('openProjects') : null;
+            if (open) open();
+          });
+        }
+        want.push(q);
       }
       patchList(list, want);
       first = false;
