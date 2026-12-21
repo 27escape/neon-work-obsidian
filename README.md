@@ -4,9 +4,9 @@ A command centre for an Obsidian vault: a dashboard, projects, tasks, time track
 By Kevin Mulholland, built on [Neon Deck](https://github.com/Yobzs/neon-deck-obsidian) by Yobzs.
 
 > [!NOTE]
-> **2.0.1:** People no longer counts time spent in someone's own note (the Time section's automatic time log lines) as speaking to them. See [the release notes](docs/release-notes/2.0.1.md).
+> **2.0.2:** the Tasks and Calendar cards leave out the tasks of paused and closed projects; People show their job title on the People tab and a person's page. See [the release notes](docs/release-notes/2.0.2.md).
 >
-> **2.0.0:** settings move onto Obsidian's own settings pages (searchable, a page per section) and Write becomes **Theme**, with the palette and pattern; a new **People** section keeps track of when you last spoke to someone; **What's new** opens in the help after an update; This week shows time as the Time tab does; the Tasks and Todo cards list every open status. Needs Obsidian 1.13.1 or later. See [the release notes](docs/release-notes/2.0.0.md).
+> **2.0.1:** People no longer counts time spent in someone's own note (the Time section's automatic time log lines) as speaking to them. See [the release notes](docs/release-notes/2.0.1.md).
 >
 > Earlier releases: see [all the releases on GitHub](https://github.com/27escape/neon-work-obsidian/releases).
 
