@@ -127,6 +127,7 @@ Object.assign(NeonPeople.prototype, {
           { name: 'Interval property', desc: 'A person’s own interval (2w), or never to stop following them.', control: { type: 'text', key: 'everyProp', placeholder: 'contact_every' } },
           { name: 'Last contact property', desc: 'Written by Spoke today, the only thing People writes.', control: { type: 'text', key: 'lastProp', placeholder: 'last_contact' } },
           { name: 'Attendees property', desc: 'Who was at a meeting, for folders set to Attendees only.', control: { type: 'text', key: 'attendeesProp', placeholder: 'attendees' } },
+          { name: 'Job title property', desc: 'Shown under each name on the People tab and beside it on a person’s page.', control: { type: 'text', key: 'titleProp', placeholder: 'jobtitle' } },
         ],
       },
     ];

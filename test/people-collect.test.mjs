@@ -153,3 +153,11 @@ test('Kevin (16 Dec): a time-log entry in the history is labelled Time log, not 
   const [s] = P.peopleBuild({ people: [person('Sam Taylor')], notes, settings: settings(), today: T, me: '' });
   assert.equal(s.history[0].label, 'Time log');
 });
+
+test('job title: from the job title property (a setting, jobtitle by default), links as names (2.0.2)', () => {
+  const people = [person('Sam Taylor', { jobtitle: 'Delivery Lead' }), person('Priya Shah', { role: '[[Product Manager]]' }), person('Alex Morgan')];
+  const one = (s) => Object.fromEntries(P.peopleBuild({ people, notes: [], settings: settings(s), today: T, me: '' }).map((p) => [p.name, p.title]));
+  assert.equal(P.NP_DEFAULTS.titleProp, 'jobtitle');
+  assert.deepEqual(one({}), { 'Sam Taylor': 'Delivery Lead', 'Priya Shah': '', 'Alex Morgan': '' });
+  assert.deepEqual(one({ titleProp: 'role' }), { 'Sam Taylor': '', 'Priya Shah': 'Product Manager', 'Alex Morgan': '' });
+});

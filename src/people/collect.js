@@ -128,6 +128,7 @@ function peopleBuild({ people, notes, settings, today, me, resolve }) {
       name,
       key,
       customer: npCustomer(fm.customer),
+      title: npText(fm[s.titleProp || 'jobtitle']).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, t, a) => (a || t.split('/').pop()).replace(/^@/, '')).trim(), // 2.0.2
       // empty ones (null, '', []) left out; 2.0: a list stays a list, for the page to shorten (npPropValue)
       props: shown.map((k) => [k, k === 'customer' ? npCustomer(fm[k]) : Array.isArray(fm[k]) ? fm[k].map(String).filter((x) => x.trim()) : npText(fm[k]).trim()]).filter(([, v]) => v && v.length),
       every,

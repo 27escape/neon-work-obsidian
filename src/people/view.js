@@ -74,6 +74,7 @@ class PeopleView extends ItemView {
         const head = box.createDiv('np-pbox-head');
         head.createSpan({ cls: `np-dot is-${p.status.state}` });
         head.createSpan({ cls: 'np-pbox-name', text: p.name });
+        if (p.title) box.createDiv({ cls: 'np-pbox-title', text: p.title }); // 2.0.2
         box.createDiv({ cls: 'np-pbox-status', text: t.status });
         box.createDiv({ cls: 'np-pbox-last', text: t.last });
         clickable(box, { label: `${p.name}: ${t.status}` }).addEventListener('click', () => this.showPerson(p.path));

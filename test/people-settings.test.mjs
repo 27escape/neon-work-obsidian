@@ -24,7 +24,7 @@ const find = (p, heading) => all(p.settingItems()).find((i) => i.heading === hea
 test('the items hold every setting the old tab had, all real keys, and lint clean', () => {
   const p = person();
   const keys = K.settingsKeys(p.settingItems());
-  for (const k of ['personTag', 'folders', 'every', 'ownHeadings', 'groupSize', 'notice', 'everyProp', 'lastProp', 'attendeesProp']) assert.ok(keys.includes(k), k); // 2.0: showProps is a list of rows
+  for (const k of ['personTag', 'folders', 'every', 'ownHeadings', 'groupSize', 'notice', 'everyProp', 'lastProp', 'attendeesProp', 'titleProp']) assert.ok(keys.includes(k), k); // 2.0: showProps is a list of rows
   for (const k of keys) assert.ok(k in P.NP_DEFAULTS, `${k} is a setting`);
   assert.deepEqual(plain(K.settingsLint(p.settingItems())), []);
   const lists = all(p.settingItems()).filter((i) => i.type === 'list').map((i) => i.heading);

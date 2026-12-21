@@ -308,3 +308,16 @@ body.is-phone .np-main {
   color: var(--text-faint);
   font-size: 0.85em;
 }
+
+/* 2.0.2: the job title, under a name in the grid and beside it on a person's page */
+.np-pbox-title {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.np-title {
+  color: var(--text-muted);
+  font-size: 1.05em;
+}

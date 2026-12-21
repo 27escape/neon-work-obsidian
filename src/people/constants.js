@@ -17,6 +17,7 @@ const NP_DEFAULTS = {
   attendeesProp: 'attendees',
   groupSize: 4, // a meeting with more attendees is "in a meeting", not speaking to them (contact: overrides)
   notice: 14, // days' notice for dates
+  titleProp: 'jobtitle', // 2.0.2: the job title shown under a name on the People tab and beside it on a person's page
 };
 
 /** Days before due that a person is "due soon". */

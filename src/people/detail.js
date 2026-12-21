@@ -131,8 +131,10 @@ async function peopleRenderPerson(plugin, el, person, isCurrent) {
   const head = el.createDiv('np-head');
   head.createSpan({ cls: `np-dot is-${st}` });
   head.createEl('h2', { cls: 'np-name', text: person.name });
+  if (person.title) head.createSpan({ cls: 'np-title', text: person.title }); // 2.0.2: the job title beside the name
   if (person.customer) head.createSpan({ cls: 'np-chip', text: npPlain(person.customer) });
-  const props = person.props.filter(([k]) => k !== 'customer');
+  const title = String(plugin.settings.titleProp || 'jobtitle').toLowerCase();
+  const props = person.props.filter(([k]) => k !== 'customer' && (!person.title || k.toLowerCase() !== title)); // not twice
   if (props.length) {
     const el = head.createSpan('np-props');
     props.forEach(([k, v], i) => {
